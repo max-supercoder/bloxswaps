@@ -38,7 +38,25 @@ resource "aws_vpc_security_group_ingress_rule" "db_from_bot_api" {
   description                  = "Allow PostgreSQL access from bot API ECS Service"
 }
 
+# Gated on a plain flag, not on the SG id: botops does not exist yet on a first apply, and a count
+# that reads an unknown attribute fails the whole plan.
+resource "aws_vpc_security_group_ingress_rule" "db_from_botops" {
+  count = var.enable_botops ? 1 : 0
+
+  security_group_id = aws_security_group.db.id
+
+  referenced_security_group_id = var.botops_sg_id
+
+  from_port   = 5432
+  to_port     = 5432
+  ip_protocol = "tcp"
+  description = "Allow PostgreSQL access from botops ECS Service"
+}
+
+# Grafana is optional per-environment, so skip when no Grafana SG is supplied
 resource "aws_vpc_security_group_ingress_rule" "db_from_grafana" {
+  count = var.grafana_sg_id == null ? 0 : 1
+
   security_group_id = aws_security_group.db.id
 
   referenced_security_group_id = var.grafana_sg_id

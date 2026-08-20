@@ -1,14 +1,22 @@
 import {
-  type Bot,
-  BotTradeStatus,
-  type Prisma,
-  type TradeCancelReason,
-  type TradeRole,
+  actionableLegs,
+  depositCancelCascades,
+  isDepositLeg,
+  MESSAGE_TYPES,
+} from "@bloxswaps/common";
+import type {
+  Bot,
+  BotTrade,
+  Prisma,
+  TradeItem as PrismaTradeItem,
+  Trade,
+  TradeCancelReason,
+  TradeRole,
+  User,
 } from "@bloxswaps/database";
 import { Logger } from "@nestjs/common";
 import type { BotWebSocket } from "../../../common/types/connection.types";
 import { BLOCK_WARN_MESSAGE } from "../../../constants/bot.constants";
-import { MESSAGE_TYPES } from "../../../constants/messaging.constants";
 import type { EventType, TradeItem, WebSocketMessage } from "../schemas";
 import {
   buildMessageLogContext,
@@ -21,18 +29,22 @@ import type { HandlerContext } from "./handler-context.service";
 
 type RejectTradeOptions =
   | {
-      cancelTradeId: string;
+      cancelTradeId: Trade["id"];
       cancelReason: TradeCancelReason;
-      targetUserId?: string;
+      targetUserId?: User["robloxUserId"];
     }
-  | { cancelTradeId?: never; cancelReason?: never; targetUserId?: string };
+  | {
+      cancelTradeId?: never;
+      cancelReason?: never;
+      targetUserId?: User["robloxUserId"];
+    };
 
 export abstract class BaseEventHandler<
   TMessage extends WebSocketMessage = WebSocketMessage,
 > {
   protected readonly logger = new Logger(this.constructor.name);
   protected readonly formatTradeItems = formatTradeItemsForLog;
-  private static readonly pendingInventoryFetches = new Set<string>();
+  private static readonly pendingInventoryFetches = new Set<User["id"]>();
 
   protected toTradeItems(
     items: ReadonlyArray<
@@ -54,16 +66,22 @@ export abstract class BaseEventHandler<
 
   constructor(protected readonly ctx: HandlerContext) {}
 
-  public async fetchAndUpdateUserInventory(botId: string, username: string) {
-    if (BaseEventHandler.pendingInventoryFetches.has(username)) return;
-    BaseEventHandler.pendingInventoryFetches.add(username);
+  // Two identities, deliberately: the DB write keys on userId, but the in-game inventory read
+  // has to address the player by their live name — Lua resolves players by name only.
+  public async fetchAndUpdateUserInventory(
+    botId: Bot["id"],
+    userId: User["id"],
+    robloxUsername: User["robloxUsername"],
+  ) {
+    if (BaseEventHandler.pendingInventoryFetches.has(userId)) return;
+    BaseEventHandler.pendingInventoryFetches.add(userId);
 
     return this.ctx.gameSessionManager
-      .getUserInventory(botId, username)
+      .getUserInventory(botId, robloxUsername)
       .then((inventoryResponse) => {
         if (inventoryResponse.success && inventoryResponse.data?.items) {
           return this.ctx.inventoryService.updateUserInventory(
-            username,
+            userId,
             inventoryResponse.data.items,
           );
         }
@@ -71,12 +89,13 @@ export abstract class BaseEventHandler<
       .catch((error: unknown) => {
         this.log("error", "Failed to fetch and update user inventory", {
           botId,
-          username,
+          userId,
+          robloxUsername,
           error,
         });
       })
       .finally(() => {
-        BaseEventHandler.pendingInventoryFetches.delete(username);
+        BaseEventHandler.pendingInventoryFetches.delete(userId);
       });
   }
 
@@ -102,14 +121,19 @@ export abstract class BaseEventHandler<
     });
   }
 
-  protected async getPlayerTradeStatus(username: string) {
-    const [userTrade, recentRequestId] = await Promise.all([
-      this.ctx.tradeService.getUserTrade(username),
-      this.ctx.inventoryService
-        .recentInventoryRequest(username)
-        .then((r) => r.recentRequestId),
-    ]);
-    return { userTrade, recentRequestId };
+  protected async getPlayerTradeStatus(robloxUserId: User["robloxUserId"]) {
+    const user = await this.ctx.userService.getUser(robloxUserId);
+
+    // Most lobby players never signed up — skip both reads entirely for them. Kept as one
+    // expression rather than an early return so the result stays a single object shape.
+    const [userTrade, recentRequestId] = user
+      ? await Promise.all([
+          this.ctx.tradeService.getUserTrade(user.id),
+          this.ctx.inventoryService.recentInventoryRequest(user.id),
+        ])
+      : [null, undefined];
+
+    return { user, userTrade, recentRequestId };
   }
 
   abstract handle(message: TMessage, ctx?: BotWebSocket): Promise<void>;
@@ -142,45 +166,26 @@ export abstract class BaseEventHandler<
       });
       return;
     }
-    const nextPending = parentTrade.botTrades.find(
-      (bt) =>
-        bt.executionOrder === updatedTrade.executionOrder + 1 &&
-        bt.status === BotTradeStatus.IN_PROGRESS,
-    );
+    const remainingLegs = actionableLegs(parentTrade.botTrades);
 
-    this.log("info", "Next pending bot", { nextPending });
+    this.log("info", "Remaining actionable legs", {
+      remainingBotIds: remainingLegs.map((leg) => leg.botId),
+    });
 
     const username =
       parentTrade.user.robloxUsername ?? parentTrade.user.robloxDisplayName;
 
-    if (nextPending) {
-      const nextBot = await this.ctx.prisma.bot.findUnique({
-        where: { id: nextPending.botId },
+    if (remainingLegs.length > 0) {
+      const remainingBots = await this.ctx.prisma.bot.findMany({
+        where: { id: { in: remainingLegs.map((leg) => leg.botId) } },
       });
-      const nextBotName = nextBot?.name || "the next bot";
+      const names = remainingBots.map((bot) => bot.name).join(", ");
       await this.ctx.gameSessionManager.sendUserMessage(
         botId,
         MESSAGE_TYPES.CHAT_MESSAGE,
         username,
-        `The next trade is with ${nextBotName}. Please join that bot next. `,
+        `You can now trade with ${names} in any order.`,
       );
-      this.ctx.socialService
-        .sendFriendRequest(nextPending.botId, parentTrade.user.robloxUserId)
-        .then(() =>
-          this.ctx.gameSessionManager
-            .sendUserMessage(
-              botId,
-              MESSAGE_TYPES.CHAT_MESSAGE,
-              username,
-              `${nextBotName} tried sending you a connection request`,
-            )
-            .catch((e: unknown) =>
-              this.logger.error("Failed to send connection request message", e),
-            ),
-        )
-        .catch((e: unknown) =>
-          this.logger.error("Failed to send friend request", e),
-        );
     } else {
       await this.ctx.gameSessionManager.sendUserMessage(
         botId,
@@ -198,7 +203,7 @@ export abstract class BaseEventHandler<
   }
 
   protected async rejectTrade(
-    botId: string,
+    botId: Bot["id"],
     options: RejectTradeOptions = {},
   ): Promise<void> {
     // Fire-and-forget the Lua decline — don't block the queue for a 30s ack
@@ -223,16 +228,53 @@ export abstract class BaseEventHandler<
       );
   }
 
+  // Reject a leg: decline in-game, then cancel just it — cascading to the whole trade only when the
+  // leg is missing or it's the deposit leg whose credit funds the remaining withdrawals.
+  protected async rejectLeg(
+    botId: Bot["id"],
+    trade: Pick<Trade, "id" | "appItemsValue"> & {
+      user: Pick<User, "siteBalance">;
+    },
+    leg:
+      | (Pick<BotTrade, "id"> & { items: Pick<PrismaTradeItem, "tradeRole">[] })
+      | undefined,
+    cancelReason: TradeCancelReason,
+    targetUserId?: User["robloxUserId"],
+  ): Promise<void> {
+    if (
+      !leg ||
+      (isDepositLeg(leg) &&
+        depositCancelCascades(trade.user.siteBalance, trade.appItemsValue))
+    ) {
+      await this.rejectTrade(botId, {
+        cancelTradeId: trade.id,
+        cancelReason,
+        targetUserId,
+      });
+      return;
+    }
+
+    await this.rejectTrade(botId, { targetUserId });
+    await this.ctx.tradeService.cancelLeg(leg.id, cancelReason);
+  }
+
   protected buildLogContext(params: {
     message?: WebSocketMessage;
     tradeState?: TradeState | null;
     extra?: Record<string, unknown>;
   }): Record<string, unknown> {
-    return mergeLogContext(
+    const context = mergeLogContext(
       params.message ? buildMessageLogContext(params.message) : undefined,
       buildTradeStateLogContext(params.tradeState),
       params.extra,
     );
+    // Canonical single field so a log query filters one key, not an OR across aliases. Trade-state
+    // wins over the message alias — it's the authoritative current state.
+    const botTradeId = context.currentBotTradeId ?? context.messageBotTradeId;
+    if (botTradeId !== undefined) context.botTradeId = botTradeId;
+    const robloxUserId = context.tradeRobloxUserId ?? context.eventRobloxUserId;
+    if (robloxUserId !== undefined) context.robloxUserId = robloxUserId;
+    return context;
   }
 
   protected log(
@@ -240,18 +282,13 @@ export abstract class BaseEventHandler<
     message: string,
     data?: Record<string, unknown>,
   ): void {
-    const prefix = `[${this.eventName.toUpperCase()}]`;
+    // One object per call so BotLogger flattens `data` (botTradeId, robloxUserId…) to top-level
+    // JSON fields; `event` replaces the old `[PREFIX]` string as a queryable field. Spread `data` first
+    // so a stray data key can't shadow the canonical `message`/`event`.
+    const payload = { ...data, message, event: this.eventName };
 
-    switch (level) {
-      case "info":
-        this.logger.log(`${prefix} ${message}`, data || "");
-        break;
-      case "warn":
-        this.logger.warn(`${prefix} ${message}`, data || "");
-        break;
-      case "error":
-        this.logger.error(`${prefix} ${message}`, data || "");
-        break;
-    }
+    if (level === "info") this.logger.log(payload);
+    else if (level === "warn") this.logger.warn(payload);
+    else this.logger.error(payload);
   }
 }

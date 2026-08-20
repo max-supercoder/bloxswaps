@@ -153,12 +153,6 @@ function TradeItemsCluster({
 
 interface TradesTableProps {
   trades: TradeResponseDto[];
-  page: number;
-  pageSize: number;
-  totalPages: number;
-  total: number;
-  onPageChange: (page: number) => void;
-  onPageSizeChange: (pageSize: number) => void;
 }
 
 const flatTableClassName = "border-0 bg-transparent shadow-none";
@@ -178,18 +172,12 @@ const formatItemValue = (value: TradeResponseDto["userItemsValue"]) =>
     ? Number(value).toLocaleString(undefined, { maximumFractionDigits: 2 })
     : null;
 
-export function TradesTable({
-  trades,
-  page,
-  pageSize,
-  totalPages,
-  total,
-  onPageChange,
-  onPageSizeChange,
-}: TradesTableProps) {
+export function TradesTable({ trades }: TradesTableProps) {
   const t = useTranslations("PAGES.TRADE.TRADE_RESULT");
   const tTable = useTranslations("PROFILE.TRADE_HISTORY_TABLE");
   const [activeTrade, setActiveTrade] = useState<TradeResponseDto | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<number>(PAGE_SIZE_OPTIONS[1]);
   const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>({
     column: "updatedAt",
     direction: "descending",
@@ -211,7 +199,7 @@ export function TradesTable({
       }
       return next;
     });
-    onPageChange(1);
+    setPage(1);
   };
 
   const tradeHaystacks = useMemo(() => {
@@ -259,13 +247,23 @@ export function TradesTable({
     });
   }, [filteredTrades, sortDescriptor]);
 
+  const pageCount = Math.max(1, Math.ceil(sortedTrades.length / pageSize));
+  // Clamp so a shrinking result set (filter/refetch) can't strand us on an empty page
+  const currentPage = Math.min(page, pageCount);
+
   const pageNumbers = useMemo(
-    () => generatePageNumbers(page, totalPages),
-    [page, totalPages],
+    () => generatePageNumbers(currentPage, pageCount),
+    [currentPage, pageCount],
   );
 
+  const pagedTrades = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return sortedTrades.slice(start, start + pageSize);
+  }, [sortedTrades, currentPage, pageSize]);
+
   const handlePageSizeChange = (size: number) => {
-    onPageSizeChange(size);
+    setPageSize(size);
+    setPage(1);
   };
 
   const handleSortChange = (descriptor: SortDescriptor) => {
@@ -343,7 +341,7 @@ export function TradesTable({
                 value={tradeIdSearch}
                 onChange={(event) => {
                   setTradeIdSearch(event.target.value);
-                  onPageChange(1);
+                  setPage(1);
                 }}
               />
               {tradeIdSearch ? (
@@ -429,7 +427,7 @@ export function TradesTable({
                 </div>
               )}
             >
-              {sortedTrades.map((trade) => {
+              {pagedTrades.map((trade) => {
                 const statusColors = getTradeStatusColor(trade.status);
                 const allItems = trade.botTrades.flatMap((bt) => bt.items);
                 const userItems = allItems.filter(
@@ -508,12 +506,12 @@ export function TradesTable({
           </Table.Content>
         </Table.ResizableContainer>
         <div className="flex flex-col md:hidden">
-          {sortedTrades.length === 0 ? (
+          {pagedTrades.length === 0 ? (
             <div className="flex min-h-[320px] items-center justify-center px-6 text-sm text-foreground/60">
               {tTable("NO_MATCHES")}
             </div>
           ) : (
-            sortedTrades.map((trade) => {
+            pagedTrades.map((trade) => {
               const statusColors = getTradeStatusColor(trade.status);
               const allItems = trade.botTrades.flatMap((bt) => bt.items);
               const userItems = allItems.filter(
@@ -578,9 +576,12 @@ export function TradesTable({
           <div className={tableFooterLayoutClassName}>
             <div className={tableMetaTextClassName}>
               {tTable("SHOWING_RANGE", {
-                start: (page - 1) * pageSize + 1,
-                end: (page - 1) * pageSize + trades.length,
-                total,
+                start:
+                  sortedTrades.length === 0
+                    ? 0
+                    : (currentPage - 1) * pageSize + 1,
+                end: Math.min(currentPage * pageSize, sortedTrades.length),
+                total: sortedTrades.length,
               })}
               {sortedTrades.length !== trades.length && (
                 <span className={tableMetaMutedClassName}>
@@ -629,8 +630,8 @@ export function TradesTable({
                 <Pagination.Content>
                   <Pagination.Item>
                     <Pagination.Previous
-                      isDisabled={page === 1}
-                      onPress={() => onPageChange(Math.max(1, page - 1))}
+                      isDisabled={currentPage <= 1}
+                      onPress={() => setPage(Math.max(1, currentPage - 1))}
                     >
                       <Pagination.PreviousIcon />
                       <span>{tTable("PREVIOUS")}</span>
@@ -644,8 +645,8 @@ export function TradesTable({
                     ) : (
                       <Pagination.Item key={entry.value}>
                         <Pagination.Link
-                          isActive={entry.value === page}
-                          onPress={() => onPageChange(entry.value)}
+                          isActive={entry.value === currentPage}
+                          onPress={() => setPage(entry.value)}
                         >
                           {entry.value}
                         </Pagination.Link>
@@ -654,9 +655,9 @@ export function TradesTable({
                   )}
                   <Pagination.Item>
                     <Pagination.Next
-                      isDisabled={page === totalPages}
+                      isDisabled={currentPage >= pageCount}
                       onPress={() =>
-                        onPageChange(Math.min(totalPages, page + 1))
+                        setPage(Math.min(pageCount, currentPage + 1))
                       }
                     >
                       <span>{tTable("NEXT")}</span>
@@ -720,6 +721,19 @@ export function TradesTable({
                     </div>
 
                     <div className="flex flex-col">
+                      {activeTrade.user && (
+                        <div className="flex items-center justify-between gap-3 border-b border-white/[0.04] py-2">
+                          <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-foreground/40">
+                            {tTable("COLUMNS.USER")}
+                          </span>
+                          <span className="truncate text-right text-xs text-foreground/80">
+                            {activeTrade.user.robloxDisplayName}
+                            <span className="ms-1 text-foreground/50">
+                              @{activeTrade.user.robloxUsername}
+                            </span>
+                          </span>
+                        </div>
+                      )}
                       <div className="flex items-center justify-between gap-3 border-b border-white/[0.04] py-2">
                         <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-foreground/40">
                           {tTable("COLUMNS.STATUS")}

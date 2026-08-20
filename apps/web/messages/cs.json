@@ -1,0 +1,2176 @@
+{
+  "COMMON": {
+    "MENU": "Menu",
+    "YES": "Ano",
+    "NO": "Ne",
+    "CONFIRM": "Potvrdit",
+    "CLOSE": "Zavřít",
+    "COPIED": "Zkopírováno!",
+    "NAVIGATION": "Navigace",
+    "RETURN_TO_HOME": "Zpět na domovskou stránku",
+    "SIGN_IN_VIA_ROBLOX": "Přihlásit se přes Roblox",
+    "ITEM": "{count, plural, =0 {Žádné položky} one {1 položka} few {# položky} other {# položek}}",
+    "KEEP": "Ponechat",
+    "NEXT": "Další",
+    "RESET": "Obnovit",
+    "REFRESH": "Aktualizovat",
+    "CANCEL": "Zrušit",
+    "HOW_IT_WORKS": "Jak to funguje",
+    "CLICK": "Kliknout",
+    "ENGLISH_ONLY_TOOLTIP": "Tato stránka je dostupná pouze v angličtině",
+    "LANGUAGE": "Jazyk",
+    "CHANGE": "Změnit",
+    "LOADING": "Načítání",
+    "SUCCESS": "Úspěch",
+    "ERROR": "Chyba",
+    "FAILED": "Neúspěšné",
+    "NO_ITEMS_SELECTED": "Nejsou vybrány žádné položky",
+    "ERROR_ENCOUNTERED": "Došlo k chybě",
+    "UNKNOWN_ERROR": "Neznámá chyba",
+    "OOPS_SOMETHING_WENT_WRONG": "Jejda! Něco se pokazilo",
+    "WE_ENCOUNTERED_UNEXPECTED_ERROR": "Při zpracování vašeho požadavku došlo k neočekávané chybě.",
+    "RECENT_TRADES_LOADED": "Nedávné obchody byly načteny",
+    "FAILED_TO_FETCH_RECENT_TRADES": "Nepodařilo se načíst nedávné obchody",
+    "BOT_RESTART_INITIATED": "Restart bota byl zahájen",
+    "FAILED_TO_RESTART_BOT": "Bota se nepodařilo restartovat",
+    "GIVEN_ITEMS": "Odevzdané položky",
+    "RECEIVED_ITEMS": "Přijaté položky",
+    "TRADE": "Obchod",
+    "TRADES": "Obchody",
+    "USERS": "Uživatelé",
+    "SYSTEM": "Systém",
+    "VIEW_TRADE": "Zobrazit obchod",
+    "JOIN_TRADE": "Připojit se k obchodu",
+    "CANCEL_TRADE": "Zrušit obchod",
+    "START_TRADE": "Zahájit obchod",
+    "BREADCRUMBS": {
+      "HOME": "Domů"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Řádků na stránku",
+      "ROWS_LABEL": "Počet řádků: {count, number}",
+      "SHOWING_RANGE": "Zobrazeny položky {start, number}–{end, number} z {total, number}",
+      "PREV_LABEL": "Předchozí",
+      "NEXT_LABEL": "Další",
+      "GO_TO_PAGE": "Přejít na stránku {page, number}",
+      "PAGED_TITLE": "{title} – stránka {page, number}"
+    },
+    "ARTICLE_COUNT": "{count, plural, one {# článek} few {# články} other {# článků}}",
+    "GOOGLE_PREFERRED_SOURCE": "Nastavte BloxSwaps jako preferovaný zdroj"
+  },
+  "EARN_COINS_MODAL": {
+    "TITLE": "Získejte mince",
+    "SUBTITLE": "Způsoby, jak získat mince na BloxSwaps",
+    "DISCORD": {
+      "TITLE": "Soutěže na Discordu",
+      "DESCRIPTION": "Připojte se k našemu Discordu a zúčastněte se pravidelných soutěží o mince a komunitních akcí."
+    },
+    "CREATOR": {
+      "TITLE": "Partnerský program",
+      "DESCRIPTION": "Použijte kód tvůrce a obchodováním plňte milníky.",
+      "CREATE_CODE": "Nebo si vytvořte vlastní kód a získávejte odměny z obchodů ostatních."
+    },
+    "DEPOSIT": {
+      "TITLE": "Vložit položky",
+      "DESCRIPTION": "Vložte položky MM2 a získejte mince podle jejich hodnoty."
+    }
+  },
+  "LOGIN_MODAL": {
+    "TITLE": "Přihlášení přes Roblox",
+    "ENTER_USERNAME": "Pokračujte zadáním svého uživatelského jména na Robloxu",
+    "ROBLOX_USERNAME": "Uživatelské jméno na Robloxu",
+    "USERNAME_PLACEHOLDER": "Zadejte své uživatelské jméno",
+    "PRESS_ENTER_TO_CONTINUE": "Pokračujte stisknutím klávesy Enter",
+    "IS_THIS_YOUR_ACCOUNT": "Je toto váš účet Roblox?",
+    "IMPERSONATION_WARNING": "Toto uživatelské jméno vypadá jako oficiální účet BloxSwaps. Účty vydávající se za zaměstnance nebo boty BloxSwaps nelze použít k přihlášení — přihlaste se pomocí jiného účtu Roblox.",
+    "VIEW_ROBLOX_PROFILE": "Zobrazit profil Roblox",
+    "CONFIRM_ACCOUNT_MESSAGE": "Pokračujte kliknutím na „Ano, jsem to já“, nebo zadejte jiné uživatelské jméno kliknutím na „Ne, zkusit znovu“.",
+    "PRESS_ENTER_TO_CONFIRM": "Potvrďte stisknutím klávesy Enter",
+    "METHOD_PROMPT": "Jak byste chtěli prokázat, že tento účet patří vám?",
+    "METHOD_BIO_TITLE": "Do svého profilu přidejte heslo",
+    "METHOD_BIO_DETAIL": "Poskytneme vám frázi, kterou vložíte do svého profilu na Robloxu. Je nutné mít profil, který mohou ostatní uživatelé vidět.",
+    "METHOD_FRIEND_TITLE": "Odeslat žádosti o přátelství",
+    "METHOD_FRIEND_DETAIL": "Přidejte si několik našich účtů jako přátele. Funguje to i v případě, že máte skrytý profil.",
+    "FRIEND_INSTRUCTIONS": "Pošlete žádost o přátelství každému z níže uvedených účtů a poté stiskněte tlačítko „Ověřit“. Jakmile se přihlásíte, žádosti zrušíme.",
+    "FRIEND_ADD": "Přidat",
+    "FRIEND_STATUS_IDLE": "Čekáme na vaši žádost",
+    "FRIEND_STATUS_RECEIVED": "Žádost přijata",
+    "FRIEND_STATUS_MISSING": "Zatím žádné požadavky",
+    "FRIEND_PROGRESS": "{received} z {total} přijato",
+    "GET_NEW_BOTS": "Vyberte si různé účty",
+    "FRIEND_CHALLENGE_ERROR": "Nepodařilo se nám vybrat účty, které byste mohli přidat. Zkuste to prosím za chvíli znovu.",
+    "VERIFY_FAILED": "Nepodařilo se nám ověřit váš účet. Zkuste to prosím znovu.",
+    "VERIFICATION_INSTRUCTIONS": "Pro ověření účtu přidejte do svého profilu Roblox následující ověřovací frázi:",
+    "COPY_PASSPHRASE": "Zkopírovat ověřovací frázi",
+    "GET_NEW_PASSPHRASE": "Získat novou ověřovací frázi",
+    "INSTRUCTIONS": "Pokyny:",
+    "STEP_1": "Zkopírujte ověřovací frázi výše",
+    "STEP_2": "Přejděte na svůj profil Roblox",
+    "STEP_3": "Vložte ji do sekce O mně",
+    "STEP_4": "Po dokončení klikněte níže na Ověřit",
+    "OPEN_ROBLOX_PROFILE": "Otevřít profil Roblox",
+    "PRESS_ENTER_TO_VERIFY": "Po dokončení ověřte stisknutím klávesy Enter",
+    "CONTINUE": "Pokračovat",
+    "YES_ITS_ME": "Ano, jsem to já",
+    "NO_TRY_AGAIN": "Ne, zkusit znovu",
+    "VERIFY": "Ověřit",
+    "BACK": "Zpět",
+    "INVALID_USERNAME_ERROR": "Neplatné uživatelské jméno Roblox nebo uživatel nebyl nalezen. Zkontrolujte údaje a zkuste to znovu.",
+    "FETCH_PROFILE_ERROR": "Při načítání vašeho profilu Roblox došlo k chybě. Zkuste to znovu.",
+    "FETCH_IDENTITY_ERROR": "Nepodařilo se načíst identitu Roblox (chyba {status}). Zkuste to znovu.",
+    "CONNECTION_ERROR": "Při načítání identity Roblox došlo k chybě. Zkontrolujte připojení."
+  },
+  "NAV": {
+    "TRADE": "Obchod MM2",
+    "FAQ": "Časté dotazy",
+    "CREATOR_CODE": "Kód tvůrce",
+    "VALUES": "Hodnoty",
+    "TRADE_CHECKER": "Kontrola obchodu MM2",
+    "FREE_MM2_ITEMS": "Položky MM2 zdarma"
+  },
+  "PAGES": {
+    "SEO": {
+      "DEFAULT": {
+        "TITLE": "BloxSwaps – okamžitý obchodní bot MM2 – obchodujte s položkami Murder Mystery 2",
+        "DESC": "Obchodujte se zbraněmi MM2 okamžitě pomocí našeho automatizovaného bota dostupného 24/7. Rychlé, bezpečné a bezproblémové obchodování v Murder Mystery 2.",
+        "KEYWORDS": "obchodování MM2, Murder Mystery 2, obchodování s položkami, BloxSwaps, položky MM2, obchodní bot, zbraně MM2, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Hlavní obrázek"
+      }
+    },
+    "TRADE": {
+      "SEO": {
+        "TITLE": "Obchodujte s položkami MM2 okamžitě – obchodování 24/7",
+        "DESC": "Procházejte tisíce položek MM2 a obchodujte okamžitě. Automatizovaný systém botů dokončí obchody do 2 minut. Bezpečné, rychlé obchodování bez podvodů."
+      },
+      "COMMON": {
+        "YOUR_OFFER": "Vaše nabídka",
+        "YOU_RECEIVE": "Obdržíte",
+        "YOU_PROVIDE": "Poskytnete",
+        "SEND": "Odeslat",
+        "RECEIVE": "Přijmout",
+        "MY_SKINS": "Moje skiny",
+        "ALL_SKINS": "Všechny skiny",
+        "RESET_FILTERS": "Obnovit filtry",
+        "REMOVE": "Odebrat",
+        "CART": "Košík",
+        "IMPORT_INVENTORY": "Importovat<br></br> inventář",
+        "OVERSTOCK": "Nadlimitní zásoba",
+        "OUT_OF_STOCK": "Není skladem",
+        "CLEAR_CART": "Vyprázdnit košík",
+        "NET_ITEMS_VALUE": "{abbreviated, select, true {Rozdíl:} other {Čistá hodnota položek}}",
+        "IN_CART": "V košíku",
+        "JOIN_LOBBY": "Připojit se do lobby"
+      },
+      "ERRORS": {
+        "TRADE_LOADING_ERROR": "Chyba při načítání obchodu",
+        "TRADE_LOADING_ERROR_MESSAGE": "Při načítání stránky obchodu došlo k chybě."
+      },
+      "CREATE": {
+        "SUCCESS": {
+          "TITLE": "Obchod vytvořen",
+          "DESCRIPTION": "Váš obchod byl úspěšně vytvořen. Nyní jej můžete zobrazit v historii obchodů."
+        },
+        "ERROR": {
+          "TITLE": "Chyba při vytváření obchodu",
+          "GENERIC": {
+            "TITLE": "Chyba při vytváření obchodu",
+            "DESCRIPTION": "Při vytváření obchodu došlo k chybě. Zkuste to znovu."
+          }
+        }
+      },
+      "LOADER": {
+        "LOADING_TEXT": "Načítání všech položek Godly"
+      },
+      "SEARCH_CARD": {
+        "PLACEHOLDER": "Hledat ve vašich položkách...",
+        "PIN_FILTERS": "Připnout filtry po opětovném načtení",
+        "SORT": {
+          "PRICE_HIGH": "Cena: od nejvyšší",
+          "PRICE_LOW": "Cena: od nejnižší",
+          "NAME_ASC": "Název: A → Z",
+          "NAME_DESC": "Název: Z → A",
+          "STOCK_HIGH": "Skladem: od nejvyššího počtu",
+          "STOCK_LOW": "Skladem: od nejnižšího počtu"
+        }
+      },
+      "CANCEL": {
+        "TITLE": "Zrušit obchod",
+        "CONFIRM_CANCELLATION": {
+          "TITLE": "Potvrdit zrušení",
+          "DESCRIPTION": "Opravdu chcete svůj obchod zrušit?",
+          "COOLDOWN_PREFIX": "Po zrušení musíte počkat",
+          "COOLDOWN_SUFFIX": "než budete moci zahájit nový obchod."
+        },
+        "SUCCESS": {
+          "TITLE": "Obchod zrušen",
+          "DESCRIPTION": "Váš obchod byl úspěšně zrušen. Nyní jej můžete zobrazit v historii obchodů."
+        },
+        "ERROR": {
+          "TITLE": "Chyba při rušení obchodu",
+          "GENERIC": {
+            "TITLE": "Chyba při rušení obchodu",
+            "DESCRIPTION": "Při rušení obchodu došlo k chybě. Zkuste to znovu."
+          },
+          "JOINED": {
+            "TITLE": "Chyba při rušení obchodu",
+            "DESCRIPTION": "Po připojení ke hře už obchod nelze zrušit. Chcete-li jej zrušit, opusťte hru."
+          },
+          "LEG": {
+            "DESCRIPTION": "Tento obchod již nelze zrušit. Možná už byl dokončen, nebo jste stále ve hře."
+          }
+        }
+      },
+      "CART_TOASTS": {
+        "MAX_ITEMS": {
+          "TITLE": "Dosažen maximální počet položek",
+          "DESCRIPTION": "V inventáři už nemáte žádný další kus této položky"
+        },
+        "OVERSTOCK_LIMIT": {
+          "TITLE": "Dosažen limit nadlimitní zásoby",
+          "DESCRIPTION": "V košíku můžete mít pouze {availableQuantity}× {displayName}"
+        },
+        "ALREADY_IN_OFFER": {
+          "TITLE": "Položka již byla přidána",
+          "DESCRIPTION": "{displayName} už je ve vaší nabídce"
+        },
+        "ALREADY_IN_RECEIVE": {
+          "TITLE": "Položka již byla přidána",
+          "DESCRIPTION": "{displayName} už je v seznamu položek k přijetí"
+        },
+        "REMOVED_OUT_OF_STOCK": {
+          "TITLE": "Položka byla odebrána z košíku",
+          "DESCRIPTION": "{displayName} už není skladem"
+        },
+        "QUANTITY_ADJUSTED": {
+          "TITLE": "Množství v košíku bylo upraveno",
+          "DESCRIPTION": "Počet položek {displayName} byl snížen na {availableQuantity} (omezená zásoba)"
+        }
+      },
+      "COOLDOWN_BANNER": {
+        "TITLE": "Časový limit je aktivní",
+        "DESCRIPTION": "Nový obchod můžete zahájit za {seconds} s"
+      },
+      "TRADE_GRID": {
+        "ACTIVE_TRADE_IN_PROGRESS": "Probíhá aktivní obchod",
+        "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Před zahájením nového obchodu dokončete ten současný.",
+        "NO_ITEMS_FOUND": "Nebyly nalezeny žádné položky",
+        "TRY_ADJUSTING_FILTERS": "Zkuste upravit filtry nebo hledaný výraz.",
+        "FAILED_TO_LOAD": "Položky se nepodařilo načíst",
+        "TRY_AGAIN": "Zkusit znovu"
+      },
+      "FILTERS": {
+        "FILTER_RECEIVE_ITEMS": "Filtrovat přijímané položky",
+        "FILTER_SEND_ITEMS": "Filtrovat odesílané položky",
+        "TITLE": "Filtrovat položky",
+        "HIDE_OUT_OF_STOCK": "Skrýt položky, které nejsou skladem",
+        "HIDE_OVERSTOCK": "Skrýt nadlimitní zásobu",
+        "RESET_ALL_WARNING": "Tímto obnovíte filtry na obou stranách.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "Viditelnost položek",
+          "SHOW_FAVORITES_ONLY": "Zobrazit pouze oblíbené",
+          "FAVORITES_INFO": "Klepnutím na ikonu srdce u položky ji přidáte do oblíbených. Zapnutím této možnosti zobrazíte pouze oblíbené položky.",
+          "FAVORITES_INFO_DESKTOP": "Kliknutím na ikonu srdce u položky ji přidáte do oblíbených. Zapnutím této možnosti zobrazíte pouze oblíbené položky."
+        },
+        "PRICE_SELECTOR": {
+          "TITLE": "Výběr ceny",
+          "DESCRIPTION": "Vyberte cenové rozpětí, ve kterém chcete obchodovat."
+        }
+      },
+      "SEND_TRADE": {
+        "LOGIN_VIEW": {
+          "TITLE": "Obchodujte se zbraněmi MM2 okamžitě",
+          "SUBTITLE": "Přihlaste se a zobrazte svůj inventář MM2. Vyberte zbraně, které chcete vyměnit za vysněné položky MM2. Z tisíců položek si vyberte ty, které chcete okamžitě získat z inventáře našich botů."
+        },
+        "TITLE": "Vaše nabídka",
+        "SUBTITLE": "Přidejte z inventáře položky, které chcete nabídnout k výměně.",
+        "BODY": "Procházejte své položky vlevo a začněte sestavovat nabídku.",
+        "MOBILE_EMPTY_STATE": "Přidejte do nabídky položky a začněte obchodovat!"
+      },
+      "RECEIVE_TRADE": {
+        "TITLE": "Obdržíte",
+        "SUBTITLE": "Vyberte položky, které chcete získat z našeho inventáře.",
+        "BODY": "Vyberte si vpravo své vysněné položky MM2 a dokončete obchod.",
+        "MOBILE_EMPTY_STATE": "Vyberte položky, které od nás chcete získat!"
+      },
+      "TRADE_CALCULATIONS": {
+        "BALANCE_AFTER": "Zůstatek po obchodu",
+        "DEPOSIT_NEEDED": "Požadovaný vklad",
+        "CURRENT_BALANCE": "Aktuální zůstatek",
+        "AFTER_TRADE": "Po obchodu",
+        "ADDITIONAL_COINS_NEEDED": "Potřebné další mince",
+        "YOUR_OFFER": "Vaše nabídka",
+        "YOU_RECEIVE": "Obdržíte"
+      },
+      "CART_LIMIT_MODAL": {
+        "TITLE": "Dosažen limit košíku",
+        "DESCRIPTION": "V části {sideLabel} můžete ponechat pouze čtyři položky. Vyberte položku, kterou chcete nahradit, nebo nový výběr zrušte.",
+        "INCOMING_ITEM_LABEL": "Přidávaná položka",
+        "REPLACE_PROMPT": "Nahradit existující položku",
+        "REPLACE_BUTTON": "Nahradit položku"
+      },
+      "CART_MODAL": {
+        "NO_ITEMS_SELECTED_MESSAGE": "Přidejte do nabídky položky a začněte obchodovat!",
+        "CHOOSE_ITEMS_MESSAGE": "Vyberte položky, které od nás chcete získat!"
+      },
+      "ADMIN": {
+        "GIVEN_ITEMS": "Odevzdané položky",
+        "RECEIVED_ITEMS": "Přijaté položky"
+      },
+      "INVENTORY_REQUEST": {
+        "TITLE": "Načtení inventáře",
+        "STEP_1": {
+          "TITLE": "Krok 1: Najděte našeho bota a připojte se k němu",
+          "BODY": "Nejprve musíte najít našeho bota v Murder Mystery 2 a připojit se k němu. Tento bot naskenuje váš inventář a odešle vám požadované položky.",
+          "TRADING_BOT_NAME": "Obchodní bot",
+          "TRADING_BOT_DESCRIPTION": "Přidejte si bota do přátel přes jeho profil a připojte se k jeho hře.",
+          "TRADING_BOT_LINK": "Připojit se do soukromého lobby"
+        },
+        "STEP_2": {
+          "TITLE": "Krok 2: Automatické skenování a návrat",
+          "BODY": "Po připojení bot automaticky naskenuje váš inventář a odpojí vás (obchod není potřeba). Poté se vraťte sem.",
+          "BODY_2": "Váš inventář by se měl načíst automaticky. Pokud ne, klikněte na Aktualizovat.",
+          "REFRESH_INVENTORY": "Aktualizovat inventář"
+        },
+        "STEP_3": {
+          "TITLE": "Krok 3: Získejte své položky",
+          "BODY": "Jakmile bot naskenuje váš inventář, obdržíte požadované položky."
+        }
+      },
+      "ADD_BOT_WARNING": {
+        "TITLE": "Před přidáním ověřte účet",
+        "DESCRIPTION": "Pozor na podvodníky a napodobitele. Vždy si pečlivě ověřte, že přidáváte správného bota a obchodujete se správným účtem.",
+        "VERIFY_BOT": "Chystáte se přidat:",
+        "NEVER_SHOW_AGAIN": "Příště nezobrazovat"
+      },
+      "JOIN_TRADE_LOBBY": {
+        "MOBILE_TRADE_BOTTOM_NAV": {
+          "CANCEL_TRADE_LOADING": "Rušení..."
+        },
+        "TITLE": "Aktivní obchod",
+        "DESCRIPTION": "Přidejte si bota a přijměte ve hře žádost o obchod.",
+        "YOU_PROVIDE": "POSKYTNETE",
+        "YOU_RECEIVE": "OBDRŽÍTE",
+        "ADD_BOT": "Přidat bota",
+        "JOIN_LOBBY": "Připojit se do lobby",
+        "JOIN": "Připojit se",
+        "DEPOSIT_TAB": "Vklad",
+        "WITHDRAW_TAB": "Výběr",
+        "PLAYERS_IN_LOBBY": "{count, number} z {max, number} hráčů v lobby",
+        "WAIT_FOR_DEPOSIT": "Nejprve dokončete vklad",
+        "VIEW_ITEMS": "Zobrazit položky",
+        "CANT_CANCEL_IN_GAME": "Během hry nelze obchod zrušit",
+        "CANCEL_LEG": {
+          "TITLE": "Zrušit tento výběr?",
+          "DESCRIPTION": "Zruší se pouze obchod tohoto bota. Zbytek vašeho obchodu bude pokračovat."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "Zrušit vklad?",
+          "DESCRIPTION": "Zrušením vkladu zrušíte celý obchod."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Hodnota",
+          "ITEMS": "Položky",
+          "PLAYERS": "Hráči"
+        },
+        "NO_BOT_TRADES": "Nebyly nalezeny žádné obchody botů.",
+        "COMPLETED_LABEL": "dokončeno",
+        "CANCELLED_LABEL": "zrušeno"
+      },
+      "VIEW_TRADE": {
+        "TITLE": "Přehled obchodu",
+        "NO_ITEMS_SELECTED": "Nejsou vybrány žádné položky",
+        "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Kliknutím na sekci zobrazíte všechny položky",
+        "QTY": "Množství",
+        "ITEM_ALT": "Položka",
+        "UNNAMED_ITEM": "Položka bez názvu"
+      },
+      "DEFAULT": {
+        "TITLE": "BloxSwaps – okamžitý obchodní bot MM2 – obchodujte s položkami Murder Mystery 2",
+        "DESC": "Obchodujte se zbraněmi MM2 okamžitě pomocí našeho automatizovaného bota dostupného 24/7. Rychlé, bezpečné a bezproblémové obchodování v Murder Mystery 2.",
+        "KEYWORDS": "obchodování MM2, Murder Mystery 2, obchodování s položkami, BloxSwaps, položky MM2, obchodní bot, zbraně MM2, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Hlavní obrázek"
+      },
+      "TRADE_RESULT": {
+        "COMPLETED": {
+          "TITLE": "Obchod dokončen",
+          "DESCRIPTION": "Vaše položky byly úspěšně vyměněny.",
+          "YOU_GAVE": "Odevzdali jste",
+          "YOU_RECEIVED": "Obdrželi jste",
+          "NET_VALUE": "Čistá hodnota",
+          "DONE": "Hotovo",
+          "NO_ITEMS": "Žádné položky",
+          "REVIEW_PROMPT": "Líbil se vám obchod?",
+          "REVIEW_CTA": "Napište recenzi na Trustpilot"
+        },
+        "CANCELLED": {
+          "TITLE": "Obchod zrušen",
+          "PARTIALLY_COMPLETED_TITLE": "Obchod byl částečně dokončen",
+          "DESCRIPTION": "Váš obchod se nepodařilo dokončit.",
+          "PARTIALLY_COMPLETED_DESCRIPTION": "Některé položky byly vyměněny, ale obchod se nepodařilo dokončit celý. Za dokončené části obchodu jste obdrželi mince.",
+          "GOT_IT": "Rozumím",
+          "REASON_LABEL": "Důvod"
+        },
+        "CANCEL_REASONS": {
+          "UNKNOWN": {
+            "TITLE": "Něco se pokazilo",
+            "DESCRIPTION": "Váš obchod byl neočekávaně zrušen. Zkuste zahájit nový obchod — pokud se to opakuje, kontaktujte nás na Discordu."
+          },
+          "USER_CANCELLED": {
+            "TITLE": "Zrušili jste obchod",
+            "DESCRIPTION": "Tento obchod jste zrušili na webu."
+          },
+          "DECLINED_IN_GAME": {
+            "TITLE": "Obchod byl ve hře odmítnut",
+            "DESCRIPTION": "Obchod byl odmítnut nebo jej nebylo možné dokončit v obchodním okně MM2. Odešlete botovi žádost o obchod a dokončete jej."
+          },
+          "PLAYER_LEFT": {
+            "TITLE": "Opustili jste hru",
+            "DESCRIPTION": "Opustili jste server bota před dokončením obchodu. Zůstaňte ve hře, dokud bot obchod nedokončí."
+          },
+          "PARENT_TRADE_INACTIVE": {
+            "TITLE": "Předchozí obchod byl zrušen",
+            "DESCRIPTION": "Dřívější část vašeho obchodu byla zrušena, a proto byly zastaveny i zbývající části. Zkuste zahájit nový obchod."
+          },
+          "FRAUD_DETECTED": {
+            "TITLE": "Označeno bezpečnostním systémem",
+            "DESCRIPTION": "Náš systém během tohoto obchodu zjistil podezřelou změnu zůstatku. Pokud se domníváte, že jde o chybu, kontaktujte nás na Discordu."
+          },
+          "BOT_ITEMS_MISMATCHED": {
+            "TITLE": "Položky se neshodovaly",
+            "DESCRIPTION": "Bot přidal do obchodního okna nesprávné položky. Systém to automaticky odhalil, aby váš obchod ochránil. Zkuste to znovu."
+          },
+          "USER_MISSING_ITEMS": {
+            "TITLE": "Chybí vám položky",
+            "DESCRIPTION": "Některé položky z vaší nabídky nebyly nalezeny v inventáři MM2. Inventář se synchronizuje automaticky."
+          },
+          "BOT_MISSING_ITEMS": {
+            "TITLE": "Botovi chybí položky",
+            "DESCRIPTION": "Bot ve svém inventáři nenašel požadované položky. Může se to stát, pokud byl současně dokončen jiný obchod. Zkuste to znovu."
+          },
+          "BOT_INVENTORY_UNAVAILABLE": {
+            "TITLE": "Bot nemohl načíst inventář",
+            "DESCRIPTION": "Botovi se nepodařilo načíst inventář. Obvykle jde o dočasný problém — zkuste to za chvíli znovu."
+          },
+          "BOT_TIMEOUT": {
+            "TITLE": "Vypršel časový limit obchodu",
+            "DESCRIPTION": "Obchodní okno zůstalo příliš dlouho otevřené bez dokončení. Připravte si položky a obchod rychle potvrďte."
+          },
+          "TRADE_EXPIRED": {
+            "TITLE": "Platnost obchodu vypršela",
+            "DESCRIPTION": "Platnost tohoto obchodu vypršela před jeho dokončením. Až budete připraveni, zahajte nový obchod."
+          },
+          "USER_BANNED": {
+            "TITLE": "Váš účet byl zablokován",
+            "DESCRIPTION": "Tento obchod byl zrušen, protože váš účet byl zablokován. Pokud se domníváte, že jde o chybu, kontaktujte nás na Discordu."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "TITLE": "Obchodování s položkami MM2",
+        "PAGE_CONTENT": {
+          "INTRO": {
+            "PARAGRAPH_1": "MM2 má jednu z nejaktivnějších obchodních komunit na Robloxu. Hráči obchodují s <knives>noži</knives>, <guns>pistolemi</guns> a <pets>mazlíčky</pets> od běžných předmětů až po některé z nejvzácnějších položek ve hře, včetně <godly>Godly</godly>, <chroma>Chroma</chroma> a <ancient>Ancient</ancient>.",
+            "PARAGRAPH_2": "Hodnoty položek se mění podle poptávky, vzácnosti a aktualizací hry, takže sledování férových obchodních kurzů řeší každý vážnější hráč MM2. Mnoho obchodů dopadne špatně jen proto, že jedna strana nezná aktuální hodnoty, což je frustrující, když se pouze snažíte rozšířit svůj inventář.",
+            "PARAGRAPH_3": "BloxSwaps odstraňuje z celého procesu nejistotu. Díky automatizovanému obchodování, bezpečným transakcím a více než 2,5 milionu dokončených obchodů můžete měnit položky MM2 bez obav z podvodů nebo nevýhodných nabídek."
+          },
+          "SECTION_1": {
+            "HEADING": "Jaké jsou úrovně vzácnosti položek MM2?",
+            "PARAGRAPH_1": "Položky MM2 jsou rozděleny do osmi úrovní vzácnosti, které určují, jak obtížné je je získat a za jakou hodnotu se obchodují.",
+            "LIST_ITEMS": {
+              "1": "Common",
+              "2": "Uncommon",
+              "3": "Rare",
+              "4": "Legendary",
+              "5": "Godly",
+              "6": "Ancient",
+              "7": "Vintage",
+              "8": "Unique"
+            },
+            "PARAGRAPH_2": "Položek Common je dostatek a mají nízkou hodnotu. Godly a Ancient představují běžné nejvyšší úrovně vzácnosti, zatímco Unique zahrnuje jedinečné dary od vývojářů."
+          },
+          "SECTION_2": {
+            "HEADING": "Jak obchodovat v MM2",
+            "PARAGRAPH_1": "Než se odemkne tlačítko obchodu, musíte dosáhnout 10. úrovně. Poté postupujte takto:",
+            "STEP_ITEMS": {
+              "1": "Spusťte Roblox a připojte se k libovolnému serveru MM2.",
+              "2": "Otevřete seznam hráčů (vpravo nahoře) a klikněte na uživatele, se kterým chcete obchodovat.",
+              "3": "Vyberte možnost „Trade“ a počkejte, až ji druhý hráč přijme.",
+              "4": "Přidejte do okna až čtyři položky a zkontrolujte nabídku druhé strany.",
+              "5": "Pokud je obchod férový, po odpočtu klikněte na „Accept“."
+            },
+            "PARAGRAPH_2": "MM2 omezuje obchod na čtyři položky, takže větší výměny vyžadují několik obchodních oken nebo automatizovanou službu, jako je BloxSwaps."
+          },
+          "SECTION_3": {
+            "HEADING": "Jaká je nejvzácnější položka v MM2?",
+            "PARAGRAPH_1": "Nejvzácnější položkou v MM2 je Nik's Scythe, nůž rarity Ancient vyhrazený pro tvůrce hry Nikilise a několik důvěryhodných uživatelů. Nikdy jej nebylo možné získat z beden, událostí ani výrobou.",
+            "PARAGRAPH_2": "Existuje jen několik kusů, takže se na obchodních webech, jako je BloxSwaps, objeví pouze tehdy, když se jej vlastník rozhodne nabídnout. Dostupnost proto nelze předvídat."
+          },
+          "SECTION_4": {
+            "HEADING": "Jak získat položky Godly v Murder Mystery 2",
+            "PARAGRAPH_1": "Položky Godly jsou vzácné, proto většina hráčů kombinuje několik způsobů jejich získání:",
+            "LIST_ITEMS": {
+              "1": "Otevírání konkrétních beden se zbraněmi, přestože šance je nižší než 1 %.",
+              "2": "Výroba podle receptů, které spotřebovávají rozložitelné materiály.",
+              "3": "Sváteční nebo časově omezené události s exkluzivními položkami Godly.",
+              "4": "Obchodování s hráči za účelem získání konkrétní požadované položky.",
+              "5": "Okamžitá výměna nechtěných položek za Godly přes BloxSwaps."
+            },
+            "PARAGRAPH_2": "Pokud máte vyhlédnutou konkrétní položku Godly, obchodování přes BloxSwaps je obvykle nejrychlejší cesta."
+          },
+          "SECTION_5": {
+            "HEADING": "Podvody při obchodování v MM2, na které si dát pozor",
+            "INTRO": "Obchodování v MM2 přináší skutečná rizika a v komunitě působí podvodníci. Toto jsou nejběžnější praktiky, na které je třeba si dát pozor.",
+            "PARAGRAPH_1": "Jednou z nejčastějších taktik je tzv. sharking, při kterém vás někdo pomocí falešných nebo zastaralých <valuesLink>hodnot MM2</valuesLink> přesvědčuje, že vaše položka má mnohem nižší cenu, než ve skutečnosti má. Před přijetím obchodu vždy ověřte cenu položek z důvěryhodného zdroje a pomocí <checkerLink>kontroly obchodu</checkerLink> si potvrďte, že je nabídka férová.",
+            "PARAGRAPH_2": "K výměně položky na poslední chvíli dochází těsně před koncem časovače přijetí, kdy je hodnotná položka nahrazena výrazně levnější. Potvrzovací obrazovku nikdy neprocházejte ve spěchu a zkontrolujte, zda vše na obou stranách odpovídá dohodě.",
+            "PARAGRAPH_3": "Běžné jsou také phishingové odkazy a falešné nástroje pro duplikaci. Jejich cílem je ukrást soubor cookie vašeho účtu Roblox a poskytnout podvodníkům plný přístup k účtu. Žádný legitimní nástroj neumí duplikovat položky, proto se podobným tvrzením vyhněte.",
+            "PARAGRAPH_4": "Před přijetím každou nabídku znovu zkontrolujte a používejte důvěryhodné platformy, aby váš inventář zůstal v bezpečí."
+          }
+        },
+        "FAQ_TITLE": "Časté dotazy",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Je BloxSwaps legitimní?",
+            "PARAGRAPH_1": "Ano. BloxSwaps je legitimní obchodní platforma MM2 s více než 2,5 milionu dokončených obchodů. Všechny obchody zpracovává automatizovaný systém, takže nemusíte jednat s jednotlivými hráči ani podstupovat související rizika. Platforma také nabízí podporu 24/7 pro případ problémů během obchodu."
+          },
+          "ITEM_2": {
+            "QUESTION": "Jak funguje automatizované obchodování MM2 na BloxSwaps?",
+            "PARAGRAPH_1": "BloxSwaps využívá systém inventářů botů. Na platformě si prohlédnete dostupné položky MM2, vyberete požadovanou položku a ze svého inventáře přidáte položky odpovídající její uvedené ceně. Jakmile jsou obě strany vyplněny, obchod potvrdíte a výměna proběhne okamžitě."
+          },
+          "ITEM_3": {
+            "QUESTION": "S jakými položkami MM2 lze na BloxSwaps obchodovat?",
+            "PARAGRAPH_1": "BloxSwaps podporuje obchodování se širokou škálou položek MM2, včetně Godly, Chroma, Ancient, Vintage a Legendary. Před potvrzením obchodu si můžete projít dostupný inventář a přesně zjistit, co je skladem."
+          },
+          "ITEM_4": {
+            "QUESTION": "Co se stane, když mají mé položky vyšší hodnotu než položka, kterou chci získat?",
+            "PARAGRAPH_1": "Pokud hodnota nabízených položek převyšuje hodnotu toho, co si berete z inventáře BloxSwaps, zbývající hodnota se převede na mince BloxSwaps. Mince se uloží na váš účet a můžete je použít při budoucích obchodech na platformě."
+          },
+          "ITEM_5": {
+            "QUESTION": "Jak dlouho trvá obchod MM2 na BloxSwaps?",
+            "PARAGRAPH_1": "Většina obchodů je díky automatizovanému systému dokončena během několika sekund. Jakmile potvrdíte nabídku, připojíte se do lobby bota a položky jsou dostupné, obchod proběhne bez čekání."
+          },
+          "ITEM_6": {
+            "QUESTION": "Mám potíže s obchodováním na BloxSwaps. Co mám dělat?",
+            "PARAGRAPH_1": "V případě potíží kontaktujte tým podpory BloxSwaps přímo prostřednictvím serveru Discord. Tým je k dispozici 24/7 a pomůže vyřešit problémy s obchodem, zodpovědět dotazy ke konkrétním položkám nebo poradit s čímkoli dalším."
+          }
+        }
+      }
+    },
+    "FAQ": {
+      "TITLE": "Časté dotazy",
+      "META_TITLE": "BloxSwaps – časté dotazy",
+      "META_DESCRIPTION": "Najděte odpovědi na všechny otázky o BloxSwaps – špičkové obchodní platformě pro Murder Mystery 2",
+      "META_KEYWORDS": "obchodování MM2, položky Murder Mystery 2, časté dotazy BloxSwaps, MM2 Godly, MM2 Chroma, bezpečné obchodování MM2, okamžité obchody MM2",
+      "QUESTIONS": {
+        "Q1": "Co je BloxSwaps?",
+        "A1": "BloxSwaps je špičková obchodní platforma pro <b>Murder Mystery 2 (MM2)</b>. Hledáte-li rychlý, bezpečný a bezproblémový způsob, jak vyměnit své položky MM2 za jiné, které chcete více, BloxSwaps vám pomůže. Snadno vyměňte nechtěné nože a pistole za vysněnou položku <b>Godly</b> a chraňte se před podvody. Podívejme se, proč je BloxSwaps oblíbenou volbou komunity <b>MM2</b>. <br></br> BloxSwaps je platforma, na které mohou hráči <b>Murder Mystery 2</b> okamžitě měnit herní položky za jiné, po kterých touží. Ať už hledáte nůž Godly, nebo se chcete zbavit vzácné pistole, BloxSwaps nabízí plynulé a bezpečné řešení všech vašich obchodních potřeb. Naše platforma je vytvořena přímo pro <b>MM2</b> a zajišťuje rychlé obchody s úplnou transparentností a zabezpečením.",
+        "Q2": "Jak obchodovat v Murder Mystery 2",
+        "A2": "Obchodování v Murder Mystery 2 je jedním z hlavních způsobů, jak sbírat vzácné a hodnotné položky. Chcete-li obchodovat s ostatními hráči: <br></br><ol><li>Otevřete hru MM2 na Robloxu.</li><li>Najděte hráče, se kterým chcete obchodovat.</li><li>Klikněte na jeho profil a vyberte možnost obchodu.</li><li>Oba hráči mohou nabídnout položky; po vzájemné dohodě se obchod dokončí.</li></ol><br></br>Obchodování v MM2 může být zábavné, ale najít důvěryhodné hráče a výhodné nabídky není vždy snadné. Právě zde pomáhá <b>BloxSwaps</b>!",
+        "Q3": "Jak používat BloxSwaps?",
+        "A3": "Používání BloxSwaps je jednoduché, rychlé a efektivní. Začněte podle tohoto postupu: <ol><li><b>Přihlaste se:</b> Přihlaste se prostřednictvím Robloxu.</li> <li><b>Vyberte své položky:</b> V části „Vaše nabídka“ zvolte položky z inventáře, které chcete vyměnit.</li> <li><b>Procházejte náš inventář:</b> V části „Obdržíte“ si projděte rozsáhlý inventář BloxSwaps a vyberte požadované položky.</li> <li><b>Okamžitá výměna:</b> Jakmile najdete ideální obchod, potvrďte výměnu, přidejte si bota do přátel, připojte se do lobby a obchod okamžitě dokončete.</li></ol><br></br>Je to tak snadné. Už žádné dlouhé čekání ani hledání důvěryhodných obchodních partnerů.",
+        "Q4": "Je BloxSwaps legitimní?",
+        "A4": "Ano, BloxSwaps je zcela legitimní platforma, které důvěřují tisíce hráčů MM2. Náš bezpečný systém zajišťuje férovost každého obchodu a okamžité doručení položek všem stranám. Bezpečnost vašich položek a účtů je pro nás prioritou a dbáme na to, aby obchody probíhaly bez zbytečného rizika. <br></br> BloxSwaps také používá opatření proti podvodům, která zajišťují transparentnost každé transakce. Na naší platformě můžete obchodovat s jistotou, že jsou vaše položky v bezpečí.",
+        "Q5": "S jakými položkami lze na BloxSwaps obchodovat?",
+        "A5": "BloxSwaps se specializuje na položky Murder Mystery 2 (MM2). Obchodovat můžete s širokou škálou položek MM2, včetně Godly, Chroma, Ancient, Vintage a dalších. Platforma udržuje rozsáhlý inventář vzácných a žádaných položek, takže snadno najdete přesně to, co hledáte.",
+        "Q6": "Jak BloxSwaps zajišťuje bezpečnost obchodů?",
+        "A6": "BloxSwaps používá několik vrstev zabezpečení, aby byly obchody bezpečné. Systém využívá bezpečné metody ověřování, transparentní zpracování transakcí a ověřování v reálném čase. Každý obchod je monitorován kvůli prevenci podvodů a provede se pouze tehdy, když obě strany splní svou část dohody.",
+        "Q7": "Co se stane, když obchod selže?",
+        "A7": "Ve vzácném případě, kdy obchod selže kvůli technickým potížím, BloxSwaps zajistí, že o své položky nepřijdete. Pokud obchod nelze dokončit, systém položky automaticky vrátí jejich vlastníkům. Náš tým zákaznické podpory je navíc připraven pomoci s jakýmikoli potížemi souvisejícími s obchodem a rychle je vyřešit.",
+        "Q8": "Jak se na BloxSwaps stanovuje hodnota položek MM2?",
+        "A8": "BloxSwaps oceňuje položky MM2 podle vzácnosti, poptávky a tržních trendů. Cenový systém pravidelně aktualizujeme podle aktuálních tržních hodnot, abyste vždy dostávali férové nabídky. U zvláštních položek, jako jsou Godly a Chroma, zohledňujeme také jejich stáří, omezenou dostupnost a zájem sběratelů.",
+        "Q9": "Najdu na BloxSwaps limitované položky MM2?",
+        "A9": "Ano. BloxSwaps často nabízí limitované a exkluzivní událostní položky MM2. Patří mezi ně sezónní Godly z halloweenských a vánočních událostí i další vzácné propagační položky. Inventář průběžně aktualizujeme, jakmile se objeví nové položky nebo uživatelé přidají do obchodní nabídky své vzácné nálezy.",
+        "Q10": "Jak BloxSwaps funguje?",
+        "A10": "BloxSwaps umožňuje okamžitě vyměnit vaše stávající položky MM2 za vysněné položky z našeho OBROVSKÉHO inventáře přímo na webu. Stačí vybrat své položky Murder Mystery 2, projít dostupný inventář a zahájit obchod. Celý proces je snadný, bezpečný a okamžitý.",
+        "Q11": "Platí se za obchodování poplatek?",
+        "A11": "BloxSwaps funguje jako běžný obchodník MM2, tedy položky nakupuje a prodává. Poplatky se liší podle položky a zohledňují nabídku a poptávku. Ceny na BloxSwaps jsou konečné a obchod probíhá okamžitě, což šetří čas a zajišťuje férové podmínky. Malé poplatky pokrývají provozní náklady, které pomáhají udržovat bezpečnost a efektivitu platformy.",
+        "Q12": "S jakými položkami lze na BloxSwaps obchodovat?",
+        "A12": "BloxSwaps umožňuje obchodovat se všemi položkami Murder Mystery 2, od Common až po vaši oblíbenou Godly. BloxSwaps má skladem tisíce položek, takže si každý může najít svou vysněnou položku.",
+        "Q13": "Proč jsou mé položky v nadlimitní zásobě?",
+        "A13": "Ačkoli BloxSwaps vykupuje všechny typy položek MM2, neznamená to, že jich nakupujeme neomezené množství. Limit nadlimitní zásoby se mění podle růstu webu, nabídky a poptávky. Jakmile získáme stanovené množství konkrétní položky, další kusy nevykoupíme, dokud část zásoby neprodáme. Díky tomu můžeme udržovat pestrý inventář a nezaplníme jej položkami, o které není zájem.",
+        "Q14": "Jak dlouho trvá dokončení obchodu?",
+        "A14": "Obchody se dokončují okamžitě. Stačí vybrat své položky MM2 na BloxSwaps nebo importovat inventář (položky se zobrazí na webu a nemusíte je jednotlivě hledat). Poté zvolte položky, které chcete nabídnout, a vysněnou položku z inventáře webu. Potvrďte obchod, připojte se do lobby a převezměte své položky.",
+        "Q15": "Je váš inventář na BloxSwaps v bezpečí?",
+        "A15": "Ano, váš inventář je na BloxSwaps v bezpečí, protože vaše položky nikdy nedržíme. Nikdy také nevyžadujeme přihlašovací údaje k vašemu účtu Roblox. Pokud vás někdo žádá o změnu popisu profilu Roblox, NEDĚLEJTE TO.",
+        "Q16": "Proč se nemohu připojit do lobby?",
+        "A16": "Při zahájení obchodu máte dvě možnosti: použít odkaz pro připojení do lobby nebo si přidat bota do přátel. První možnost je nejjednodušší — jediným kliknutím se připojíte do lobby. Může se však zobrazit chyba „Nemáte oprávnění se připojit“. To znamená, že je u vašeho účtu uveden věk pod 13 let. V takovém případě zvolte druhou možnost a pošlete botovi žádost o přátelství. Jakmile ji bot přijme, připojte se do lobby přes jeho profil a dokončete obchod.",
+        "Q17": "Je BloxSwaps podvod?",
+        "A17": "Ne. BloxSwaps není podvod a mnoho tvůrců obsahu jej doporučilo jako bezpečný způsob obchodování s položkami MM2. Nikdy nevyžadujeme přístup k vašemu účtu Roblox; jsme pouze obchodní platforma. Všechny ceny jsou navíc na webu jasně uvedeny a nejsou zde žádné skryté poplatky.",
+        "Q18": "Mohu obchod vrátit?",
+        "A18": "Dokončený obchod bohužel nelze vzít zpět. Jakmile nám předáte položku, nabídneme ji na webu k výměně ostatním uživatelům. Proto nelze obchod zvrátit. Před jeho dokončením se ujistěte, že jste s položkami, které získáte, spokojeni.",
+        "Q19": "Proč se mnou bot neobchoduje?",
+        "A19": "Může to mít několik důvodů. Nejprve zjistěte, zda bot píše v chatu. Pokud komunikuje s ostatními hráči, funguje správně. Nemusí s vámi obchodovat například proto, že jsou ve frontě před vámi další hráči — v takovém případě chvíli počkejte. Můžete také opustit lobby a znovu se připojit nebo zrušit obchod na webu a zkusit jej znovu. Pokud bot nečinně stojí v lobby a v chatu nekomunikuje, nastal problém. Upozorněte co nejdříve tým „Support“ na serveru Discord.",
+        "Q20": "Proč bot není v lobby?",
+        "A20": "Bot se možná restartuje. Pokud se ani po několika minutách nepřipojí, kontaktujte tým „Support“ na Discordu, abychom problém mohli co nejdříve vyřešit.",
+        "Q21": "Proč nejsou položky skladem?",
+        "A21": "Na BloxSwaps se snažíme udržovat všechny položky skladem. Pokud některá položka dlouhodobě není dostupná, může být potřeba upravit její cenu. Budeme se snažit vaši oblíbenou položku co nejdříve doplnit.",
+        "Q22": "Proč si mě bot nepřidává?",
+        "A22": "Možná bude nutné aktualizovat stránku, abyste viděli, že si vás bot přidal. Přijetí žádosti by mělo být okamžité; pokud není, pravděpodobně jde o problém na naší straně a bude potřeba to zkusit později. S růstem služby můžeme naše systémy dále rozšiřovat, abychom podpořili rostoucí počet uživatelů a podobné potíže odstranili.",
+        "Q23": "Proč mě bot zablokuje?",
+        "A23": "Po dokončení obchodu nebo vypršení jeho platnosti vás bot zablokuje. Díky tomu vás může odebrat ze serveru a uvolnit místo dalším uživatelům. Nemusíte se obávat — okamžitě vás znovu odblokuje, abyste mohli web dál používat.",
+        "Q24": "Neobdržel jsem zůstatek na webu",
+        "A24": "Pokud se vám nepřipsal zůstatek na webu, aktualizujte stránku a několik minut počkejte. Jestliže se ani poté nezobrazí, kontaktujte tým „Support“ na Discordu.",
+        "Q25": "Jak zjistím limity zásob pro konkrétní položky?",
+        "A25": "Chcete-li zjistit, kolik kusů nám můžete prodat, přejděte do části „Všechny skiny“ a vyhledejte danou položku. Zobrazí se její limit nadlimitní zásoby; po jeho dosažení už další kus této položky nepůjde přidat."
+      },
+      "HERO_SUBTITLE": "Najděte odpovědi na všechny otázky o BloxSwaps – špičkové obchodní platformě pro Murder Mystery 2",
+      "SEARCH_PLACEHOLDER": "Hledat v dotazech...",
+      "CLEAR_SEARCH_BUTTON_TEXT": "Vymazat hledání",
+      "CHIP_TEXT": "Časté dotazy",
+      "CATEGORY_GENERAL": "Obecné",
+      "CATEGORY_TRADING": "Obchodování",
+      "CATEGORY_SECURITY": "Zabezpečení",
+      "CATEGORY_ITEMS": "Položky MM2",
+      "CATEGORY_BOT": "Bot",
+      "ALL_QUESTIONS_TITLE": "Všechny dotazy",
+      "BROWSE_BY_CATEGORY": "Procházejte všechny časté dotazy podle kategorií",
+      "SEARCH_RESULTS_TITLE": "Výsledky hledání",
+      "SEARCH_RESULTS_COUNT": "Pro výraz „{searchTerm}“ bylo nalezeno {count, plural, one {# výsledek} few {# výsledky} other {# výsledků}}.",
+      "NO_RESULTS_FOUND": "Vašemu hledání neodpovídají žádné dotazy.",
+      "DISCORD_SUPPORT_TITLE": "Máte další otázky? Připojte se k naší komunitě!",
+      "DISCORD_SUPPORT_PROMPT": "Získejte pomoc od naší přátelské komunity a týmu podpory na Discordu.",
+      "DISCORD_SUPPORT_BUTTON": "Připojit se k našemu Discordu",
+      "POPULAR_QUESTIONS_TITLE": "Oblíbené dotazy",
+      "POPULAR_QUESTIONS_SUBTITLE": "Najděte rychlé odpovědi na nejčastější otázky o BloxSwaps"
+    },
+    "NOT_FOUND": {
+      "TITLE": "Stránka nenalezena",
+      "ERROR_CODE": "Chyba 404",
+      "MESSAGE": "Požadovanou stránku se nepodařilo najít. Mohla být přesunuta nebo odstraněna.",
+      "RETURN_TO_HOME": "Zpět na domovskou stránku",
+      "MASCOT_ALT": "Maskot pro chybu 404"
+    },
+    "ERROR": {
+      "UNEXPECTED_ERROR_MESSAGE": "Došlo k neočekávané chybě. Náš tým byl informován.",
+      "TRY_AGAIN": "Zkusit znovu",
+      "SOMETHING_WENT_WRONG": "Něco se pokazilo"
+    },
+    "PRIVACY_POLICY": {
+      "META_TITLE": "BloxSwaps – zásady ochrany osobních údajů",
+      "META_DESCRIPTION": "Zjistěte, jak chráníme a používáme vaše údaje při používání našeho obchodního bota MM2. Vaše soukromí a bezpečnost jsou pro nás prioritou. Přečtěte si celé zásady.",
+      "TITLE": "Zásady ochrany osobních údajů",
+      "EFFECTIVE_DATE": "Datum účinnosti: 1. května 2025",
+      "INTRO": "Na BloxSwaps je pro nás vaše soukromí důležité. Tyto zásady ochrany osobních údajů popisují, jak vaše informace shromažďujeme, používáme a chráníme.",
+      "SECTION_COLLECT_TITLE": "1. Jaké údaje shromažďujeme",
+      "SECTION_COLLECT_BODY_1": "Můžeme shromažďovat následující informace:",
+      "SECTION_COLLECT_ITEM_1": "Vaše uživatelské jméno na Robloxu",
+      "SECTION_COLLECT_ITEM_2": "Vaši IP adresu",
+      "SECTION_COLLECT_ITEM_3": "Údaje o používání (navštívené stránky, provedené akce apod.)",
+      "SECTION_COLLECT_ITEM_4": "Soubory cookie pro zlepšení uživatelského prostředí",
+      "SECTION_COLLECT_BODY_2": "Neshromažďujeme:",
+      "SECTION_COLLECT_NOT_ITEM_1": "Vaše heslo k Robloxu",
+      "SECTION_COLLECT_NOT_ITEM_2": "Citlivé osobní ani finanční údaje",
+      "SECTION_USE_TITLE": "2. Jak vaše informace používáme",
+      "SECTION_USE_BODY_1": "Vaše údaje používáme k těmto účelům:",
+      "SECTION_USE_ITEM_1": "Provoz a zlepšování platformy",
+      "SECTION_USE_ITEM_2": "Prevence zneužití a zachování bezpečnosti",
+      "SECTION_USE_ITEM_3": "Sledování a ověřování obchodů",
+      "SECTION_USE_BODY_2": "Vaše osobní údaje neprodáváme ani nesdílíme s třetími stranami.",
+      "SECTION_COOKIES_TITLE": "3. Soubory cookie",
+      "SECTION_COOKIES_BODY_1": "BloxSwaps může soubory cookie používat k těmto účelům:",
+      "SECTION_COOKIES_ITEM_1": "Ukládání informací o relaci",
+      "SECTION_COOKIES_ITEM_2": "Sledování používání webu za účelem jeho zlepšování",
+      "SECTION_COOKIES_BODY_2": "Soubory cookie můžete v prohlížeči zakázat, některé funkce však nemusí fungovat správně.",
+      "SECTION_DATA_PROTECTION_TITLE": "4. Ochrana údajů",
+      "SECTION_DATA_PROTECTION_BODY": "K ochraně vašich údajů podnikáme přiměřené kroky a používáme běžné bezpečnostní postupy v oboru. Žádný způsob přenosu přes internet však není stoprocentně bezpečný.",
+      "SECTION_THIRD_PARTY_TITLE": "5. Odkazy třetích stran",
+      "SECTION_THIRD_PARTY_BODY": "Naše služba může obsahovat odkazy na externí weby. Za jejich obsah ani postupy ochrany soukromí neneseme odpovědnost.",
+      "SECTION_CHILDREN_TITLE": "6. Soukromí dětí",
+      "SECTION_CHILDREN_BODY": "Vědomě neshromažďujeme informace od dětí mladších 13 let. Pokud zjistíme, že k takovému shromažďování došlo, údaje odstraníme.",
+      "SECTION_CHANGES_TITLE": "7. Změny těchto zásad",
+      "SECTION_CHANGES_BODY": "Tyto zásady můžeme pravidelně aktualizovat. Dalším používáním služby vyjadřujete souhlas s jejich aktualizovaným zněním.",
+      "SECTION_CONTACT_TITLE": "8. Kontaktujte nás",
+      "SECTION_CONTACT_BODY": "S dotazy k těmto zásadám se na nás obraťte e-mailem:"
+    },
+    "REFUND_POLICY": {
+      "META_TITLE": "BloxSwaps – zásady vrácení prostředků",
+      "META_DESCRIPTION": "Přečtěte si naše zásady vrácení prostředků pro obchody s botem MM2. Zjistěte, kdy máte nárok na vrácení, jaké platí podmínky a jak o něj v oprávněných případech požádat.",
+      "TITLE": "Zásady vrácení prostředků",
+      "HEADLINE": "Vrácení prostředků ani zrušení dokončeného obchodu není možné.",
+      "PARAGRAPH_1": "BloxSwaps je obchodní platforma, která uživatelům umožňuje okamžitě nakupovat a prodávat oblíbené položky MM2. Jakmile obchod dokončíte, vaše položky se nabídnou na webu a ostatní uživatelé je mohou získat výměnou.",
+      "PARAGRAPH_2": "Obchod proto nelze vzít zpět, protože vaše položky již mohly být prodány.",
+      "NOTICE": "Před dokončením obchodu si vše ověřte a ujistěte se, že jste s nabídkou spokojeni.",
+      "CONTACT_TITLE": "Kontaktujte nás",
+      "CONTACT_TEXT": "S dotazy k našim zásadám vrácení prostředků se na nás obraťte:"
+    },
+    "TERMS_OF_SERVICE": {
+      "META_TITLE": "BloxSwaps – podmínky používání",
+      "META_DESCRIPTION": "Před použitím bota MM2 si přečtěte naše podmínky používání. Seznamte se se svými právy a povinnostmi i s tím, jak řešíme spory nebo zneužití služby.",
+      "TITLE": "Podmínky používání",
+      "EFFECTIVE_DATE": "Datum účinnosti: 1. května 2025",
+      "INTRO": "Vítejte na BloxSwaps. Přístupem k našemu webu nebo jeho používáním souhlasíte s dodržováním následujících podmínek používání a s tím, že pro vás budou závazné. Pokud s nimi nesouhlasíte, web nepoužívejte.",
+      "SECTION_OVERVIEW_TITLE": "1. Přehled",
+      "SECTION_OVERVIEW_BODY_1": "BloxSwaps je nezávislá automatizovaná obchodní platforma určená hráčům hry Murder Mystery 2 (MM2) na Robloxu. Naše služba usnadňuje obchodování s položkami v přehledném a uživatelsky přívětivém prostředí.",
+      "SECTION_OVERVIEW_BODY_2": "Důležité: BloxSwaps není přidružená k Roblox Corporation, Murder Mystery 2 ani souvisejícím vývojářům, není jimi podporována ani provozována.",
+      "SECTION_ELIGIBILITY_TITLE": "2. Způsobilost",
+      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 vyžaduje věk alespoň 13 let, pokud nemáte souhlas rodiče. Totéž platí pro BloxSwaps. Pokud vám ještě nebylo 18 let, musíte mít souhlas rodiče nebo zákonného zástupce.",
+      "SECTION_ACCOUNT_TITLE": "3. Účet a používání",
+      "SECTION_ACCOUNT_BODY_1": "Nesete odpovědnost za svůj účet Roblox a veškerou aktivitu prováděnou prostřednictvím BloxSwaps. Berete na vědomí, že BloxSwaps k vašemu účtu Roblox NEMÁ přístup a za jeho bezpečnost odpovídáte vy.",
+      "SECTION_ACCOUNT_AGREE_INTRO": "Souhlasíte, že nebudete:",
+      "SECTION_ACCOUNT_ITEM_1": "Pokoušet se platformu zneužít, napadnout nebo zpětně analyzovat.",
+      "SECTION_ACCOUNT_ITEM_2": "Používat automatizované nástroje (boty/skripty), které narušují službu.",
+      "SECTION_ACCOUNT_ITEM_3": "Podvádět, klamat nebo zneužívat ostatní uživatele.",
+      "SECTION_TRADING_TITLE": "4. Upozornění k obchodování",
+      "SECTION_TRADING_BODY": "BloxSwaps zprostředkovává obchody pomocí herních mechanismů, nemůže však zaručit dostupnost, hodnotu ani trvalou existenci herních položek.",
+      "SECTION_TRADING_ITEM_1": "Všechny zpracované obchody jsou konečné.",
+      "SECTION_TRADING_ITEM_2": "Neodpovídáme za změny ve hře ani zákazy účtů související se zásadami Robloxu nebo MM2.",
+      "SECTION_AFFILIATION_TITLE": "5. Žádné přidružení",
+      "SECTION_AFFILIATION_BODY": "BloxSwaps je nezávislá služba. Nejsme spojeni s těmito subjekty:",
+      "SECTION_AFFILIATION_ITEM_1": "Roblox Corporation",
+      "SECTION_AFFILIATION_ITEM_2": "Murder Mystery 2",
+      "SECTION_AFFILIATION_ITEM_3": "Žádní vývojáři ani studia spojení s těmito subjekty",
+      "SECTION_MODIFICATIONS_TITLE": "6. Změny",
+      "SECTION_MODIFICATIONS_BODY": "Vyhrazujeme si právo tyto podmínky kdykoli aktualizovat nebo upravit. Dalším používáním služby vyjadřujete souhlas s jejich upraveným zněním.",
+      "SECTION_LIABILITY_TITLE": "7. Omezení odpovědnosti",
+      "SECTION_LIABILITY_BODY": "V maximálním rozsahu povoleném zákonem BloxSwaps neodpovídá za:",
+      "SECTION_LIABILITY_ITEM_1": "Ztracené virtuální položky",
+      "SECTION_LIABILITY_ITEM_2": "Zablokování nebo pozastavení účtů",
+      "SECTION_LIABILITY_ITEM_3": "Nedostupnost platformy nebo chyby služby",
+      "SECTION_CONTACT_TITLE": "8. Kontakt",
+      "SECTION_CONTACT_BODY": "S dotazy nebo připomínkami se na nás obraťte:"
+    },
+    "BLOG_POST": {
+      "METADATA": {
+        "POST_NOT_FOUND_TITLE": "Příspěvek nenalezen",
+        "POST_NOT_FOUND_DESCRIPTION": "Hledaný příspěvek na blogu nebyl nalezen.",
+        "DEFAULT_POST_TITLE": "Příspěvek na blogu",
+        "DEFAULT_POST_DESCRIPTION": "Přečtěte si tento zajímavý příspěvek na blogu."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Domů",
+        "BLOG": "Blog",
+        "UNTITLED_CATEGORY": "Kategorie bez názvu",
+        "UNTITLED_POST": "Příspěvek bez názvu"
+      },
+      "TABLE_OF_CONTENTS": {
+        "TITLE": "Obsah",
+        "ON_THIS_PAGE": "Na této stránce",
+        "SECTION_NUMBER": "Sekce {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> číst",
+        "PROGRESS_LABEL": "Průběh čtení",
+        "SHOW_MORE": "Zobrazit {count, number} více",
+        "SHOW_LESS": "Zobrazit méně"
+      },
+      "ALSO_READ": {
+        "TITLE": "Přečtěte si také",
+        "VIEW_MORE": "Zobrazit více",
+        "PREVIOUS": "Předchozí článek",
+        "NEXT": "Další článek"
+      },
+      "CONTENT": {
+        "SUMMARY_LABEL": "Shrnutí článku",
+        "PUBLISHED": "Zveřejněno",
+        "UPDATED": "Aktualizováno",
+        "DEFAULT_COVER_IMAGE_ALT": "Titulní obrázek příspěvku na blogu",
+        "FAQ_TITLE": "Časté <accent>dotazy</accent>",
+        "AUTHOR_BIO_LABEL": "Autor:",
+        "CATEGORIES_LABEL": "Procházet kategorie"
+      },
+      "PREVIEW_MODE": {
+        "TITLE": "Režim náhledu je aktivní",
+        "DESCRIPTION": "Prohlížíte koncept obsahu."
+      },
+      "FEEDBACK": {
+        "QUESTION": "Byl tento článek užitečný?",
+        "YES": "Ano",
+        "NO": "Ne",
+        "THANKS_POSITIVE": "Díky, jsem rád, že to pomohlo.",
+        "THANKS_NEGATIVE": "Děkujeme, zapracujeme na tom."
+      }
+    },
+    "BLOG_INDEX": {
+      "METADATA": {
+        "DEFAULT_TITLE": "Blog BloxSwaps – návody, novinky a tipy pro Roblox",
+        "DESCRIPTION": "Prozkoumejte nejnovější poznatky, aktuality a příběhy týmu BloxSwaps. Objevte tipy k obchodování, aktualizace platformy a zajímavosti z komunity.",
+        "DESCRIPTION_PREFIX": "Prozkoumejte naše nejnovější poznatky, aktuality a příběhy. Najděte články o tématech",
+        "DESCRIPTION_SUFFIX": "a dalších.",
+        "OG_IMAGE_ALT": "Hlavní obrázek blogu"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Domů",
+        "BLOG": "Blog"
+      },
+      "HEADINGS": {
+        "MAIN_TITLE_PART_1": "Roblox",
+        "MAIN_TITLE_PART_2": "Návody a novinky",
+        "MAIN_SUBTITLE": "Objevte nejnovější poznatky, aktuality a příběhy našeho týmu",
+        "FEATURED_TITLE_PART_1": "Doporučené",
+        "FEATURED_TITLE_PART_2": "články",
+        "BROWSE_TITLE_PART_1": "Procházet podle",
+        "BROWSE_TITLE_PART_2": "Hry",
+        "LATEST_TITLE_PART_1": "Nejnovější",
+        "LATEST_TITLE_PART_2": "Příspěvky"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Předchozí články",
+        "NEXT": "Další články"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Hledat návody, hodnoty, kódy...",
+        "CLEAR": "Vymazat hledání",
+        "BROWSE_TAGS": "Procházet štítky",
+        "SEE_ALL_RESULTS": "Zobrazit všechny výsledky pro „{query}“",
+        "NO_SUGGESTIONS": "Žádné odpovídající články",
+        "RESULTS_TITLE_PART_1": "Hledání",
+        "RESULTS_TITLE_PART_2": "Výsledky",
+        "NO_RESULTS": "Pro výraz „{query}“ nebyly nalezeny žádné články."
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Momentálně nebyly nalezeny žádné příspěvky na blogu.",
+        "CHECK_BACK": "Brzy se vraťte pro nový obsah."
+      },
+      "POST_CARD": {
+        "BY_AUTHOR_PREFIX": "Od autora "
+      }
+    },
+    "BLOG_CATEGORY": {
+      "METADATA": {
+        "CATEGORY_NOT_FOUND_TITLE": "Kategorie nenalezena",
+        "CATEGORY_NOT_FOUND_DESCRIPTION": "Hledaná kategorie nebyla nalezena.",
+        "TITLE_SUFFIX": "Kategorie blogu",
+        "DESCRIPTION_PREFIX": "Procházet všechny příspěvky v kategorii"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Domů",
+        "BLOG": "Blog",
+        "DEFAULT_CATEGORY_TITLE": "Kategorie"
+      },
+      "HERO": {
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Obrázek kategorie",
+        "DEFAULT_DESCRIPTION": "Tato kategorie sdružuje návody ke hře {game}, tipy k obchodování a zdroje, které pomáhají hráčům všech úrovní lépe porozumět hře. Pravidelně přidáváme nový obsah, který odráží aktuální změny a aktualizace."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Příspěvky v kategorii",
+        "DEFAULT_POST_IMAGE_ALT": "Obrázek příspěvku",
+        "UNKNOWN_DATE": "Neznámé datum"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "V této kategorii nebyly nalezeny žádné příspěvky.",
+        "BACK_TO_BLOG_LINK": "Zpět na blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Předchozí",
+        "NEXT": "Další"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Štítek nenalezen",
+        "TAG_NOT_FOUND_DESCRIPTION": "Štítku, který hledáte, se nepodařilo najít.",
+        "TITLE": "{tag} – Návody a novinky k Robloxu",
+        "DESCRIPTION": "Prohlédněte si všechny články o BloxSwaps označené štítkem {tag}. Najděte návody, tipy a novinky týkající se {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Domů",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "Články <accent>{tag}</accent>",
+        "DEFAULT_TAG_IMAGE_ALT": "Banner s tagem",
+        "DEFAULT_DESCRIPTION": "Všechny články označené {tag}, nejnovější jako první. Štítky seskupují příspěvky podle témat napříč hrami a kategoriemi, takže související návody zůstávají pohromadě bez ohledu na to, kde byly publikovány."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Příspěvky s tagem",
+        "DEFAULT_POST_IMAGE_ALT": "Obrázek příspěvku"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nebyly nalezeny žádné příspěvky s touto značkou.",
+        "BACK_TO_BLOG_LINK": "Zpět na blog"
+      }
+    },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "Autor nenalezen",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "Hledaný autor nebyl nalezen.",
+        "TITLE": "Přečtěte si nejnovější novinky a návody pro Roblox od autora {name}",
+        "TITLE_PREFIX": "Články od autora",
+        "DESCRIPTION_PREFIX": "Přečtěte si všechny články od autora",
+        "DESCRIPTION": "Procházejte všechny články BloxSwaps od autora {name}. Přečtěte si jeho novinky o Robloxu, návody k MM2, tipy k obchodování a rozbory hodnot položek MM2."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Domů",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Profilový obrázek autora",
+        "ARTICLE_SINGULAR": "článek",
+        "ARTICLE_PLURAL": "článků"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Články od autora",
+        "DEFAULT_POST_IMAGE_ALT": "Obrázek příspěvku"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Pro tohoto autora nebyly nalezeny žádné články.",
+        "BACK_TO_BLOG_LINK": "Zpět na blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Předchozí",
+        "NEXT": "Další"
+      }
+    },
+    "VALUE_SHEET": {
+      "TITLE": "Hodnoty MM2",
+      "SUBTITLE": "Přesné obchodní hodnoty MM2 odrážející skutečnou nabídku a poptávku.",
+      "SEO": {
+        "TITLE": "Hodnoty MM2 – aktuální obchodní hodnoty položek",
+        "DESC": "Zjistěte aktuální hodnoty všech položek MM2. Aktualizované ceny nožů, pistolí a mazlíčků vám pomohou uzavírat férové obchody a rozšiřovat sbírku."
+      },
+      "FILTERS": {
+        "TRIGGER": "Filtry",
+        "EXPAND": "Zobrazit filtry",
+        "COLLAPSE": "Skrýt filtry",
+        "TRENDING": "Trendy",
+        "SEARCH_PLACEHOLDER": "Hledat podle názvu...",
+        "RARITY": "Vzácnost",
+        "TYPE": "Typ",
+        "PRICE": "Cena",
+        "SORT": "Řazení",
+        "RESET": "Vymazat filtry",
+        "BROWSE_ALL": "Vše",
+        "SCROLL_PREV": "Posunout zpět",
+        "SCROLL_NEXT": "Posunout vpřed"
+      },
+      "SORT": {
+        "MARKET_DESC": "Tržní hodnota: od nejvyšší",
+        "MARKET_ASC": "Tržní hodnota: od nejnižší",
+        "DEMAND_DESC": "Poptávka: od nejvyšší",
+        "DEMAND_ASC": "Poptávka: od nejnižší",
+        "NAME_ASC": "Název: A → Z",
+        "NAME_DESC": "Název: Z → A"
+      },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Sledované unikátní položky",
+        "TOTAL_COPIES": "Celkový počet sledovaných kusů"
+      },
+      "TABLE": {
+        "COL_ITEM": "Položka",
+        "COL_NAME": "Název",
+        "COL_TYPE": "Typ",
+        "COL_RARITY": "Vzácnost",
+        "COL_DEMAND": "Poptávka",
+        "COL_MARKET": "Hodnota",
+        "COL_CHANGE": "Změna za 24 h",
+        "COL_CHANGE_SHORT": "24 h",
+        "CHANGE_NEW": "Nové",
+        "COL_SUPPLY": "Nabídka",
+        "COL_HOLDERS": "Vlastníci",
+        "EMPTY": "Nejsou k dispozici žádné položky.",
+        "EMPTY_FILTERED": "Těmto filtrům neodpovídají žádné položky.",
+        "CHROMA": "CHROMA"
+      },
+      "DETAILS": {
+        "TITLE": "Informace o položce",
+        "ALL": "Vše",
+        "DEMAND": "Poptávka",
+        "EMPTY": "Historie cen zatím není k dispozici.",
+        "EMPTY_VOLUME": "Zatím neproběhly žádné obchody.",
+        "LOWEST_VALUE": "Nejnižší hodnota",
+        "HIGHEST_VALUE": "Nejvyšší hodnota",
+        "CURRENT_VALUE": "Aktuální hodnota",
+        "PRICE": "Cena",
+        "VALUE": "Hodnota",
+        "VOLUME": "Objem",
+        "BUY_VOLUME": "Objem nákupů",
+        "SELL_VALUE": "Prodejní hodnota",
+        "SELL_VOLUME": "Objem prodejů",
+        "CHROMA": "Chroma",
+        "CHROMA_NAME": "Chroma {name}",
+        "VIEW_MORE": "Zobrazit více",
+        "DELTA_FLAT": "Beze změny",
+        "DELTA_UNAVAILABLE": "Nově zalistováno",
+        "CUSTOM_RANGE": "Vlastní období",
+        "CHOOSE_DATES": "Vyberte data",
+        "CLEAR_RANGE": "Vymazat období",
+        "FORECAST": "Prognóza",
+        "FORECAST_RISING": "Roste",
+        "FORECAST_STABLE": "Stabilní",
+        "FORECAST_DROPPING": "Klesá",
+        "FORECAST_RISING_REASON": "Kupující převažují nad prodávajícími",
+        "FORECAST_STABLE_REASON": "Nákupy a prodeje jsou vyrovnané",
+        "FORECAST_DROPPING_REASON": "Prodávající převažují nad kupujícími"
+      },
+      "RARITY_PAGE": {
+        "SUBTITLE": "Všechny položky rarity {rarity} s aktuálními hodnotami MM2, poptávkou a historií.",
+        "BY_SLUG": {
+          "unique": {
+            "H1": "Hodnoty MM2 Unique",
+            "SEO_TITLE": "Seznam hodnot MM2 Unique",
+            "SEO_DESC": "Procházejte úplný seznam hodnot MM2 Unique s aktuálními cenami, poptávkou a pravidelně aktualizovanou nabídkou. Zjistěte hodnotu každé položky a obchodujte na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Co je rarita Unique v MM2?",
+                "PARAGRAPH": "Unique je nejvyšší úroveň vzácnosti v MM2 a stojí nad Ancient. Většinu položek Unique získali hráči umístěním v žebříčku události, takže jsou mimořádně obtížně dostupné. Naprostá většina položek Unique není obchodovatelná, proto se jich v seznamech hodnot objevuje tak málo. Corrupt je jediná obchodovatelná zbraň Unique; původně ji obdrželi hráči postižení chybou Data Loss Glitch z roku 2014."
+              },
+              "SECTION_2": {
+                "HEADING": "Hodnoty Unique v MM2",
+                "PARAGRAPH": "Protože téměř všechny položky Unique nejsou obchodovatelné, hodnoty na této stránce se vztahují pouze na položky, které lze skutečně převádět mezi hráči. Ceny určuje především ochota vlastníků své položky nabídnout, takže běžné tržní pohyby jsou omezené."
+              },
+              "SECTION_3": {
+                "HEADING": "Jak obchodovat s položkami Unique v MM2",
+                "PARAGRAPH": "Obchod za položku Unique je neobvyklý a zpravidla vyžaduje silnou nabídku položek vysoké úrovně. Před potvrzením použijte kontrolu obchodu MM2 a ověřte, že nabídka odpovídá hodnotě položky. Dostupné položky Unique si můžete prohlédnout na BloxSwaps."
+              }
+            }
+          },
+          "chroma": {
+            "H1": "Hodnoty MM2 Chroma",
+            "SEO_TITLE": "Seznam hodnot MM2 Chroma",
+            "SEO_DESC": "Procházejte úplný seznam hodnot MM2 Chroma s aktuálními cenami, poptávkou a pravidelně aktualizovanou nabídkou. Zjistěte hodnotu každé položky Chroma a obchodujte na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Co je rarita Chroma v MM2?",
+                "PARAGRAPH": "Položky Chroma patří mezi nejžádanější zbraně v MM2. Mají animované efekty měnících se barev, které je vizuálně odlišují od všech ostatních úrovní vzácnosti. Zbraně Chroma lze získat otevřením konkrétních beden, ale šance je velmi nízká, takže pro většinu hráčů je nejpraktičtější obchodování."
+              },
+              "SECTION_2": {
+                "HEADING": "Hodnoty Chroma v MM2",
+                "PARAGRAPH": "Položky Chroma patří k vrcholu obchodního trhu MM2. Jejich hodnotu určuje vysoká poptávka a omezená nabídka a pravidelně se mění podle aktivity obchodování s konkrétními položkami. Seznam na této stránce odráží aktuální tržní hodnoty založené na skutečných obchodech."
+              },
+              "SECTION_3": {
+                "HEADING": "Jak obchodovat s položkami Chroma v MM2",
+                "PARAGRAPH": "Položky Chroma si díky stálé poptávce dobře drží hodnotu a jsou spolehlivým obchodním aktivem. Většina obchodů se zbraněmi Chroma vyžaduje nabídku několika hodnotných položek Godly nebo jiných zbraní Chroma. Před přijetím nabídky porovnejte hodnoty pomocí kontroly obchodu MM2 a dostupné položky Chroma si pro okamžitou výměnu prohlédněte na BloxSwaps."
+              }
+            }
+          },
+          "vintage": {
+            "H1": "Hodnoty MM2 Vintage",
+            "SEO_TITLE": "Seznam hodnot MM2 Vintage",
+            "SEO_DESC": "Prohlédněte si seznam hodnot MM2 Vintage s aktuálními cenami, poptávkou a pravidelně obnovovanou nabídkou. Zjistěte hodnotu každé položky Vintage a obchodujte na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Co je rarita Vintage v MM2?",
+                "PARAGRAPH": "Položky Vintage jsou zbraně z dřívějších období MM2, které už nelze získat běžným hraním. Nelze je vybalit z beden ani vyrobit, takže jedinou možností je obchodování. Jejich hodnotu na současném trhu určuje pevně omezená nabídka a historický význam."
+              },
+              "SECTION_2": {
+                "HEADING": "Hodnoty Vintage v MM2",
+                "PARAGRAPH": "Protože položky Vintage nelze získat žádnou aktivní metodou, jejich hodnotu určuje výhradně poptávka a ochota vlastníků je nabídnout. Hodnoty na této stránce pravidelně aktualizujeme podle aktuální tržní aktivity."
+              },
+              "SECTION_3": {
+                "HEADING": "Jak obchodovat s položkami Vintage v MM2",
+                "PARAGRAPH": "Položky Vintage se obchodují méně často než Godly nebo zbraně Chroma, proto je při hledání nabídky důležitá trpělivost. Před podáním nabídky zkontrolujte aktuální hodnoty pomocí kontroly obchodu MM2 a na BloxSwaps si prohlédněte dostupné položky Vintage bez nutnosti vyjednávat přímo s ostatními hráči."
+              }
+            }
+          },
+          "ancient": {
+            "H1": "Hodnoty MM2 Ancient",
+            "SEO_TITLE": "Seznam hodnot MM2 Ancient",
+            "SEO_DESC": "Prohlédněte si seznam hodnot MM2 Ancient s aktuálními cenami, poptávkou a pravidelně obnovovanou nabídkou. Zjistěte hodnotu každé položky Ancient a obchodujte na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Co je rarita Ancient v MM2?",
+                "PARAGRAPH": "Položky Ancient jsou zbraně vysoké úrovně, které už nelze získat běžným hraním. Z hlediska prestiže a hodnoty se nacházejí pod Chroma a protože je nelze vybalit z beden ani vyrobit, jedinou cestou k jejich získání je obchodování. Omezená dostupnost udržuje jejich ceny vysoko, hodnoty se však mohou měnit podle poptávky a vydávání nových položek."
+              },
+              "SECTION_2": {
+                "HEADING": "Hodnoty Ancient v MM2",
+                "PARAGRAPH": "Položky Ancient patří mezi nejhodnotnější zbraně v MM2. Jejich ceny bývají proměnlivější než u Godly, protože nabídka je pevně daná a změny poptávky mají větší dopad. Hodnoty na této stránce odrážejí aktuální tržní data z aktivních záznamů obchodů."
+              },
+              "SECTION_3": {
+                "HEADING": "Jak obchodovat s položkami Ancient v MM2",
+                "PARAGRAPH": "Získání položky Ancient obvykle vyžaduje silnou kombinaci zbraní Godly nebo Chroma. Před přijetím nabídky vždy ověřte její férovost pomocí kontroly obchodu MM2. Dostupné položky Ancient si můžete prohlédnout také na BloxSwaps a obchod dokončit okamžitě bez zdlouhavého vyjednávání."
+              }
+            }
+          },
+          "godly": {
+            "H1": "Hodnoty MM2 Godly",
+            "SEO_TITLE": "Seznam hodnot MM2 Godly",
+            "SEO_DESC": "Prohlédněte si aktuální seznam hodnot MM2 Godly s pravidelně aktualizovanými cenami, poptávkou a nabídkou. Zjistěte hodnotu každé položky Godly a obchodujte na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Co je rarita Godly v MM2?",
+                "PARAGRAPH": "Položky Godly tvoří základ obchodování v MM2. Jde o nejaktivněji obchodované zbraně vysoké hodnoty ve hře, které lze získat z beden, výrobou, v časově omezených událostech nebo obchodováním s hráči. Většina obchodů nejvyšší úrovně je postavena právě na zbraních Godly, takže pro zkušené obchodníky fungují jako standardní měna."
+              },
+              "SECTION_2": {
+                "HEADING": "Hodnoty Godly v MM2",
+                "PARAGRAPH": "Hodnoty Godly se výrazně liší podle konkrétní položky, poptávky a způsobu získání. Exkluzivní položky Godly z událostí mívají kvůli omezené dostupnosti vyšší hodnotu než ty vyrobitelné. Seznam na této stránce zahrnuje všechny aktuální položky Godly a jejich hodnoty pravidelně aktualizované podle skutečné obchodní aktivity."
+              },
+              "SECTION_3": {
+                "HEADING": "Jak obchodovat s položkami Godly v MM2",
+                "PARAGRAPH": "Položky Godly jsou nejlikvidnějšími aktivy v obchodování MM2, takže je lze směnit snáze než vzácnější úrovně. Běžně se používají k výměně za Chroma nebo Ancient, případně k rozměnění na několik položek nižší úrovně. Před přijetím jakékoli nabídky ji vyhodnoťte pomocí kontroly obchodu MM2 a na BloxSwaps můžete s položkami Godly obchodovat okamžitě."
+              }
+            }
+          },
+          "legendary": {
+            "H1": "Hodnoty MM2 Legendary",
+            "SEO_TITLE": "Seznam hodnot MM2 Legendary",
+            "SEO_DESC": "Procházejte úplný seznam hodnot MM2 Legendary s aktuálními cenami, poptávkou a pravidelně aktualizovanou nabídkou. Zjistěte hodnotu každé položky a obchodujte na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Co je rarita Legendary v MM2?",
+                "PARAGRAPH": "Položky Legendary se v MM2 nacházejí jednu úroveň pod Godly. Šance na jejich získání z beden je 5 %; lze je také vyrobit z dvanácti střepů Rare nebo získat během událostí. Ve hře je aktuálně více než 50 zbraní Legendary mezi noži a pistolemi, takže jde o jednu z početnějších úrovní vzácnosti."
+              },
+              "SECTION_2": {
+                "HEADING": "Hodnoty Legendary v MM2",
+                "PARAGRAPH": "Hodnoty Legendary jsou stabilnější než u vyšších úrovní, protože nabídka je vyrovnanější. Poptávka však stále hraje roli a některé položky Legendary mají podle vzhledu a původního způsobu získání výrazně vyšší hodnotu než jiné. Hodnoty na této stránce odrážejí aktuální tržní data."
+              },
+              "SECTION_3": {
+                "HEADING": "Jak obchodovat s položkami Legendary v MM2",
+                "PARAGRAPH": "Položky Legendary se běžně používají ve vícepoložkových obchodech k dorovnání hodnoty jedné zbraně vyšší úrovně. Před obchodem pomocí kontroly obchodu MM2 ověřte, že jsou celkové hodnoty na obou stranách férové. Položky Legendary můžete také najít a přímo vyměnit na BloxSwaps."
+              }
+            }
+          },
+          "rare": {
+            "H1": "Hodnoty MM2 Rare",
+            "SEO_TITLE": "Seznam hodnot MM2 Rare",
+            "SEO_DESC": "Procházejte úplný seznam hodnot MM2 Rare s aktuálními cenami, poptávkou a pravidelně aktualizovanou nabídkou. Zjistěte hodnotu každé položky a obchodujte na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Co je rarita Rare v MM2?",
+                "PARAGRAPH": "Položky Rare jsou v MM2 zbraně střední úrovně, nad Uncommon a Common, ale výrazně pod Legendary a Godly. Lze je získat z beden nebo obchodováním a jsou dostatečně běžné, takže je není obtížné najít. Většina položek Rare má nižší hodnotu a používá se hlavně k doplnění obchodů nebo hráči, kteří teprve začínají budovat inventář."
+              },
+              "SECTION_2": {
+                "HEADING": "Hodnoty Rare v MM2",
+                "PARAGRAPH": "Hodnoty položek Rare jsou obecně nízké a pouze několik výjimečných položek má významnější obchodní cenu. Hodnoty na této stránce aktualizujeme podle současné tržní aktivity, ale výrazné cenové výkyvy jsou na této úrovni neobvyklé."
+              },
+              "SECTION_3": {
+                "HEADING": "Jak obchodovat s položkami Rare v MM2",
+                "PARAGRAPH": "Položky Rare se využívají hlavně ve skupinách k dorovnání hodnoty jedné položky vyšší úrovně. Před potvrzením obchodu pomocí kontroly obchodu MM2 ověřte férovost nabídky. Chcete-li rychle přejít na vyšší úroveň, BloxSwaps umožňuje okamžitě vyměnit položky Rare za hodnotnější zbraně."
+              }
+            }
+          },
+          "uncommon": {
+            "H1": "Hodnoty MM2 Uncommon",
+            "SEO_TITLE": "Seznam hodnot MM2 Uncommon",
+            "SEO_DESC": "Procházejte úplný seznam hodnot MM2 Uncommon s aktuálními cenami, poptávkou a pravidelně aktualizovanou nabídkou. Zjistěte hodnotu každé položky a obchodujte na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Co je rarita Uncommon v MM2?",
+                "PARAGRAPH": "Položky Uncommon jsou zbraně nízké úrovně v MM2, které lze snadno získat z beden a běžným hraním. Samostatně mají minimální obchodní hodnotu a vážnější obchody se na ně zaměřují jen zřídka. Většina hráčů na ně při otevírání beden naráží často a používá je jako drobné doplnění větších nabídek."
+              },
+              "SECTION_2": {
+                "HEADING": "Hodnoty Uncommon v MM2",
+                "PARAGRAPH": "Položky Uncommon mají jedny z nejnižších hodnot v MM2 a jejich ceny se příliš nemění. Hodnoty na této stránce vycházejí z aktuálních tržních dat, ale na této úrovni zůstávají v čase většinou stabilní."
+              },
+              "SECTION_3": {
+                "HEADING": "Jak obchodovat s položkami Uncommon v MM2?",
+                "PARAGRAPH": "Samostatné obchodování s položkami Uncommon se vyplatí jen zřídka. Nejlépe se uplatní ve větších nabídkách k dorovnání hodnoty položky střední úrovně. Před jejich přidáním do nabídky použijte kontrolu obchodu MM2 a na BloxSwaps je můžete vyměnit za něco hodnotnějšího."
+              }
+            }
+          },
+          "common": {
+            "H1": "Hodnoty MM2 Common",
+            "SEO_TITLE": "Seznam hodnot MM2 Common",
+            "SEO_DESC": "Procházejte úplný seznam hodnot MM2 Common s aktuálními cenami, poptávkou a pravidelně aktualizovanou nabídkou. Zjistěte hodnotu každé položky a obchodujte na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Co je rarita Common v MM2?",
+                "PARAGRAPH": "Položky Common jsou nejčastěji získávané zbraně v MM2. Pravidelně padají z beden a jsou dostupné prakticky každému hráči, takže mají minimální obchodní hodnotu. Ve vážnějších obchodech se používají jen zřídka, ale mohou posloužit jako drobné doplnění nabídky."
+              },
+              "SECTION_2": {
+                "HEADING": "Hodnoty Common v MM2",
+                "PARAGRAPH": "Položky Common mají nejnižší hodnoty ve hře. Nabídka je vysoká a poptávka nízká, takže ceny zůstávají téměř beze změny. Hodnoty na této stránce pravidelně aktualizujeme, ale změny jsou na této úrovni neobvyklé."
+              },
+              "SECTION_3": {
+                "HEADING": "Jak obchodovat s položkami Common v MM2",
+                "PARAGRAPH": "Samostatné využití položek Common při obchodování je omezené. Někdy se přidávají do větších nabídek, aby se celková hodnota přiblížila férovému obchodu. Pomocí kontroly obchodu MM2 zjistíte jejich vliv na nabídku a na BloxSwaps je můžete směnit za hodnotnější položky."
+              }
+            }
+          },
+          "christmas": {
+            "H1": "Hodnoty vánočních beden a klíčů MM2",
+            "SEO_TITLE": "Seznam hodnot vánočních beden a klíčů MM2",
+            "SEO_DESC": "Zjistěte aktuální hodnoty vánočních beden a klíčů MM2, včetně krabic s balicím papírem a sezónních klíčů. Aktuální ceny, poptávka a nabídka na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Co jsou vánoční položky Misc v MM2?",
+                "PARAGRAPH": "Vánoční položky Misc jsou sezónní sběratelské předměty z vánočních událostí MM2, včetně klíčů a dárkových položek. Byly dostupné pouze během události a všechny spadají do kategorie Misc. Po skončení události je lze získat jedině obchodováním."
+              },
+              "SECTION_2": {
+                "HEADING": "Vánoční hodnoty MM2",
+                "PARAGRAPH": "Většina vánočních položek Misc má samostatně nízkou hodnotu. Starší událostní položky, jako Snowflake Key 2018, mají kvůli menší nabídce o něco vyšší cenu. Hodnoty na této stránce pravidelně aktualizujeme podle aktuální obchodní aktivity."
+              }
+            }
+          },
+          "halloween": {
+            "H1": "Hodnoty halloweenských beden a klíčů MM2",
+            "SEO_TITLE": "Seznam hodnot halloweenských beden a klíčů MM2",
+            "SEO_DESC": "Zjistěte aktuální hodnoty halloweenských beden a klíčů MM2, včetně kostlivých klíčů a sladkostí. Aktuální ceny, poptávka a nabídka aktualizované každou hodinu na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Co jsou halloweenské položky Misc v MM2?",
+                "PARAGRAPH": "Halloweenské položky Misc jsou sezónní sběratelské předměty z halloweenských událostí MM2, včetně klíčů a sladkostí. Všechny patří do kategorie Misc a bylo je možné získat pouze během události. Nyní je lze získat jedině obchodováním."
+              },
+              "SECTION_2": {
+                "HEADING": "Halloweenské hodnoty MM2",
+                "PARAGRAPH": "Halloweenské položky Misc mají obecně nízkou hodnotu, ale událostní klíče, jako Skeleton Key 2018, mají o něco vyšší poptávku než ostatní položky v kategorii. Hodnoty na této stránce odrážejí aktuální tržní data a pravidelně se aktualizují."
+              }
+            }
+          }
+        }
+      },
+      "TYPE_PAGE": {
+        "SUBTITLE": "Všechny položky MM2 typu {type} s aktuálními hodnotami, poptávkou a historií cen.",
+        "BY_SLUG": {
+          "gun": {
+            "H1": "Hodnoty pistolí MM2",
+            "SEO_TITLE": "Seznam hodnot pistolí MM2",
+            "SEO_DESC": "Procházejte úplný seznam hodnot pistolí MM2 s aktuálními cenami, poptávkou a pravidelně aktualizovanou nabídkou. Zjistěte hodnotu každé položky a obchodujte na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Hodnoty pistolí MM2",
+                "PARAGRAPH": "Pistole jsou v MM2 zbraně na dálku a společně s noži a mazlíčky tvoří jednu ze tří hlavních kategorií položek. Vyskytují se ve všech úrovních vzácnosti, od běžných Common až po některé z nejhodnotnějších položek Chroma a Ancient ve hře. Hodnoty na této stránce zahrnují všechny pistole MM2 a pravidelně se aktualizují podle aktuální tržní aktivity."
+              },
+              "SECTION_2": {
+                "HEADING": "Jak získat pistole MM2",
+                "PARAGRAPH": "Pistole MM2 lze získat z beden, výrobou, v časově omezených událostech nebo obchodováním. Pistole vyšší vzácnosti, například Chroma, mají velmi nízkou šanci na získání z beden, takže obchodování je nejspolehlivější způsob, jak získat konkrétní zbraň. Dostupné pistole si můžete prohlédnout a okamžitě vyměnit na BloxSwaps."
+              }
+            }
+          },
+          "knife": {
+            "H1": "Hodnoty nožů MM2",
+            "SEO_TITLE": "Seznam hodnot nožů MM2",
+            "SEO_DESC": "Procházejte úplný seznam hodnot nožů MM2 s aktuálními cenami, poptávkou a pravidelně aktualizovanou nabídkou. Zjistěte hodnotu každé položky a obchodujte na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Hodnoty nožů MM2",
+                "PARAGRAPH": "Nože jsou hlavní zbraní v MM2 a nejčastěji obchodovanou kategorií položek ve hře. Zahrnují všechny úrovně vzácnosti a tvoří většinu obchodního trhu MM2. Hodnoty na této stránce pokrývají úplný seznam nožů MM2 a pravidelně se aktualizují podle aktuálních tržních cen."
+              },
+              "SECTION_2": {
+                "HEADING": "Jak získat nože MM2",
+                "PARAGRAPH": "Nože lze získat z beden, výrobou, v událostech a obchodováním. Vzácné a velmi žádané nože se mimo obchodování získávají jen obtížně, takže právě výměna je nejpraktičtější cestou k vybudování kvalitní sbírky. Dostupné nože můžete procházet a přímo vyměnit na BloxSwaps."
+              }
+            }
+          },
+          "pet": {
+            "H1": "Hodnoty mazlíčků MM2",
+            "SEO_TITLE": "Seznam hodnot mazlíčků MM2",
+            "SEO_DESC": "Procházejte úplný seznam hodnot mazlíčků MM2 s aktuálními cenami, poptávkou a pravidelně aktualizovanou nabídkou. Zjistěte současnou hodnotu každé položky a obchodujte na BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Hodnoty mazlíčků MM2",
+                "PARAGRAPH": "Mazlíčci jsou kosmetičtí společníci v MM2, kteří během hry následují vaši postavu. Hratelnost neovlivňují, ale hráči je aktivně sbírají a obchodují s nimi; vzácnější mazlíčci mají značnou hodnotu. Stejně jako zbraně se vyskytují v několika úrovních vzácnosti a jejich hodnoty na této stránce pravidelně aktualizujeme podle tržní aktivity."
+              },
+              "SECTION_2": {
+                "HEADING": "Jak získat mazlíčky MM2",
+                "PARAGRAPH": "Mazlíčky lze získat z konkrétních beden a obchodováním. Kvůli nízké pravděpodobnosti je obtížné získat mazlíčky vyšší vzácnosti pouze z beden, proto je nejúčinnější obchodování. Dostupné mazlíčky si můžete prohlédnout a okamžitě vyměnit na BloxSwaps."
+              }
+            }
+          }
+        }
+      },
+      "DETAIL_PAGE": {
+        "BREADCRUMBS": {
+          "HOME": "Domů",
+          "VALUES": "Hodnoty MM2"
+        },
+        "BACK": "Zpět na hodnoty",
+        "SEARCH_PLACEHOLDER": "Hledat položky...",
+        "SEARCH_EMPTY": "Vašemu hledání neodpovídají žádné položky",
+        "MARKET_VALUE": "Tržní hodnota",
+        "TRADE_FOR": "Obchodovat za {name}",
+        "COPY_LINK": "Zkopírovat odkaz",
+        "LINK_COPIED": "Odkaz zkopírován!",
+        "CATEGORY": "Kategorie",
+        "RARITY": "Vzácnost",
+        "DEMAND": "Poptávka",
+        "DEMAND_LEVELS": {
+          "NONE": "—",
+          "LOW": "Nízká",
+          "MEDIUM": "Střední",
+          "HIGH": "Vysoká",
+          "VERY_HIGH": "Velmi vysoká"
+        },
+        "VALUE_HISTORY": "Historie hodnoty",
+        "SIMILAR_ITEMS": "Podobné položky",
+        "SIMILAR_ITEMS_EMPTY": "Žádné podobné položky",
+        "NOT_FOUND_TITLE": "Položka nenalezena",
+        "SEO_TITLE": "Hodnota {name} v Murder Mystery 2",
+        "SEO_DESC": "Zjistěte aktuální hodnotu položky {name} v MM2 a rozhodněte se, zda se vyplatí ji vyměnit na BloxSwaps prostřednictvím bezpečných automatizovaných transakcí s rychlým doručením.",
+        "FAQ_TITLE": "Časté dotazy",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Jakou hodnotu má {name} v MM2?",
+            "ANSWER": "Aktuální hodnota položky {name} v MM2 je {value}. Hodnota vychází z aktivního obchodování a pravidelně se aktualizuje podle současného trhu."
+          },
+          "ITEM_2": {
+            "QUESTION": "Jakou raritu má {name} v MM2?",
+            "ANSWER": "{name} je v MM2 položka rarity {rarity}."
+          },
+          "ITEM_3": {
+            "QUESTION": "Je {name} dobrá položka k obchodování v MM2?",
+            "ANSWER_VERY_HIGH": "{name} má velmi vysokou poptávku, takže patří mezi hodnotné položky, které lze poměrně snadno vyměnit.",
+            "ANSWER_HIGH": "{name} má vysokou poptávku, takže najít obchodního partnera by nemělo být obtížné.",
+            "ANSWER_MEDIUM": "{name} má střední poptávku. Je obchodovatelná, ale nalezení vhodné nabídky může trvat déle.",
+            "ANSWER_LOW": "{name} má nízkou poptávku, takže obchody mohou být obtížnější a hodnota se může měnit.",
+            "ANSWER_NONE": "U položky {name} zatím nesledujeme úroveň poptávky, takže obchodní aktivita závisí na aktuálním zájmu hráčů."
+          },
+          "ITEM_4": {
+            "QUESTION": "Jak často se mění hodnoty položek MM2?",
+            "ANSWER": "Hodnoty položek MM2 se mění podle poptávky, nabídky a aktualizací hry. BloxSwaps je pravidelně upravuje podle skutečné obchodní aktivity, takže zobrazené ceny odpovídají aktuálnímu trhu."
+          },
+          "ITEM_5": {
+            "QUESTION": "Kde lze v MM2 obchodovat s položkou {name}?",
+            "ANSWER": "S položkou {name} můžete obchodovat přímo na BloxSwaps. Projděte dostupný inventář, přidejte z účtu položky odpovídající uvedené ceně a automatizovaný systém obchod okamžitě dokončí."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "PAGE_CONTENT": {
+          "SECTION_1": {
+            "HEADING": "Obchodní hodnoty MM2",
+            "PARAGRAPH_1": "Hodnoty MM2 jsou číselná skóre přiřazená každé obchodovatelné položce ve hře, včetně nožů, pistolí a mazlíčků. Vyjadřují současnou cenu položek na hráčském trhu a obě strany obchodu podle nich posuzují, zda je nabídka férová, jednostranná, nebo se vůbec nevyplatí.",
+            "PARAGRAPH_2": "Každá položka má vlastní skóre, které se v čase mění. Položka Godly s určitou hodnotou minulý měsíc může mít dnes vyšší nebo nižší cenu podle poptávky a tržní aktivity."
+          },
+          "SECTION_2": {
+            "HEADING": "Vzácnosti položek MM2",
+            "INTRO": "Položky MM2 jsou rozděleny do úrovní vzácnosti. Úroveň významně ovlivňuje hodnotu, stejně důležité jsou však i poptávka a dostupnost.",
+            "LIST_ITEMS": {
+              "1": "<unique>Unique</unique> (např. Corrupt): nejvyšší vzácnost, většina těchto položek však byla udělena jako odměna a není obchodovatelná, takže se v obchodech objevuje jen zřídka.",
+              "2": "<ancient>Ancient</ancient> (např. Elderwood Scythe): mimořádně vzácná úroveň s velmi malým počtem položek, které proto patří k nejhodnotnějším ve hře.",
+              "3": "<chroma>Chroma</chroma> (např. Chroma Luger): varianty položek Godly s měnícími se barvami, které jsou vzácnější a výrazně hodnotnější než standardní Godly.",
+              "4": "<godly>Godly</godly> (např. Luger): nejaktivněji obchodované položky vysoké úrovně. Většina zkušených obchodníků jich vlastní několik a tvoří většinu obchodů s vysokou hodnotou.",
+              "5": "<vintage>Vintage</vintage> (např. Ghost): zbraně převedené z původní hry Murder Mystery, které už nelze získat jiným způsobem. Jejich hodnota vychází výhradně z omezené dostupnosti.",
+              "6": "<legendary>Legendary</legendary> (např. Cotton Candy): úroveň pod Godly, která slouží hlavně jako mezikrok; hráči často spojují několik těchto položek, aby je vyměnili za jednu Godly.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon> a <common>Common</common>: nejnižší úrovně s nízkými hodnotami, používané hlavně při začátcích obchodování nebo ve skupinách za položky vyšší úrovně.",
+              "8": "<pet>Mazlíčci</pet> (např. Mr. Reindeer): mají vlastní úrovně vzácnosti. Jsou čistě kosmetičtí a neovlivňují hratelnost, ale lze s nimi obchodovat a jejich hodnotu určuje vzácnost a poptávka."
+            }
+          },
+          "SECTION_3": {
+            "HEADING": "Jak používat seznam hodnot MM2",
+            "PARAGRAPH_1": "Seznam hodnot MM2 na BloxSwaps zahrnuje každou obchodovatelnou položku ve hře a automaticky se aktualizuje podle skutečných obchodních trendů. Chcete-li položku zkontrolovat, otevřete seznam a vyhledejte ji podle názvu. U každé položky se zobrazuje aktuální hodnota, vzácnost a skóre poptávky.",
+            "PARAGRAPH_2": "Před vstupem do obchodu zkontrolujte hodnoty všech položek na obou stranách a porovnejte součty. Je-li vaše strana hodnotnější, na obchodu ztrácíte. Jsou-li obě strany podobné, obchod je férový. Nabízí-li druhý hráč více, obchod je pro vás výhodný. Rychlejší vyhodnocení získáte pomocí naší <link>kontroly obchodu MM2</link>, do které zadáte položky na obou stranách a okamžitě získáte výsledek Výhra, Férový obchod nebo Prohra."
+          },
+          "SECTION_4": {
+            "HEADING": "Jak se hodnoty určují?",
+            "PARAGRAPH_1": "MM2 nemá žádný oficiální herní cenový systém. Všechny hodnoty vytváří komunita podle skutečné obchodní aktivity, nikoli vývojáři.",
+            "PARAGRAPH_2": "Hodnotu položky ovlivňuje několik faktorů. Největší roli hraje vzácnost, protože obtížněji získatelné položky přirozeně dosahují vyššího skóre. Stejně důležitá je poptávka: položka může být vzácná, ale mít nízkou hodnotu, pokud o ni málo hráčů stojí. Vliv má také způsob získání, přičemž položky dostupné pouze obchodováním obvykle dosahují vyššího skóre než ty, které lze stále získat z beden. Sezónní a limitované položky bývají proměnlivější než standardní, protože po skončení události nebo omezeného období se jejich nabídka přestane zvyšovat.",
+            "PARAGRAPH_3": "Trh se pravidelně mění a žádná hodnota nezůstává pevná. Položky rostou a klesají podle nových vydání, měnícího se zájmu komunity a způsobu, jakým hráči aktuálně obchodují."
+          }
+        },
+        "FAQ_TITLE": "Časté dotazy",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Co jsou hodnoty MM2?",
+            "ANSWER": "Hodnoty MM2 jsou komunitně určované ceny vyjadřující, kolik má položka při obchodování v Murder Mystery 2 cenu. Nestanovují je vývojáři hry, proto se mění podle aktivity obchodování, vzácnosti položky a počtu hráčů, kteří o ni mají zájem."
+          },
+          "ITEM_2": {
+            "QUESTION": "Jaká je nejhodnotnější položka v MM2?",
+            "ANSWER": "Nik's Scythe je nejhodnotnější položka v MM2 a její aktuálně uváděná hodnota je 1 100 000. Jde o nůž rarity Ancient, který nikdy nebyl dostupný z beden, událostí ani výroby a získal jej pouze tvůrce hry Nikilis a malý počet důvěryhodných hráčů."
+          },
+          "ITEM_3": {
+            "QUESTION": "Jak často BloxSwaps aktualizuje hodnoty MM2?",
+            "ANSWER": "Hodnoty na BloxSwaps se pravidelně aktualizují podle současné obchodní aktivity. Ceny odrážejí částky, za které se položky v daném okamžiku skutečně obchodují, takže pracujete s přesnými tržními daty, nikoli zastaralými odhady."
+          },
+          "ITEM_4": {
+            "QUESTION": "Jaký je v MM2 rozdíl mezi poptávkou a hodnotou?",
+            "ANSWER": "Hodnota je cena položky v obchodu. Poptávka vyjadřuje, jak aktivně ji hráči hledají. Hodnotná položka může mít nízkou poptávku, pokud s ní aktivně obchoduje méně hráčů, a levnější položka může mít vysokou poptávku, pokud je široce žádaná. Při rozhodování, zda se obchod vyplatí, jsou důležité oba faktory."
+          }
+        }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Obíhající nabídka",
+        "HOLDERS": "Vlastníci",
+        "AVG_PER_OWNER": "Průměr na vlastníka",
+        "TOP_HOLDERS": "Největší vlastníci",
+        "PUBLIC_ONLY_NOTE": "Nabídka zahrnuje každý potvrzený kus. Uvádějí se pouze vlastníci s veřejným profilem.",
+        "NO_HOLDERS": "Tuto položku zatím nevlastní žádný uživatel s veřejným profilem.",
+        "HOLDER_COLUMN": "Vlastník",
+        "SHARE_COLUMN": "Podíl",
+        "OWNED_COLUMN": "Vlastněno"
+      }
+    },
+    "TRADE_CHECKER": {
+      "SEO": {
+        "TITLE": "Kontrola obchodu MM2 | Kalkulačka WFL",
+        "DESC": "Před obchodem zjistěte, zda je vaše výměna MM2 výhra, férový obchod, nebo prohra. Kontrola obchodu MM2 od BloxSwaps okamžitě analyzuje hodnoty položek pomocí přesných dat."
+      },
+      "TITLE": "Kontrola obchodu MM2",
+      "SUBTITLE": "Zjistěte, zda je váš obchod MM2 výhra, férový obchod, nebo prohra",
+      "YOUR_OFFER": "Vaše nabídka",
+      "THEIR_OFFER": "Jejich nabídka",
+      "ADD_ITEM": "Přidat položku",
+      "CLEAR_ALL": "Vymazat",
+      "TOTAL_VALUE": "Hodnota",
+      "RESULT": {
+        "WIN": "Výhra",
+        "FAIR": "Férový",
+        "LOSS": "Prohra",
+        "EMPTY": "Pro kontrolu přidejte položky na obě strany"
+      },
+      "SEARCH_MODAL": {
+        "TITLE": "Hledat položky",
+        "PLACEHOLDER": "Hledat podle názvu...",
+        "NO_RESULTS": "Nebyly nalezeny žádné položky",
+        "ALREADY_ADDED": "Již přidáno"
+      },
+      "EDIT_MODAL": {
+        "TITLE": "Upravit položku",
+        "QUANTITY": "Množství",
+        "REMOVE": "Odebrat položku"
+      },
+      "SEO_CONTENT": {
+        "HEADING_1": "Kalkulačka obchodů MM2",
+        "PARAGRAPH_1": "Kontroly obchodů vám před přijetím nabídky pomohou zjistit, zda se obchod vyplatí. Porovnají celkovou hodnotu vámi nabízených položek s hodnotou položek druhého hráče a ukážou, zda je obchod výhra, férový, nebo prohra.",
+        "PARAGRAPH_1B": "Kontrola obchodu BloxSwaps používá nejpřesnější hodnoty založené na aktuální tržní aktivitě, takže pracujete s daty v reálném čase odpovídajícími skutečné ceně položek při aktivním obchodování. Můžete zkoušet různé kombinace, dokud nenajdete výhodnou nabídku, snadněji vyjednávat chytře a vyhnout se ztrátě hodnotných položek kvůli špatnému rozhodnutí.",
+        "HEADING_2": "Jak používat kontrolu obchodu MM2",
+        "PARAGRAPH_2_INTRO": "Použití kontroly obchodu BloxSwaps je jednoduché. Postupujte takto:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Přejděte na naši kontrolu obchodu MM2",
+          "2": "V části „Vaše nabídka“ zadejte položky, které nabízíte",
+          "3": "V části „Jejich nabídka“ zadejte položky, které nabízí druhý obchodník",
+          "4": "Celková hodnota se zobrazí v horní části každé sekce"
+        },
+        "PARAGRAPH_2_OUTRO": "Jakmile vidíte obě hodnoty, porovnejte je a rozhodněte, zda se obchod vyplatí. Pokud má vaše strana nižší hodnotu než jejich, na obchodu získáváte. Jsou-li obě hodnoty stejné nebo velmi podobné, jde o férový obchod. Pokud má vaše strana vyšší hodnotu, proděláváte a měli byste nabídku přehodnotit nebo vyjednat lepší položky. Tyto informace použijte před přijetím každého obchodu, abyste neodevzdali hodnotné položky za méně, než stojí.",
+        "HEADING_3": "Co znamená WFL v MM2?",
+        "PARAGRAPH_3": "WFL znamená Win, Fair or Loss, tedy výhra, férový obchod nebo prohra. Obchodníci v Murder Mystery 2 tímto označením popisují výsledek obchodu ještě před jeho uskutečněním. Když nabízíte své položky za položky někoho jiného, výsledek WFL ukáže, zda hodnotu získáváte, obchodujete vyrovnaně, nebo odevzdáváte více, než dostáváte.",
+        "PARAGRAPH_3B": "Výhra znamená, že přijímané položky mají vyšší hodnotu než ty, kterých se vzdáváte. Férový obchod znamená, že mají obě strany přibližně stejnou hodnotu. Prohra znamená, že odevzdáváte vyšší hodnotu, než získáváte.",
+        "PARAGRAPH_3C": "Většina obchodníků MM2 kontroluje stav WFL před přijetím obchodu, aby se vyhnula podvodu nebo podhodnocení svých položek. Hodnoty se mění podle poptávky a vzácnosti, takže obchod, který byl minulý týden férový, může být dnes ztrátový. Proto je důležité kontrolovat aktuální hodnoty při každém obchodu, nejen když se hrou začínáte.",
+        "PARAGRAPH_3D": "Naše kontrola obchodu MM2 okamžitě vypočítá výsledek WFL z aktuálních <valuesLink>hodnot MM2</valuesLink>, takže před potvrzením obchodu vždy víte, na čem jste.",
+        "FAQ_TITLE": "Časté dotazy",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Co je férový obchod MM2?",
+            "PARAGRAPH_1": "Férový obchod MM2 je takový, při kterém je celková hodnota položek na obou stranách stejná nebo velmi podobná. Před přijetím nabídky porovnejte obě strany pomocí kontroly obchodu BloxSwaps."
+          },
+          "ITEM_2": {
+            "QUESTION": "Jak přesné jsou hodnoty v kontrole obchodu BloxSwaps?",
+            "PARAGRAPH_1": "Kontrola obchodu BloxSwaps používá hodnoty založené na aktuální tržní aktivitě, takže odrážejí ceny, za které se položky právě obchodují. Hodnoty pravidelně aktualizujeme podle změn poptávky a vydávání nových položek."
+          },
+          "ITEM_3": {
+            "QUESTION": "Mohu kontrolu obchodu používat bez účtu?",
+            "PARAGRAPH_1": "Ano, kontrola obchodu BloxSwaps je zdarma a účet nevyžaduje. Stačí přidat položky na obě strany a kalkulačka se postará o zbytek."
+          },
+          "ITEM_4": {
+            "QUESTION": "Proč se hodnoty položek MM2 mění?",
+            "PARAGRAPH_1": "Hodnoty se mění podle nabídky, poptávky a aktualizací hry. Nová událost může zvýšit poptávku po určitých položkách, zatímco snazší dostupnost položky obvykle její hodnotu sníží. Kontrola hodnot před každým obchodem vám pomůže zůstat v obraze."
+          },
+          "ITEM_5": {
+            "QUESTION": "Jaký je rozdíl mezi kontrolou obchodu a seznamem hodnot?",
+            "PARAGRAPH_1": "Seznam hodnot ukazuje cenu jednotlivých položek. Kontrola obchodu tyto hodnoty použije k porovnání celkových součtů na obou stranách a jasně ukáže, zda je nabídka férová, výhodná, nebo ztrátová."
+          }
+        }
+      }
+    },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "Všechny aktivní obchodní servery MM2",
+        "DESC": "Najděte všechny aktivní obchodní servery MM2 na jednom místě. Připojte se ke správným obchodním komunitám a provádějte bezpečné automatizované obchody na BloxSwaps."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · servery MM2",
+        "TITLE": "<accent>Obchodní servery</accent> MM2",
+        "SUBTITLE": "Najít hráče, kteří skutečně chtějí obchodovat, může být obtížné. Shromáždili jsme všechny aktivní obchodní servery MM2, abyste se mohli rovnou připojit na server plný obchodníků.",
+        "TAG_DEVICES": "Funguje na mobilu, tabletu i počítači",
+        "TAG_ACTIVE": "Aktivní obchodníci",
+        "TAG_FREE": "Připojení zdarma"
+      },
+      "FEATURED": {
+        "BADGE": "Oficiální server BloxSwaps",
+        "NAME": "Obchodní server BloxSwaps",
+        "DESCRIPTION": "Náš moderovaný server MM2. Připojte se a bezpečně obchodujte s komunitou BloxSwaps v prostředí vytvořeném pro rychlé a férové výměny.",
+        "STAT_MODERATED": "Moderovaný"
+      },
+      "SERVERS_HEADING": "Komunitní obchodní servery MM2",
+      "SERVERS_SUBHEADING": "Připojte se k libovolnému serveru níže. Pokud je plný, zkuste jiný.",
+      "SERVER_NAME": "Obchodní server {number}",
+      "JOIN": "Připojit se k serveru",
+      "COPY": "Kopírovat",
+      "COPIED": "Zkopírováno",
+      "SEO_CONTENT": {
+        "INTRO_HEADING": "Obchodní servery v MM2",
+        "INTRO_PARAGRAPH_1": "Murder Mystery 2 má obchodní systém zabudovaný přímo ve hře, ale běžné servery nejsou vždy nejlepším místem pro hledání aktivních obchodníků. Většina hráčů je na standardních serverech kvůli zápasům, nikoli procházení inventářů, takže je obtížné najít někoho ochotného přerušit hru a vyjednat obchod.",
+        "INTRO_PARAGRAPH_2": "Právě tento problém řeší obchodní servery. Poskytují vyhrazený prostor, kde jsou všichni přítomní kvůli obchodování — lobby plné hráčů, kteří chtějí uzavírat dohody o nožích, pistolích a dalších položkách.",
+        "INTRO_PARAGRAPH_3": "Přistupuje se k nim pomocí přímých odkazů a dostupných serverů jsou desítky, jejich kvalita se však výrazně liší. Některé jsou neaktivní, jiné mají zastaralé odkazy a najít férový obchod mezi cizími lidmi není vždy snadné. Odkazy přestávají fungovat a servery se často stávají neaktivními. Každý server uvedený na této stránce je ověřený a průběžně aktualizovaný, takže máte vždy k dispozici funkční odkaz.",
+        "HEADING_1": "Co jsou obchodní servery MM2?",
+        "PARAGRAPH_1": "Obchodní servery MM2 jsou soukromé servery vyhrazené výhradně pro obchodování s položkami. Vypadají stejně jako běžné servery MM2, ale lze k nim přistoupit pouze přímým odkazem, nikoli přes standardní prohlížeč serverů.",
+        "PARAGRAPH_1B": "Prostředí sice působí známě, ale tyto servery fungují jinak než standardní. Neobjevují se zde mince, nezískává se XP a nejsou dostupné režimy jako hardcore nebo assassin. Celý server se soustředí na obchodování, což udržuje vše přehledné a brání hráčům používat jej jako běžný herní server.",
+        "PARAGRAPH_1C": "Protože každý hráč v lobby aktivně hledá obchod, máte přístup k mnohem většímu množství nabídek než na běžném serveru. Hráči přicházejí za konkrétními noži Godly, vzácnými položkami nebo jen férovým vylepšením, takže jde o nejaktivnější obchodní prostředí, které MM2 nabízí.",
+        "HEADING_2": "Jak se připojit k obchodním serverům MM2",
+        "PARAGRAPH_2_INTRO": "Připojení k obchodnímu serveru trvá jen několik sekund. Postupujte takto:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Otevřete nastavení Robloxu a nastavte možnost „Kdo mě může zvát na soukromé servery?“ na „Všichni“. Jinak odkazy na servery nebudou fungovat.",
+          "2": "Ujistěte se, že má váš účet MM2 úroveň 10 nebo vyšší. Obchodování je do dosažení této hranice uzamčeno. Pokud je účet registrován jako účet osoby mladší 13 let, kvůli omezením ochrany soukromí Robloxu se přes odkazy k obchodním serverům nepřipojíte.",
+          "3": "Vyberte libovolný server ze seznamu výše a kliknutím na odkaz se připojte přímo přes Roblox.",
+          "4": "Po vstupu do lobby klikněte na jméno libovolného hráče a výběrem možnosti „Trade“ odešlete žádost o obchod.",
+          "5": "Pokud je server plný, vraťte se a zkuste jiný ze seznamu."
+        },
+        "HEADING_3": "Tipy pro obchodování na serverech MM2",
+        "TIPS_INTRO": "Obchodní servery vás umístí do lobby plného aktivních obchodníků, což je výhoda, ale špatný obchod je horší než žádný. Když před připojením víte, na co si dát pozor, výrazně vám to pomůže.",
+        "TIPS_VALUES": "Nejčastější chybou nových hráčů je, že si před obchodem neověří hodnotu svých položek. Působivě vypadající položka může mít nízkou hodnotu, zatímco nenápadná může stát podstatně více. Před přijetím nabídky vždy zkontrolujte aktuální stránku <valuesLink>hodnot MM2</valuesLink>.",
+        "TIPS_DEMAND": "Poptávka je stejně důležitá jako uvedená hodnota. Položka může mít na papíře vysokou cenu, ale kvůli nízké poptávce se obtížně mění. Velmi žádané položky se směňují snáze a spolehlivěji si drží hodnotu.",
+        "TIPS_CHECKER": "Když obchod zahrnuje více položek na každé straně, je obtížné hodnoty spočítat zpaměti. Před potvrzením vždy použijte <checkerLink>kontrolu obchodu MM2</checkerLink> a rychle ověřte, že je nabídka férová.",
+        "TIPS_SCAMS": "Pozor si dávejte také na podvody. Běžným trikem je výměna na poslední chvíli, kdy obchodník těsně před potvrzením odebere hodnotnou položku. Před přijetím vždy znovu zkontrolujte obě strany a nikdy nepřistupujte na obchod založený pouze na důvěře, bez ohledu na přesvědčivost druhého hráče. Pro celkově bezpečnější zkušenost můžete <tradeLink>obchodovat s položkami MM2</tradeLink> prostřednictvím našeho automatizovaného systému.",
+        "FAQ_TITLE": "Časté dotazy",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Musím mít pro obchodování v MM2 určitou úroveň?",
+            "PARAGRAPH_1": "Ano, než budete moci v MM2 obchodovat, musíte dosáhnout alespoň 10. úrovně. Po dosažení této hranice se obchodování automaticky odemkne bez dalších kroků."
+          },
+          "ITEM_2": {
+            "QUESTION": "Proč se nemohu připojit k obchodnímu serveru MM2?",
+            "PARAGRAPH_1": "Nejčastější příčinou je nastavení soukromí Robloxu. V nastavení účtu Roblox nastavte možnost „Kdo mě může zvát na soukromé servery?“ na „Všichni“. Pokud je účet registrován jako účet osoby mladší 13 let, kvůli omezením ochrany soukromí Robloxu se přes odkazy k obchodním serverům nepřipojíte."
+          },
+          "ITEM_3": {
+            "QUESTION": "Jak zjistím, zda je obchod v MM2 férový?",
+            "PARAGRAPH_1": "Před přijetím nabídky zkontrolujte hodnotu každé zapojené položky. Jednotlivé hodnoty můžete vyhledat v seznamu hodnot MM2 na BloxSwaps; pokud obchod obsahuje více položek na každé straně, použijte nástroj kontroly obchodu MM2."
+          },
+          "ITEM_4": {
+            "QUESTION": "Mohu být na obchodních serverech MM2 podveden?",
+            "PARAGRAPH_1": "K podvodům skutečně dochází. Nejčastější je výměna na poslední chvíli, kdy obchodník těsně před potvrzením odebere hodnotnou položku, a sharking, při kterém zkušený obchodník záměrně nabídne začátečníkovi výrazně méně, protože nezná hodnotu svých položek. Před přijetím vždy ověřte hodnoty, pečlivě zkontrolujte obě strany a nikdy neobchodujte pouze na základě důvěry."
+          },
+          "ITEM_5": {
+            "QUESTION": "S jakými položkami lze v MM2 obchodovat?",
+            "PARAGRAPH_1": "Obchodovat lze s většinou položek, včetně nožů, pistolí a mazlíčků. Některé položky jsou neobchodovatelné, například určité odměny z událostí a výchozí položky. Pokud se položka nezobrazí v obchodním okně, nelze ji vyměnit."
+          }
+        }
+      }
+    },
+    "HOME_PAGE": {
+      "SEO": {
+        "TITLE": "BloxSwaps – web pro okamžité obchodování MM2",
+        "DESC": "Obchodujte s položkami MM2 okamžitě na BloxSwaps. Automatizovaný systém botů 24/7, tisíce položek a dokončení obchodu do 2 minut. Bezpečně a spolehlivě."
+      },
+      "HERO_SECTION": {
+        "HEADING": "<accent>BEZPEČNÉ A OKAMŽITÉ</accent> OBCHODOVÁNÍ S POLOŽKAMI MM2!",
+        "SUBTITLE": "Získejte požadované položky MM2 <accent>bez podvodů, rychle a snadno.</accent>",
+        "DESCRIPTION": "Připojte se k tisícům obchodníků na nejpokročilejším webu pro obchodování MM2. Obchodujte okamžitě pomocí našeho systému botů dostupného 24/7, získejte přístup ke vzácným zbraním a dokončujte bezpečné obchody do 2 minut.",
+        "CTA_BUTTON": "Začít obchodovat",
+        "STATS": {
+          "TRADES_COMPLETED": "Dokončené obchody",
+          "REGISTERED_USERS": "Registrovaní uživatelé",
+          "MM2_ITEMS_AVAILABLE": "Dostupné položky MM2",
+          "LIVE_SUPPORT": "Živá podpora"
+        }
+      },
+      "CREATORS_SECTION": {
+        "HEADING": "DŮVĚŘUJÍ NÁM VAŠI <accent>OBLÍBENÍ TVŮRCI</accent>"
+      },
+      "MOST_TRADED_SECTION": {
+        "HEADING": "NAŠE <accent>NEJOBCHODOVANĚJŠÍ POLOŽKY MM2</accent>"
+      },
+      "HOW_IT_WORKS_SECTION": {
+        "HEADING": "ZAČNĚTE OBCHODOVAT VE <accent>3 SNADNÝCH KROCÍCH!</accent>",
+        "VIDEO_PROGRESS_ARIA": "Průběh videa",
+        "STEPS": {
+          "STEP_1": {
+            "HEADING": "Propojte svůj účet",
+            "DESCRIPTION": "Začněte přihlášením pomocí uživatelského jména na Robloxu. Je to zcela bezpečné (nikdy nežádáme vaše heslo) a inventář naskenujeme okamžitě."
+          },
+          "STEP_2": {
+            "HEADING": "Vyberte obchod",
+            "DESCRIPTION": "Vyberte staré položky, kterých se chcete zbavit, a poté si z našeho rozsáhlého obchodu zvolte nové vysněné položky, které chcete získat."
+          },
+          "STEP_3": {
+            "HEADING": "Okamžitá výměna",
+            "DESCRIPTION": "Klikněte na Potvrdit a přidejte si našeho bota do přátel na Robloxu, nebo se připojte přímo k hernímu serveru. Bot vám nové položky okamžitě předá."
+          }
+        },
+        "CARDS": {
+          "CARD_1": {
+            "TITLE": "ŽÁDNÍ DALŠÍ\nPODVODNÍCI",
+            "DESCRIPTION": "Obchodování s cizími lidmi může být rizikové. Naši obchodní boti jsou naprogramováni tak, aby byl každý obchod férový. Podvodů se zde nemusíte obávat."
+          },
+          "CARD_2": {
+            "TITLE": "OBROVSKÝ\nINVENTÁŘ",
+            "DESCRIPTION": "Právě teď máme skladem tisíce položek v hodnotě milionů. Ať hledáte cokoli, pravděpodobně máme přesně to, co potřebujete."
+          },
+          "CARD_3": {
+            "TITLE": "BLESKOVÁ\nRYCHLOST",
+            "DESCRIPTION": "Neztrácejte čas hledáním lidí k obchodování. Náš systém funguje automaticky 24/7. Nové položky získáte ihned po stisknutí tlačítka."
+          }
+        }
+      },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "NEJNOVĚJŠÍ Z NAŠEHO <accent>BLOGU</accent>",
+        "SUBTITLE": "Tipy, návody a aktuality pro chytřejší obchodování.",
+        "VIEW_ALL": "Zobrazit všechny články"
+      },
+      "CTA_SECTION": {
+        "HEADING_LINE_1": "ZAČNĚTE VYLEPŠOVAT",
+        "HEADING_LINE_2": "SVŮJ INVENTÁŘ",
+        "DESCRIPTION": "Přestaňte ztrácet čas čekáním v lobby. Použijte našeho bota a získejte vysněné položky okamžitě.",
+        "CTA_BUTTON": "Začít obchodovat",
+        "IMAGES": {
+          "GINGERSCOPE_BEHIND_CHARACTER_ALT": "Gingerscope za postavou",
+          "CHARACTER_ALT": "Postava ve výzvě k akci",
+          "GINGERSCOPE_BACKGROUND_ALT": "Gingerscope na pozadí"
+        }
+      },
+      "EXPANDED_FAQS_SEO_SECTION": {
+        "WHAT_IS_BLOXSWAPS": {
+          "TITLE": "Co je BloxSwaps?",
+          "PARAGRAPH_1": "BloxSwaps je první plně automatizovaný web pro obchodování MM2. Platforma vám prostřednictvím automatizovaného systému botů dostupného 24/7 poskytuje okamžitý přístup k tisícům ověřených nožů, pistolí a dalších zbraní MM2.",
+          "PARAGRAPH_2": "BloxSwaps denně využívají tisíce hráčů MM2, kteří chtějí rychlé a bezpečné obchody bez podvodníků a hodin strávených hledáním jednotlivých obchodníků a vyjednáváním. Platforma nabízí transparentní ceny založené na skutečných tržních hodnotách, takže přesně víte, s čím obchodujete, bez podhodnocených nebo neférových nabídek."
+        },
+        "HOW_CAN_I_USE_BLOXSWAPS": {
+          "TITLE": "Jak mohu BloxSwaps používat?",
+          "INTRO": "Používání BloxSwaps je jednoduché. Platforma se postará o technickou stránku a vy se soustředíte na výběr požadovaných položek. Postupujte takto:",
+          "STEPS": {
+            "1": "Přejděte na stránku <tradePageLink>obchodování MM2</tradePageLink>.",
+            "2": "Klikněte na „Začít obchodovat“.",
+            "3": "Zadejte své uživatelské jméno na Robloxu a klikněte na „Pokračovat“.",
+            "4": "Pokud je uživatelské jméno správné, vyberte „Ano, jsem to já“. V opačném případě to zkuste znovu se správným jménem.",
+            "5": "Ověřte účet zkopírováním zobrazených klíčových slov do sekce O mně ve svém profilu Roblox.",
+            "6": "Klikněte na „Ověřit“.",
+            "7": "Vyberte požadované položky z naší nabídky (Obdržíte) a položky, které chcete vyměnit (Vaše nabídka), a klikněte na „Zahájit obchod“.",
+            "8": "Připojte se do lobby bota a dokončete obchod."
+          },
+          "OUTRO": "Ujistěte se, že je obchod vyrovnaný. Pokud přeplácíte, rozdíl se převede na mince webu, které můžete použít při budoucích obchodech. Většina obchodů je od ověření po získání položek dokončena do dvou minut, takže nemusíte trávit hodiny hledáním obchodníků a vyjednáváním na jiných platformách."
+        },
+        "HOW_CAN_I_USE_MY_BLOXSWAPS_COINS": {
+          "TITLE": "Jak mohu používat mince BloxSwaps?",
+          "PARAGRAPH_1": "Obchod někdy nemusí být hodnotově vyrovnaný. Hodnota odevzdávaných položek nemusí odpovídat hodnotě těch, které získáváte. BloxSwaps rozdíl automaticky převede na mince, které můžete použít při libovolném budoucím obchodu.",
+          "INTRO": "Použití mincí je jednoduché:",
+          "STEPS": {
+            "1": "Vyberte z našeho inventáře požadované položky.",
+            "2": "Zkontrolujte, zda je „Čistá hodnota položek“ kladná nebo rovna nule.",
+            "3": "Klikněte na „Zahájit obchod“.",
+            "4": "Připojte se do lobby bota a dokončete obchod."
+          },
+          "OUTRO": "Po dokončení obchodu se mince odečtou ze zůstatku. Nevyužitý zbytek zůstane na účtu a můžete jej použít později. Díky tomuto systému při obchodování s položkami různých cen nikdy neztratíte hodnotu a můžete získat přesně to, co chcete, aniž byste museli pokaždé dokonale vyrovnat hodnoty."
+        },
+        "IS_BLOXSWAPS_SAFE": {
+          "TITLE": "Je používání BloxSwaps bezpečné?",
+          "PARAGRAPH_1": "BloxSwaps funguje v plném souladu s podmínkami používání Robloxu. Tradiční obchodování mezi hráči vás vystavuje podvodníkům, duplikovaným položkám a neférovým nabídkám. BloxSwaps tato rizika odstraňuje automatizací a ověřováním. Bot zpracovává všechny obchody okamžitě a transparentní ceny vycházejí ze skutečných tržních hodnot, takže před potvrzením každé transakce přesně víte, co získáte."
+        },
+        "TRADE_HELP": {
+          "TITLE": "Potřebuji pomoc s obchodem. Co mám dělat?",
+          "PARAGRAPH_1": "Kdykoli potřebujete pomoc, můžete nás <discordLink>kontaktovat přes Discord</discordLink>. Připojte se k našemu serveru, pošlete zprávu s popisem problému a ozveme se co nejdříve."
+        },
+        "VALUE_LIST": {
+          "TITLE": "Nejpřesnější seznam hodnot MM2",
+          "PARAGRAPH_1": "BloxSwaps udržuje aktuální stránku <valuesLink>hodnot MM2</valuesLink> založenou na spolehlivých tržních datech a skutečné nabídce a poptávce. Hodnoty pravidelně kontrolujeme a upravujeme tak, aby odrážely skutečné ceny obchodů, nikoli zastaralé odhady.",
+          "PARAGRAPH_2": "Před každým obchodem si můžete vyhledat aktuální hodnotu libovolné položky ze sbírky, od běžných nožů a pistolí až po vzácné Godly a Ancient. Nemusíte tak hádat a ještě před potvrzením snadno poznáte, zda je nabídka férová.",
+          "PARAGRAPH_3": "Pokud s obchodováním MM2 začínáte, seznam hodnot je dobrým výchozím bodem pro pochopení trhu. Zkušeným hráčům nabízí rychlou referenci pro ověření hodnot bez spoléhání na zdroje třetích stran."
+        }
+      },
+      "HOME_FAQ_SECTION": {
+        "HEADING": "Časté <accent>dotazy</accent>",
+        "QUESTIONS": {
+          "Q1": "Musím si pro obchodování na BloxSwaps vytvořit účet?",
+          "A1": "Účet není nutné vytvářet. Svou totožnost ověříte pomocí uživatelského jména na Robloxu přímo přes sekci O mně ve svém profilu Roblox. BloxSwaps nikdy nepožaduje vaše heslo k Robloxu.",
+          "Q2": "Mohu na BloxSwaps obchodovat s jakoukoli položkou MM2?",
+          "A2": "BloxSwaps nabízí tisíce položek MM2, včetně nožů, pistolí a dalších zbraní. Dostupnost závisí na aktuální zásobě, takže se nabídka může měnit. Úplný inventář si můžete prohlédnout na stránce obchodování.",
+          "Q3": "Co jsou mince BloxSwaps a vyprší jejich platnost?",
+          "A3": "Mince BloxSwaps se automaticky vytvoří, když hodnota nabízených položek převyšuje hodnotu získaných položek. Rozdíl se uloží na účet jako mince. Nevyužité mince zůstávají platné neomezeně a lze je použít při jakémkoli budoucím obchodu.",
+          "Q4": "Bude BloxSwaps v budoucnu podporovat další hry?",
+          "A4": "BloxSwaps aktivně pracuje na rozšíření mimo MM2, aby podporoval více her a otevřel hráčům nové obchodní možnosti. Další podrobnosti oznámíme s přidáváním nových her na platformu.",
+          "Q5": "Mohu BloxSwaps používat na mobilu?",
+          "A5": "Ano. BloxSwaps je plně optimalizovaný pro mobilní zařízení a funguje na počítačích, tabletech i telefonech. Inventář můžete procházet, účet ověřit a obchody dokončit na libovolném zařízení."
+        }
+      }
+    }
+  },
+  "REFERRAL": {
+    "CODE_REDEMPTION": {
+      "TITLE": "Godly zdarma",
+      "DESCRIPTION": "Níže zadejte kód svého oblíbeného tvůrce a začněte obchodovat.",
+      "INPUT_PLACEHOLDER": "Zadat kód",
+      "CLAIM_BUTTON": "Vyzvednout"
+    },
+    "SUCCESS": {
+      "TITLE": "Kód byl úspěšně uplatněn",
+      "DESCRIPTION": "Kód tvůrce byl použit. Nyní můžete začít obchodovat a získávat odměny."
+    },
+    "ERROR": {
+      "TITLE": "Kód se nepodařilo uplatnit",
+      "DESCRIPTION": "Kód tvůrce nelze uplatnit. Zkontrolujte jej a zkuste to znovu."
+    },
+    "PROGRESS": {
+      "HEADER": {
+        "DEFAULT_TITLE": "Postup s kódem tvůrce",
+        "DEFAULT_SUBTITLE": "Sledujte své obchodní milníky"
+      },
+      "TRADING_GOALS": "Obchodní cíle",
+      "UNITS": {
+        "COINS": "mincí",
+        "BONUS_COINS": "bonusových mincí"
+      },
+      "STATUS": {
+        "COMPLETE": "Dokončeno",
+        "PERCENT_COMPLETE": "% dokončeno",
+        "TO_GO": "zbývá",
+        "MAX": "Maximum!",
+        "REWARD": "Odměna:"
+      },
+      "SUMMARY": {
+        "TOTAL_REWARDS_EARNED": "Celkem získané odměny"
+      },
+      "ARIA_LABELS": {
+        "CREATOR_CODE_PROGRESS": "Postup s kódem tvůrce",
+        "CURRENT_MILESTONE_PROGRESS": "Postup k aktuálnímu milníku",
+        "PROGRESS_TO_AMOUNT": "Postup k {amount} mincím"
+      }
+    }
+  },
+  "HEADER": {
+    "VIEW_ROBLOX_PROFILE": "Profil",
+    "LOGOUT": "Odhlásit se",
+    "START_TRADING": "Začít obchodovat",
+    "BALANCE": "Zůstatek"
+  },
+  "FOOTER": {
+    "COMPANY_DESCRIPTION": "BloxSwaps je důvěryhodná platforma pro všechny vaše obchodní potřeby, s bezpečnými transakcemi a kvalitní zákaznickou podporou.",
+    "LEGAL_LINKS": {
+      "TERMS_OF_USER": "Podmínky používání",
+      "PRIVACY_POLICY": "Zásady ochrany osobních údajů",
+      "REFUND_POLICY": "Zásady vrácení prostředků"
+    },
+    "MM2": "MM2",
+    "RESOURCES": "Zdroje",
+    "SUPPORT": "Podpora",
+    "ROUTES": {
+      "FAQ": "Časté dotazy",
+      "BLOG": "Blog",
+      "MM2_VALUES": "Hodnoty MM2",
+      "TRADE": "Obchod MM2",
+      "AFFILIATE": "Partnerský program",
+      "TRADE_CHECKER": "Kontrola obchodu MM2",
+      "FREE_MM2_ITEMS": "Položky MM2 zdarma",
+      "TRADING_SERVERS": "Obchodní servery MM2"
+    },
+    "SOCIALS": {
+      "TITLE": "Sociální sítě",
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TWITTER": "X/Twitter",
+      "DISCORD": "Discord",
+      "YOUTUBE": "YouTube"
+    }
+  },
+  "AFFILIATE": {
+    "META": {
+      "TITLE": "Partnerský program BloxSwaps – získejte 10% provizi z doporučení MM2",
+      "DESCRIPTION": "Připojte se k partnerskému programu BloxSwaps a získejte 10% provizi z každého obchodu MM2, který provedou vámi doporučení uživatelé. Vytvořte si vlastní doporučovací kód a začněte vydělávat pasivní příjem z obchodování v Murder Mystery 2.",
+      "KEYWORDS": "partner BloxSwaps, doporučovací program MM2, provize Murder Mystery 2, vydělávání v MM2, affiliate marketing, odměny za doporučení, pasivní příjem z obchodování, partnerský program MM2"
+    },
+    "PAGE": {
+      "TITLE": "Partnerský program",
+      "SUBTITLE": "Získejte odměny sdílením BloxSwaps ve své síti"
+    },
+    "STATS": {
+      "TOTAL_TRADES": "Celkem obchodů",
+      "TOTAL_PROFIT": "Celkový zisk",
+      "UNCLAIMED_PROFIT": "Nevyzvednutý zisk",
+      "CLAIM_BUTTON": "Vyzvednout"
+    },
+    "REFERRAL_LINK": {
+      "TITLE_EXISTING": "Váš doporučovací odkaz",
+      "TITLE_CREATE": "Vytvořit doporučovací odkaz",
+      "GUIDELINES": {
+        "TITLE": "Pravidla doporučovacího kódu",
+        "MAX_LENGTH": "Maximálně 25 znaků",
+        "ALPHANUMERIC_ONLY": "Pouze písmena a číslice",
+        "NO_SPECIAL_CHARS": "Bez speciálních znaků a mezer",
+        "CANNOT_EDIT_WARNING": "Po vytvoření jej nelze upravit!"
+      },
+      "INPUT": {
+        "ARIA_LABEL": "Pole doporučovacího kódu",
+        "PLACEHOLDER": "VasVlastniKod123",
+        "DESCRIPTION_LOCKED": "Váš partnerský kód je uzamčený a nelze jej změnit. Sdílejte tento odkaz a získávejte provize.",
+        "DESCRIPTION_EDITING": "Kliknutím na zaškrtnutí kód uložte.",
+        "DESCRIPTION_CREATE": "Vytvořte si vlastní partnerský kód a začněte získávat 10% provizi z obchodů doporučených uživatelů"
+      },
+      "VALIDATION": {
+        "EMPTY_ERROR": "Doporučovací kód nesmí být prázdný",
+        "LENGTH_ERROR": "Kód nesmí přesáhnout 25 znaků",
+        "INVALID_CHARS_ERROR": "Povolena jsou pouze písmena a číslice"
+      },
+      "COPY": {
+        "TOOLTIP": "Zkopírovat doporučovací odkaz",
+        "COPIED_TOOLTIP": "Zkopírováno!",
+        "COPIED_ARIA": "Odkaz zkopírován",
+        "COPY_ARIA": "Zkopírovat doporučovací odkaz"
+      },
+      "EDIT": {
+        "CREATE_TOOLTIP": "Vytvořit doporučovací kód",
+        "SAVE_TOOLTIP": "Uložit změny",
+        "CANCEL_TOOLTIP": "Zrušit úpravy",
+        "SAVE_CANCEL_ARIA": "Uložit nebo zrušit změny",
+        "CREATE_ARIA": "Vytvořit doporučovací kód"
+      },
+      "STATUS": {
+        "UNSAVED_CHANGES": "Neuložené změny"
+      }
+    },
+    "CONFIRMATION_MODAL": {
+      "TITLE": "Potvrdit partnerský kód",
+      "SUBTITLE": "Chcete vytvořit svůj trvalý kód?",
+      "REFERRAL_CODE_SECTION": "Váš doporučovací kód",
+      "NOTICE_SECTION": "Důležité upozornění",
+      "NOTICE_TEXT": "Tento partnerský kód nelze po vytvoření změnit ani odstranit. Bude vaším trvalým doporučovacím identifikátorem pro získávání 10% provize z obchodů.",
+      "CANCEL_BUTTON": "Zrušit",
+      "CREATE_BUTTON": "Vytvořit kód"
+    },
+    "CODE_LOCKED_NOTICE": {
+      "TITLE": "Kód je uzamčen",
+      "DESCRIPTION": "Váš partnerský kód je aktivní a nelze jej upravit. Odkaz můžete zkopírovat a sdílet s ostatními."
+    },
+    "APPLIED_CODE": {
+      "TITLE": "Použitý partnerský kód",
+      "DESCRIPTION_EMPTY": "Zadejte partnerský kód jiného uživatele, aby získával kredit za vaše obchody.",
+      "DESCRIPTION_APPLIED": "Kredit za své obchody připisujete tomuto partnerovi. Chcete-li jej změnit, kód upravte a znovu použijte.",
+      "PLACEHOLDER": "KodPratele123",
+      "APPLY_BUTTON": "Použít",
+      "APPLY_TOOLTIP": "Použít tento partnerský kód",
+      "EMPTY_LABEL": "Není použit žádný kód"
+    },
+    "TOASTS": {
+      "CANNOT_EDIT": {
+        "TITLE": "Kód nelze upravit",
+        "DESCRIPTION": "Partnerské kódy po vytvoření nelze upravovat. Existující kód můžete pouze zkopírovat."
+      },
+      "CREATE_SUCCESS": {
+        "TITLE": "Úspěch",
+        "DESCRIPTION": "Váš partnerský kód byl úspěšně vytvořen."
+      },
+      "CREATE_ERROR": {
+        "TITLE": "Chyba",
+        "DESCRIPTION": "Partnerský kód se nepodařilo vytvořit"
+      },
+      "APPLY_SUCCESS": {
+        "TITLE": "Kód použit",
+        "DESCRIPTION": "Vaše obchody se nyní připisují tomuto partnerovi."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "Kód se nepodařilo použít",
+        "DESCRIPTION": "Partnerský kód se nepodařilo použít"
+      },
+      "CLAIM_SUCCESS": {
+        "TITLE": "Úspěch",
+        "DESCRIPTION": "Partnerský příjem byl úspěšně vyzvednut."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Chyba",
+        "DESCRIPTION": "Partnerský příjem se nepodařilo vyzvednout"
+      }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Sekce profilu",
+    "SIDEBAR": {
+      "OPEN_NAV": "Otevřít navigaci profilu",
+      "NAV_ARIA": "Sekce profilu"
+    },
+    "TABS": {
+      "OVERVIEW": "Přehled",
+      "TRANSACTIONS": "Transakce",
+      "TRADE_HISTORY": "Historie obchodů",
+      "AFFILIATE": "Partnerský program",
+      "SETTINGS": "Nastavení"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar",
+      "TITLE_FALLBACK": "Profil",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Otevřít profil Roblox",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Zobrazit profil Roblox",
+      "APPLIED_CODE_LABEL": "Použitý kód:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Použitý partnerský kód",
+      "NO_CODE_APPLIED": "Není použit žádný kód",
+      "TOTAL_INVENTORY_VALUE": "Celková hodnota inventáře",
+      "NO_TRADES": "Zatím žádné obchody. Začněte obchodovat a vaše statistiky se zobrazí zde.",
+      "TOTAL_TRADES": "Celkem obchodů",
+      "COMPLETION_RATE": "Míra dokončení",
+      "TOTAL_VALUE_TRADED": "Celková zobchodovaná hodnota",
+      "TRADE_STATUS_BREAKDOWN": "Přehled stavů obchodů",
+      "TRADES_LABEL": "obchodů",
+      "STATUS": {
+        "COMPLETED": "Dokončeno",
+        "CANCELLED": "Zrušeno",
+        "PARTIALLY_COMPLETED": "Částečně",
+        "IN_PROGRESS": "Probíhá"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Zatím žádné transakce.",
+      "NO_MATCHES": "Vybraným filtrům neodpovídají žádné transakce.",
+      "FOUND_COUNT": "{count, plural, =0 {Nebyly nalezeny žádné transakce} one {Nalezena 1 transakce} few {Nalezeny # transakce} other {Nalezeno # transakcí}}",
+      "TABLE_ARIA": "Tabulka transakcí",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Datum",
+        "AMOUNT": "Částka",
+        "REASON": "Důvod",
+        "TYPE": "Typ",
+        "STARTING": "Počáteční",
+        "ENDING": "Konečný",
+        "RELATED": "Související"
+      },
+      "FILTER_BY_REASON": "Filtrovat podle typu",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Vložte úplné nebo částečné ID obchodu",
+      "SEARCH_TRADE_ID_TITLE": "Hledat podle ID obchodu",
+      "RELATED_BOT": "Bot č. {id}",
+      "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# související} few {# související} other {# souvisejících}}",
+      "HIDE_RELATED": "Skrýt související",
+      "OTHER_COUNT": "{count, plural, one {# další} few {# další} other {# dalších}}",
+      "SHOW_DETAILS": "Zobrazit podrobnosti",
+      "HIDE_DETAILS": "Skrýt podrobnosti",
+      "MODAL_TITLE": "Podrobnosti transakce",
+      "MODAL_TRADE_DETAILS": "Propojený obchod",
+      "COPY_SUCCESS_TITLE": "Zkopírováno!",
+      "COPY_SUCCESS_DESC": "ID obchodu bylo zkopírováno do schránky.",
+      "COPY_FAILED_TITLE": "Kopírování se nezdařilo",
+      "COPY_FAILED_DESC": "ID obchodu nelze zkopírovat.",
+      "SHOWING_RANGE": "Zobrazeno {start, number}–{end, number} z {total, number}",
+      "SHOWING_TOTAL": "(celkem {total, number})",
+      "ROWS_PER_PAGE_ARIA": "Řádků na stránku",
+      "ROWS_LABEL": "Počet řádků: {count, number}",
+      "PREVIOUS": "Předchozí",
+      "NEXT": "Další"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Načítání podrobností obchodu...",
+      "FAILED": "Obchod se nepodařilo načíst: {message}",
+      "UNKNOWN_ERROR": "Neznámá chyba",
+      "NOT_FOUND": "Obchod nenalezen"
+    },
+    "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Tabulka historie obchodů",
+      "COLUMNS": {
+        "TRADE_ID": "ID obchodu",
+        "STATUS": "Stav",
+        "REASON": "Důvod",
+        "UPDATED": "Aktualizováno",
+        "USER": "Uživatel",
+        "USER_ITEMS_VALUE": "Hodnota položek uživatele",
+        "APP_ITEMS_VALUE": "Hodnota položek aplikace",
+        "BOT_TRADES": "Obchody botů"
+      },
+      "FILTER_BY_STATUS": "Filtrovat podle stavu",
+      "STATUSES": {
+        "COMPLETED": "Dokončeno",
+        "CANCELLED": "Zrušeno",
+        "PARTIALLY_COMPLETED": "Částečně dokončeno",
+        "IN_PROGRESS": "Probíhá"
+      },
+      "COPY_SUCCESS_TITLE": "Zkopírováno!",
+      "COPY_SUCCESS_DESC": "ID obchodu bylo zkopírováno do schránky.",
+      "COPY_FAILED_TITLE": "Kopírování se nezdařilo",
+      "COPY_FAILED_DESC": "ID obchodu nelze zkopírovat.",
+      "EMPTY_VALUE": "-",
+      "NO_MATCHES": "Aktuálním filtrům neodpovídají žádné obchody",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Hledat podle ID obchodu, položky, rarity…",
+      "SEARCH_TRADE_ID_TITLE": "Hledat obchody",
+      "SHOW_DETAILS": "Zobrazit podrobnosti",
+      "HIDE_DETAILS": "Skrýt podrobnosti",
+      "SHOWING_RANGE": "Zobrazeno {start, number}–{end, number} z {total, number}",
+      "SHOWING_TOTAL": "(celkem {total, number})",
+      "ROWS_PER_PAGE_ARIA": "Řádků na stránku",
+      "ROWS_LABEL": "Počet řádků: {count, number}",
+      "PREVIOUS": "Předchozí",
+      "NEXT": "Další",
+      "BOT_TRADE": {
+        "USER_GAVE": "Uživatel odevzdal",
+        "USER_RECEIVED": "Uživatel obdržel",
+        "NO_ITEMS": "Žádné položky",
+        "THIS_TRANSACTION": "Tato transakce",
+        "HIDE_OTHER_TRADES": "Skrýt ostatní obchody botů",
+        "SHOW_OTHER_TRADES_ONE": "Zobrazit {count, number} další obchod bota",
+        "SHOW_OTHER_TRADES_MANY": "Zobrazit dalších {count, number} obchodů bota"
+      }
+    },
+    "SETTINGS": {
+      "PUBLIC_PROFILE": "Veřejný profil",
+      "PUBLIC_PROFILE_DESCRIPTION": "Umožnit ostatním zobrazit váš profil, inventář a statistiky obchodů.",
+      "SHARE_LINK": "Odkaz ke sdílení",
+      "COPY_LINK": "Zkopírovat odkaz",
+      "LINK_COPIED": "Odkaz zkopírován!"
+    }
+  },
+  "PUBLIC_PROFILE": {
+    "PRIVATE_TITLE": "Soukromý profil",
+    "PRIVATE_DESCRIPTION": "Tento uživatel se rozhodl ponechat svůj profil soukromý.",
+    "USER_NOT_FOUND": "Uživatel nenalezen",
+    "USER_NOT_FOUND_DESCRIPTION": "Uživatel s tímto uživatelským jménem nebyl nalezen.",
+    "INVENTORY": "Inventář",
+    "NO_INVENTORY": "V inventáři nejsou žádné položky",
+    "BREADCRUMBS": {
+      "HOME": "Domů"
+    },
+    "SEARCH_PLACEHOLDER": "Hledat položky...",
+    "SEARCH_ARIA": "Hledat položky",
+    "CLEAR_SEARCH": "Vymazat hledání",
+    "SEARCH_EMPTY": "Vašemu hledání neodpovídají žádné položky",
+    "SORT_ARIA": "Seřadit inventář",
+    "SORT": {
+      "PRICE_HIGH": "Cena: od nejvyšší",
+      "PRICE_LOW": "Cena: od nejnižší",
+      "NAME_ASC": "Název: A → Z",
+      "NAME_DESC": "Název: Z → A",
+      "QTY_HIGH": "Množství: od nejvyššího"
+    },
+    "STATS": {
+      "TOTAL_INVENTORY_VALUE": "Celková hodnota inventáře",
+      "COMPLETED_TRADES": "Dokončené obchody",
+      "TOTAL_VALUE_TRADED": "Celková zobchodovaná hodnota"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar uživatele {name}",
+      "OPEN_ROBLOX_PROFILE": "Zobrazit profil Roblox"
+    },
+    "SEO": {
+      "TITLE": "Profil uživatele {username} – BloxSwaps",
+      "DESCRIPTION": "Prohlédněte si inventář MM2, statistiky obchodů a profil uživatele {username} na BloxSwaps."
+    }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "Godly MM2 zdarma | Soutěže BloxSwaps",
+      "DESCRIPTION": "Plňte úkoly, získávejte losy a zapojte se do každodenních soutěží MM2 o Godly zdarma. Čím více losů máte, tím vyšší je vaše šance.",
+      "KEYWORDS": "soutěž MM2, Godly zdarma, soutěž Murder Mystery 2, výhra položek MM2, položky MM2 zdarma, soutěž BloxSwaps, soutěž Roblox"
+    },
+    "HERO": {
+      "TITLE": "Godly MM2 zdarma",
+      "SUBTITLE": "Splňte úkoly, zapojte se a vyhrajte položky MM2 zdarma. Bez háčku.",
+      "BADGE_DAILY": "Každodenní soutěže",
+      "BADGE_FREE": "Účast zdarma",
+      "BADGE_INSTANT": "Vyhrajte mince zdarma"
+    },
+    "LEADERBOARD": {
+      "BADGE": "Aktuální pořadí",
+      "WINNERS": "Výherci",
+      "ENTRIES_AVAILABLE": "Dostupné losy",
+      "ACTIVE": "Aktivní",
+      "TOP_PRIZES": "Hlavní ceny",
+      "RANKED_BY_VALUE": "seřazeno podle hodnoty",
+      "TITLE": "Žebříček",
+      "COUNT": "{count, plural, one {# probíhající soutěž} few {# probíhající soutěže} other {# probíhajících soutěží}}",
+      "COL_PRIZE": "Cena",
+      "COL_VALUE": "Hodnota",
+      "COL_ENTRIES": "Losy",
+      "COL_WINNERS": "Výherci",
+      "COL_ENDS": "Končí za",
+      "ENTER": "Zapojit se",
+      "MAX_ENTRIES": "Až {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Nedávní výherci",
+      "WON": "získává {prize}",
+      "EMPTY": "Zatím žádní výherci. Zapojte se jako první."
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "Jak to funguje",
+      "STEP": "Krok {number}",
+      "STEP_1": {
+        "TITLE": "Vyberte soutěž",
+        "DESCRIPTION": "Projděte aktivní soutěže a otevřete cenu, o kterou chcete hrát."
+      },
+      "STEP_2": {
+        "TITLE": "Splňte úkoly",
+        "DESCRIPTION": "Každá soutěž obsahuje několik rychlých úkolů. Splňte je všechny a zapojte se."
+      },
+      "STEP_3": {
+        "TITLE": "Vyhrajte zdarma",
+        "DESCRIPTION": "Po skončení časovače se náhodně vylosují výherci a mince se připíšou na jejich zůstatek."
+      }
+    },
+    "EMPTY": {
+      "TITLE": "Momentálně neprobíhají žádné soutěže",
+      "DESCRIPTION": "Brzy se vraťte, nové soutěže přidáváme pravidelně."
+    },
+    "ERROR": {
+      "TITLE": "Soutěže se nepodařilo načíst",
+      "DESCRIPTION": "Něco se pokazilo. Zkuste to za chvíli znovu."
+    },
+    "DETAIL": {
+      "BACK": "Zpět na soutěže",
+      "YOUR_ENTRIES": "Vaše losy",
+      "TIME_LEFT": "Zbývající čas",
+      "WINNERS": "Výherci",
+      "TASKS_TITLE": "Získat losy",
+      "ENDED": "Ukončeno",
+      "ENDED_NOTICE": "Tato soutěž skončila. Výherci byli vylosováni.",
+      "WINNERS_TITLE": "Výherci",
+      "WINNERS_PENDING": "Probíhá losování výherců…",
+      "NO_WINNERS": "Žádní výherci, do této soutěže se nikdo nezapojil.",
+      "VALUE": "Hodnota",
+      "STARTS_IN": "Začíná za"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "min",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# los} few {+# losy} other {+# losů}}",
+      "COMPLETE": "Dokončeno",
+      "CLAIM": "Vyzvednout",
+      "CLAIMING": "Vyzvedávání...",
+      "COMPLETED": "Hotovo",
+      "LOGIN_REQUIRED": "Přihlaste se a získejte losy",
+      "VERIFYING": "Ověřování..."
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "Losy získány!",
+        "DESCRIPTION": "Vaše losy byly přidány do soutěže."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Losy se nepodařilo přidat",
+        "DESCRIPTION": "Zkuste úkol za chvíli znovu."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "Jak získat Godly zdarma v MM2",
+          "PARAGRAPH_1": "BloxSwaps vždy provozuje tři souběžné soutěže: denní, týdenní a měsíční. Každá má stanovenou cenu a pro zapojení plníte jednoduché úkoly, za které získáváte losy. Čím více úkolů splníte, tím více losů získáte a tím vyšší máte šanci na výhru. Funguje to jako tombola: v každé soutěži se vylosuje jeden výherce a každý los zvyšuje vaše šance."
+        },
+        "SECTION_2": {
+          "HEADING": "Co můžete vyhrát",
+          "PARAGRAPH_1": "Soutěže nabízejí různé položky MM2, přičemž hlavní úroveň cen tvoří zbraně Godly. Godly patří mezi nejvzácnější a nejžádanější položky v MM2 a BloxSwaps vám dává legitimní možnost vyhrát je zdarma. Nabídka cen se mezi soutěžemi střídá, takže je vždy o co hrát."
+        },
+        "SECTION_3": {
+          "HEADING": "Jak se zapojit do soutěže",
+          "INTRO": "Zapojení do soutěže na BloxSwaps je jednoduché. Každá aktivní soutěž obsahuje sadu úkolů, za jejichž splnění získáte losy. Funguje to takto:",
+          "LIST_ITEMS": {
+            "1": "Projděte aktivní soutěže na této stránce.",
+            "2": "Vyberte soutěž, do které se chcete zapojit.",
+            "3": "Splňte dostupné úkoly a získejte losy.",
+            "4": "Počkejte na losování. Výherci jsou náhodně vybráni ze všech losů."
+          },
+          "OUTRO": "Čím více úkolů splníte, tím více losů získáte a tím vyšší budete mít šanci na výhru."
+        },
+        "SECTION_4": {
+          "HEADING": "Godly MM2 zdarma",
+          "PARAGRAPH_1": "Položky Godly jsou nejhodnotnějšími zbraněmi v MM2 a běžným hraním je velmi obtížné získat. V soutěžích BloxSwaps se pravidelně objevují nože a pistole Godly, takže hráči mohou zdarma získat například Corrupt, Elderwood Scythe, Batwing a další. Nové ceny přidáváme do denních, týdenních a měsíčních soutěží, takže vždy najdete něco, o co stojí za to hrát."
+        }
+      },
+      "FAQ_TITLE": "Časté dotazy",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "Jak se vybírají výherci?",
+          "ANSWER": "Výherci jsou náhodně vybíráni ze všech losů získaných pro danou soutěž. Funguje to jako tombola, takže čím více losů získáte, tím vyšší máte šanci na výhru."
+        },
+        "ITEM_2": {
+          "QUESTION": "Kolik soutěží probíhá současně?",
+          "ANSWER": "Vždy probíhají alespoň tři soutěže současně: denní, týdenní a měsíční. Každá má vlastní cenu a fond losů, takže se můžete zapojit do všech tří zároveň. Čas od času mohou probíhat i další soutěže."
+        },
+        "ITEM_3": {
+          "QUESTION": "Kolik losů mohu získat?",
+          "ANSWER": "Počet losů závisí na množství úkolů dostupných v každé soutěži. Za více splněných úkolů získáte více losů."
+        },
+        "ITEM_4": {
+          "QUESTION": "Mohu se zapojit do více než jedné soutěže?",
+          "ANSWER": "Ano, můžete se současně zapojit do více soutěží, pokud jsou aktivní."
+        },
+        "ITEM_5": {
+          "QUESTION": "Kdy se soutěže obnovují?",
+          "ANSWER": "Každý typ soutěže se obnovuje ve vlastním cyklu. Denní soutěž každých 24 hodin, týdenní každých 7 dní a měsíční na začátku každého měsíce."
+        }
+      }
+    },
+    "MORE": {
+      "TITLE": "Další soutěže"
+    },
+    "FEATURED": {
+      "BADGE": "Doporučená soutěž",
+      "WORTH": "Hodnota"
+    },
+    "ENTRY": {
+      "TITLE": "Splňte úkoly a zapojte se",
+      "PROGRESS": "Dokončeno {done, number}/{total, number}",
+      "ENTERED": "Účast potvrzena. Hodně štěstí!"
+    },
+    "PRIZES_MORE": "{names} a další!",
+    "CARD": {
+      "JOIN": "Připojit se",
+      "STARTS_SOON": "Brzy začíná",
+      "JOINED": "Zapojeno"
+    }
+  }
+}

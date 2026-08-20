@@ -1,26 +1,30 @@
-import {
-  Accordion,
-  InputGroup,
-  Separator,
-  Slider,
-  TextField,
-} from "@heroui/react";
+import { Accordion, NumberField, Separator, Slider } from "@heroui/react";
+import type { Filter } from "@web/src/stores/productFilters";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useTranslations } from "next-intl";
-import {
-  type ChangeEvent,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 import AnimatedImage from "../../ui/common/AnimatedImage";
 
 interface PriceSelectorProps {
-  highestPrice: number;
-  lowestPrice: number;
+  highestPrice: Filter["price"]["max"];
+  lowestPrice: Filter["price"]["min"];
   isRight?: boolean;
 }
+
+const PRICE_STEP = 1;
+
+const PRICE_FORMAT_OPTIONS = {
+  useGrouping: false,
+  maximumFractionDigits: 2,
+} as const;
+
+const FIELD_GROUP_CLASS =
+  "flex h-7 min-h-7 items-center rounded-lg border border-white/6 bg-white/4 shadow-none transition-colors focus-within:border-white/10";
+const FIELD_INPUT_CLASS =
+  "w-full min-w-0 bg-transparent px-3 py-0 text-xs text-white/80 caret-white/50 outline-none placeholder:text-white/50";
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(Math.max(value, min), max);
 
 export default function PriceSelector({
   highestPrice,
@@ -36,112 +40,88 @@ export default function PriceSelector({
     isRight ? state.filters.receive.price : state.filters.send.price,
   );
 
+  const [minField = lowestPrice, maxField = highestPrice] = value;
+
+  const price: Filter["price"] = {
+    min: Math.min(minField, maxField),
+    max: Math.max(minField, maxField),
+  };
+
   useEffect(() => {
     if (isInteractingRef.current) return;
 
-    const storeMin = storePriceFilter.min ?? lowestPrice;
-    const storeMax = storePriceFilter.max ?? highestPrice;
+    const storeMin = clamp(
+      storePriceFilter.min ?? lowestPrice,
+      lowestPrice,
+      highestPrice,
+    );
+    const storeMax = clamp(
+      storePriceFilter.max ?? highestPrice,
+      storeMin,
+      highestPrice,
+    );
 
-    // Clamp to current bounds
-    const clampedMin = Math.max(lowestPrice, Math.min(storeMin, highestPrice));
-    const clampedMax = Math.max(lowestPrice, Math.min(storeMax, highestPrice));
-    // Ensure min <= max
-    const finalMin = Math.min(clampedMin, clampedMax);
-    const finalMax = Math.max(clampedMin, clampedMax);
-
-    setValue((prev) => {
-      if (prev[0] === finalMin && prev[1] === finalMax) return prev;
-      return [finalMin, finalMax];
-    });
+    setValue((prev) =>
+      prev[0] === storeMin && prev[1] === storeMax
+        ? prev
+        : [storeMin, storeMax],
+    );
   }, [storePriceFilter.min, storePriceFilter.max, lowestPrice, highestPrice]);
 
-  const updateStore = useCallback(
-    (newValue: number[]) => {
-      const min = Math.max(lowestPrice, newValue[0] ?? lowestPrice);
-      const max = Math.max(lowestPrice, newValue[1] ?? highestPrice);
-      const clampedMin = Math.min(min, highestPrice);
-      const clampedMax = Math.min(Math.max(min, max), highestPrice);
+  const updateStore = (bounds: number[]) => {
+    const [first = lowestPrice, second = highestPrice] = bounds;
+    const currentFilters = useProductFiltersStore.getState().filters;
+    const newFilters = { ...currentFilters };
+    const newPrice: Filter["price"] = {
+      min: Math.min(first, second),
+      max: Math.max(first, second),
+    };
 
-      const currentFilters = useProductFiltersStore.getState().filters;
-      const targetFilter = isRight
-        ? currentFilters.receive
-        : currentFilters.send;
+    if (isRight) {
+      newFilters.receive = { ...newFilters.receive, price: newPrice };
+    } else {
+      newFilters.send = { ...newFilters.send, price: newPrice };
+    }
 
-      if (
-        targetFilter.price.min !== clampedMin ||
-        targetFilter.price.max !== clampedMax
-      ) {
-        const newFilters = { ...currentFilters };
-        if (isRight) {
-          newFilters.receive = {
-            ...newFilters.receive,
-            price: { min: clampedMin, max: clampedMax },
-          };
-        } else {
-          newFilters.send = {
-            ...newFilters.send,
-            price: { min: clampedMin, max: clampedMax },
-          };
-        }
-        setFilters(newFilters);
-      }
-    },
-    [highestPrice, isRight, lowestPrice, setFilters],
-  );
+    setFilters(newFilters);
+  };
 
-  const handleChange = useCallback(
-    (sliderValue: number | number[]) => {
-      if (!Array.isArray(sliderValue)) return;
-      isInteractingRef.current = true;
+  // NumberField only commits on blur/Enter, so the filter is driven off the raw input event
+  // instead. react-aria reformats the field's text only when the parsed number changes, so
+  // feeding each keystroke straight back leaves partial input like "2." intact.
+  const handleBoundInput = (bound: "min" | "max", rawValue: string) => {
+    const typed = parseFloat(rawValue);
+    if (Number.isNaN(typed)) return;
 
-      const newMin = Math.max(lowestPrice, sliderValue[0] ?? lowestPrice);
-      const newMax = Math.min(sliderValue[1] ?? highestPrice, highestPrice);
-      const finalValue = [Math.min(newMin, newMax), Math.max(newMin, newMax)];
+    isInteractingRef.current = true;
 
-      setValue(finalValue);
+    const bounds =
+      bound === "min"
+        ? [clamp(typed, lowestPrice, highestPrice), maxField]
+        : [minField, clamp(typed, lowestPrice, highestPrice)];
 
-      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-      debounceTimerRef.current = setTimeout(() => {
-        isInteractingRef.current = false;
-        updateStore(finalValue);
-      }, 150);
-    },
-    [highestPrice, lowestPrice, updateStore],
-  );
+    setValue(bounds);
+    updateStore(bounds);
+  };
 
-  const handleInputChange = useCallback(
-    (type: "min" | "max") => (event: ChangeEvent<HTMLInputElement>) => {
-      isInteractingRef.current = true;
-      const inputVal = Number.isNaN(parseFloat(event.target.value))
-        ? lowestPrice
-        : parseFloat(event.target.value);
+  // Settle the fields back into ascending order once the user is done typing.
+  const handleBoundBlur = () => {
+    isInteractingRef.current = false;
+    setValue([price.min, price.max]);
+  };
 
-      const currentMin = value[0] ?? lowestPrice;
-      const currentMax = value[1] ?? highestPrice;
+  const handleSliderChange = (sliderValue: number | number[]) => {
+    if (!Array.isArray(sliderValue)) return;
+    isInteractingRef.current = true;
 
-      let newMin = currentMin;
-      let newMax = currentMax;
+    setValue(sliderValue);
 
-      if (type === "min") {
-        newMin = Math.max(
-          lowestPrice,
-          Math.min(inputVal, currentMax, highestPrice),
-        );
-      } else {
-        newMax = Math.min(highestPrice, Math.max(inputVal, currentMin));
-      }
-
-      const updatedValue: number[] = [newMin, newMax];
-      setValue(updatedValue);
-
-      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-      debounceTimerRef.current = setTimeout(() => {
-        isInteractingRef.current = false;
-        updateStore(updatedValue);
-      }, 300);
-    },
-    [value, highestPrice, lowestPrice, updateStore],
-  );
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    debounceTimerRef.current = setTimeout(() => {
+      isInteractingRef.current = false;
+      updateStore(sliderValue);
+    }, 150);
+  };
 
   useEffect(() => {
     return () => {
@@ -167,61 +147,63 @@ export default function PriceSelector({
         <Accordion.Panel className="overflow-visible">
           <Accordion.Body className="overflow-visible px-0 pt-2.5 pb-2.5">
             <div className="flex w-full max-w-full items-center justify-between gap-2">
-              <TextField
+              <NumberField
                 aria-label="Minimum price"
                 className="min-w-0 flex-1"
+                formatOptions={PRICE_FORMAT_OPTIONS}
+                maxValue={highestPrice}
+                minValue={lowestPrice}
                 name={`${isRight ? "receive" : "send"}-min-price`}
+                value={minField}
               >
-                <InputGroup className="h-7 min-h-7 rounded-lg border border-white/6 bg-white/4 shadow-none transition-colors focus-within:border-white/10">
-                  <InputGroup.Prefix className="pl-2 pr-1 text-white/80">
-                    <AnimatedImage
-                      alt="coin"
-                      height={16}
-                      src="/images/coin.png"
-                      width={16}
-                    />
-                  </InputGroup.Prefix>
-                  <InputGroup.Input
-                    className="w-full min-w-0 bg-transparent px-1 py-0 text-xs text-white/80 caret-white/50 outline-none placeholder:text-white/50 no-spinners"
-                    id="min-input"
-                    max={highestPrice}
-                    min={lowestPrice}
-                    placeholder="1"
-                    step={1}
-                    type="number"
-                    value={Math.round(value[0] ?? 1).toString()}
-                    onChange={handleInputChange("min")}
+                <NumberField.Group className={FIELD_GROUP_CLASS}>
+                  <AnimatedImage
+                    alt="coin"
+                    className="ms-2 me-1 shrink-0"
+                    height={16}
+                    src="/images/coin.png"
+                    width={16}
                   />
-                </InputGroup>
-              </TextField>
+                  <NumberField.Input
+                    className={FIELD_INPUT_CLASS}
+                    id="min-input"
+                    placeholder={lowestPrice.toString()}
+                    onBlur={handleBoundBlur}
+                    onInput={(event) =>
+                      handleBoundInput("min", event.currentTarget.value)
+                    }
+                  />
+                </NumberField.Group>
+              </NumberField>
               <Separator className="bg-white/15 w-full max-w-2 h-0.5" />
-              <TextField
+              <NumberField
                 aria-label="Maximum price"
                 className="min-w-0 flex-1"
+                formatOptions={PRICE_FORMAT_OPTIONS}
+                maxValue={highestPrice}
+                minValue={lowestPrice}
                 name={`${isRight ? "receive" : "send"}-max-price`}
+                value={maxField}
               >
-                <InputGroup className="h-7 min-h-7 rounded-lg border border-white/6 bg-white/4 shadow-none transition-colors focus-within:border-white/10">
-                  <InputGroup.Prefix className="pl-2 pr-1 text-white/80">
-                    <AnimatedImage
-                      alt="coin"
-                      height={16}
-                      src="/images/coin.png"
-                      width={16}
-                    />
-                  </InputGroup.Prefix>
-                  <InputGroup.Input
-                    className="w-full min-w-0 bg-transparent px-1 py-0 text-xs text-white/80 caret-white/50 outline-none placeholder:text-white/50 no-spinners"
-                    id="max-input"
-                    max={highestPrice}
-                    min={lowestPrice}
-                    placeholder="1"
-                    step={1}
-                    type="number"
-                    value={Math.round(value[1] ?? 1).toString()}
-                    onChange={handleInputChange("max")}
+                <NumberField.Group className={FIELD_GROUP_CLASS}>
+                  <AnimatedImage
+                    alt="coin"
+                    className="ms-2 me-1 shrink-0"
+                    height={16}
+                    src="/images/coin.png"
+                    width={16}
                   />
-                </InputGroup>
-              </TextField>
+                  <NumberField.Input
+                    className={FIELD_INPUT_CLASS}
+                    id="max-input"
+                    placeholder={highestPrice.toString()}
+                    onBlur={handleBoundBlur}
+                    onInput={(event) =>
+                      handleBoundInput("max", event.currentTarget.value)
+                    }
+                  />
+                </NumberField.Group>
+              </NumberField>
             </div>
 
             <Slider
@@ -230,9 +212,9 @@ export default function PriceSelector({
               isDisabled={highestPrice === 0}
               maxValue={highestPrice}
               minValue={lowestPrice}
-              step={1}
-              value={value}
-              onChange={handleChange}
+              step={PRICE_STEP}
+              value={[price.min, price.max]}
+              onChange={handleSliderChange}
             >
               <Slider.Track className="h-[5px] w-full overflow-visible rounded-full border-x-0 bg-white/10 px-0">
                 {({ state }) => (

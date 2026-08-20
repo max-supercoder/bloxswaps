@@ -1,0 +1,436 @@
+/* Mirrors Forma 36 tokens so the panel reads as native Contentful UI. */
+.root {
+  --f36-blue: #0059c8;
+  --f36-blue-dark: #004bab;
+  --f36-gray-100: #f7f9fa;
+  --f36-gray-200: #e7ebee;
+  --f36-gray-600: #67728a;
+  --f36-gray-900: #192532;
+  --f36-green: #0eb87f;
+  --f36-red: #bd002a;
+  --f36-red-tint: #ffe0e5;
+  --f36-orange: #d9700a;
+  --f36-orange-text: #b84d00;
+  --f36-orange-tint: #fff2e5;
+
+  box-sizing: border-box;
+  padding: 0 0 12px;
+  color: var(--f36-gray-900);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: inherit;
+}
+
+/* ── Structure ──────────────────────────────────────────────────────── */
+
+.summary {
+  padding-bottom: 14px;
+}
+
+.section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--f36-gray-200);
+}
+
+.headline {
+  margin: 0 0 4px;
+  color: var(--f36-orange-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.headlineCalm {
+  color: var(--f36-gray-900);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  color: var(--f36-gray-600);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.count {
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--f36-gray-200);
+  color: var(--f36-gray-600);
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.note {
+  margin: 0 0 10px;
+  max-width: 46ch;
+  color: var(--f36-gray-600);
+  font-size: 12px;
+}
+
+.list,
+.plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── Locale and field rows ──────────────────────────────────────────── */
+
+.row {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--f36-gray-200);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.rowMain {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 3px 0 1px 16px;
+}
+
+.dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--f36-gray-200);
+}
+
+.dot[data-state="ok"] {
+  background: var(--f36-green);
+}
+
+.dot[data-state="warn"] {
+  background: var(--f36-orange);
+}
+
+.dot[data-state="error"] {
+  background: var(--f36-red);
+}
+
+.label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.code {
+  color: var(--f36-gray-600);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.status {
+  flex: 0 0 auto;
+  color: var(--f36-gray-600);
+  font-size: 12px;
+}
+
+.pill {
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--f36-orange-tint);
+  color: var(--f36-orange-text);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* ── Diff readout ───────────────────────────────────────────────────── */
+
+.diff {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  color: var(--f36-gray-600);
+  font-size: 12px;
+}
+
+.diffChanged {
+  color: var(--f36-gray-900);
+}
+
+.diffLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diffState {
+  flex: 0 0 auto;
+  font-size: 11px;
+}
+
+.diffChanged .diffState {
+  color: var(--f36-orange-text);
+  font-weight: 600;
+}
+
+/* ── Source problems ────────────────────────────────────────────────── */
+
+.issue {
+  margin-bottom: 6px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  background: var(--f36-orange-tint);
+  color: var(--f36-orange-text);
+  font-size: 12px;
+}
+
+.issue:last-child {
+  margin-bottom: 0;
+}
+
+.issueBlocking {
+  background: var(--f36-red-tint);
+  color: var(--f36-red);
+}
+
+.issueLabel {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+/* ── Controls ───────────────────────────────────────────────────────── */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border: 1px solid var(--f36-gray-200);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--f36-blue);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--f36-gray-100);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--f36-blue);
+  outline-offset: 1px;
+}
+
+.button:disabled {
+  color: var(--f36-gray-600);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.buttonWide {
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 14px;
+}
+
+.buttonPrimary {
+  width: 100%;
+  padding: 9px 12px;
+  border-color: var(--f36-blue);
+  background: var(--f36-blue);
+  color: #fff;
+  font-size: 14px;
+}
+
+.buttonPrimary:hover:not(:disabled) {
+  background: var(--f36-blue-dark);
+  border-color: var(--f36-blue-dark);
+}
+
+.buttonPrimary:disabled {
+  color: #fff;
+}
+
+.textButton {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--f36-blue);
+  font-family: inherit;
+  font-size: 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.textButton:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.textButton:disabled {
+  color: var(--f36-gray-600);
+  cursor: not-allowed;
+}
+
+.disclosure {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  color: var(--f36-gray-600);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.disclosure:hover:not(:disabled) {
+  color: var(--f36-gray-900);
+}
+
+.disclosure:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.chevron {
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 5px solid currentColor;
+  transition: transform 150ms ease-out;
+}
+
+.chevron[data-open="true"] {
+  transform: rotate(90deg);
+}
+
+/* ── Progress and feedback ──────────────────────────────────────────── */
+
+.progressText {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.bar {
+  height: 4px;
+  margin-bottom: 8px;
+  border-radius: 2px;
+  background: var(--f36-gray-200);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--f36-blue);
+  transition: width 200ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.feedback {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--f36-gray-100);
+  font-size: 12px;
+}
+
+.feedbackError {
+  background: var(--f36-red-tint);
+  color: var(--f36-red);
+}
+
+.rowError {
+  margin: 2px 0 6px;
+  color: var(--f36-red);
+  font-size: 12px;
+}
+
+.usage {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--f36-gray-200);
+  color: var(--f36-gray-600);
+  font-size: 12px;
+}
+
+/* ── Loading ────────────────────────────────────────────────────────── */
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.skeletonLine {
+  height: 10px;
+  border-radius: 3px;
+  background: var(--f36-gray-200);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.skeletonLine:nth-child(2) {
+  width: 70%;
+  animation-delay: 120ms;
+}
+
+.skeletonLine:nth-child(3) {
+  width: 45%;
+  animation-delay: 240ms;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* Later in the file at equal specificity, so these win without `!important`. */
+@media (prefers-reduced-motion: reduce) {
+  .skeletonLine {
+    animation: none;
+  }
+
+  .button,
+  .barFill,
+  .chevron {
+    transition: none;
+  }
+}

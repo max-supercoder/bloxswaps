@@ -77,7 +77,7 @@ const Header = () => {
   return (
     <div className="w-full flex flex-col items-center gap-3 mb-8">
       <div className="flex items-center justify-center gap-4 w-full">
-        <div className="font-semibold text-2xl lg:text-3xl text-center shrink-0">
+        <div className="font-semibold text-2xl lg:text-3xl text-center text-balance">
           {t.rich("HEADING", {
             accent: (chunks) => <span className="text-accent">{chunks}</span>,
           })}

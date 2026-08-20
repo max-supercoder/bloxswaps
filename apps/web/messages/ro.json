@@ -5,6 +5,7 @@
     "NO": "Nu",
     "CONFIRM": "Confirmă",
     "CLOSE": "Închide",
+    "COPIED": "S-a copiat!",
     "NAVIGATION": "Navigare",
     "RETURN_TO_HOME": "Înapoi acasă",
     "SIGN_IN_VIA_ROBLOX": "Autentificare prin Roblox",
@@ -49,12 +50,13 @@
       "ROWS_PER_PAGE": "Rânduri pe pagină",
       "ROWS_LABEL": "{count, number} rânduri",
       "SHOWING_RANGE": "Se afișează {start, number}–{end, number} din {total, number} obiecte",
-      "PREVIOUS": "Pagina anterioară",
-      "NEXT": "Pagina următoare",
+      "PREV_LABEL": "Anterior",
+      "NEXT_LABEL": "Următorul",
       "GO_TO_PAGE": "Mergi la pagina {page, number}",
-      "JUMP_BACK": "Sari înapoi {count, number} pagini",
-      "JUMP_FORWARD": "Sari înainte {count, number} pagini"
-    }
+      "PAGED_TITLE": "{title} – Pagina {page, number}"
+    },
+    "ARTICLE_COUNT": "{count, plural, one {# articol} few {# articole} other {# de articole}}",
+    "GOOGLE_PREFERRED_SOURCE": "Setați BloxSwaps ca sursă preferată"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Câștigă monede",
@@ -84,6 +86,20 @@
     "VIEW_ROBLOX_PROFILE": "Vezi profilul Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "Apasă „Da, sunt eu” pentru a continua sau „Nu, încearcă din nou” pentru a introduce alt nume de utilizator.",
     "PRESS_ENTER_TO_CONFIRM": "Apasă Enter pentru a confirma",
+    "METHOD_PROMPT": "Cum vrei să dovedești că acest cont îți aparține?",
+    "METHOD_BIO_TITLE": "Adaugă o frază de acces în biografia ta",
+    "METHOD_BIO_DETAIL": "Îți oferim o frază pe care să o inserezi în profilul tău Roblox. Este necesar un profil care să poată fi vizualizat de alte persoane.",
+    "METHOD_FRIEND_TITLE": "Trimite cereri de prietenie",
+    "METHOD_FRIEND_DETAIL": "Adaugă câteva dintre conturile noastre ca prieteni. Funcționează chiar și atunci când profilul tău este ascuns.",
+    "FRIEND_INSTRUCTIONS": "Trimite o cerere de prietenie către fiecare cont de mai jos, apoi apasă pe „Verifică”. Vom anula cererile odată ce te-ai autentificat.",
+    "FRIEND_ADD": "Adaugă",
+    "FRIEND_STATUS_IDLE": "Așteptăm cererea ta",
+    "FRIEND_STATUS_RECEIVED": "Cerere primită",
+    "FRIEND_STATUS_MISSING": "Nu există încă nicio cerere",
+    "FRIEND_PROGRESS": "{received} din {total} primite",
+    "GET_NEW_BOTS": "Alege alte conturi",
+    "FRIEND_CHALLENGE_ERROR": "Nu am putut selecta conturile pe care să le adaugi. Te rugăm să încerci din nou în câteva momente.",
+    "VERIFY_FAILED": "Nu am putut verifica contul dumneavoastră. Vă rugăm să încercați din nou.",
     "VERIFICATION_INSTRUCTIONS": "Pentru a-ți verifica contul, adaugă următoarea frază de acces în profilul tău Roblox:",
     "COPY_PASSPHRASE": "Copiază fraza de acces",
     "GET_NEW_PASSPHRASE": "Obține o frază de acces nouă",
@@ -101,15 +117,15 @@
     "BACK": "Înapoi",
     "INVALID_USERNAME_ERROR": "Nume de utilizator Roblox invalid sau utilizator negăsit. Verifică și încearcă din nou.",
     "FETCH_PROFILE_ERROR": "A apărut o eroare la preluarea profilului tău Roblox. Încearcă din nou.",
-    "USER_NOT_FOUND_ERROR": "Utilizator Roblox negăsit sau eroare API.",
     "FETCH_IDENTITY_ERROR": "Nu s-a putut prelua identitatea Roblox (Eroare {status}). Încearcă din nou.",
     "CONNECTION_ERROR": "A apărut o eroare la preluarea identității Roblox. Verifică-ți conexiunea."
   },
   "NAV": {
+    "TRADE": "Schimb MM2",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Cod creator",
     "VALUES": "Valori",
-    "TRADE_CHECKER": "Verificator de schimburi",
+    "TRADE_CHECKER": "Verificator schimburi MM2",
     "FREE_MM2_ITEMS": "Articole MM2 gratuite"
   },
   "PAGES": {
@@ -199,6 +215,9 @@
           "JOINED": {
             "TITLE": "Eroare la anularea schimbului",
             "DESCRIPTION": "Nu poți anula un schimb după ce ai intrat în joc. Ieși din joc pentru a-l anula."
+          },
+          "LEG": {
+            "DESCRIPTION": "Această tranzacție nu mai poate fi anulată. Este posibil ca aceasta să fi fost deja finalizată sau să fiți încă în joc."
           }
         }
       },
@@ -334,10 +353,30 @@
         "YOU_RECEIVE": "PRIMEȘTI",
         "ADD_BOT": "Adaugă bot",
         "JOIN_LOBBY": "Intră în lobby",
-        "STEP": "Pasul {order, number}",
-        "NO_STEPS_FOUND": "Nu s-au găsit pași de schimb.",
-        "PREV": "Înapoi",
-        "NEXT": "Următorul"
+        "JOIN": "Alăturați-vă",
+        "DEPOSIT_TAB": "Depunere",
+        "WITHDRAW_TAB": "Retragere",
+        "PLAYERS_IN_LOBBY": "{count, number} din {max, number} jucători în lobby",
+        "WAIT_FOR_DEPOSIT": "Efectuați mai întâi depunerea",
+        "VIEW_ITEMS": "Vizualizați elementele",
+        "CANT_CANCEL_IN_GAME": "Nu poți anula operațiunea cât timp te afli în joc",
+        "CANCEL_LEG": {
+          "TITLE": "Doriți să anulați această retragere?",
+          "DESCRIPTION": "Doar tranzacția acestui bot este anulată. Restul tranzacțiilor dvs. continuă."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "Anulați depunerea?",
+          "DESCRIPTION": "Anularea depunerii anulează întreaga tranzacție."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Valoare",
+          "ITEMS": "Elemente",
+          "PLAYERS": "Jucători"
+        },
+        "NO_BOT_TRADES": "Nu s-au găsit tranzacții efectuate de boți.",
+        "COMPLETED_LABEL": "finalizate",
+        "CANCELLED_LABEL": "anulate"
       },
       "VIEW_TRADE": {
         "TITLE": "Prezentare schimb",
@@ -362,7 +401,9 @@
           "YOU_RECEIVED": "Ai primit",
           "NET_VALUE": "Valoare netă",
           "DONE": "Gata",
-          "NO_ITEMS": "Niciun obiect"
+          "NO_ITEMS": "Niciun obiect",
+          "REVIEW_PROMPT": "V-a plăcut tranzacția?",
+          "REVIEW_CTA": "Lasă o recenzie pe Trustpilot"
         },
         "CANCELLED": {
           "TITLE": "Schimb anulat",
@@ -420,6 +461,10 @@
           "TRADE_EXPIRED": {
             "TITLE": "Schimb expirat",
             "DESCRIPTION": "Acest schimb a expirat înainte de a putea fi finalizat. Începe un schimb nou când ești gata."
+          },
+          "USER_BANNED": {
+            "TITLE": "Contul dvs. a fost blocat",
+            "DESCRIPTION": "Această tranzacție a fost anulată deoarece contul dvs. a fost blocat. Dacă considerați că este vorba de o eroare, contactați-ne pe Discord."
           }
         }
       },
@@ -520,11 +565,11 @@
       "META_KEYWORDS": "schimburi MM2, obiecte Murder Mystery 2, FAQ BloxSwaps, MM2 Godly, MM2 Chroma, schimburi MM2 sigure, schimburi MM2 instant",
       "QUESTIONS": {
         "Q1": "Ce este BloxSwaps?",
-        "A1": "Bloxswaps este platforma supremă de schimburi <b> Murder Mystery 2 (MM2)</b>. Dacă vrei o modalitate rapidă, sigură și fără bătăi de cap de a-ți schimba obiectele MM2 pe altele pe care le preferi, BloxSwaps te ajută. Schimbă cu ușurință cuțitele și pistoalele nedorite și upgradează-le la <b>godly</b>-ul visat, rămânând protejat de țepe. Hai să vedem ce face din BloxSwaps alegerea de top pentru comunitatea <b>MM2</b>. <br></br> BloxSwaps este o platformă unde jucătorii <b>Murder Mystery 2</b> pot schimba instant obiectele din joc pe altele dorite. Fie că vânezi un cuțit Godly sau vrei să schimbi un pistol rar, BloxSwaps oferă o soluție fluentă și sigură pentru nevoile tale de trading. Platforma noastră este creată pentru <b>MM2</b>, asigurând schimburi rapide, cu transparență și securitate complete.",
+        "A1": "BloxSwaps este platforma supremă de schimburi <b>Murder Mystery 2 (MM2)</b>. Dacă vrei o modalitate rapidă, sigură și fără bătăi de cap de a-ți schimba obiectele MM2 pe altele pe care le preferi, BloxSwaps te ajută. Schimbă cu ușurință cuțitele și pistoalele nedorite și upgradează-le la <b>godly</b>-ul visat, rămânând protejat de țepe. Hai să vedem ce face din BloxSwaps alegerea de top pentru comunitatea <b>MM2</b>. <br></br> BloxSwaps este o platformă unde jucătorii <b>Murder Mystery 2</b> pot schimba instant obiectele din joc pe altele dorite. Fie că vânezi un cuțit Godly sau vrei să schimbi un pistol rar, BloxSwaps oferă o soluție fluentă și sigură pentru nevoile tale de trading. Platforma noastră este creată pentru <b>MM2</b>, asigurând schimburi rapide, cu transparență și securitate complete.",
         "Q2": "Cum faci schimb în Murder Mystery 2",
         "A2": "Schimburile în Murder Mystery 2 sunt una dintre principalele metode de a colecționa obiecte rare și valoroase. Pentru a face schimb cu alți jucători: <br></br><ol><li>Deschide jocul MM2 pe Roblox.</li><li>Găsește un jucător cu care vrei să faci schimb.</li><li>Apasă pe profilul lui și selectează opțiunea de schimb.</li><li>Ambii jucători pot oferi obiecte, iar după acord, schimbul se finalizează.</li></ol><br></br>Deși schimburile în MM2 pot fi interesante, nu este mereu ușor să găsești jucători de încredere și oferte bune. Aici intervine <b>BloxSwaps</b>!",
         "Q3": "Cum folosești BloxSwaps?",
-        "A3": "Folosirea BloxSwaps este simplă, rapidă și eficientă. Iată un ghid pas cu pas pentru început: <ol><li><b>Autentificare:</b> Începe prin a te autentifica, poți face asta prin Roblox.</li> <li><b>Selectează obiectele:</b> Alege din inventarul tău obiectele pe care vrei să le schimbi în secțiunea „Oferta ta”.</li> <li><b>Răsfoiește inventarul nostru:</b> Răsfoiește secțiunea „Primești”, care afișează inventarul vast Bloxswaps, cu fiecare obiect disponibil, astfel încât să ai obiectele dorite!</li> <li><b>Schimb instant:</b> După ce găsești schimbul perfect, confirmă schimbul, adaugă botul ca prieten, intră în lobby și finalizează instant schimbul.</li></ol><br></br>Este atât de simplu! Fără așteptare nesfârșită sau căutare de parteneri de schimb de încredere.",
+        "A3": "Folosirea BloxSwaps este simplă, rapidă și eficientă. Iată un ghid pas cu pas pentru început: <ol><li><b>Autentificare:</b> Începe prin a te autentifica, poți face asta prin Roblox.</li> <li><b>Selectează obiectele:</b> Alege din inventarul tău obiectele pe care vrei să le schimbi în secțiunea „Oferta ta”.</li> <li><b>Răsfoiește inventarul nostru:</b> Răsfoiește secțiunea „Primești”, care afișează inventarul vast BloxSwaps, cu fiecare obiect disponibil, astfel încât să ai obiectele dorite!</li> <li><b>Schimb instant:</b> După ce găsești schimbul perfect, confirmă schimbul, adaugă botul ca prieten, intră în lobby și finalizează instant schimbul.</li></ol><br></br>Este atât de simplu! Fără așteptare nesfârșită sau căutare de parteneri de schimb de încredere.",
         "Q4": "BloxSwaps este legitim?",
         "A4": "Da, BloxSwaps este 100% legitim și de încredere pentru mii de jucători MM2. Sistemul nostru sigur garantează că fiecare schimb este corect și că toate părțile își primesc obiectele instant. Prioritizăm siguranța obiectelor și conturilor tale, asigurându-ne că toate schimburile se fac fără risc. <br></br> La BloxSwaps aplicăm și măsuri anti-scam, asigurând transparența fiecărei tranzacții. Cu platforma noastră, poți schimba cu încredere, știind că obiectele tale sunt în siguranță.",
         "Q5": "Ce obiecte pot schimba pe BloxSwaps?",
@@ -540,19 +585,19 @@
         "Q10": "Cum funcționează BloxSwaps?",
         "A10": "BloxSwaps îți permite să schimbi instant obiectele MM2 existente pe obiectele visate, aflate în inventarul nostru URIAȘ de pe site. Selectează obiectele Murder Mystery 2, răsfoiește inventarul disponibil și inițiază un schimb. Procesul este ușor, sigur și instant!",
         "Q11": "Există o taxă pentru schimburi?",
-        "A11": "BloxSwaps funcționează ca un trader MM2 normal, ceea ce înseamnă că cumpără și vinde obiecte. Taxele variază de la obiect la obiect, ținând cont de cerere și ofertă. Prețurile de pe Bloxswaps sunt finale și instant, economisind timp și asigurând o experiență de schimb corectă! Taxele mici reținute acoperă costurile operaționale, care ajută la menținerea securității și eficienței platformei.",
+        "A11": "BloxSwaps funcționează ca un trader MM2 normal, ceea ce înseamnă că cumpără și vinde obiecte. Taxele variază de la obiect la obiect, ținând cont de cerere și ofertă. Prețurile de pe BloxSwaps sunt finale și instant, economisind timp și asigurând o experiență de schimb corectă! Taxele mici reținute acoperă costurile operaționale, care ajută la menținerea securității și eficienței platformei.",
         "Q12": "Ce obiecte pot schimba pe BloxSwaps?",
         "A12": "BloxSwaps îți permite să schimbi orice obiect Murder Mystery 2, de la comune până la godly-ul preferat! BloxSwaps are mii de obiecte în stoc, asigurând că fiecare își poate găsi obiectul visat!",
         "Q13": "De ce sunt obiectele mele în suprastoc?",
-        "A13": "Deși Bloxswaps spune că achiziționează fiecare obiect MM2, asta nu înseamnă că achiziționăm o cantitate nelimitată. Suprastocul se schimbă în funcție de creșterea site-ului și ține cont și de cerere și ofertă. Suprastocul asigură că, odată ce avem o cantitate stabilită dintr-un anumit obiect, nu mai cumpărăm până nu îl vindem din inventarul nostru. Astfel avem fiecare obiect în stoc, iar inventarul nostru nu se umple cu obiecte pe care nu le dorește nimeni.",
+        "A13": "Deși BloxSwaps spune că achiziționează fiecare obiect MM2, asta nu înseamnă că achiziționăm o cantitate nelimitată. Suprastocul se schimbă în funcție de creșterea site-ului și ține cont și de cerere și ofertă. Suprastocul asigură că, odată ce avem o cantitate stabilită dintr-un anumit obiect, nu mai cumpărăm până nu îl vindem din inventarul nostru. Astfel avem fiecare obiect în stoc, iar inventarul nostru nu se umple cu obiecte pe care nu le dorește nimeni.",
         "Q14": "Cât durează finalizarea unui schimb?",
-        "A14": "Schimburile se finalizează instant. Selectează obiectele MM2 pe Bloxswaps sau importă-ți inventarul (acest lucru îți afișează obiectele pe site, economisind timp față de căutarea individuală). Apoi, selectează obiectele pe care vrei să le schimbi și alege obiectul visat din inventarul site-ului. Confirmă schimbul, intră în lobby și primește obiectele!",
-        "Q15": "Este inventarul tău în siguranță pe Bloxswaps?",
-        "A15": "Da, inventarul tău este în siguranță pe Bloxswaps, deoarece nu îți păstrăm niciodată obiectele! De asemenea, nu cerem niciodată informațiile contului tău Roblox! Dacă cineva îți cere să schimbi descrierea profilului Roblox, NU o face!",
+        "A14": "Schimburile se finalizează instant. Selectează obiectele MM2 pe BloxSwaps sau importă-ți inventarul (acest lucru îți afișează obiectele pe site, economisind timp față de căutarea individuală). Apoi, selectează obiectele pe care vrei să le schimbi și alege obiectul visat din inventarul site-ului. Confirmă schimbul, intră în lobby și primește obiectele!",
+        "Q15": "Este inventarul tău în siguranță pe BloxSwaps?",
+        "A15": "Da, inventarul tău este în siguranță pe BloxSwaps, deoarece nu îți păstrăm niciodată obiectele! De asemenea, nu cerem niciodată informațiile contului tău Roblox! Dacă cineva îți cere să schimbi descrierea profilului Roblox, NU o face!",
         "Q16": "De ce nu pot intra în lobby?",
         "A16": "Poți observa că atunci când inițiezi schimbul ai două opțiuni: link de intrare în lobby și adăugarea botului ca prieten. Prima opțiune este cea mai ușoară, cu un singur clic ești în lobby! Totuși, poate apărea eroarea „You don't have permission to join”. Dacă primești asta, înseamnă că ai contul sub 13 ani. Pentru a rezolva, selectează a doua opțiune, prin care trimiți botului o cerere de prietenie. După ce botul te adaugă, intră în lobby din profil și finalizează schimbul!",
-        "Q17": "Bloxswaps este o țeapă?",
-        "A17": "Nu! Bloxswaps nu este o țeapă, iar mulți creatori de conținut l-au promovat ca mod sigur de a schimba obiecte MM2. Nu cerem niciodată acces la contul tău Roblox; suntem doar o platformă de schimburi. În plus, toate prețurile sunt afișate clar pe site, fără taxe ascunse!",
+        "Q17": "BloxSwaps este o țeapă?",
+        "A17": "Nu! BloxSwaps nu este o țeapă, iar mulți creatori de conținut l-au promovat ca mod sigur de a schimba obiecte MM2. Nu cerem niciodată acces la contul tău Roblox; suntem doar o platformă de schimburi. În plus, toate prețurile sunt afișate clar pe site, fără taxe ascunse!",
         "Q18": "Pot primi refund pentru schimb?",
         "A18": "Din păcate, nu poți inversa schimbul după ce a fost finalizat. Asta deoarece imediat ce ne dai un obiect, acesta este pus la vânzare și devine disponibil pentru altcineva la schimb. Acest lucru face imposibilă inversarea schimburilor. Înainte de a finaliza un schimb, asigură-te că ești mulțumit de obiectele pe care le vei primi!",
         "Q19": "De ce botul nu face schimb cu mine?",
@@ -560,7 +605,7 @@
         "Q20": "De ce botul nu este în lobby?",
         "A20": "Dacă botul nu este în lobby, este posibil să se repornească. După câteva minute, dacă tot nu a intrat, contactează „Support” pe Discord ca să îl reparăm cât mai repede!",
         "Q21": "De ce obiectele nu sunt în stoc?",
-        "A21": "La Bloxswaps încercăm să păstrăm fiecare obiect în stoc, dar dacă un obiect este constant indisponibil, este posibil să fie nevoie să ajustăm unele prețuri. Fii sigur că vom încerca să avem obiectele tale preferate în stoc!",
+        "A21": "La BloxSwaps încercăm să păstrăm fiecare obiect în stoc, dar dacă un obiect este constant indisponibil, este posibil să fie nevoie să ajustăm unele prețuri. Fii sigur că vom încerca să avem obiectele tale preferate în stoc!",
         "Q22": "De ce botul nu mă adaugă",
         "A22": "Este posibil să trebuiască să reîmprospătezi pagina pentru a vedea că botul te-a adăugat. Adăugarea ar trebui să fie instant, așa că dacă nu este, atunci problema este de partea noastră și poate fi nevoie să încerci mai târziu. Pe măsură ce creștem, este posibil să trebuiască să ne îmbunătățim serviciile pentru a susține baza noastră de utilizatori, ceea ce va rezolva aceste probleme.",
         "Q23": "De ce mă blochează botul?",
@@ -603,11 +648,11 @@
       "SOMETHING_WENT_WRONG": "Ceva nu a mers bine"
     },
     "PRIVACY_POLICY": {
-      "META_TITLE": "Bloxswaps - Politică de confidențialitate",
+      "META_TITLE": "BloxSwaps - Politică de confidențialitate",
       "META_DESCRIPTION": "Află cum protejăm și folosim datele tale când utilizezi botul nostru de tranzacționare MM2. Confidențialitatea și securitatea ta sunt prioritatea noastră. Citește politica completă aici.",
       "TITLE": "Politică de confidențialitate",
       "EFFECTIVE_DATE": "Data intrării în vigoare: 1 mai 2025",
-      "INTRO": "La Bloxswaps, confidențialitatea ta este importantă pentru noi. Această Politică de confidențialitate descrie modul în care colectăm, utilizăm și protejăm informațiile tale.",
+      "INTRO": "La BloxSwaps, confidențialitatea ta este importantă pentru noi. Această Politică de confidențialitate descrie modul în care colectăm, utilizăm și protejăm informațiile tale.",
       "SECTION_COLLECT_TITLE": "1. Ce colectăm",
       "SECTION_COLLECT_BODY_1": "Putem colecta următoarele informații:",
       "SECTION_COLLECT_ITEM_1": "Numele tău de utilizator Roblox",
@@ -624,7 +669,7 @@
       "SECTION_USE_ITEM_3": "Urmări și verifica tranzacțiile",
       "SECTION_USE_BODY_2": "Nu vindem și nu partajăm datele tale personale cu terți.",
       "SECTION_COOKIES_TITLE": "3. Cookie-uri",
-      "SECTION_COOKIES_BODY_1": "Bloxswaps poate folosi cookie-uri pentru a:",
+      "SECTION_COOKIES_BODY_1": "BloxSwaps poate folosi cookie-uri pentru a:",
       "SECTION_COOKIES_ITEM_1": "Stoca informații despre sesiune",
       "SECTION_COOKIES_ITEM_2": "Urmări utilizarea site-ului pentru îmbunătățiri",
       "SECTION_COOKIES_BODY_2": "Poți dezactiva cookie-urile în browserul tău, însă unele funcții ar putea să nu funcționeze corect.",
@@ -640,46 +685,46 @@
       "SECTION_CONTACT_BODY": "Pentru întrebări legate de această politică, scrie-ne la:"
     },
     "REFUND_POLICY": {
-      "META_TITLE": "Bloxswaps - Politică de rambursare",
+      "META_TITLE": "BloxSwaps - Politică de rambursare",
       "META_DESCRIPTION": "Citește politica noastră de rambursare pentru tranzacțiile cu botul MM2. Înțelege eligibilitatea, condițiile și modul de solicitare a unei rambursări pentru cazurile eligibile.",
       "TITLE": "Politică de rambursare",
       "HEADLINE": "Nu se vor acorda rambursări sau anulări de tranzacții.",
-      "PARAGRAPH_1": "Bloxswaps este o platformă de tranzacționare care le permite utilizatorilor să cumpere și să vândă instantaneu articolele lor MM2 preferate. De îndată ce finalizezi o tranzacție, articolele tale sunt listate pe site, făcând posibil ca alți utilizatori să le tranzacționeze.",
+      "PARAGRAPH_1": "BloxSwaps este o platformă de tranzacționare care le permite utilizatorilor să cumpere și să vândă instantaneu articolele lor MM2 preferate. De îndată ce finalizezi o tranzacție, articolele tale sunt listate pe site, făcând posibil ca alți utilizatori să le tranzacționeze.",
       "PARAGRAPH_2": "Acest lucru face imposibilă anularea tranzacției tale, deoarece articolele tale ar putea fi deja vândute.",
       "NOTICE": "Înainte de a finaliza o tranzacție, te rugăm să te documentezi și să te asiguri că ești mulțumit!",
       "CONTACT_TITLE": "Contactează-ne",
       "CONTACT_TEXT": "Dacă ai întrebări despre politica noastră de rambursare, te rugăm să ne contactezi la:"
     },
     "TERMS_OF_SERVICE": {
-      "META_TITLE": "Bloxswaps - Termeni și condiții",
+      "META_TITLE": "BloxSwaps - Termeni și condiții",
       "META_DESCRIPTION": "Consultă termenii și condițiile noastre înainte de a folosi botul MM2. Înțelege-ți drepturile, responsabilitățile și modul în care gestionăm disputele sau utilizările abuzive.",
       "TITLE": "Termeni și condiții",
       "EFFECTIVE_DATE": "Data intrării în vigoare: 1 mai 2025",
-      "INTRO": "Bun venit la Bloxswaps. Prin accesarea sau utilizarea site-ului nostru, ești de acord să respecți și să fii obligat de următorii Termeni și condiții. Dacă nu ești de acord, te rugăm să nu folosești site-ul.",
+      "INTRO": "Bun venit la BloxSwaps. Prin accesarea sau utilizarea site-ului nostru, ești de acord să respecți și să fii obligat de următorii Termeni și condiții. Dacă nu ești de acord, te rugăm să nu folosești site-ul.",
       "SECTION_OVERVIEW_TITLE": "1. Prezentare generală",
-      "SECTION_OVERVIEW_BODY_1": "Bloxswaps este o platformă de tranzacționare automată independentă, concepută pentru jucătorii jocului Roblox Murder Mystery 2 (MM2). Serviciul nostru facilitează tranzacționarea de articole într-un mediu structurat și ușor de utilizat.",
-      "SECTION_OVERVIEW_BODY_2": "Important: Bloxswaps nu este afiliat, susținut sau operat de Roblox Corporation, Murder Mystery 2 sau de orice dezvoltatori asociați.",
+      "SECTION_OVERVIEW_BODY_1": "BloxSwaps este o platformă de tranzacționare automată independentă, concepută pentru jucătorii jocului Roblox Murder Mystery 2 (MM2). Serviciul nostru facilitează tranzacționarea de articole într-un mediu structurat și ușor de utilizat.",
+      "SECTION_OVERVIEW_BODY_2": "Important: BloxSwaps nu este afiliat, susținut sau operat de Roblox Corporation, Murder Mystery 2 sau de orice dezvoltatori asociați.",
       "SECTION_ELIGIBILITY_TITLE": "2. Eligibilitate",
-      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 îți cere să ai cel puțin 13 ani, cu excepția cazului în care ai permisiunea unui părinte. Același lucru este valabil și pentru Bloxswaps. Dacă ai sub 18 ani, trebuie să ai permisiunea unui părinte sau tutore.",
+      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 îți cere să ai cel puțin 13 ani, cu excepția cazului în care ai permisiunea unui părinte. Același lucru este valabil și pentru BloxSwaps. Dacă ai sub 18 ani, trebuie să ai permisiunea unui părinte sau tutore.",
       "SECTION_ACCOUNT_TITLE": "3. Cont și utilizare",
-      "SECTION_ACCOUNT_BODY_1": "Ești responsabil pentru contul tău Roblox și pentru orice activitate desfășurată prin Bloxswaps. Recunoști că Bloxswaps nu accesează contul tău Roblox, iar siguranța contului tău este responsabilitatea ta.",
+      "SECTION_ACCOUNT_BODY_1": "Ești responsabil pentru contul tău Roblox și pentru orice activitate desfășurată prin BloxSwaps. Recunoști că BloxSwaps nu accesează contul tău Roblox, iar siguranța contului tău este responsabilitatea ta.",
       "SECTION_ACCOUNT_AGREE_INTRO": "Ești de acord să nu:",
       "SECTION_ACCOUNT_ITEM_1": "Încerci să exploatezi, să spargi sau să faci inginerie inversă asupra platformei.",
       "SECTION_ACCOUNT_ITEM_2": "Folosești instrumente automate (boți/scripturi) care perturbă serviciul.",
       "SECTION_ACCOUNT_ITEM_3": "Te implici în înșelăciuni, comportament înșelător sau abuz față de alți utilizatori.",
       "SECTION_TRADING_TITLE": "4. Mențiune privind tranzacționarea",
-      "SECTION_TRADING_BODY": "Bloxswaps facilitează tranzacțiile folosind mecanici din joc, dar nu poate garanta disponibilitatea, valoarea sau permanența articolelor din joc.",
+      "SECTION_TRADING_BODY": "BloxSwaps facilitează tranzacțiile folosind mecanici din joc, dar nu poate garanta disponibilitatea, valoarea sau permanența articolelor din joc.",
       "SECTION_TRADING_ITEM_1": "Toate tranzacțiile sunt definitive odată procesate.",
       "SECTION_TRADING_ITEM_2": "Nu suntem responsabili pentru modificările din joc sau pentru interdicțiile legate de politicile Roblox sau MM2.",
       "SECTION_AFFILIATION_TITLE": "5. Lipsa afilierii",
-      "SECTION_AFFILIATION_BODY": "Bloxswaps este un serviciu independent. Nu suntem asociați cu:",
+      "SECTION_AFFILIATION_BODY": "BloxSwaps este un serviciu independent. Nu suntem asociați cu:",
       "SECTION_AFFILIATION_ITEM_1": "Roblox Corporation",
       "SECTION_AFFILIATION_ITEM_2": "Murder Mystery 2",
       "SECTION_AFFILIATION_ITEM_3": "Orice dezvoltatori sau studiouri legate de aceste entități",
       "SECTION_MODIFICATIONS_TITLE": "6. Modificări",
       "SECTION_MODIFICATIONS_BODY": "Ne rezervăm dreptul de a actualiza sau modifica acești Termeni în orice moment. Utilizarea în continuare a serviciului indică acceptarea termenilor revizuiți.",
       "SECTION_LIABILITY_TITLE": "7. Limitarea răspunderii",
-      "SECTION_LIABILITY_BODY": "În măsura maximă permisă de lege, Bloxswaps nu este răspunzător pentru:",
+      "SECTION_LIABILITY_BODY": "În măsura maximă permisă de lege, BloxSwaps nu este răspunzător pentru:",
       "SECTION_LIABILITY_ITEM_1": "Articole virtuale pierdute",
       "SECTION_LIABILITY_ITEM_2": "Interdicții/suspendări de cont",
       "SECTION_LIABILITY_ITEM_3": "Indisponibilitatea platformei sau erori de serviciu",
@@ -700,24 +745,39 @@
         "UNTITLED_POST": "Postare fără titlu"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Cuprins"
+        "TITLE": "Cuprins",
+        "ON_THIS_PAGE": "Pe această pagină",
+        "SECTION_NUMBER": "Secțiunea {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> citește",
+        "PROGRESS_LABEL": "Progresul citirii",
+        "SHOW_MORE": "Afișați {count, number} mai mult",
+        "SHOW_LESS": "Afișați mai puțin"
+      },
+      "ALSO_READ": {
+        "TITLE": "Citește și",
+        "VIEW_MORE": "Vezi mai mult",
+        "PREVIOUS": "Articolul anterior",
+        "NEXT": "Articolul următor"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Înapoi la blog",
+        "SUMMARY_LABEL": "Rezumatul articolului",
+        "PUBLISHED": "Publicat",
+        "UPDATED": "Actualizat",
         "DEFAULT_COVER_IMAGE_ALT": "Imagine copertă postare blog",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
-        "BY_AUTHOR_PREFIX": "De ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "S-ar putea să îți ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "placă",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Cele mai recente ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "articole",
-        "READ_ARTICLE_LINK": "Citește articolul",
-        "ARTICLE_BADGE": "Articol",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imagine postare asociată"
+        "FAQ_TITLE": "<accent>Întrebări</accent> frecvente",
+        "AUTHOR_BIO_LABEL": "Scris de",
+        "CATEGORIES_LABEL": "Răsfoiți categoriile"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mod previzualizare activ",
         "DESCRIPTION": "Vizualizezi conținut draft."
+      },
+      "FEEDBACK": {
+        "QUESTION": "V-a fost util acest articol?",
+        "YES": "Da",
+        "NO": "Nu",
+        "THANKS_POSITIVE": "Mulțumesc, mă bucur că v-a fost de ajutor.",
+        "THANKS_NEGATIVE": "Mulțumim, ne vom ocupa de asta."
       }
     },
     "BLOG_INDEX": {
@@ -733,26 +793,35 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Blogul",
-        "MAIN_TITLE_PART_2": "nostru",
+        "MAIN_TITLE_PART_1": "Ghiduri și noutăți",
+        "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Descoperă cele mai recente informații, actualizări și povești de la echipa noastră",
-        "LATEST_POST_TITLE_PART_1": "Cea mai recentă",
-        "LATEST_POST_TITLE_PART_2": "postare",
-        "MORE_ARTICLES_TITLE_PART_1": "Mai multe",
-        "MORE_ARTICLES_TITLE_PART_2": "articole",
-        "PAGE_ARTICLES_TITLE_PART_1": "Pagina",
-        "PAGE_ARTICLES_TITLE_PART_2": "Articole"
+        "FEATURED_TITLE_PART_1": "Recomandat",
+        "FEATURED_TITLE_PART_2": "Articole",
+        "BROWSE_TITLE_PART_1": "Răsfoiți după",
+        "BROWSE_TITLE_PART_2": "Joc",
+        "LATEST_TITLE_PART_1": "Ultimele noutăți",
+        "LATEST_TITLE_PART_2": "Bloguri"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Articole anterioare",
+        "NEXT": "Articole următoare"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Căutați ghiduri, valori, coduri...",
+        "CLEAR": "Căutare clară",
+        "BROWSE_TAGS": "Răsfoiți etichetele",
+        "SEE_ALL_RESULTS": "Vedeți toate rezultatele pentru „{query}”",
+        "NO_SUGGESTIONS": "Nu există articole corespunzătoare",
+        "RESULTS_TITLE_PART_1": "Căutare",
+        "RESULTS_TITLE_PART_2": "Rezultate",
+        "NO_RESULTS": "Nu s-au găsit articole pentru „{query}”."
       },
       "NO_POSTS": {
         "MESSAGE": "Momentan nu s-au găsit postări de blog.",
         "CHECK_BACK": "Revino curând pentru conținut nou!"
       },
-      "PAGINATION": {
-        "PREVIOUS": "Anterior",
-        "NEXT": "Următorul"
-      },
       "POST_CARD": {
-        "READ_ARTICLE": "Citește articolul",
         "BY_AUTHOR_PREFIX": "De "
       }
     },
@@ -770,12 +839,11 @@
       },
       "HERO": {
         "DEFAULT_CATEGORY_IMAGE_ALT": "Imagine categorie",
-        "DEFAULT_DESCRIPTION": "Această categorie reunește ghiduri MM2, sfaturi de schimb și resurse scrise pentru a ajuta jucătorii de orice nivel să înțeleagă mai bine jocul. Conținut nou este adăugat regulat pentru a ține pasul cu actualizările și schimbările pe măsură ce apar."
+        "DEFAULT_DESCRIPTION": "Această categorie reunește ghiduri {game}, sfaturi de schimb și resurse scrise pentru a ajuta jucătorii de orice nivel să înțeleagă mai bine jocul. Conținut nou este adăugat regulat pentru a ține pasul cu actualizările și schimbările pe măsură ce apar."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Postări în",
         "DEFAULT_POST_IMAGE_ALT": "Imagine postare",
-        "READ_ARTICLE_LINK": "Citește articolul",
         "UNKNOWN_DATE": "Dată necunoscută"
       },
       "NO_POSTS": {
@@ -787,10 +855,36 @@
         "NEXT": "Următorul"
       }
     },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Etichetă neidentificată",
+        "TAG_NOT_FOUND_DESCRIPTION": "Eticheta pe care o căutați nu a fost găsită.",
+        "TITLE": "{tag} - Ghiduri și știri Roblox",
+        "DESCRIPTION": "Răsfoiți toate articolele BloxSwaps etichetate cu {tag}. Găsiți ghiduri, sfaturi și noutăți legate de {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Acasă",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "Articole <accent>{tag}</accent>",
+        "DEFAULT_TAG_IMAGE_ALT": "Banner cu etichetă",
+        "DEFAULT_DESCRIPTION": "Toate articolele etichetate cu {tag}, începând cu cele mai recente. Etichetele grupează postările pe teme, indiferent de jocuri și categorii, astfel încât ghidurile conexe să rămână împreună, indiferent de locul în care au fost publicate."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Postări etichetate",
+        "DEFAULT_POST_IMAGE_ALT": "Imagine postare"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nu s-au găsit postări cu această etichetă.",
+        "BACK_TO_BLOG_LINK": "Înapoi la blog"
+      }
+    },
     "BLOG_AUTHOR": {
       "METADATA": {
         "AUTHOR_NOT_FOUND_TITLE": "Autorul nu a fost găsit",
         "AUTHOR_NOT_FOUND_DESCRIPTION": "Autorul pe care îl cauți nu a putut fi găsit.",
+        "TITLE": "Citește cele mai noi știri și ghiduri Roblox de {name}",
         "TITLE_PREFIX": "Articole de",
         "DESCRIPTION_PREFIX": "Citește toate articolele scrise de",
         "DESCRIPTION": "Răsfoiește toate articolele BloxSwaps de {name}. Citește știrile lor Roblox, ghidurile MM2, sfaturile de schimb și analizele valorilor obiectelor MM2."
@@ -806,8 +900,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Articole de",
-        "DEFAULT_POST_IMAGE_ALT": "Imagine postare",
-        "READ_ARTICLE_LINK": "Citește articolul"
+        "DEFAULT_POST_IMAGE_ALT": "Imagine postare"
       },
       "NO_POSTS": {
         "MESSAGE": "Nu s-au găsit articole pentru acest autor.",
@@ -816,16 +909,13 @@
       "PAGINATION": {
         "PREVIOUS": "Anterior",
         "NEXT": "Următorul"
-      },
-      "BIOS": {
-        "AUTHOR_1": "Mustafa este creator de conținut SEO și specialist în marketing digital, cu accent pe platformele de gaming. Acoperă ghiduri de trading, noutăți despre jocuri și conținut despre platformă, ajutând jucătorii să se descurce cu instrumentele și sistemele pe care le folosesc zilnic."
       }
     },
     "VALUE_SHEET": {
-      "TITLE": "Lista valorilor MM2",
-      "SUBTITLE": "Prețuri, cerere și ofertă MM2 live, reîmprospătate orar.",
+      "TITLE": "Valorile MM2",
+      "SUBTITLE": "Valori de tranzacționare MM2 precise, care să reflecte cererea și oferta reale.",
       "SEO": {
-        "TITLE": "Lista valorilor MM2 - toate valorile de schimb ale obiectelor",
+        "TITLE": "Valori MM2 – Valori actualizate ale instrumentelor de tranzacționare",
         "DESC": "Verifică valorile actuale pentru toate obiectele MM2. Prețuri actualizate pentru cuțite, pistoale și pet-uri. Folosește valori exacte pentru schimburi corecte și pentru a-ți crește colecția."
       },
       "FILTERS": {
@@ -1281,11 +1371,11 @@
     },
     "TRADE_CHECKER": {
       "SEO": {
-        "TITLE": "Verificator schimburi MM2 | Calculator schimburi Murder Mystery 2",
-        "DESC": "Verifică instant valorile schimburilor MM2. Compară obiecte, vezi dacă schimburile sunt corecte și evită pierderile cu verificatorul nostru precis de schimburi Murder Mystery 2."
+        "TITLE": "MM2 Trade Checker | Calculator WFL",
+        "DESC": "Verificați dacă tranzacția dvs. MM2 este câștigătoare, echitabilă sau pierdută înainte de a tranzacționa. Instrumentul de verificare a tranzacțiilor BloxSwaps MM2 analizează instantaneu valorile articolelor pe baza unor date precise."
       },
       "TITLE": "Verificator schimburi MM2",
-      "SUBTITLE": "Calculator valori MM2 - verifică instant dacă schimburile sunt corecte",
+      "SUBTITLE": "Verificați dacă tranzacția dvs. MM2 este câștigătoare, echitabilă sau pierdută",
       "YOUR_OFFER": "Oferta ta",
       "THEIR_OFFER": "Oferta lor",
       "ADD_ITEM": "Adaugă obiect",
@@ -1309,7 +1399,7 @@
         "REMOVE": "Elimină obiectul"
       },
       "SEO_CONTENT": {
-        "HEADING_1": "Calculator valori MM2",
+        "HEADING_1": "Calculator de tranzacții MM2",
         "PARAGRAPH_1": "Verificatoarele de schimburi te ajută să vezi dacă un schimb merită înainte de a-l accepta. Ele compară valoarea totală a obiectelor pe care le oferi cu valoarea totală a obiectelor pe care le oferă celălalt jucător și îți arată dacă oferta este câștig, corectă sau pierdere.",
         "PARAGRAPH_1B": "BloxSwaps Trade Checker folosește cele mai precise valori pe baza activității actuale a pieței, asigurând date în timp real care reflectă cât valorează obiectele în schimburile active. Poți testa diferite combinații de schimb până găsești o ofertă în avantajul tău, ceea ce facilitează negocierea inteligentă și evitarea pierderii obiectelor valoroase din decizii slabe.",
         "HEADING_2": "Cum folosești MM2 Trade Checker",
@@ -1321,9 +1411,11 @@
           "4": "Valoarea totală apare în partea de sus a fiecărei secțiuni"
         },
         "PARAGRAPH_2_OUTRO": "După ce vezi ambele valori, compară-le pentru a decide dacă schimbul merită. Dacă partea ta are o valoare mai mică decât a lor, câștigi schimbul. Dacă ambele valori sunt egale sau foarte apropiate, este o ofertă corectă. Dacă partea ta are o valoare mai mare, pierzi și ar trebui să reconsideri sau să negociezi pentru obiecte mai bune. Folosește aceste informații înainte de a accepta orice schimb pentru a evita să dai obiecte valoroase pe mai puțin decât valorează.",
-        "HEADING_3": "Cum verifici valorile obiectelor",
-        "PARAGRAPH_3": "Valorile obiectelor reprezintă cât valorează un obiect în comunitatea de schimburi MM2. Aceste valori sunt folosite de site-uri în verificatoare de schimburi pentru a compara și calcula schimburi. Valorile sunt determinate de mai mulți factori, inclusiv raritate, cerere, ofertă și cât de greu este obiectul de obținut.",
-        "PARAGRAPH_3B": "Godly-urile cu cerere mare și disponibilitate limitată vor avea valori mai mari, iar obiectele comune ușor de obținut vor avea valori mai mici. Jucătorii pot folosi <valuesLink>lista de valori MM2</valuesLink> pentru a rămâne la curent cu tendințele actuale ale pieței și pentru a verifica cât valorează orice obiect. Lista se actualizează regulat pentru a reflecta activitatea reală de schimb, oferindu-ți informații fiabile.",
+        "HEADING_3": "Ce este WFL în MM2?",
+        "PARAGRAPH_3": "WFL înseamnă „Câștig”, „Egal” sau „Pierdere”. Este un termen folosit de traderi în Murder Mystery 2 pentru a descrie rezultatul unei tranzacții înainte ca aceasta să aibă loc. Când oferiți obiectele dvs. în schimbul obiectelor altcuiva, rezultatul WFL vă indică dacă obțineți un câștig, dacă tranzacția este echilibrată sau dacă dați mai mult decât primiți.",
+        "PARAGRAPH_3B": "O „Câștig” înseamnă că obiectele pe care le primiți au o valoare mai mare decât cele pe care le dați în schimb. Un „Schimb echitabil” înseamnă că valoarea celor două părți este aproximativ egală. O „Pierdere” înseamnă că dați mai multă valoare decât primiți.",
+        "PARAGRAPH_3C": "Majoritatea traderilor MM2 verifică starea WFL înainte de a accepta o tranzacție, pentru a evita să fie înșelați sau să-și subevalueze obiectele. Deoarece valorile obiectelor variază în funcție de cerere și raritate, o tranzacție care era echitabilă săptămâna trecută ar putea fi o pierdere astăzi. De aceea, verificarea valorilor actuale este importantă de fiecare dată când efectuați o tranzacție, nu doar atunci când sunteți nou în joc.",
+        "PARAGRAPH_3D": "Instrumentul nostru de verificare a tranzacțiilor MM2 calculează instantaneu rezultatele WFL, preluând valorile <valuesLink>MM2 actualizate</valuesLink>, astfel încât să știți întotdeauna care este situația înainte de a confirma o tranzacție.",
         "FAQ_TITLE": "Întrebări frecvente",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1481,7 +1573,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "CELE MAI NOI DE PE <accent>BLOGUL</accent> NOSTRU",
         "SUBTITLE": "Sfaturi, ghiduri și actualizări pentru schimburi mai inteligente.",
-        "READ_ARTICLE": "Citește articolul",
         "VIEW_ALL": "Vezi toate articolele"
       },
       "CTA_SECTION": {
@@ -1621,7 +1712,7 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
-      "MM2_VALUES": "Lista valorilor MM2",
+      "MM2_VALUES": "Valorile MM2",
       "TRADE": "Schimb MM2",
       "AFFILIATE": "Afiliere",
       "TRADE_CHECKER": "Verificator schimburi MM2",
@@ -1645,7 +1736,7 @@
     },
     "PAGE": {
       "TITLE": "Program de afiliere",
-      "SUBTITLE": "Câștigă recompense distribuind Bloxswaps în rețeaua ta"
+      "SUBTITLE": "Câștigă recompense distribuind BloxSwaps în rețeaua ta"
     },
     "STATS": {
       "TOTAL_TRADES": "Total schimburi",
@@ -1833,6 +1924,7 @@
         "STATUS": "Status",
         "REASON": "Motiv",
         "UPDATED": "Actualizat",
+        "USER": "Utilizator",
         "USER_ITEMS_VALUE": "Valoare obiecte utilizator",
         "APP_ITEMS_VALUE": "Valoare obiecte aplicație",
         "BOT_TRADES": "Schimburi bot"
@@ -1885,6 +1977,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "Nu am găsit un utilizator cu acel nume.",
     "INVENTORY": "Inventar",
     "NO_INVENTORY": "Niciun obiect în inventar",
+    "BREADCRUMBS": {
+      "HOME": "Acasă"
+    },
+    "SEARCH_PLACEHOLDER": "Caută obiecte...",
+    "SEARCH_ARIA": "Caută articole",
+    "CLEAR_SEARCH": "Șterge căutarea",
+    "SEARCH_EMPTY": "Niciun obiect nu se potrivește căutării tale",
+    "SORT_ARIA": "Sortează inventarul",
+    "SORT": {
+      "PRICE_HIGH": "Preț: mare → mic",
+      "PRICE_LOW": "Preț: mic → mare",
+      "NAME_ASC": "Nume: A → Z",
+      "NAME_DESC": "Nume: Z → A",
+      "QTY_HIGH": "Cantitate: Mare → Mică"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Valoare totală inventar",
       "COMPLETED_TRADES": "Schimburi finalizate",

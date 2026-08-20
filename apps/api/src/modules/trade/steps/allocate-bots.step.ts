@@ -1,7 +1,7 @@
+import { TRADE_VALIDITY_TIMEOUT_MS } from "@bloxswaps/common";
 import { TradeRole } from "@bloxswaps/database";
 import { RedisService } from "@bloxswaps/nest";
 import { BadRequestException, Injectable } from "@nestjs/common";
-import { TRADE_VALIDITY_TIMEOUT_MS } from "../trade.constants";
 import { TradeStep } from "../trade.step";
 import {
   EnrichedTradeInput,

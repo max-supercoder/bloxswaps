@@ -20,9 +20,15 @@ export const SOCIALS_CONFIG: SocialsConfig = {
   },
   intervals: {
     friendCleanup: 30 * 60 * 1000, // 30 minutes
+    friendRequestCleanup: 24 * 60 * 60 * 1000, // 1 day
+    friendRequestCleanupStagger: 15 * 60 * 1000, // 15 minutes
     listenerRefresh: 60 * 60 * 1000, // 1 hour
     lobbyStatusPoll: 10 * 60 * 1000, // 10 minutes
     recoveryService: 5 * 60 * 1000, // 5 minutes
+    // Fallback for a notification socket that stopped delivering - 30 seconds. One read per lobby
+    // owner per tick against a 100-per-60s per-account bucket, so this sits at 2/min with room to
+    // spare, while keeping a trader waiting on a friend accept inside half a minute.
+    pendingRequestSweep: 30 * 1000,
   },
   retry: {
     maxAttempts: 10,
@@ -32,20 +38,14 @@ export const SOCIALS_CONFIG: SocialsConfig = {
   },
   concurrency: {
     maxParallel: 3,
-    // Cleanup gets ~half of maxParallel so live trading isn't affected
-    cleanupMaxParallel: 1,
-    // Per-item Roblox ops (unfriend/unblock) run in small paced batches to avoid rate limits
+    // Sweep this many bots at once. Roblox's unfriend/unblock limits are per-account, so parallel bots
+    // share no budget — cleanupBatchSize paces each bot within its own limit. Serial (1) couldn't keep
+    // up: a paced friend sweep is ~20min/bot, so one-at-a-time meant a ~10h fleet cycle.
+    cleanupMaxParallel: 10,
+    // Per-item Roblox ops (unfriend/unblock) run in small batches, paced to each endpoint's own limit
     cleanupBatchSize: 2,
-    cleanupBatchDelayMs: 1500,
   },
 } as const;
-
-// Roblox caps friends and blocks at 1000 per account.
-export const ACCOUNT_LIST_LIMIT = 1000;
-
-// Once a friends/blocklist passes 50% of the cap, scheduled cleanup escalates to
-// an unconditional sweep (ignores active-trade / banned exemptions) to reclaim room.
-export const LIST_CLEANUP_THRESHOLD = ACCOUNT_LIST_LIMIT / 2;
 
 /**
  * Network error codes that should trigger retries

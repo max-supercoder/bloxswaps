@@ -1,3 +1,4 @@
+import { isDepositLeg } from "@bloxswaps/common";
 import type { BotTradeResponseDto } from "@bloxswaps/dto";
 import { Chip } from "@heroui/react";
 import { ArrowCircleDownIcon, ArrowCircleUpIcon } from "@phosphor-icons/react";
@@ -70,6 +71,8 @@ function BotTradeCard({
   itemsMap: ReadonlyMap<string, SiteItemMeta>;
 }) {
   const t = useTranslations("PROFILE.TRADE_HISTORY_TABLE");
+  const tLobby = useTranslations("PAGES.TRADE.JOIN_TRADE_LOBBY");
+  const tResult = useTranslations("PAGES.TRADE.TRADE_RESULT");
   const userItems = (botTrade.items ?? []).filter(
     (item) => item.tradeRole === "USER",
   );
@@ -95,6 +98,9 @@ function BotTradeCard({
             <span className="text-gray-500 text-xs ml-2">
               #{botTrade.executionOrder}
             </span>
+            <span className="ms-2 rounded bg-white/6 px-1.5 py-0.5 text-[10px] font-medium text-white/50">
+              {tLobby(isDepositLeg(botTrade) ? "DEPOSIT_TAB" : "WITHDRAW_TAB")}
+            </span>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -108,6 +114,12 @@ function BotTradeCard({
           </Chip>
         </div>
       </div>
+
+      {botTrade.cancelReason && (
+        <p className="-mt-2 mb-3 text-end text-[10px] text-gray-500">
+          {tResult(`CANCEL_REASONS.${botTrade.cancelReason}.TITLE`)}
+        </p>
+      )}
 
       <div className="flex flex-col gap-3">
         <div className="bg-background rounded-md p-2">

@@ -21,9 +21,12 @@ export interface TimeoutConfig {
 
 export interface IntervalConfig {
   friendCleanup: number;
+  friendRequestCleanup: number;
+  friendRequestCleanupStagger: number;
   listenerRefresh: number;
   lobbyStatusPoll: number;
   recoveryService: number;
+  pendingRequestSweep: number;
 }
 
 export interface CacheConfig {
@@ -35,7 +38,6 @@ export interface ConcurrencyConfig {
   maxParallel: number;
   cleanupMaxParallel: number;
   cleanupBatchSize: number;
-  cleanupBatchDelayMs: number;
 }
 
 export interface SocialsConfig {

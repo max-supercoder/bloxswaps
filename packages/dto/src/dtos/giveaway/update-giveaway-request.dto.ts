@@ -14,6 +14,7 @@ import {
 } from "class-validator";
 import { GiveawayItemRequestDto } from "./giveaway-item-request.dto";
 import { GiveawayTaskRequestDto } from "./giveaway-task-request.dto";
+import { UpdateGiveawayTaskRequestDto } from "./update-giveaway-task-request.dto";
 
 export class UpdateGiveawayRequestDto implements Partial<Giveaway> {
   @Expose()
@@ -43,6 +44,14 @@ export class UpdateGiveawayRequestDto implements Partial<Giveaway> {
   @ValidateNested({ each: true })
   @Type(() => GiveawayTaskRequestDto)
   tasks?: GiveawayTaskRequestDto[];
+
+  @Expose()
+  @IsOptional()
+  @IsArray()
+  @ArrayNotEmpty()
+  @ValidateNested({ each: true })
+  @Type(() => UpdateGiveawayTaskRequestDto)
+  taskUpdates?: UpdateGiveawayTaskRequestDto[];
 
   @Expose()
   @IsOptional()

@@ -54,7 +54,7 @@ export const Header = (
   const navItems: NavigationItem[] = [
     {
       kind: "link",
-      name: t("COMMON.TRADE"),
+      name: t("NAV.TRADE"),
       path: "/trade-mm2",
       icon: <SwapIcon size={18} weight="duotone" />,
       isActive: isPathActive("trade-mm2"),

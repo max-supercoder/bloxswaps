@@ -54,14 +54,16 @@ export default async function TradeCheckerSEOContent() {
             <p className="text-gray-400">{t("PARAGRAPH_2_OUTRO")}</p>
           </div>
 
-          {/* Section 3: How to Check Item Values */}
+          {/* Section 3: What is WFL in MM2? */}
           <div className="space-y-4">
             <h2 className="font-semibold text-white text-2xl">
               {t("HEADING_3")}
             </h2>
             <p className="text-gray-400">{t("PARAGRAPH_3")}</p>
+            <p className="text-gray-400">{t("PARAGRAPH_3B")}</p>
+            <p className="text-gray-400">{t("PARAGRAPH_3C")}</p>
             <p className="text-gray-400">
-              {t.rich("PARAGRAPH_3B", {
+              {t.rich("PARAGRAPH_3D", {
                 valuesLink: (chunks) => (
                   <Link
                     href="/mm2-values"

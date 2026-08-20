@@ -7,7 +7,6 @@ import LogoLoop, {
   type LogoItem,
 } from "@web/src/components/ui/common/LogoLoop";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
-import { useRecentWinners } from "@web/src/hooks/giveaway/useGiveawayQueries";
 import { useRobloxAvatar } from "@web/src/hooks/util/useRobloxAvatar";
 import { Link } from "@web/src/i18n/navigation";
 import { abbreviatePrice } from "@web/src/lib/utils";
@@ -54,13 +53,16 @@ function buildRecentWinners(giveaways: GiveawayResponseDto[]): RecentWinner[] {
     }));
 }
 
-export function RecentWinners() {
+export function RecentWinners({
+  giveaways,
+}: {
+  giveaways: GiveawayResponseDto[];
+}) {
   const t = useTranslations("GIVEAWAY.RECENT_WINNERS");
-  const { data: giveaways = [], isLoading } = useRecentWinners();
 
   const recentWinners = buildRecentWinners(giveaways);
 
-  if (isLoading || recentWinners.length === 0) return null;
+  if (recentWinners.length === 0) return null;
 
   const logos: LogoItem[] = recentWinners.map((recentWinner) => ({
     node: <WinnerCard {...recentWinner} />,
@@ -105,9 +107,10 @@ function WinnerCard({ winner, prize, value, image, rarity }: RecentWinner) {
   return (
     <Link
       href={{
-        pathname: "/users/[username]",
-        params: { username: winner.user.robloxUsername },
+        pathname: "/users/[robloxUserId]",
+        params: { robloxUserId: winner.user.robloxUserId },
       }}
+      rel="nofollow"
       className="flex w-[240px] items-center gap-3 rounded-2xl border border-border/60 bg-surface/40 p-3 transition-colors hover:border-accent/40 hover:bg-surface/70"
     >
       <div className="relative size-12 shrink-0">

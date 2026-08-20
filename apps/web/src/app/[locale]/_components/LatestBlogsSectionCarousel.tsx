@@ -1,9 +1,11 @@
 "use client";
 
+import { Button } from "@heroui/react";
 import type { BlogCollectionItem } from "@web/src/app/[locale]/(static)/blog/_utils/types";
+import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { Link } from "@web/src/i18n/navigation";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
 
 interface Props {
@@ -12,159 +14,161 @@ interface Props {
   viewAllLabel: string;
 }
 
-const GAP = 20;
-
-function getConfig(windowWidth: number): {
-  cardsPerView: number;
-  cardWidth: number;
-} {
-  if (windowWidth >= 1024) return { cardsPerView: 3, cardWidth: 380 };
-  if (windowWidth >= 640) return { cardsPerView: 2, cardWidth: 340 };
-  return { cardsPerView: 1, cardWidth: Math.min(windowWidth - 96, 380) };
-}
-
 export default function LatestBlogsSectionCarousel({
   posts,
   locale,
   viewAllLabel,
 }: Props) {
-  const [config, setConfig] = useState({ cardsPerView: 3, cardWidth: 380 });
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const touchStartX = useRef<number | null>(null);
+  const isRTL = useIsRTL();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [isAtStart, setIsAtStart] = useState(true);
+  const [isAtEnd, setIsAtEnd] = useState(false);
+
+  const checkScrollPosition = useCallback(() => {
+    if (!scrollRef.current) return;
+
+    const element = scrollRef.current;
+    const maxScroll = element.scrollWidth - element.clientWidth;
+    // In RTL, Chrome uses negative scrollLeft (0 at start, -maxScroll at end)
+    const normalizedScroll = isRTL ? -element.scrollLeft : element.scrollLeft;
+
+    setIsAtStart(normalizedScroll <= 0);
+    setIsAtEnd(normalizedScroll >= maxScroll - 1);
+  }, [isRTL]);
 
   useEffect(() => {
-    const update = () => setConfig(getConfig(window.innerWidth));
-    update();
-    window.addEventListener("resize", update, { passive: true });
-    return () => window.removeEventListener("resize", update);
-  }, []);
+    const element = scrollRef.current;
+    if (!element) return;
 
-  const { cardsPerView, cardWidth } = config;
-  const maxIndex = Math.max(0, posts.length - cardsPerView);
-  const canPrev = currentIndex > 0;
-  const canNext = currentIndex < maxIndex;
+    checkScrollPosition();
 
-  const go = (dir: 1 | -1) =>
-    setCurrentIndex((i) => Math.min(Math.max(i + dir, 0), maxIndex));
+    element.addEventListener("scroll", checkScrollPosition);
+    window.addEventListener("resize", checkScrollPosition);
 
-  const viewportWidth = cardsPerView * cardWidth + (cardsPerView - 1) * GAP;
-  const translateX = currentIndex * (cardWidth + GAP);
+    return () => {
+      element.removeEventListener("scroll", checkScrollPosition);
+      window.removeEventListener("resize", checkScrollPosition);
+    };
+  }, [checkScrollPosition]);
+
+  const scroll = (direction: "left" | "right") => {
+    if (!scrollRef.current) return;
+
+    const actualDirection = isRTL
+      ? direction === "left"
+        ? "right"
+        : "left"
+      : direction;
+
+    const card = scrollRef.current.querySelector("article");
+    const step = (card?.offsetWidth ?? 0) + 20;
+
+    scrollRef.current.scrollBy({
+      left: actualDirection === "left" ? -step : step,
+      behavior: "smooth",
+    });
+  };
 
   return (
-    <div className="flex flex-col items-center gap-8">
-      {/* Carousel row */}
-      <div className="flex items-center gap-9">
-        {/* Left arrow */}
-        <button
-          type="button"
-          onClick={() => go(-1)}
-          disabled={!canPrev}
-          aria-label="Previous articles"
-          className="h-10 w-10 shrink-0 bg-[#23283A] rounded-md flex items-center justify-center text-white transition-colors hover:bg-[#2a3044] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
-        >
-          <MdChevronLeft size={20} className="rtl:rotate-180" />
-        </button>
-
-        {/* Viewport — swipeable on touch devices */}
-        <div
-          className="overflow-hidden py-4"
-          style={{ width: `${viewportWidth}px` }}
-          onTouchStart={(e) => {
-            touchStartX.current = e.touches[0]?.clientX ?? null;
-          }}
-          onTouchEnd={(e) => {
-            if (touchStartX.current === null) return;
-            const endX = e.changedTouches[0]?.clientX;
-            if (endX === undefined) return;
-            const diff = touchStartX.current - endX;
-            if (Math.abs(diff) > 50) go(diff > 0 ? 1 : -1);
-            touchStartX.current = null;
-          }}
-        >
-          {/* Track */}
-          <div
-            className="flex transition-transform duration-300 ease-in-out"
-            style={{
-              gap: `${GAP}px`,
-              transform: `translateX(-${translateX}px)`,
-            }}
+    <div className="flex flex-col gap-6">
+      <div className="relative -mx-5 px-10 lg:mx-0 lg:px-0">
+        <div className="pointer-events-none absolute inset-0 z-30">
+          <Button
+            onPress={() => scroll("left")}
+            className="pointer-events-auto absolute top-1/2 -translate-y-1/2 inset-s-0 lg:-inset-s-12 h-9 w-9 md:w-10 md:h-10 bg-[#23283A] rounded-md flex items-center justify-center cursor-pointer hover:bg-[#2a3044] transition-colors"
+            isIconOnly
+            isDisabled={isAtStart}
+            aria-label="Previous articles"
           >
+            <MdChevronLeft className="rtl:rotate-180" size={20} />
+          </Button>
+          <Button
+            onPress={() => scroll("right")}
+            className="pointer-events-auto absolute top-1/2 -translate-y-1/2 inset-e-0 lg:-inset-e-12 h-9 w-9 md:w-10 md:h-10 bg-[#23283A] rounded-md flex items-center justify-center cursor-pointer hover:bg-[#2a3044] transition-colors"
+            isIconOnly
+            isDisabled={isAtEnd}
+            aria-label="Next articles"
+          >
+            <MdChevronRight className="rtl:rotate-180" size={20} />
+          </Button>
+        </div>
+
+        {/* Items carousel */}
+        <div
+          ref={scrollRef}
+          className="max-w-full overflow-x-auto overflow-y-clip snap-x snap-mandatory scrollbar-none"
+        >
+          <div className="flex gap-5 py-2">
             {posts.map((post) => (
-              <Link
+              <article
                 key={post.sys.id}
-                href={{ pathname: "/blog/[slug]", params: { slug: post.slug } }}
-                className="group shrink-0 block"
-                style={{ width: `${cardWidth}px` }}
+                className="group relative w-full sm:w-72 lg:w-95 shrink-0 snap-start transition-transform duration-300 hover:-translate-y-1"
               >
-                <article className="transition-transform duration-300 group-hover:-translate-y-1">
-                  {/* Image */}
-                  <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-white/10 group-hover:border-accent/30 transition-colors duration-300 mb-4 bg-white/5">
-                    {post.image?.url ? (
-                      <Image
-                        fill
-                        alt={post.image.title || post.title}
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                        sizes={`${cardWidth}px`}
-                        src={post.image.url}
-                      />
-                    ) : (
-                      <div className="absolute inset-0 bg-white/5" />
-                    )}
-                  </div>
-
-                  {/* Meta */}
-                  <div className="flex items-center gap-1.5 text-xs text-white/40 mb-2">
-                    {post.sys.firstPublishedAt && (
-                      <time dateTime={String(post.sys.firstPublishedAt)}>
-                        {new Date(post.sys.firstPublishedAt).toLocaleDateString(
-                          locale,
-                          {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                          },
-                        )}
-                      </time>
-                    )}
-                    {post.sys.firstPublishedAt && post.author?.name && (
-                      <span className="text-white/20">•</span>
-                    )}
-                    {post.author?.name && <span>{post.author.name}</span>}
-                  </div>
-
-                  {/* Title */}
-                  <h3 className="font-bold text-white text-base leading-snug line-clamp-2 group-hover:text-accent-hover transition-colors duration-300 mb-2">
-                    {post.title}
-                  </h3>
-
-                  {/* Description */}
-                  {post.description && (
-                    <p className="text-white/40 text-sm leading-relaxed line-clamp-2">
-                      {post.description}
-                    </p>
+                {/* Image */}
+                <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-white/10 group-hover:border-accent/30 transition-colors duration-300 mb-4 bg-white/5">
+                  {post.image?.url ? (
+                    <Image
+                      fill
+                      alt={post.image.title || post.title}
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      sizes="(min-width: 1024px) 380px, (min-width: 640px) 288px, 100vw"
+                      src={post.image.url}
+                    />
+                  ) : (
+                    <div className="absolute inset-0 bg-white/5" />
                   )}
-                </article>
-              </Link>
+                </div>
+
+                {/* Meta */}
+                <div className="flex items-center gap-1.5 text-xs text-white/40 mb-2">
+                  {post.sys.firstPublishedAt && (
+                    <time dateTime={String(post.sys.firstPublishedAt)}>
+                      {new Date(post.sys.firstPublishedAt).toLocaleDateString(
+                        locale,
+                        {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                        },
+                      )}
+                    </time>
+                  )}
+                  {post.sys.firstPublishedAt && post.author?.name && (
+                    <span className="text-white/20">•</span>
+                  )}
+                  {post.author?.name && <span>{post.author.name}</span>}
+                </div>
+
+                {/* Title */}
+                <h3 className="font-bold text-base leading-snug mb-2">
+                  {/* Stretched link: the anchor text is the title only, but the whole card is clickable */}
+                  <Link
+                    href={{
+                      pathname: "/blog/[slug]",
+                      params: { slug: post.slug },
+                    }}
+                    className="block text-white line-clamp-2 group-hover:text-accent-hover transition-colors duration-300 after:absolute after:inset-0 after:z-20"
+                  >
+                    {post.title}
+                  </Link>
+                </h3>
+
+                {/* Description */}
+                {post.description && (
+                  <p className="text-white/40 text-sm leading-relaxed line-clamp-2">
+                    {post.description}
+                  </p>
+                )}
+              </article>
             ))}
           </div>
         </div>
-
-        {/* Right arrow */}
-        <button
-          type="button"
-          onClick={() => go(1)}
-          disabled={!canNext}
-          aria-label="Next articles"
-          className="h-10 w-10 shrink-0 bg-[#23283A] rounded-md flex items-center justify-center text-white transition-colors hover:bg-[#2a3044] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
-        >
-          <MdChevronRight size={20} className="rtl:rotate-180" />
-        </button>
       </div>
 
       {/* View All */}
       <Link
         href="/blog"
-        className="group flex items-center gap-2 px-6 py-2.5 rounded-lg border border-white/10 text-white/60 hover:text-white hover:border-white/20 transition-all duration-300 text-sm font-medium"
+        className="group self-center flex items-center gap-2 px-6 py-2.5 rounded-lg border border-white/10 text-white/60 hover:text-white hover:border-white/20 transition-all duration-300 text-sm font-medium"
       >
         {viewAllLabel}
         <svg

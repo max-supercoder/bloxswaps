@@ -30,8 +30,8 @@ export default function ShareInventoryCard() {
   });
 
   const shareUrl =
-    typeof window !== "undefined" && authUser?.robloxUsername
-      ? `${window.location.origin}/users/${authUser.robloxUsername}`
+    typeof window !== "undefined" && authUser?.robloxUserId
+      ? `${window.location.origin}/users/${authUser.robloxUserId}`
       : "";
 
   const handleCopy = () => {

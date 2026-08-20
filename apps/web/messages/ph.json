@@ -5,6 +5,7 @@
     "NO": "Hindi",
     "CONFIRM": "Kumpirmahin",
     "CLOSE": "Isara",
+    "COPIED": "Nakopya!",
     "NAVIGATION": "Navigation",
     "RETURN_TO_HOME": "Bumalik sa Home",
     "SIGN_IN_VIA_ROBLOX": "Mag-sign in gamit ang Roblox",
@@ -49,12 +50,13 @@
       "ROWS_PER_PAGE": "Rows bawat page",
       "ROWS_LABEL": "{count, number} row",
       "SHOWING_RANGE": "Ipinapakita ang {start, number}–{end, number} ng {total, number} item",
-      "PREVIOUS": "Nakaraang page",
-      "NEXT": "Susunod na page",
+      "PREV_LABEL": "Nauna",
+      "NEXT_LABEL": "Susunod",
       "GO_TO_PAGE": "Pumunta sa page {page, number}",
-      "JUMP_BACK": "Bumalik ng {count, number} page",
-      "JUMP_FORWARD": "Sumulong ng {count, number} page"
-    }
+      "PAGED_TITLE": "{title} - Page {page, number}"
+    },
+    "ARTICLE_COUNT": "{count, plural, other {# artikulo}}",
+    "GOOGLE_PREFERRED_SOURCE": "Itakda ang BloxSwaps bilang Paboritong Pinagkukunan"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Kumita ng Coins",
@@ -84,6 +86,20 @@
     "VIEW_ROBLOX_PROFILE": "Tingnan ang Roblox Profile",
     "CONFIRM_ACCOUNT_MESSAGE": "I-click ang \"Oo, ako ito\" para magpatuloy o \"Hindi, subukan muli\" para maglagay ng ibang username.",
     "PRESS_ENTER_TO_CONFIRM": "Pindutin ang Enter para kumpirmahin",
+    "METHOD_PROMPT": "Paano mo gustong patunayan na sa iyo ang account na ito?",
+    "METHOD_BIO_TITLE": "Magdagdag ng passphrase sa iyong bio",
+    "METHOD_BIO_DETAIL": "Binibigyan ka namin ng isang parirala na ipapaste sa iyong Roblox profile. Kailangan ng profile na makikita ng ibang tao.",
+    "METHOD_FRIEND_TITLE": "Magpadala ng friend request",
+    "METHOD_FRIEND_DETAIL": "Idagdag ang ilan sa aming mga account bilang kaibigan. Gumagana kahit nakatago ang iyong profile.",
+    "FRIEND_INSTRUCTIONS": "Magpadala ng friend request sa bawat account sa ibaba, pagkatapos ay pindutin ang verify. Ika-cancel namin ang mga request kapag naka-sign in ka na.",
+    "FRIEND_ADD": "Magdagdag",
+    "FRIEND_STATUS_IDLE": "Nag-aantay sa iyong kahilingan",
+    "FRIEND_STATUS_RECEIVED": "Natanggap ang kahilingan",
+    "FRIEND_STATUS_MISSING": "Walang kahilingan pa",
+    "FRIEND_PROGRESS": "{received} ng {total} ay natanggap",
+    "GET_NEW_BOTS": "Pumili ng iba't ibang mga account",
+    "FRIEND_CHALLENGE_ERROR": "Hindi namin mapili ang mga account na maaari mong idagdag. Mangyaring subukan muli sandali.",
+    "VERIFY_FAILED": "Hindi namin maberipika ang iyong account. Mangyaring subukan muli.",
     "VERIFICATION_INSTRUCTIONS": "Para i-verify ang account mo, idagdag ang sumusunod na passphrase sa Roblox profile mo:",
     "COPY_PASSPHRASE": "Kopyahin ang passphrase",
     "GET_NEW_PASSPHRASE": "Kumuha ng bagong passphrase",
@@ -101,15 +117,15 @@
     "BACK": "Bumalik",
     "INVALID_USERNAME_ERROR": "Invalid ang Roblox username o hindi nahanap ang user. Pakisuri at subukan muli.",
     "FETCH_PROFILE_ERROR": "May error habang kinukuha ang Roblox profile mo. Subukan muli.",
-    "USER_NOT_FOUND_ERROR": "Hindi nahanap ang Roblox user o may API error.",
     "FETCH_IDENTITY_ERROR": "Hindi nakuha ang Roblox identity (Error {status}). Subukan muli.",
     "CONNECTION_ERROR": "May error habang kinukuha ang Roblox identity. Suriin ang connection mo."
   },
   "NAV": {
+    "TRADE": "MM2 Trade",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creator Code",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker",
+    "TRADE_CHECKER": "MM2 Trade Checker",
     "FREE_MM2_ITEMS": "Libreng MM2 na mga item"
   },
   "PAGES": {
@@ -199,6 +215,9 @@
           "JOINED": {
             "TITLE": "Error sa Pagkansela ng Trade",
             "DESCRIPTION": "Hindi mo makakansela ang trade kapag nakasali ka na sa game. Umalis sa game para kanselahin ito."
+          },
+          "LEG": {
+            "DESCRIPTION": "Hindi na mababawi ang kalakalang ito. Maaaring tapos na ito, o ikaw ay nasa laro pa rin."
           }
         }
       },
@@ -334,10 +353,30 @@
         "YOU_RECEIVE": "MATATANGGAP MO",
         "ADD_BOT": "Magdagdag ng Bot",
         "JOIN_LOBBY": "Sumali sa Lobby",
-        "STEP": "Step {order, number}",
-        "NO_STEPS_FOUND": "Walang nahanap na trade steps.",
-        "PREV": "Nakaraan",
-        "NEXT": "Susunod"
+        "JOIN": "Sumali",
+        "DEPOSIT_TAB": "Magdeposito",
+        "WITHDRAW_TAB": "Mag-withdraw",
+        "PLAYERS_IN_LOBBY": "{count, number} sa {max, number} manlalaro sa lobby",
+        "WAIT_FOR_DEPOSIT": "Kumpletuhin muna ang deposito",
+        "VIEW_ITEMS": "Tingnan ang mga item",
+        "CANT_CANCEL_IN_GAME": "Hindi mo maaaring kanselahin habang nasa laro ka",
+        "CANCEL_LEG": {
+          "TITLE": "I-cancel ba ang withdrawal na ito?",
+          "DESCRIPTION": "Ang trade lang ng bot na ito ang nakansela. Nagpapatuloy pa rin ang natitirang bahagi ng iyong trade."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "I-cancel ang deposito?",
+          "DESCRIPTION": "Ang pagkansela ng deposito ay nagkakansela sa buong kalakalan."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Halaga",
+          "ITEMS": "Mga Bagay",
+          "PLAYERS": "Mga manlalaro"
+        },
+        "NO_BOT_TRADES": "Walang natagpuang kalakalan ng bot.",
+        "COMPLETED_LABEL": "natapos",
+        "CANCELLED_LABEL": "nakansela"
       },
       "VIEW_TRADE": {
         "TITLE": "Trade Overview",
@@ -362,7 +401,9 @@
           "YOU_RECEIVED": "Natanggap Mo",
           "NET_VALUE": "Net Value",
           "DONE": "Tapos",
-          "NO_ITEMS": "Walang item"
+          "NO_ITEMS": "Walang item",
+          "REVIEW_PROMPT": "Nasiyahan ka ba sa iyong kalakalan?",
+          "REVIEW_CTA": "Mag-iwan ng review sa Trustpilot"
         },
         "CANCELLED": {
           "TITLE": "Nakansela ang Trade",
@@ -420,6 +461,10 @@
           "TRADE_EXPIRED": {
             "TITLE": "Nag-expire ang trade",
             "DESCRIPTION": "Nag-expire ang trade na ito bago ito makumpleto. Magsimula ng bagong trade kapag handa ka na."
+          },
+          "USER_BANNED": {
+            "TITLE": "Na-ban ang iyong account",
+            "DESCRIPTION": "Kinansela ang kalakalan na ito dahil na-ban ang iyong account. Kung sa tingin mo ay pagkakamali ito, makipag-ugnayan sa Discord."
           }
         }
       },
@@ -520,7 +565,7 @@
       "META_KEYWORDS": "MM2 trading, Murder Mystery 2 items, BloxSwaps FAQ, MM2 Godlys, MM2 Chromas, secure MM2 trading, instant MM2 trades",
       "QUESTIONS": {
         "Q1": "Ano ang BloxSwaps?",
-        "A1": "Ang BloxSwaps ang ultimate <b> Murder Mystery 2 (MM2)</b> trading platform. Kung naghahanap ka ng mabilis, secure, at hassle-free na paraan para i-trade ang MM2 items mo para sa ibang items na gusto mo, sakop ka ng BloxSwaps. I-trade nang madali ang unwanted knives at guns mo, at i-upgrade ang mga ito sa dream <b>godly</b> mo habang ligtas sa scams. Tingnan natin kung bakit top choice ang BloxSwaps para sa <b>MM2</b> community. <br></br> Ang BloxSwaps ay platform kung saan makakapag-swap agad ang <b>Murder Mystery 2</b> players ng in-game items nila para sa items na gusto nila. Naghahanap ka man ng Godly knife o gusto mong i-trade ang rare gun, nagbibigay ang BloxSwaps ng seamless at secure na solusyon para sa trading needs mo. Nakatuon ang platform namin sa <b>MM2</b>, kaya mabilis ang trades na may full transparency at security.",
+        "A1": "Ang BloxSwaps ang ultimate <b>Murder Mystery 2 (MM2)</b> trading platform. Kung naghahanap ka ng mabilis, secure, at hassle-free na paraan para i-trade ang MM2 items mo para sa ibang items na gusto mo, sakop ka ng BloxSwaps. I-trade nang madali ang unwanted knives at guns mo, at i-upgrade ang mga ito sa dream <b>godly</b> mo habang ligtas sa scams. Tingnan natin kung bakit top choice ang BloxSwaps para sa <b>MM2</b> community. <br></br> Ang BloxSwaps ay platform kung saan makakapag-swap agad ang <b>Murder Mystery 2</b> players ng in-game items nila para sa items na gusto nila. Naghahanap ka man ng Godly knife o gusto mong i-trade ang rare gun, nagbibigay ang BloxSwaps ng seamless at secure na solusyon para sa trading needs mo. Nakatuon ang platform namin sa <b>MM2</b>, kaya mabilis ang trades na may full transparency at security.",
         "Q2": "Paano Mag-trade sa Murder Mystery 2",
         "A2": "Ang trading sa Murder Mystery 2 ay isa sa pangunahing paraan para mangolekta ng rare at valuable items. Para mag-trade sa ibang players: <br></br><ol><li>Buksan ang MM2 game sa Roblox.</li><li>Hanapin ang player na gusto mong ka-trade.</li><li>I-click ang profile nila at piliin ang trade option.</li><li>Puwedeng mag-offer ng items ang parehong players, at kapag nagkasundo, makukumpleto ang trade.</li></ol><br></br>Masaya ang trading sa MM2, pero hindi laging madaling makahanap ng trustworthy players at magandang deals. Dito pumapasok ang <b>BloxSwaps</b>!",
         "Q3": "Paano Gamitin ang BloxSwaps?",
@@ -603,11 +648,11 @@
       "SOMETHING_WENT_WRONG": "May nangyaring mali"
     },
     "PRIVACY_POLICY": {
-      "META_TITLE": "Bloxswaps - Patakaran sa Privacy",
+      "META_TITLE": "BloxSwaps - Patakaran sa Privacy",
       "META_DESCRIPTION": "Tingnan kung paano namin pinoprotektahan at ginagamit ang iyong data kapag ginagamit ang aming MM2 trading bot. Ang iyong privacy at seguridad ang aming priyoridad. Basahin ang aming buong patakaran dito.",
       "TITLE": "Patakaran sa Privacy",
       "EFFECTIVE_DATE": "Petsa ng Pagkakabisa: 1 Mayo 2025",
-      "INTRO": "Sa Bloxswaps, mahalaga sa amin ang iyong privacy. Inilalarawan ng Patakaran sa Privacy na ito kung paano namin kinokolekta, ginagamit, at pinoprotektahan ang iyong impormasyon.",
+      "INTRO": "Sa BloxSwaps, mahalaga sa amin ang iyong privacy. Inilalarawan ng Patakaran sa Privacy na ito kung paano namin kinokolekta, ginagamit, at pinoprotektahan ang iyong impormasyon.",
       "SECTION_COLLECT_TITLE": "1. Ano ang Kinokolekta Namin",
       "SECTION_COLLECT_BODY_1": "Maaari naming kolektahin ang sumusunod na impormasyon:",
       "SECTION_COLLECT_ITEM_1": "Ang iyong Roblox username",
@@ -624,7 +669,7 @@
       "SECTION_USE_ITEM_3": "Subaybayan at i-verify ang mga trade",
       "SECTION_USE_BODY_2": "Hindi namin ibinebenta o ibinabahagi ang iyong personal na data sa mga third party.",
       "SECTION_COOKIES_TITLE": "3. Cookies",
-      "SECTION_COOKIES_BODY_1": "Maaaring gumamit ang Bloxswaps ng cookies upang:",
+      "SECTION_COOKIES_BODY_1": "Maaaring gumamit ang BloxSwaps ng cookies upang:",
       "SECTION_COOKIES_ITEM_1": "Mag-imbak ng impormasyon ng session",
       "SECTION_COOKIES_ITEM_2": "Subaybayan ang paggamit ng site para sa mga pagpapahusay",
       "SECTION_COOKIES_BODY_2": "Maaari mong i-disable ang cookies sa iyong browser, ngunit maaaring hindi gumana nang maayos ang ilang feature.",
@@ -640,46 +685,46 @@
       "SECTION_CONTACT_BODY": "Para sa mga tanong tungkol sa patakarang ito, mag-email sa amin sa:"
     },
     "REFUND_POLICY": {
-      "META_TITLE": "Bloxswaps - Patakaran sa Refund",
+      "META_TITLE": "BloxSwaps - Patakaran sa Refund",
       "META_DESCRIPTION": "Basahin ang aming patakaran sa refund para sa mga MM2 bot trade. Unawain ang pagiging karapat-dapat, mga kondisyon, at kung paano humiling ng refund para sa mga kwalipikadong kaso.",
       "TITLE": "Patakaran sa Refund",
       "HEADLINE": "Walang refund o pagbabalik ng trade ang ipagkakaloob.",
-      "PARAGRAPH_1": "Ang Bloxswaps ay isang trading platform na nagbibigay-daan sa mga user na agad na bumili at magbenta ng kanilang paboritong mga MM2 item. Sa sandaling makumpleto mo ang isang trade, ang iyong mga item ay nakalista na sa site, na ginagawang posible para sa ibang user na ma-trade ang mga ito.",
+      "PARAGRAPH_1": "Ang BloxSwaps ay isang trading platform na nagbibigay-daan sa mga user na agad na bumili at magbenta ng kanilang paboritong mga MM2 item. Sa sandaling makumpleto mo ang isang trade, ang iyong mga item ay nakalista na sa site, na ginagawang posible para sa ibang user na ma-trade ang mga ito.",
       "PARAGRAPH_2": "Dahil dito, imposible para sa iyong baliktarin ang iyong trade, dahil maaaring naibenta na ang iyong mga item.",
       "NOTICE": "Bago kumpletuhin ang isang trade, mangyaring magsaliksik at tiyaking nasisiyahan ka!",
       "CONTACT_TITLE": "Makipag-ugnayan sa Amin",
       "CONTACT_TEXT": "Kung mayroon kang anumang tanong tungkol sa aming patakaran sa refund, mangyaring makipag-ugnayan sa amin sa:"
     },
     "TERMS_OF_SERVICE": {
-      "META_TITLE": "Bloxswaps - Mga Tuntunin ng Serbisyo",
+      "META_TITLE": "BloxSwaps - Mga Tuntunin ng Serbisyo",
       "META_DESCRIPTION": "Suriin ang aming mga tuntunin ng serbisyo bago gamitin ang MM2 bot. Unawain ang iyong mga karapatan, responsibilidad, at kung paano namin hinaharap ang mga hindi pagkakaunawaan o maling paggamit.",
       "TITLE": "Mga Tuntunin ng Serbisyo",
       "EFFECTIVE_DATE": "Petsa ng Pagkakabisa: 1 Mayo 2025",
-      "INTRO": "Maligayang pagdating sa Bloxswaps. Sa pamamagitan ng pag-access o paggamit ng aming website, sumasang-ayon kang sumunod at mapailalim sa sumusunod na mga Tuntunin ng Serbisyo. Kung hindi ka sumasang-ayon, mangyaring huwag gamitin ang site.",
+      "INTRO": "Maligayang pagdating sa BloxSwaps. Sa pamamagitan ng pag-access o paggamit ng aming website, sumasang-ayon kang sumunod at mapailalim sa sumusunod na mga Tuntunin ng Serbisyo. Kung hindi ka sumasang-ayon, mangyaring huwag gamitin ang site.",
       "SECTION_OVERVIEW_TITLE": "1. Pangkalahatang-ideya",
-      "SECTION_OVERVIEW_BODY_1": "Ang Bloxswaps ay isang independyenteng automated na trading platform na idinisenyo para sa mga manlalaro ng Roblox game na Murder Mystery 2 (MM2). Pinapadali ng aming serbisyo ang pag-trade ng item sa isang maayos at madaling gamiting kapaligiran.",
-      "SECTION_OVERVIEW_BODY_2": "Mahalaga: Ang Bloxswaps ay hindi kaakibat ng, inendorso ng, o pinapatakbo ng Roblox Corporation, Murder Mystery 2, o anumang kaugnay na developer.",
+      "SECTION_OVERVIEW_BODY_1": "Ang BloxSwaps ay isang independyenteng automated na trading platform na idinisenyo para sa mga manlalaro ng Roblox game na Murder Mystery 2 (MM2). Pinapadali ng aming serbisyo ang pag-trade ng item sa isang maayos at madaling gamiting kapaligiran.",
+      "SECTION_OVERVIEW_BODY_2": "Mahalaga: Ang BloxSwaps ay hindi kaakibat ng, inendorso ng, o pinapatakbo ng Roblox Corporation, Murder Mystery 2, o anumang kaugnay na developer.",
       "SECTION_ELIGIBILITY_TITLE": "2. Pagiging Karapat-dapat",
-      "SECTION_ELIGIBILITY_BODY": "Hinihiling ng Murder Mystery 2 na ikaw ay 13+ maliban na lang kung mayroon kang pahintulot ng magulang. Ganoon din sa Bloxswaps. Kung ikaw ay wala pang 18, dapat mayroon kang pahintulot mula sa isang magulang o tagapag-alaga.",
+      "SECTION_ELIGIBILITY_BODY": "Hinihiling ng Murder Mystery 2 na ikaw ay 13+ maliban na lang kung mayroon kang pahintulot ng magulang. Ganoon din sa BloxSwaps. Kung ikaw ay wala pang 18, dapat mayroon kang pahintulot mula sa isang magulang o tagapag-alaga.",
       "SECTION_ACCOUNT_TITLE": "3. Account at Paggamit",
-      "SECTION_ACCOUNT_BODY_1": "Ikaw ang responsable para sa iyong Roblox account at anumang aktibidad na isinasagawa sa pamamagitan ng Bloxswaps. Kinikilala mong hindi ina-access ng Bloxswaps ang iyong Roblox account, at ang kaligtasan ng iyong account ay iyong responsibilidad.",
+      "SECTION_ACCOUNT_BODY_1": "Ikaw ang responsable para sa iyong Roblox account at anumang aktibidad na isinasagawa sa pamamagitan ng BloxSwaps. Kinikilala mong hindi ina-access ng BloxSwaps ang iyong Roblox account, at ang kaligtasan ng iyong account ay iyong responsibilidad.",
       "SECTION_ACCOUNT_AGREE_INTRO": "Sumasang-ayon kang hindi:",
       "SECTION_ACCOUNT_ITEM_1": "Subukang samantalahin, i-hack, o i-reverse-engineer ang platform.",
       "SECTION_ACCOUNT_ITEM_2": "Gumamit ng mga automated na tool (bot/script) na nakakaabala sa serbisyo.",
       "SECTION_ACCOUNT_ITEM_3": "Sumali sa pandaraya, mapanlinlang na pag-uugali, o pang-aabuso sa ibang user.",
       "SECTION_TRADING_TITLE": "4. Disclaimer sa Pag-trade",
-      "SECTION_TRADING_BODY": "Pinapadali ng Bloxswaps ang mga trade gamit ang mga mekanika sa loob ng laro ngunit hindi makakagarantiya ng availability, halaga, o pagiging permanente ng mga item sa loob ng laro.",
+      "SECTION_TRADING_BODY": "Pinapadali ng BloxSwaps ang mga trade gamit ang mga mekanika sa loob ng laro ngunit hindi makakagarantiya ng availability, halaga, o pagiging permanente ng mga item sa loob ng laro.",
       "SECTION_TRADING_ITEM_1": "Ang lahat ng trade ay pinal na sa sandaling maproseso.",
       "SECTION_TRADING_ITEM_2": "Hindi kami responsable para sa mga pagbabago sa loob ng laro o mga ban na may kaugnayan sa mga patakaran ng Roblox o MM2.",
       "SECTION_AFFILIATION_TITLE": "5. Walang Kaakibat",
-      "SECTION_AFFILIATION_BODY": "Ang Bloxswaps ay isang independyenteng serbisyo. Hindi kami nauugnay sa:",
+      "SECTION_AFFILIATION_BODY": "Ang BloxSwaps ay isang independyenteng serbisyo. Hindi kami nauugnay sa:",
       "SECTION_AFFILIATION_ITEM_1": "Roblox Corporation",
       "SECTION_AFFILIATION_ITEM_2": "Murder Mystery 2",
       "SECTION_AFFILIATION_ITEM_3": "Anumang developer o studio na nakakonekta sa mga entidad na ito",
       "SECTION_MODIFICATIONS_TITLE": "6. Mga Pagbabago",
       "SECTION_MODIFICATIONS_BODY": "Inilalaan namin ang karapatang i-update o baguhin ang mga Tuntuning ito anumang oras. Ang patuloy na paggamit ng serbisyo ay nagpapahiwatig ng pagtanggap sa mga binagong tuntunin.",
       "SECTION_LIABILITY_TITLE": "7. Limitasyon ng Pananagutan",
-      "SECTION_LIABILITY_BODY": "Sa pinakamataas na lawak na pinapahintulutan ng batas, ang Bloxswaps ay hindi mananagot para sa:",
+      "SECTION_LIABILITY_BODY": "Sa pinakamataas na lawak na pinapahintulutan ng batas, ang BloxSwaps ay hindi mananagot para sa:",
       "SECTION_LIABILITY_ITEM_1": "Nawawalang mga virtual item",
       "SECTION_LIABILITY_ITEM_2": "Mga ban/suspension ng account",
       "SECTION_LIABILITY_ITEM_3": "Downtime ng platform o mga error sa serbisyo",
@@ -700,24 +745,39 @@
         "UNTITLED_POST": "Walang Pamagat na Post"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Nilalaman"
+        "TITLE": "Nilalaman",
+        "ON_THIS_PAGE": "Sa pahinang ito",
+        "SECTION_NUMBER": "Seksyon {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> basahin",
+        "PROGRESS_LABEL": "Pag-usad sa pagbabasa",
+        "SHOW_MORE": "Ipakita {count, number} pa",
+        "SHOW_LESS": "Ipakita nang mas kaunti"
+      },
+      "ALSO_READ": {
+        "TITLE": "Basahin din",
+        "VIEW_MORE": "Tingnan Pa",
+        "PREVIOUS": "Naunang artikulo",
+        "NEXT": "Susunod na artikulo"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Bumalik sa Blog",
+        "SUMMARY_LABEL": "Buod ng Artikulo",
+        "PUBLISHED": "Nailathala",
+        "UPDATED": "Na-update",
         "DEFAULT_COVER_IMAGE_ALT": "Cover image ng blog post",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Author",
-        "BY_AUTHOR_PREFIX": "Ni ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Baka Magustuhan Mo Rin ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Magustuhan",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Pinakabago ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Articles",
-        "READ_ARTICLE_LINK": "Basahin ang article",
-        "ARTICLE_BADGE": "Article",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image"
+        "FAQ_TITLE": "Mga Madalas <accent>Itanong</accent>",
+        "AUTHOR_BIO_LABEL": "Isinulat ni",
+        "CATEGORIES_LABEL": "Mag-browse ng mga kategorya"
       },
       "PREVIEW_MODE": {
         "TITLE": "Aktibo ang Preview Mode",
         "DESCRIPTION": "Tinitingnan mo ang draft content."
+      },
+      "FEEDBACK": {
+        "QUESTION": "Nakatulong ba ang artikulong ito?",
+        "YES": "Oo",
+        "NO": "Hindi",
+        "THANKS_POSITIVE": "Salamat, natutuwa akong nakatulong ito.",
+        "THANKS_NEGATIVE": "Salamat, aayusin namin ito."
       }
     },
     "BLOG_INDEX": {
@@ -733,26 +793,35 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Aming",
-        "MAIN_TITLE_PART_2": "Blog",
+        "MAIN_TITLE_PART_1": "Mga Gabay at Balita sa",
+        "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Tuklasin ang latest insights, updates, at stories mula sa aming team",
-        "LATEST_POST_TITLE_PART_1": "Pinakabago",
-        "LATEST_POST_TITLE_PART_2": "Post",
-        "MORE_ARTICLES_TITLE_PART_1": "Higit pa",
-        "MORE_ARTICLES_TITLE_PART_2": "Articles",
-        "PAGE_ARTICLES_TITLE_PART_1": "Page",
-        "PAGE_ARTICLES_TITLE_PART_2": "Articles"
+        "FEATURED_TITLE_PART_1": "Tampok",
+        "FEATURED_TITLE_PART_2": "Mga Artikulo",
+        "BROWSE_TITLE_PART_1": "Mag-browse ayon sa",
+        "BROWSE_TITLE_PART_2": "Laro",
+        "LATEST_TITLE_PART_1": "Pinakabago",
+        "LATEST_TITLE_PART_2": "Mga blog"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Mga nakaraang artikulo",
+        "NEXT": "Susunod na mga artikulo"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Mga gabay sa paghahanap, mga halaga, mga code...",
+        "CLEAR": "I-clear ang paghahanap",
+        "BROWSE_TAGS": "Mag-browse ng mga Tag",
+        "SEE_ALL_RESULTS": "Tingnan ang lahat ng resulta para sa \"{query}\"",
+        "NO_SUGGESTIONS": "Walang tumutugmang mga artikulo",
+        "RESULTS_TITLE_PART_1": "Maghanap",
+        "RESULTS_TITLE_PART_2": "Mga resulta",
+        "NO_RESULTS": "Walang artikulong natagpuan para sa \"{query}\"."
       },
       "NO_POSTS": {
         "MESSAGE": "Walang blog posts sa ngayon.",
         "CHECK_BACK": "Bumalik ulit para sa bagong content!"
       },
-      "PAGINATION": {
-        "PREVIOUS": "Nakaraan",
-        "NEXT": "Susunod"
-      },
       "POST_CARD": {
-        "READ_ARTICLE": "Basahin ang article",
         "BY_AUTHOR_PREFIX": "Ni "
       }
     },
@@ -770,12 +839,11 @@
       },
       "HERO": {
         "DEFAULT_CATEGORY_IMAGE_ALT": "Category image",
-        "DEFAULT_DESCRIPTION": "Pinagsasama ng category na ito ang MM2 guides, trading tips, at resources na ginawa para tulungan ang players sa bawat level na mas maintindihan ang game. Regular na nagdadagdag ng bagong content para makasabay sa updates at changes."
+        "DEFAULT_DESCRIPTION": "Pinagsasama ng category na ito ang {game} guides, trading tips, at resources na ginawa para tulungan ang players sa bawat level na mas maintindihan ang game. Regular na nagdadagdag ng bagong content para makasabay sa updates at changes."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posts sa",
         "DEFAULT_POST_IMAGE_ALT": "Post image",
-        "READ_ARTICLE_LINK": "Basahin ang article",
         "UNKNOWN_DATE": "Hindi kilalang petsa"
       },
       "NO_POSTS": {
@@ -787,10 +855,36 @@
         "NEXT": "Susunod"
       }
     },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Hindi Natagpuang Tag",
+        "TAG_NOT_FOUND_DESCRIPTION": "Hindi matagpuan ang tag na hinahanap mo.",
+        "TITLE": "{tag} - Mga Gabay at Balita sa Roblox",
+        "DESCRIPTION": "Mag-browse ng lahat ng artikulo ng BloxSwaps na may tag na {tag}. Maghanap ng mga gabay, tip, at mga update na may kaugnayan sa {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "<accent>{tag}</accent> Articles",
+        "DEFAULT_TAG_IMAGE_ALT": "Tag ng banner",
+        "DEFAULT_DESCRIPTION": "Bawat artikulong may tag na {tag}, pinakabago muna. Pinagsasama ng mga tag ang mga post ayon sa paksa sa iba't ibang laro at kategorya, kaya nananatiling magkakasama ang mga kaugnay na gabay kahit saan man ito nailathala."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Mga post na may label",
+        "DEFAULT_POST_IMAGE_ALT": "Post image"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Walang natagpuang post na may tag na ito.",
+        "BACK_TO_BLOG_LINK": "Bumalik sa Blog"
+      }
+    },
     "BLOG_AUTHOR": {
       "METADATA": {
         "AUTHOR_NOT_FOUND_TITLE": "Hindi Nahanap ang Author",
         "AUTHOR_NOT_FOUND_DESCRIPTION": "Hindi mahanap ang author na hinahanap mo.",
+        "TITLE": "Basahin ang pinakabagong Roblox news at guides ni {name}",
         "TITLE_PREFIX": "Articles ni",
         "DESCRIPTION_PREFIX": "Basahin ang lahat ng articles na isinulat ni",
         "DESCRIPTION": "I-browse ang lahat ng BloxSwaps articles ni {name}. Basahin ang Roblox news, MM2 guides, trading tips, at MM2 item value breakdowns nila."
@@ -806,8 +900,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Articles ni",
-        "DEFAULT_POST_IMAGE_ALT": "Post image",
-        "READ_ARTICLE_LINK": "Basahin ang article"
+        "DEFAULT_POST_IMAGE_ALT": "Post image"
       },
       "NO_POSTS": {
         "MESSAGE": "Walang articles na nahanap para sa author na ito.",
@@ -816,16 +909,13 @@
       "PAGINATION": {
         "PREVIOUS": "Nakaraan",
         "NEXT": "Susunod"
-      },
-      "BIOS": {
-        "AUTHOR_1": "Si Mustafa ay isang SEO content writer at digital marketing specialist na nakatuon sa mga gaming platform. Sinasaklaw niya ang mga gabay sa trading, mga update sa laro, at nilalaman ng platform, na tumutulong sa mga manlalaro na mas madaling gamitin ang mga tool at sistema na ginagamit nila araw-araw."
       }
     },
     "VALUE_SHEET": {
-      "TITLE": "MM2 Value List",
-      "SUBTITLE": "Live na MM2 prices, demand, at supply, nire-refresh kada oras.",
+      "TITLE": "Mga Halaga ng MM2",
+      "SUBTITLE": "Tumpak na mga halaga ng kalakalan sa MM2 na sumasalamin sa tunay na demand at suplay.",
       "SEO": {
-        "TITLE": "MM2 Value List - Lahat ng Item Trading Values",
+        "TITLE": "MM2 Mga Halaga - Pinakabagong Halaga ng Kalakalan ng Mga Item",
         "DESC": "Tingnan ang kasalukuyang values para sa lahat ng MM2 items. Updated prices para sa knives, guns, at pets. Gumamit ng accurate values para makagawa ng fair trades at mapalago ang collection mo."
       },
       "FILTERS": {
@@ -1281,11 +1371,11 @@
     },
     "TRADE_CHECKER": {
       "SEO": {
-        "TITLE": "MM2 Trade Checker | Murder Mystery 2 Trade Calculator",
-        "DESC": "Tingnan agad ang MM2 trade values. Ikumpara ang items, alamin kung fair ang trades, at iwasan ang losses gamit ang accurate Murder Mystery 2 trade checker namin."
+        "TITLE": "MM2 Trade Checker | WFL Calculator",
+        "DESC": "Suriin kung panalo, patas, o talo ang iyong MM2 trade bago ka mag-trade. Sinusuri ng BloxSwaps MM2 Trade checker ang halaga ng mga item kaagad gamit ang tumpak na datos."
       },
       "TITLE": "MM2 Trade Checker",
-      "SUBTITLE": "MM2 value calculator - Tingnan agad kung fair ang trades",
+      "SUBTITLE": "Suriin kung ang iyong MM2 trade ay Panalo, patas, o Talong",
       "YOUR_OFFER": "Iyong Offer",
       "THEIR_OFFER": "Offer Nila",
       "ADD_ITEM": "Magdagdag ng Item",
@@ -1309,7 +1399,7 @@
         "REMOVE": "Alisin ang Item"
       },
       "SEO_CONTENT": {
-        "HEADING_1": "MM2 Value Calculator",
+        "HEADING_1": "MM2 Trade Calculator",
         "PARAGRAPH_1": "Tinutulungan ka ng trade checkers na malaman kung sulit ang trade bago mo tanggapin. Ikinukumpara nito ang total value ng items na iniaalok mo sa total value ng items na iniaalok ng ibang player at ipinapakita kung win, fair, o loss ang deal.",
         "PARAGRAPH_1B": "Gumagamit ang BloxSwaps Trade Checker ng pinaka-accurate na values batay sa kasalukuyang market activity, kaya real-time data ang gamit mo tungkol sa tunay na worth ng items sa active trading. Puwede mong i-test ang iba't ibang trade combinations hanggang makahanap ka ng deal na pabor sa iyo, na nagpapadali sa smart negotiation at pag-iwas na mawala ang valuable items dahil sa maling desisyon.",
         "HEADING_2": "Paano Gamitin ang MM2 Trade Checker",
@@ -1321,9 +1411,11 @@
           "4": "Makikita ang total value sa itaas ng bawat section"
         },
         "PARAGRAPH_2_OUTRO": "Kapag nakita mo na ang parehong values, ikumpara ang mga ito para malaman kung sulit ang trade. Kung mas mababa ang value ng side mo kaysa sa kanila, panalo ka sa trade. Kung magkapantay o halos magkapareho ang values, fair deal ito. Kung mas mataas ang value ng side mo, lugi ka at dapat mag-isip muli o makipag-negotiate para sa mas magandang items. Gamitin ang impormasyong ito bago tumanggap ng trade para maiwasang magbigay ng valuable items nang mas mababa sa worth nila.",
-        "HEADING_3": "Paano Tingnan ang Item Values",
-        "PARAGRAPH_3": "Ipinapakita ng item values kung magkano ang worth ng item sa MM2 trading community. Ito ang values na ginagamit ng websites sa trade checkers para ikumpara at kalkulahin ang trades. Natutukoy ang values batay sa ilang factors, kabilang ang rarity, demand, supply, at kung gaano kahirap makuha ang item.",
-        "PARAGRAPH_3B": "Ang high-demand godlies na may limitadong availability ay may mas mataas na values, habang ang common items na madaling makuha ay may mas mababang values. Puwedeng gamitin ng players ang <valuesLink>MM2 Values list</valuesLink> para manatiling updated sa kasalukuyang market trends at tingnan kung magkano ang isang specific item. Regular na nag-u-update ang listahan para ipakita ang tunay na trading activity, kaya reliable ang impormasyon.",
+        "HEADING_3": "Ano ang WFL sa MM2?",
+        "PARAGRAPH_3": "Ang WFL ay nangangahulugang Panalo, patas, o Talong. Ito ay terminong ginagamit ng mga mangangalakal sa Murder Mystery 2 upang ilarawan ang kinalabasan ng isang kalakalan bago ito mangyari. Kapag inaalok mo ang iyong mga item kapalit ng mga item ng iba, sinasabi ng resulta ng WFL kung kumikita ka, patas ang palitan, o mas marami ang ibinibigay mo kaysa sa natatanggap.",
+        "PARAGRAPH_3B": "Ang Panalo ay nangangahulugang mas mataas ang halaga ng mga item na iyong natatanggap kaysa sa iyong isinuko. Ang patas na kalakalan ay nangangahulugang halos pantay ang halaga ng magkabilang panig. Ang Pagkawala ay nangangahulugang mas maraming halaga ang iyong ibinibigay kaysa sa iyong natatanggap.",
+        "PARAGRAPH_3C": "Karamihan sa mga trader ng MM2 ay tinitingnan ang status ng WFL bago pumayag sa isang trade upang maiwasan ang panlilinlang o mababang pagtataya ng halaga ng kanilang mga item. Dahil nagbabago ang halaga ng mga item batay sa demand at rarity, ang trade na patas noong nakaraang linggo ay maaaring maging pagkalugi ngayon. Kaya mahalaga ang pag-check ng kasalukuyang halaga sa tuwing ikaw ay nagte-trade, hindi lang kapag bago ka pa sa laro.",
+        "PARAGRAPH_3D": "Kinakalkula ng aming mm2 trade checker ang mga resulta ng WFL nang agad sa pamamagitan ng pagkuha ng pinakabagong <valuesLink>mm2 na mga halaga</valuesLink>, kaya palagi mong malalaman kung nasaan ka bago mo kumpirmahin ang isang trade.",
         "FAQ_TITLE": "Mga Madalas Itanong",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1425,7 +1517,7 @@
     },
     "HOME_PAGE": {
       "SEO": {
-        "TITLE": "BloxSwaps - Instant MM2 Trading Website",
+        "TITLE": "BloxSwaps - Instant na MM2 Trading Website",
         "DESC": "Mag-trade agad ng MM2 items sa BloxSwaps. Automated 24/7 bot system, libu-libong items, at trades na natatapos sa loob ng 2 minuto. Ligtas at secure."
       },
       "HERO_SECTION": {
@@ -1481,7 +1573,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "PINAKABAGO MULA SA AMING <accent>BLOG</accent>",
         "SUBTITLE": "Tips, guides, at updates para tulungan kang mag-trade nang mas smart.",
-        "READ_ARTICLE": "Basahin ang Article",
         "VIEW_ALL": "Tingnan All Articles"
       },
       "CTA_SECTION": {
@@ -1621,7 +1712,7 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
-      "MM2_VALUES": "MM2 Values List",
+      "MM2_VALUES": "Mga Halaga ng MM2",
       "TRADE": "MM2 Trade",
       "AFFILIATE": "Affiliate",
       "TRADE_CHECKER": "MM2 Trade Checker",
@@ -1833,6 +1924,7 @@
         "STATUS": "Status",
         "REASON": "Dahilan",
         "UPDATED": "Updated",
+        "USER": "Gumagamit",
         "USER_ITEMS_VALUE": "User Items Value",
         "APP_ITEMS_VALUE": "App Items Value",
         "BOT_TRADES": "Bot Trades"
@@ -1885,6 +1977,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "Hindi namin mahanap ang user na may username na iyon.",
     "INVENTORY": "Inventory",
     "NO_INVENTORY": "Walang items in inventory",
+    "BREADCRUMBS": {
+      "HOME": "Home"
+    },
+    "SEARCH_PLACEHOLDER": "Maghanap ng items...",
+    "SEARCH_ARIA": "Maghanap ng mga item",
+    "CLEAR_SEARCH": "I-clear ang paghahanap",
+    "SEARCH_EMPTY": "Walang items na tumugma sa search mo",
+    "SORT_ARIA": "Ayusin ang imbentaryo",
+    "SORT": {
+      "PRICE_HIGH": "Presyo: Mataas → Mababa",
+      "PRICE_LOW": "Presyo: Mababa → Mataas",
+      "NAME_ASC": "Pangalan: A → Z",
+      "NAME_DESC": "Pangalan: Z → A",
+      "QTY_HIGH": "Dami: Mataas → Mababa"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Kabuuang Inventory Value",
       "COMPLETED_TRADES": "Nakumpletong Trades",

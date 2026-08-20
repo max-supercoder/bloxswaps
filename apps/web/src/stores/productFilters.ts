@@ -26,6 +26,18 @@ export type SortableItem = ItemDetailsResponseDto &
     >
   >;
 
+export type TradeSide = "send" | "receive";
+
+// Each side sorts on the price it trades at and the stock the card badge shows:
+// receive cards badge the app's stock, send cards badge the user's deposit headroom.
+const SIDE_FIELDS = {
+  send: { priceField: "buyPrice", stockField: "userAvailableQuantity" },
+  receive: { priceField: "sellPrice", stockField: "appAvailableQuantity" },
+} as const;
+
+const sideOf = (role: TradeRole): TradeSide =>
+  role === "APP" ? "receive" : "send";
+
 export interface Filter {
   rarity: string[];
   type: string[];
@@ -35,8 +47,16 @@ export interface Filter {
   displayedSearchQuery: string;
 }
 
+export type SortId =
+  | "price_high"
+  | "price_low"
+  | "name_asc"
+  | "name_desc"
+  | "stock_high"
+  | "stock_low";
+
 export type SortOption = {
-  id: string;
+  id: SortId;
   labelKey: MessageKeys<
     Messages,
     | "PAGES.TRADE.SEARCH_CARD.SORT.PRICE_HIGH"
@@ -50,17 +70,14 @@ export type SortOption = {
   icon?: Icon;
 };
 
-export const createSortOptions = (isBuyingSide = false): SortOption[] => {
-  const stockField = isBuyingSide
-    ? "appAvailableQuantity"
-    : "userAvailableQuantity";
+export const createSortOptions = (side: TradeSide): SortOption[] => {
+  const { priceField, stockField } = SIDE_FIELDS[side];
   return [
     {
       id: "price_high",
       labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.PRICE_HIGH",
       icon: SortAscendingIcon,
       sortFn: (a, b) => {
-        const priceField = isBuyingSide ? "buyPrice" : "sellPrice";
         const priceA = new Decimal(
           a.currentPrices ? a.currentPrices[priceField] : 0,
         );
@@ -75,7 +92,6 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] => {
       labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.PRICE_LOW",
       icon: SortDescendingIcon,
       sortFn: (a, b) => {
-        const priceField = isBuyingSide ? "buyPrice" : "sellPrice";
         const priceA = new Decimal(
           a.currentPrices ? a.currentPrices[priceField] : 0,
         );
@@ -112,22 +128,30 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] => {
   ];
 };
 
-export const SORT_OPTIONS = createSortOptions();
-const [firstSortOption] = SORT_OPTIONS;
-if (!firstSortOption) throw new Error("createSortOptions returned no options");
-export const DEFAULT_SORT_OPTION: SortOption = firstSortOption;
+export const SORT_OPTIONS: Record<TradeSide, SortOption[]> = {
+  send: createSortOptions("send"),
+  receive: createSortOptions("receive"),
+};
 
-const DEFAULT_FILTER: Omit<Filter, "price" | "displayedSearchQuery"> & {
-  price: { min: number; max: number };
-  displayedSearchQuery: string;
-} = {
+const defaultSortOption = (side: TradeSide): SortOption => {
+  const [first] = SORT_OPTIONS[side];
+  if (!first) throw new Error("createSortOptions returned no options");
+  return first;
+};
+
+export const DEFAULT_SORT_OPTIONS: Record<TradeSide, SortOption> = {
+  send: defaultSortOption("send"),
+  receive: defaultSortOption("receive"),
+};
+
+const createDefaultFilter = (side: TradeSide): Filter => ({
   rarity: [],
   type: [],
-  price: { min: 1, max: 100 },
+  price: { min: 0, max: 100 },
   searchQuery: "",
-  sortBy: DEFAULT_SORT_OPTION,
+  sortBy: DEFAULT_SORT_OPTIONS[side],
   displayedSearchQuery: "",
-};
+});
 
 interface ProductFiltersState {
   filters: {
@@ -137,10 +161,10 @@ interface ProductFiltersState {
   pinFilters: { send: boolean; receive: boolean };
   hideOutOfStock: boolean;
   hideOverstock: boolean;
-  sendHighestPrice: number;
-  receiveHighestPrice: number;
-  sendLowestPrice: number;
-  receiveLowestPrice: number;
+  sendHighestPrice: Filter["price"]["max"];
+  receiveHighestPrice: Filter["price"]["max"];
+  sendLowestPrice: Filter["price"]["min"];
+  receiveLowestPrice: Filter["price"]["min"];
 }
 
 interface ProductFiltersActions {
@@ -150,13 +174,11 @@ interface ProductFiltersActions {
   setPinFilters: (side: TradeRole, pin: boolean) => void;
   setHideOutOfStock: (hide: boolean) => void;
   setHideOverstock: (hide: boolean) => void;
-  setSendHighestPrice: (price: number) => void;
-  setReceiveHighestPrice: (price: number) => void;
-  setSendLowestPrice: (price: number) => void;
-  setReceiveLowestPrice: (price: number) => void;
+  setSendHighestPrice: (price: Filter["price"]["max"]) => void;
+  setReceiveHighestPrice: (price: Filter["price"]["max"]) => void;
+  setSendLowestPrice: (price: Filter["price"]["min"]) => void;
+  setReceiveLowestPrice: (price: Filter["price"]["min"]) => void;
 }
-
-const clampMin = (min: number, max: number) => (min > max ? 1 : min);
 
 const serializeFilter = (filter: Filter) => ({
   rarity: filter.rarity,
@@ -169,14 +191,16 @@ const serializeFilter = (filter: Filter) => ({
 
 const deserializeFilter = (
   saved: ReturnType<typeof serializeFilter>,
+  side: TradeSide,
 ): Filter => ({
   rarity: saved.rarity ?? [],
   type: saved.type ?? [],
-  price: saved.price ?? { min: 1, max: 100 },
+  price: saved.price ?? { min: 0, max: 100 },
   searchQuery: saved.searchQuery ?? "",
   displayedSearchQuery: saved.displayedSearchQuery ?? "",
   sortBy:
-    SORT_OPTIONS.find((o) => o.id === saved.sortById) ?? DEFAULT_SORT_OPTION,
+    SORT_OPTIONS[side].find((o) => o.id === saved.sortById) ??
+    DEFAULT_SORT_OPTIONS[side],
 });
 
 export const useProductFiltersStore = create<
@@ -186,22 +210,14 @@ export const useProductFiltersStore = create<
     (set, get) => ({
       sendHighestPrice: 100,
       receiveHighestPrice: 100,
-      sendLowestPrice: 1,
-      receiveLowestPrice: 1,
+      sendLowestPrice: 0,
+      receiveLowestPrice: 0,
       pinFilters: { send: false, receive: false },
       hideOutOfStock: true,
       hideOverstock: false,
       filters: {
-        send: {
-          ...DEFAULT_FILTER,
-          price: { ...DEFAULT_FILTER.price },
-          displayedSearchQuery: "",
-        },
-        receive: {
-          ...DEFAULT_FILTER,
-          price: { ...DEFAULT_FILTER.price },
-          displayedSearchQuery: "",
-        },
+        send: createDefaultFilter("send"),
+        receive: createDefaultFilter("receive"),
       },
 
       setFilters: (filters) => set({ filters }),
@@ -230,7 +246,7 @@ export const useProductFiltersStore = create<
                   : state.sendHighestPrice,
             },
             searchQuery: "",
-            sortBy: DEFAULT_SORT_OPTION,
+            sortBy: DEFAULT_SORT_OPTIONS[sideOf(side)],
             displayedSearchQuery: "",
           };
 
@@ -258,7 +274,7 @@ export const useProductFiltersStore = create<
               price: {
                 ...state.filters.send.price,
                 max: price,
-                min: clampMin(state.filters.send.price.min, price),
+                min: Math.min(state.filters.send.price.min, price),
               },
             },
           },
@@ -273,7 +289,7 @@ export const useProductFiltersStore = create<
               price: {
                 ...state.filters.receive.price,
                 max: price,
-                min: clampMin(state.filters.receive.price.min, price),
+                min: Math.min(state.filters.receive.price.min, price),
               },
             },
           },
@@ -316,7 +332,7 @@ export const useProductFiltersStore = create<
                 : currentState.sendHighestPrice,
           },
           searchQuery: "",
-          sortBy: DEFAULT_SORT_OPTION,
+          sortBy: DEFAULT_SORT_OPTIONS[sideOf(side)],
           displayedSearchQuery: "",
         };
 
@@ -364,11 +380,11 @@ export const useProductFiltersStore = create<
         result.filters = {
           send:
             pin.send && savedSend
-              ? deserializeFilter(savedSend)
+              ? deserializeFilter(savedSend, "send")
               : current.filters.send,
           receive:
             pin.receive && savedReceive
-              ? deserializeFilter(savedReceive)
+              ? deserializeFilter(savedReceive, "receive")
               : current.filters.receive,
         };
         return result as ProductFiltersState & ProductFiltersActions;

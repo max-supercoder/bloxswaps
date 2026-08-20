@@ -1,4 +1,6 @@
 import type {
+  FriendChallengeResponseDto,
+  LoginRequestDto,
   RobloxUsernameRequestDto,
   SessionResponseDto,
   UserResponseDto,
@@ -29,8 +31,22 @@ export const auth = {
     return response.data.data.passphrase;
   },
 
-  login: async (robloxUsername: string) => {
+  getFriendChallenge: async (
+    robloxUsername: RobloxUsernameRequestDto["robloxUsername"],
+  ) => {
     const body: RobloxUsernameRequestDto = { robloxUsername };
+    const response = await api.post<ApiResponse<FriendChallengeResponseDto>>(
+      "/auth/friend-challenge",
+      body,
+    );
+    return response.data.data.bots;
+  },
+
+  login: async (
+    robloxUsername: LoginRequestDto["robloxUsername"],
+    loginMethod?: LoginRequestDto["loginMethod"],
+  ) => {
+    const body: LoginRequestDto = { robloxUsername, loginMethod };
     const response = await api.post<ApiResponse<LoginResponse>>(
       "/auth/login",
       body,

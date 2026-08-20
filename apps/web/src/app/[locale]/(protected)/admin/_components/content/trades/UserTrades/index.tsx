@@ -20,30 +20,19 @@ const containerVariants = {
 
 export default function UserTrades() {
   const { selectedUser } = useAdminStore();
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
   const [hasFetched, setHasFetched] = useState(false);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: trigger-only — reset paging when the admin picks a different user
+  // biome-ignore lint/correctness/useExhaustiveDependencies: trigger-only — reset when the admin picks a different user
   useEffect(() => {
-    setPage(1);
     setHasFetched(false);
-  }, [selectedUser?.username]);
+  }, [selectedUser?.robloxUserId]);
 
   const { data, isFetching, isFetched } = useUserTradesQuery({
-    page,
-    pageSize,
     enabled: hasFetched,
   });
 
   const handleFetchTrades = () => {
-    setPage(1);
     setHasFetched(true);
-  };
-
-  const handlePageSizeChange = (size: number) => {
-    setPageSize(size);
-    setPage(1);
   };
 
   return (
@@ -70,9 +59,9 @@ export default function UserTrades() {
           >
             {isFetching ? "Fetching..." : "Fetch Trades"}
           </Button>
-          {data && data.meta.total > 0 && (
+          {data && data.length > 0 && (
             <span className="text-xs text-gray-400">
-              {data.meta.total} trade(s) found
+              {data.length} trade(s) found
             </span>
           )}
         </div>
@@ -83,16 +72,8 @@ export default function UserTrades() {
           <div className="flex justify-center items-center py-12">
             <Spinner color="danger" size="lg" />
           </div>
-        ) : data && data.meta.total > 0 ? (
-          <TradesTable
-            trades={data.items}
-            page={page}
-            pageSize={pageSize}
-            totalPages={data.meta.totalPages}
-            total={data.meta.total}
-            onPageChange={setPage}
-            onPageSizeChange={handlePageSizeChange}
-          />
+        ) : data && data.length > 0 ? (
+          <TradesTable trades={data} />
         ) : isFetched ? (
           <div className="text-center py-14 px-6 bg-background rounded-md border border-border/30">
             <ChartBarIcon className="mx-auto text-gray-500 mb-3" size={32} />

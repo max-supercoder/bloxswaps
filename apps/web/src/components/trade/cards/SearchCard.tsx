@@ -11,10 +11,12 @@ import ItemVisibilityModal from "@web/src/components/trade/modals/ItemVisibility
 import MobileFilter from "@web/src/components/trade/modals/MobileFilter";
 import SortModal from "@web/src/components/trade/modals/SortModal";
 import GearIcon from "@web/src/components/ui/icons/GearIcon";
+import { tradeInventoryKeys } from "@web/src/hooks/inventory/keys";
 import {
   type InventoryViewMode,
   useSendInventorySync,
 } from "@web/src/hooks/inventory/useSendInventorySync";
+import { useAuthStore } from "@web/src/stores/auth";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import {
   SORT_OPTIONS,
@@ -82,6 +84,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const siteInventory = useInventoryStore((s) => s.siteInventory);
   const userInventory = useInventoryStore((s) => s.userInventory);
+  const userId = useAuthStore((state) => state.user?.id);
   const queryClient = useQueryClient();
   const t = useTranslations();
   const { isOpen: isOpenFilter, setOpen: setFilterOpen } = useOverlayState();
@@ -111,6 +114,8 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   const sortBy = useProductFiltersStore((state) =>
     isRight ? state.filters.receive.sortBy : state.filters.send.sortBy,
   );
+  // Each side sorts on its own price/stock fields
+  const sortOptions = SORT_OPTIONS[isRight ? "receive" : "send"];
   // Get the selected icon using PascalCase for JSX
   const SelectedIcon = sortBy.icon ?? SortAscendingIcon;
 
@@ -240,16 +245,18 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   const handleReloadItems = useCallback(() => {
     setIsReloading(true);
     if (isRight) {
-      queryClient.refetchQueries({ queryKey: ["trade-mm2", "site-items"] });
+      queryClient.refetchQueries({ queryKey: tradeInventoryKeys.siteItems });
     } else {
       if (activeTab === 0) {
-        queryClient.refetchQueries({ queryKey: ["user-inventory"] });
+        queryClient.refetchQueries({
+          queryKey: tradeInventoryKeys.userInventory(userId),
+        });
       } else {
-        queryClient.refetchQueries({ queryKey: ["trade-mm2", "site-items"] });
+        queryClient.refetchQueries({ queryKey: tradeInventoryKeys.siteItems });
       }
     }
     setTimeout(() => setIsReloading(false), 750);
-  }, [isRight, activeTab, queryClient]);
+  }, [isRight, activeTab, queryClient, userId]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -261,11 +268,11 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   }, []);
 
   const selectedSortOptionLabel = useMemo(() => {
-    const labelKey = SORT_OPTIONS.find(
+    const labelKey = sortOptions.find(
       (option) => option.id === sortBy.id,
     )?.labelKey;
     return labelKey ? t(labelKey) : "";
-  }, [sortBy.id, t]);
+  }, [sortOptions, sortBy.id, t]);
 
   return (
     <>
@@ -363,7 +370,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
                 selectedKeys={[sortBy.id]}
                 selectionMode="single"
               >
-                {SORT_OPTIONS.map((option) => {
+                {sortOptions.map((option) => {
                   const ItemIcon = option.icon ?? SortAscendingIcon;
                   const label = t(option.labelKey);
                   return (
@@ -497,7 +504,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
       <SortModal
         isDrawerOpened={isOpenSort}
         selectedSortId={sortBy.id}
-        sortOptions={SORT_OPTIONS}
+        sortOptions={sortOptions}
         onClose={() => setSortOpen(false)}
         onOpenChange={setSortOpen}
         onSortChange={updateSortOption}

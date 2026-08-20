@@ -1,10 +1,12 @@
-import { checkImpersonation } from "@bloxswaps/common";
+import { checkImpersonationPair } from "@bloxswaps/common";
 import {
   type FriendRequestListener,
   RobloxClient,
   type UserInfo,
 } from "@bloxswaps/roblox";
 import { forwardRef, Inject, Injectable, Logger } from "@nestjs/common";
+import { isFirstInWindow } from "../../common/utils/discord-notification";
+import { IMPERSONATION_ALERT_WINDOW_MS } from "../../constants/bot.constants";
 import { IMPERSONATION_ALERTS_WEBHOOK } from "../../constants/webhook.constants";
 import { NotificationService } from "../notification/notification.service";
 import { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
@@ -13,7 +15,7 @@ import { UserService } from "../user/user.service";
 import { ConcurrencyManagerService } from "./concurrency-manager.service";
 import { SOCIALS_CONFIG } from "./constants/social.constants";
 import { CookieManagerService } from "./cookie-manager.service";
-import { RetryService } from "./retry.service";
+import { isRetriableRobloxError, RetryService } from "./retry.service";
 import { SocialNotificationService } from "./social-notification.service";
 import { ThumbnailService } from "./thumbnail.service";
 
@@ -26,6 +28,11 @@ export class FriendRequestService {
   private readonly logger = new Logger(FriendRequestService.name);
   private activeListeners = new Map<string, FriendRequestListener>();
   private refreshIntervalRef: ReturnType<typeof setInterval> | null = null;
+  private sweepIntervalRef: ReturnType<typeof setInterval> | null = null;
+  // Requests being handled right now, `${lobbyOwnerId}:${userId}`. The socket and the sweep both
+  // feed handleFriendRequest, and a request stays pending until Roblox accepts it — without this
+  // the next sweep re-runs the impersonation and trade checks on one already in flight.
+  private readonly inFlight = new Set<string>();
 
   constructor(
     private readonly cookieManager: CookieManagerService,
@@ -50,7 +57,11 @@ export class FriendRequestService {
     // If there's already an active listener, don't create another
     if (this.activeListeners.has(lobbyOwnerId)) return;
 
-    const cookie = await this.cookieManager.getValidCookie(lobbyOwnerId);
+    // processBatch rejects the whole batch on one throw, so a bot with no usable cookie would
+    // strand every bot behind it for an hour instead of just retrying itself in a minute.
+    const cookie = await this.cookieManager
+      .getValidCookie(lobbyOwnerId)
+      .catch(() => null);
     if (!cookie) {
       this.logger.error(`No valid cookies found for ${lobbyOwnerId}`);
       await this.socialNotificationService.sendErrorNotification(
@@ -136,6 +147,20 @@ export class FriendRequestService {
       return;
     }
 
+    const key = `${lobbyOwnerId}:${userId}`;
+    if (this.inFlight.has(key)) return;
+    this.inFlight.add(key);
+    try {
+      await this.processFriendRequest(lobbyOwnerId, userId);
+    } finally {
+      this.inFlight.delete(key);
+    }
+  }
+
+  private async processFriendRequest(
+    lobbyOwnerId: string,
+    userId: number,
+  ): Promise<void> {
     const userIdStr = userId.toString();
 
     const isRegistered = await this.userService.isUser(userIdStr);
@@ -165,7 +190,7 @@ export class FriendRequestService {
     if (await this.handleImpersonator(lobbyOwnerId, userId)) return;
 
     try {
-      const success = await this.cookieManager.executeWithCookieRetry(
+      await this.cookieManager.executeWithCookieRetry(
         lobbyOwnerId,
         async (currentCookie) => {
           await this.retryService.withBackoff(
@@ -177,16 +202,11 @@ export class FriendRequestService {
             },
             SOCIALS_CONFIG.retry.maxAttempts,
             SOCIALS_CONFIG.retry.initialDelay,
+            isRetriableRobloxError,
           );
           return true;
         },
       );
-
-      if (!success) {
-        this.logger.error(
-          `Failed to accept friend request from ${userId} for ${lobbyOwnerId} after trying multiple cookies`,
-        );
-      }
     } catch (error) {
       this.logger.error(
         `Failed to accept friend request for ${lobbyOwnerId}:`,
@@ -219,44 +239,46 @@ export class FriendRequestService {
       return true;
     }
 
-    const usernameCheck = checkImpersonation(playerInfo.name);
-    const displayNameCheck = checkImpersonation(playerInfo.displayName);
-    if (!usernameCheck.isImpersonator && !displayNameCheck.isImpersonator)
-      return false;
+    const impersonation = checkImpersonationPair(
+      playerInfo.name,
+      playerInfo.displayName,
+    );
+    if (!impersonation.isImpersonator) return false;
 
-    const match = usernameCheck.isImpersonator
-      ? usernameCheck
-      : displayNameCheck;
-    const isHighConfidence = match.isCloseToBotName;
-    const method = isHighConfidence
-      ? match.hasCore && match.hasSwap
-        ? "pattern+editdist"
-        : "editdist"
-      : "pattern";
+    const isHighConfidence = impersonation.isCloseToBotName;
+    const method = impersonation.method;
     const action = isHighConfidence
       ? "Blocked on all bots + banned"
-      : "Friend request declined (pattern-only, no ban)";
+      : "Friend request declined (no ban)";
 
     this.logger.warn(
       `[FriendRequest] Impersonator detected (${method}) for ${playerInfo.name} (${userId}) — ${action}`,
     );
 
-    void this.notificationService.sendDiscordNotification(
-      `**Impersonator Detected (Friend Request)**\n` +
-        `**Username:** ${playerInfo.name}\n` +
-        `**Display Name:** ${playerInfo.displayName}\n` +
-        `**Player ID:** ${userId}\n` +
-        `**Lobby Owner:** ${lobbyOwnerId}\n` +
-        `**Detection:** ${method}\n` +
-        `**Action:** ${action}`,
-      IMPERSONATION_ALERTS_WEBHOOK,
-    );
+    if (
+      // Namespaced by source: this alert reports whether the account was banned or merely declined,
+      // which a lobby sighting of the same person does not, so the two must not silence each other.
+      isFirstInWindow(
+        `impersonator:friend-request:${lobbyOwnerId}:${userId}`,
+        IMPERSONATION_ALERT_WINDOW_MS,
+      )
+    )
+      this.notificationService.queueDiscordNotification(
+        `**Impersonator Detected (Friend Request)**\n` +
+          `**Username:** ${playerInfo.name}\n` +
+          `**Display Name:** ${playerInfo.displayName}\n` +
+          `**Player ID:** ${userId}\n` +
+          `**Lobby Owner:** ${lobbyOwnerId}\n` +
+          `**Detection:** ${method}\n` +
+          `**Action:** ${action}`,
+        IMPERSONATION_ALERTS_WEBHOOK,
+      );
 
     if (!isHighConfidence) return true;
 
     await Promise.all([
       this.robloxBlockQueueService
-        .blockUserOnAllBots(userId, true)
+        .blockUserOnAllBots(userId, true, true)
         .catch((error) =>
           this.logger.error(
             `[FriendRequest] Failed to block impersonator ${userId} on all bots:`,
@@ -366,6 +388,51 @@ export class FriendRequestService {
   }
 
   /**
+   * Read one bot's pending requests and run every one through the same checks the socket path uses.
+   * The socket is the fast path; this is what makes a silent SignalR failure survivable, so it runs
+   * unconditionally rather than only while the listener is known-down — a socket that is connected
+   * but no longer delivering looks healthy and is exactly the case that stranded traders.
+   */
+  private async sweepPendingRequests(lobbyOwnerId: string): Promise<void> {
+    const cookie = await this.cookieManager
+      .getValidCookie(lobbyOwnerId)
+      .catch(() => null);
+    if (!cookie) return;
+
+    const { requests } = await this.roblox.getFriendRequests(cookie.cookie);
+    for (const request of requests) {
+      await this.handleFriendRequest(lobbyOwnerId, request.id);
+    }
+  }
+
+  /**
+   * Poll every lobby owner's pending friend requests. Serial per bot inside sweepPendingRequests and
+   * batched across bots: the read is one call per bot against a per-account bucket, so the fleet
+   * shares no budget and only the per-bot pace matters.
+   */
+  async sweepAllPendingRequests(lobbyOwners: string[]): Promise<void> {
+    await this.concurrencyManager.processBatch(lobbyOwners, (ownerId) =>
+      this.sweepPendingRequests(ownerId).catch((error) => {
+        this.logger.error(
+          `[FriendRequest] Pending sweep failed for ${ownerId}:`,
+          error,
+        );
+      }),
+    );
+  }
+
+  /** The fallback loop. Independent of the listener refresh so a wedged listener cannot stop it. */
+  startPendingSweep(getLobbyOwners: () => Promise<string[]>): void {
+    this.sweepIntervalRef = setInterval(async () => {
+      try {
+        await this.sweepAllPendingRequests(await getLobbyOwners());
+      } catch (error) {
+        this.logger.error("Error in pending friend request sweep:", error);
+      }
+    }, SOCIALS_CONFIG.intervals.pendingRequestSweep);
+  }
+
+  /**
    * Start periodic refresh of all listeners
    * @param getLobbyOwners Function to get current lobby owners
    */
@@ -390,6 +457,10 @@ export class FriendRequestService {
     if (this.refreshIntervalRef) {
       clearInterval(this.refreshIntervalRef);
       this.refreshIntervalRef = null;
+    }
+    if (this.sweepIntervalRef) {
+      clearInterval(this.sweepIntervalRef);
+      this.sweepIntervalRef = null;
     }
   }
 }

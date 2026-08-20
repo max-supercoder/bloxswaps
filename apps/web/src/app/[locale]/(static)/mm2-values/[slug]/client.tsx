@@ -1,15 +1,16 @@
 "use client";
 
+import { itemDisplayName } from "@bloxswaps/common";
 import type {
   ItemDetailsQuantityResponseDto,
-  ItemHoldersResponseDto,
+  // ItemHoldersResponseDto,
   PriceHistoryPointResponseDto,
   PricePredictionResponseDto,
   TradeVolumePointResponseDto,
 } from "@bloxswaps/dto";
 import { cn } from "@heroui/react";
 import { ArrowsLeftRightIcon, LinkIcon } from "@phosphor-icons/react";
-import ItemHoldersSection from "@web/src/components/item/ItemHoldersSection";
+// import ItemHoldersSection from "@web/src/components/item/ItemHoldersSection";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import ForecastBadge from "@web/src/components/value-sheet/ForecastBadge";
 import ItemSearchBar from "@web/src/components/value-sheet/ItemSearchBar";
@@ -34,7 +35,7 @@ type Props = {
   similar: ItemDetailsQuantityResponseDto[];
   allItems: ItemDetailsQuantityResponseDto[];
   priceHistory: PriceHistoryPointResponseDto[];
-  holders: ItemHoldersResponseDto | null;
+  // holders: ItemHoldersResponseDto | null;
   tradeVolume: TradeVolumePointResponseDto[];
   prediction: PricePredictionResponseDto | null;
   breadcrumbs?: ReactNode;
@@ -65,7 +66,7 @@ export default function ItemDetailClient({
   similar,
   allItems,
   priceHistory,
-  holders,
+  // holders,
   tradeVolume,
   prediction,
   breadcrumbs,
@@ -75,9 +76,7 @@ export default function ItemDetailClient({
 
   const rarityColor = rarityHex(item.rarity, false);
   const nameColor = item.chroma ? "#FE02D3" : rarityColor;
-  const displayName = item.chroma
-    ? `Chroma ${item.displayName}`
-    : item.displayName;
+  const displayName = itemDisplayName(item);
   const demand = item.currentPrices?.demand ?? null;
   const demandKey = demandLabelKey(demand);
 
@@ -346,9 +345,9 @@ export default function ItemDetailClient({
           </div>
         </div>
 
-        <div className="min-w-0 lg:col-start-3 lg:row-start-2 lg:relative">
+        {/* <div className="min-w-0 lg:col-start-3 lg:row-start-2 lg:relative">
           {holders && <ItemHoldersSection holdersData={holders} />}
-        </div>
+        </div> */}
 
         <div className="min-w-0 lg:col-span-2 lg:row-start-2">
           <PriceHistoryCard

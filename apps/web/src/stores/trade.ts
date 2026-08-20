@@ -1,11 +1,7 @@
-import {
-  BotTradeStatus,
-  TradeCancelReason,
-  TradeStatus,
-} from "@bloxswaps/database";
-import type { BotTradeResponseDto, TradeResponseDto } from "@bloxswaps/dto";
-import { getItems } from "@web/src/app/actions";
-import { apiService } from "@web/src/lib/api";
+import { TradeCancelReason, TradeStatus } from "@bloxswaps/database";
+import type { TradeResponseDto } from "@bloxswaps/dto";
+import { tradeInventoryKeys } from "@web/src/hooks/inventory/keys";
+import { getQueryClient } from "@web/src/lib/queryClient";
 import { create } from "zustand";
 import {
   createJSONStorage,
@@ -13,46 +9,37 @@ import {
   subscribeWithSelector,
 } from "zustand/middleware";
 import { useCartStore } from "./cart";
-import { useInventoryStore } from "./inventory";
-import { useProductsStore } from "./products";
 import { getLocalStorage } from "./storage";
 import { type TradeResultType, useTradeResultStore } from "./tradeResult";
 
 interface TradeState {
   activeTrade: TradeResponseDto | null;
-  currentStep: BotTradeResponseDto | null;
   cancelCooldownExpiresAt: string | null;
   cancelCooldownInitialSeconds: number | null;
 }
 
 interface TradeActions {
   setActiveTrade: (trade: TradeResponseDto | null) => void;
-  setCurrentStep: (step: BotTradeResponseDto | null) => void;
   clearActiveTrade: () => void;
   applyTradeUpdate: (trade: TradeResponseDto) => Promise<void>;
   setCancelCooldown: (expiresAt: Date | null) => void;
   clearCancelCooldown: () => void;
 }
 
-// Refresh user + site inventories after a trade ends. Touches only other
-// stores + the API, so it lives outside the trade store action.
+// Refresh user + site inventories after a trade ends. Invalidating rather than
+// writing the stores directly keeps the queries the source of truth
 async function refreshInventoriesAfterTrade() {
+  const queryClient = getQueryClient();
+  // Lazy-load auth store to avoid circular dependency
+  const { useAuthStore } = await import("./auth");
+  const userId = useAuthStore.getState().user?.id;
   try {
-    const [userInventory, siteInventory] = await Promise.all([
-      apiService.inventory.get(),
-      getItems(),
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: tradeInventoryKeys.userInventory(userId),
+      }),
+      queryClient.invalidateQueries({ queryKey: tradeInventoryKeys.siteItems }),
     ]);
-
-    useInventoryStore.getState().setUserInventory(userInventory);
-
-    const products = useProductsStore.getState();
-    products.setAllItems(siteInventory);
-    products.setAllReceiveItems(
-      siteInventory.filter(
-        (item) =>
-          item.appAvailableQuantity > 0 && item.currentPrices?.sellPrice,
-      ),
-    );
   } catch (error) {
     console.error("Failed to update inventories:", error);
   }
@@ -60,24 +47,20 @@ async function refreshInventoriesAfterTrade() {
 
 // subscribeWithSelector → the realtime store subscribes to activeTrade?.id to
 // open/close the trade SSE stream. persist → only the cancel-cooldown survives
-// reloads; activeTrade/currentStep are ephemeral and driven by SSE.
+// reloads; activeTrade is ephemeral and driven by SSE.
 export const useTradeStore = create<TradeState & TradeActions>()(
   subscribeWithSelector(
     persist(
       (set, get) => ({
         activeTrade: null,
-        currentStep: null,
         cancelCooldownExpiresAt: null,
         cancelCooldownInitialSeconds: null,
 
         setActiveTrade: (trade) => {
           set({ activeTrade: trade });
         },
-        setCurrentStep: (step) => {
-          set({ currentStep: step });
-        },
         clearActiveTrade: () => {
-          set({ activeTrade: null, currentStep: null });
+          set({ activeTrade: null });
         },
 
         applyTradeUpdate: async (tradeData) => {
@@ -106,7 +89,7 @@ export const useTradeStore = create<TradeState & TradeActions>()(
 
             // Clearing the active trade flips activeTrade?.id → null, which the
             // realtime subscription uses to disconnect the SSE stream.
-            set({ activeTrade: null, currentStep: null });
+            set({ activeTrade: null });
 
             // Inventory changed here; the new balance arrives on its own SSE
             // stream (covers partial completions too), so nothing to poll.
@@ -129,16 +112,6 @@ export const useTradeStore = create<TradeState & TradeActions>()(
           }
 
           set({ activeTrade: tradeData });
-
-          const sortedBotTrades = [...(tradeData.botTrades ?? [])].sort(
-            (a, b) => a.executionOrder - b.executionOrder,
-          );
-          const activeBotTrade =
-            sortedBotTrades.find(
-              (step) => step.status === BotTradeStatus.IN_PROGRESS,
-            ) ?? null;
-
-          set({ currentStep: activeBotTrade });
         },
 
         setCancelCooldown: (expiresAt) => {

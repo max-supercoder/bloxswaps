@@ -42,7 +42,7 @@ export class GiveawayService {
 
   async updateGiveaway(
     giveawayId: Giveaway["id"],
-    { items, tasks, ...data }: UpdateGiveawayRequestDto,
+    { items, tasks, taskUpdates, ...data }: UpdateGiveawayRequestDto,
   ) {
     const giveaway = await this.prisma.giveaway.update({
       where: {
@@ -51,7 +51,16 @@ export class GiveawayService {
       },
       data: {
         ...data,
-        tasks: tasks ? { create: tasks } : undefined, // Only create new tasks if update called with a new task, can't delete old tasks because people may already have completed these old tasks and gets messy
+        tasks:
+          tasks || taskUpdates
+            ? {
+                create: tasks, // Can't delete old tasks because people may already have completed these old tasks and gets messy
+                update: taskUpdates?.map(({ id, description }) => ({
+                  where: { id },
+                  data: { description },
+                })),
+              }
+            : undefined,
         items: items ? { deleteMany: {}, create: items } : undefined,
       },
       include: {

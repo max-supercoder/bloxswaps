@@ -55,7 +55,11 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   private itemDetailsCache = new DataCache(
     () => this.fetchItemsWithSlugs(),
     ITEM_DETAILS_CACHE_TTL_MS,
+    true,
   );
+  // Intentionally NOT staleWhileRefresh: fetchQuantities fans out hGetAll over
+  // every bot inventory each refresh; blocking backpressures it. Stale-while-refresh
+  // removed that throttle → Redis read storm → session eviction (2026-06-30).
   private quantitiesCache = new DataCache(
     () => this.fetchQuantities(),
     QUANTITIES_CACHE_TTL_MS,
@@ -93,6 +97,9 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     this.itemQuantityUpdates.complete();
   }
 
+  /**
+   * The cached catalogue with live available quantities merged in.
+   */
   async getItemsWithPrices() {
     // Get cached itemDetails (slugs already attached) and quantities
     const items = await this.itemDetailsCache.get();
@@ -111,6 +118,13 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  /**
+   * The cached item catalogue only: priced items with their latest price and slug.
+   */
+  async getCachedItemDetails() {
+    return this.itemDetailsCache.get();
+  }
+
   private async fetchItemsWithPrices() {
     return await this.prisma.itemDetails.findMany({
       where: {
@@ -126,6 +140,9 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
           take: 1,
         },
       },
+      // Unordered, Postgres returns rows in heap order, which drifts between
+      // queries — that made slug assignment and value-sheet pagination unstable.
+      orderBy: { id: "asc" },
     });
   }
 

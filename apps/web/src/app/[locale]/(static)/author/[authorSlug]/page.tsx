@@ -15,43 +15,31 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { hasLocale, type Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import {
-  FaGithub,
-  FaInstagram,
-  FaLinkedin,
-  FaTiktok,
-  FaXTwitter,
-  FaYoutube,
-} from "react-icons/fa6";
-import { FiGlobe } from "react-icons/fi";
-import { SiRoblox } from "react-icons/si";
+import { AuthorSocialLinks } from "../../blog/_components/AuthorSocialLinks";
 import BlogPagination from "../../blog/_components/BlogPagination";
 import BlogPostCard from "../../blog/_components/BlogPostCard";
 import NoPostsEmptyState from "../../blog/_components/NoPostsEmptyState";
 import {
   authorNameToSlug,
   getAllBlogPosts,
+  getAuthors,
   sortPostsByDate,
 } from "../../blog/_utils";
 
 const POSTS_PER_PAGE = 15;
 
+const OG_IMAGE_SIZE = 512;
+
 export const revalidate = 86400;
 export const dynamicParams = true;
 
-// Resolve an author by slug, falling back to the default locale so the author
-// page stays accessible for locales that don't have posts by this author yet
 async function findAuthorBySlug(authorSlug: string, locale: string) {
-  const authorFromPosts = (
-    posts: Awaited<ReturnType<typeof getAllBlogPosts>>,
-  ) =>
-    posts
-      .map((p) => p?.author)
-      .find((a) => a?.name && authorNameToSlug(a.name) === authorSlug);
+  const bySlug = (authors: Awaited<ReturnType<typeof getAuthors>>) =>
+    authors.find((a) => a?.name && authorNameToSlug(a.name) === authorSlug);
 
-  const author = authorFromPosts(await getAllBlogPosts(locale, false));
+  const author = bySlug(await getAuthors(locale, false));
   if (author?.name || locale === routing.defaultLocale) return author;
-  return authorFromPosts(await getAllBlogPosts(routing.defaultLocale, false));
+  return bySlug(await getAuthors(routing.defaultLocale, false));
 }
 
 export async function generateMetadata({
@@ -65,10 +53,10 @@ export async function generateMetadata({
   if (!hasLocale(routing.locales as readonly Locale[], locale))
     return notFound();
 
-  const t = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_AUTHOR.METADATA",
-  });
+  const [t, tPagination] = await Promise.all([
+    getTranslations({ locale, namespace: "PAGES.BLOG_AUTHOR.METADATA" }),
+    getTranslations({ locale, namespace: "COMMON.PAGINATION" }),
+  ]);
 
   const author = await findAuthorBySlug(authorSlug, locale);
 
@@ -79,26 +67,33 @@ export async function generateMetadata({
       robots: { index: false, follow: false },
     };
 
-  const title = `${author.name} | ${env.NEXT_PUBLIC_SITE_NAME}`;
+  const baseTitle = t("TITLE", { name: author.name });
+  const title =
+    currentPage > 1
+      ? tPagination("PAGED_TITLE", { title: baseTitle, page: currentPage })
+      : baseTitle;
   const description = t("DESCRIPTION", { name: author.name });
   const canonicalUrl = generateCanonicalUrl(
     `/author/${authorSlug}`,
     locale,
     routing.defaultLocale,
+    currentPage,
   );
   const languages = generateHreflangAlternates(
     `/author/${authorSlug}`,
     routing.locales,
     routing.defaultLocale,
+    currentPage,
   );
+
+  const ogImageUrl = author.profileImage?.url
+    ? `${author.profileImage.url}?w=${OG_IMAGE_SIZE}&h=${OG_IMAGE_SIZE}&fit=fill&f=face`
+    : null;
 
   return {
     title,
     description,
-    robots:
-      currentPage > 1
-        ? { index: false, follow: true }
-        : { index: true, follow: true },
+    robots: { index: true, follow: true },
     alternates: { canonical: canonicalUrl, languages },
     openGraph: {
       title,
@@ -106,13 +101,13 @@ export async function generateMetadata({
       url: canonicalUrl,
       siteName: env.NEXT_PUBLIC_SITE_NAME,
       type: "profile",
-      images: author.profileImage?.url
+      images: ogImageUrl
         ? [
             {
-              url: author.profileImage.url,
-              alt: author.profileImage.title || author.name,
-              width: 1200,
-              height: 630,
+              url: ogImageUrl,
+              alt: author.profileImage?.title || author.name,
+              width: OG_IMAGE_SIZE,
+              height: OG_IMAGE_SIZE,
             },
           ]
         : [],
@@ -121,7 +116,7 @@ export async function generateMetadata({
       card: "summary",
       title,
       description,
-      images: author.profileImage?.url ? [author.profileImage.url] : [],
+      images: ogImageUrl ? [ogImageUrl] : [],
       creator: env.NEXT_PUBLIC_SITE_X,
     },
   };
@@ -163,6 +158,9 @@ export default async function AuthorPage({
 
   if (!author?.name) return permanentRedirect({ href: "/blog", locale });
 
+  // The author entry is already locale-specific, so its bio needs no lookup.
+  const localizedBio = author.bio ?? null;
+
   // Posts for this locale only — when the author has none here yet, the grid
   // falls back to the empty state rather than redirecting away.
   const allPosts = await getAllBlogPosts(locale, false);
@@ -180,16 +178,6 @@ export default async function AuthorPage({
   const pagePosts = sortedPosts.slice(pageStart, pageStart + POSTS_PER_PAGE);
 
   const localePrefix = locale === routing.defaultLocale ? "" : `${locale}/`;
-
-  const authorHref = (
-    page: number,
-  ): { pathname: string; query?: { page: number } } =>
-    page === 1
-      ? { pathname: `/${localePrefix}author/${authorSlug}` }
-      : {
-          pathname: `/${localePrefix}author/${authorSlug}`,
-          query: { page },
-        };
 
   const breadcrumbItems: BreadcrumbItem[] = [
     { label: tAuthorPage("BREADCRUMBS.HOME"), href: "/" },
@@ -210,11 +198,10 @@ export default async function AuthorPage({
 
   const personSchema = {
     "@type": "Person",
-    "@id": authorUrl,
     name: author.name,
     url: authorUrl,
     ...(author.jobTitle && { jobTitle: author.jobTitle }),
-    ...(author.bio && { description: author.bio }),
+    ...(localizedBio && { description: localizedBio }),
     ...(author.profileImage?.url && {
       image: {
         "@type": "ImageObject",
@@ -224,6 +211,11 @@ export default async function AuthorPage({
     ...(author.socialLinks?.length && {
       sameAs: author.socialLinks.filter(Boolean),
     }),
+    worksFor: {
+      "@type": "Organization",
+      name: env.NEXT_PUBLIC_SITE_NAME,
+      url: env.NEXT_PUBLIC_SITE_DOMAIN,
+    },
   };
 
   const jsonLd = {
@@ -235,8 +227,6 @@ export default async function AuthorPage({
     <div className="min-h-screen py-24 mt-10">
       <JsonLd data={jsonLd} />
       <div className="container mx-auto px-4 sm:px-6 relative">
-        <div className="absolute inset-0 bg-custom-radial opacity-10 pointer-events-none" />
-
         <div className="relative z-10 max-w-6xl mx-auto">
           <Breadcrumbs
             items={breadcrumbItems}
@@ -283,61 +273,7 @@ export default async function AuthorPage({
                   </div>
                 )}
 
-                {author.socialLinks && author.socialLinks.length > 0 && (
-                  <div className="flex gap-2">
-                    {author.socialLinks.filter(Boolean).map((url) => {
-                      if (!url) return null;
-                      let hostname = "";
-                      try {
-                        hostname = new URL(url).hostname.replace(/^www\./, "");
-                      } catch {
-                        hostname = "";
-                      }
-
-                      const platformMap: Record<
-                        string,
-                        {
-                          label: string;
-                          Icon: React.ComponentType<{ className?: string }>;
-                        }
-                      > = {
-                        "linkedin.com": { label: "LinkedIn", Icon: FaLinkedin },
-                        "twitter.com": {
-                          label: "X (Twitter)",
-                          Icon: FaXTwitter,
-                        },
-                        "x.com": { label: "X (Twitter)", Icon: FaXTwitter },
-                        "instagram.com": {
-                          label: "Instagram",
-                          Icon: FaInstagram,
-                        },
-                        "github.com": { label: "GitHub", Icon: FaGithub },
-                        "youtube.com": { label: "YouTube", Icon: FaYoutube },
-                        "tiktok.com": { label: "TikTok", Icon: FaTiktok },
-                        "roblox.com": { label: "Roblox", Icon: SiRoblox },
-                      };
-
-                      const platform = platformMap[hostname] ?? {
-                        label: "Website",
-                        Icon: FiGlobe,
-                      };
-                      const { label, Icon } = platform;
-
-                      return (
-                        <a
-                          key={url}
-                          href={url}
-                          rel="noopener noreferrer"
-                          target="_blank"
-                          aria-label={label}
-                          className="text-white/40 hover:text-accent-hover transition-colors duration-200"
-                        >
-                          <Icon className="w-5 h-5" />
-                        </a>
-                      );
-                    })}
-                  </div>
-                )}
+                <AuthorSocialLinks links={author.socialLinks} />
               </div>
 
               {/* Name + jobTitle + bio */}
@@ -350,9 +286,9 @@ export default async function AuthorPage({
                     {author.jobTitle}
                   </p>
                 )}
-                {author.name.toLowerCase().startsWith("mus") && ( // this is a temporary
+                {localizedBio && (
                   <p className="text-white/70 text-sm leading-relaxed">
-                    {tAuthorPage("BIOS.AUTHOR_1")}
+                    {localizedBio}
                   </p>
                 )}
               </div>
@@ -385,9 +321,6 @@ export default async function AuthorPage({
                     imageContainerClass="aspect-video"
                     date={post.sys.firstPublishedAt}
                     locale={locale}
-                    readMoreLabel={tAuthorPage(
-                      "POSTS_SECTION.READ_ARTICLE_LINK",
-                    )}
                   />
                 );
               })}
@@ -401,12 +334,9 @@ export default async function AuthorPage({
           )}
 
           <BlogPagination
-            safePage={safePage}
+            page={safePage}
             totalPages={totalPages}
-            prevHref={authorHref(safePage - 1)}
-            nextHref={authorHref(safePage + 1)}
-            previousLabel={tAuthorPage("PAGINATION.PREVIOUS")}
-            nextLabel={tAuthorPage("PAGINATION.NEXT")}
+            basePath={`/${localePrefix}author/${authorSlug}`}
           />
         </div>
       </div>

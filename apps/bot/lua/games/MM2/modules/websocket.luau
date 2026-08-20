@@ -135,11 +135,20 @@ end
 
 local function authenticateBot()
 	-- Send authentication message
+	-- JobId identifies the exact server instance we are sitting in. The backend otherwise has to
+	-- infer that from a cookie-backed private-server lookup, which reads nothing when cookies die.
 	sendWSMessage("on_connect", {
 		id = tostring(getgenv().botId),
 		authToken = getgenv().SocketConfig.authToken,
+		jobId = tostring(game.JobId),
 	})
 	getgenv().SocketConfig.isAuthenticated = true
+
+	-- Replay any durable settlement entries the API never recorded (crash, deploy, lost frame)
+	if getgenv().SettlementJournalModule then
+		getgenv().SettlementJournalModule.scheduleReplay()
+	end
+
 	task.spawn(function()
 		local Loading = PlayerGui.Loading
 		local DeviceSelect = PlayerGui:FindFirstChild("DeviceSelect", true)

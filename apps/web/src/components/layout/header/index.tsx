@@ -13,14 +13,11 @@ import CodeRedemptionModal from "../../ui/modals/CodeRedemptionModal";
 import Balance from "./Balance";
 import DiscordChip from "./DiscordChip";
 import MobileLanguageDropdown from "./mobile/MobileLanguageDropdown";
+import MobileLogo from "./mobile/MobileLogo";
 import MobileNav from "./mobile/MobileNav";
 import MobileUserSection from "./mobile/MobileUserSection";
 import Navigation from "./Navigation";
 import UserSection from "./UserSection";
-
-const MobileLogo = dynamic(() => import("./mobile/MobileLogo"), {
-  ssr: false,
-});
 
 const LanguageDropdown = dynamic(
   () => import("./LanguageDropdown").then((mod) => mod.default),

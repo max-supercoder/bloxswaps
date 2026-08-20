@@ -7,6 +7,7 @@ import { TaskModule } from "../task/task.module";
 import { TradeModule } from "../trade/trade.module";
 import { UserModule } from "../user/user.module";
 import { BotCommunicationManagerService } from "./bot-communication-manager.service";
+import { BotStatePublisherService } from "./bot-state-publisher.service";
 import { EventManagerService } from "./event-manager.service";
 import { GameSessionManagerService } from "./game-session-manager.service";
 import { ConnectionHandler } from "./handlers/connection/connection.handler";
@@ -16,6 +17,8 @@ import { HandlerContext } from "./handlers/handler-context.service";
 import { UpdateItemDetailsHandler } from "./handlers/inventory/update-item-details.handler";
 import { PlayerJoinedHandler } from "./handlers/player/player-joined.handler";
 import { PlayerLeftHandler } from "./handlers/player/player-left.handler";
+import { SettlementCorruptHandler } from "./handlers/settlement/settlement-corrupt.handler";
+import { SettlementReplayHandler } from "./handlers/settlement/settlement-replay.handler";
 import { TradeAcceptRequestedHandler } from "./handlers/trade/trade-accept-requested.handler";
 import { TradeCancelledHandler } from "./handlers/trade/trade-cancelled.handler";
 import { TradeCompletedHandler } from "./handlers/trade/trade-completed.handler";
@@ -41,6 +44,7 @@ import { WebSocketManagerService } from "./websocket-manager.service";
     BotCommunicationManagerService,
     GameSessionManagerService,
     EventManagerService,
+    BotStatePublisherService,
     // Handler context (shared deps for all handlers)
     HandlerContext,
     // All handlers
@@ -56,6 +60,8 @@ import { WebSocketManagerService } from "./websocket-manager.service";
     UpdateItemDetailsHandler,
     DisconnectModalHandler,
     DebugLogHandler,
+    SettlementReplayHandler,
+    SettlementCorruptHandler,
   ],
   exports: [
     WebSocketManagerService,

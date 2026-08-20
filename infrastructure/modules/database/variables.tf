@@ -42,11 +42,24 @@ variable "db_username" {
 }
 
 variable "grafana_sg_id" {
-  description = "Managed Grafana Security Group ID"
+  description = "Managed Grafana Security Group ID (null to skip the Grafana ingress rule)"
   type        = string
+  default     = null
 }
 
 variable "bot_api_sg_id" {
   description = "The security group ID for the bot API service"
   type        = string
+}
+
+variable "botops_sg_id" {
+  description = "The botops service Security Group ID"
+  type        = string
+  default     = null
+}
+
+variable "enable_botops" {
+  description = "Whether this environment runs botops, which decides if the botops ingress rule exists"
+  type        = bool
+  default     = false
 }

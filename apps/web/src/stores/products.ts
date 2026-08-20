@@ -1,3 +1,4 @@
+import type { ItemDetails } from "@bloxswaps/database";
 import type {
   InventoryItemDetailsResponseDto,
   ItemDetailsQuantityResponseDto,
@@ -22,7 +23,7 @@ const BATCH_FLUSH_MS = 100;
 
 // SSE item-quantity updates are buffered here (outside reactive state) and
 // flushed in one pass — much cheaper than applying each message individually.
-const pendingUpdates = new Map<string, ItemQuantityUpdate>();
+const pendingUpdates = new Map<ItemDetails["id"], ItemQuantityUpdate>();
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 
 // allSendItems can hold either site stock (`/items`) or the user's own
@@ -42,44 +43,37 @@ interface ProductsActions {
   setAllSendItems: (items: DisplaySendItem[]) => void;
   setAllReceiveItems: (items: ItemDetailsQuantityResponseDto[]) => void;
   updateItemQuantity: (
-    itemDetailsId: string,
+    itemDetailsId: ItemDetails["id"],
     quantities: ItemQuantityUpdate,
   ) => void;
-  batchUpdateQuantities: (updates: Map<string, ItemQuantityUpdate>) => void;
+  batchUpdateQuantities: (
+    updates: Map<ItemDetails["id"], ItemQuantityUpdate>,
+  ) => void;
   enqueueItemQuantityUpdate: (payload: ItemQuantityMessageDto) => void;
   flushItemQuantityUpdates: () => void;
 }
 
+// Bounds round outwards to whole coins so a fractionally-priced item (e.g. 0.5) is
+// never stranded outside the slider's own range.
 const calculatePriceRanges = (
   items: DisplaySendItem[],
   priceField: "sellPrice" | "buyPrice",
 ) => {
-  if (!items || items.length === 0) {
-    return { highestPrice: 100, lowestPrice: 1 };
+  const prices = items
+    .map((item) => new Decimal(item.currentPrices?.[priceField] ?? 0))
+    .filter((price) => price.greaterThan(0));
+
+  if (prices.length === 0) {
+    return { highestPrice: 100, lowestPrice: 0 };
   }
 
-  const highestPriceDecimal = items.reduce((maxDecimal, item) => {
-    const raw = item.currentPrices ? (item.currentPrices[priceField] ?? 1) : 1;
-    const currentPriceDecimal = new Decimal(raw || 1);
-    return currentPriceDecimal.greaterThan(maxDecimal)
-      ? currentPriceDecimal
-      : maxDecimal;
-  }, new Decimal(1));
+  const highest = prices.reduce((a, b) => (b.greaterThan(a) ? b : a));
+  const lowest = prices.reduce((a, b) => (b.lessThan(a) ? b : a));
 
-  const lowestPriceDecimal = items.reduce((minDecimal, item) => {
-    const raw = item.currentPrices ? (item.currentPrices[priceField] ?? 1) : 1;
-    const currentPriceDecimal = new Decimal(raw || 1);
-    return currentPriceDecimal.lessThan(minDecimal) &&
-      currentPriceDecimal.greaterThan(0)
-      ? currentPriceDecimal
-      : minDecimal;
-  }, new Decimal(1));
-
-  const highestPriceNumber =
-    highestPriceDecimal.toNearest(1, Decimal.ROUND_UP).toNumber() || 100;
-  const lowestPriceNumber = lowestPriceDecimal.toNumber() || 1;
-
-  return { highestPrice: highestPriceNumber, lowestPrice: lowestPriceNumber };
+  return {
+    highestPrice: highest.toNearest(1, Decimal.ROUND_UP).toNumber(),
+    lowestPrice: lowest.toNearest(1, Decimal.ROUND_DOWN).toNumber(),
+  };
 };
 
 export const useProductsStore = create<ProductsState & ProductsActions>(

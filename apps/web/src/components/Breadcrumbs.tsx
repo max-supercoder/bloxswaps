@@ -17,19 +17,21 @@ export function Breadcrumbs({
   locale,
   renderSchema = true,
 }: BreadcrumbsProps) {
-  // Generate JSON-LD structured data using the new function
   const jsonLd = generateBreadcrumbListSchema(items, locale);
 
   return (
     <>
       {renderSchema && <JsonLd data={jsonLd} />}
       <nav aria-label="Breadcrumb" className="mb-2 sm:mb-3">
-        <ol className="flex flex-wrap items-center space-x-2 text-sm">
+        <ol className="flex flex-wrap items-center gap-1.5 text-sm sm:gap-x-2">
           {items.map((item, index) => (
-            <li key={item.href.toString()} className="flex items-center">
+            <li
+              key={item.href.toString()}
+              className="flex min-w-0 items-center gap-x-1.5 sm:gap-x-2"
+            >
               {index > 0 && (
                 <svg
-                  className="w-4 h-4 mx-2 text-white/40 rtl:rotate-180"
+                  className="w-4 h-4 shrink-0 text-white/40 rtl:rotate-180"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"

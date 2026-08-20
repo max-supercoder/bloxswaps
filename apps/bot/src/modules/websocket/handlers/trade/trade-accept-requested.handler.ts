@@ -1,6 +1,6 @@
+import { MESSAGE_TYPES } from "@bloxswaps/common";
 import { type Bot, TradeCancelReason, TradeRole } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
-import { MESSAGE_TYPES } from "../../../../constants/messaging.constants";
 import { FRAUD_ALERTS_WEBHOOK } from "../../../../constants/webhook.constants";
 import type { BotTradeWithAllRelations } from "../../../trade/trade.types";
 import type { TradeAcceptRequestedMessage, TradeItem } from "../../schemas";
@@ -268,11 +268,14 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       tradeState.robloxUsername,
       "Bot items mismatched",
     );
-    await this.rejectTrade(botId, {
-      cancelTradeId: botTrade.trade.id,
-      cancelReason: TradeCancelReason.BOT_ITEMS_MISMATCHED,
-      targetUserId: tradeState.robloxUserId,
-    });
+    // The bot can't fulfill this leg — cancel just it (a deposit whose credit funds the withdrawals cascades).
+    await this.rejectLeg(
+      botId,
+      botTrade.trade,
+      botTrade,
+      TradeCancelReason.BOT_ITEMS_MISMATCHED,
+      tradeState.robloxUserId,
+    );
     throw new Error(
       `Bot items mismatched for trade ${tradeState.tradeId} on bot ${botId}`,
     );

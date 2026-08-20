@@ -1,17 +1,25 @@
-import type { BotTradeStatus } from "@bloxswaps/database";
+import type { BotTrade } from "@bloxswaps/database";
 import { Expose, Type } from "class-transformer";
 import { BotResponseDto } from "../bot/bot-response.dto";
 import { TradeItemResponseDto } from "./trade-item-response.dto";
 
 export class BotTradeResponseDto {
   @Expose()
-  id: number;
+  id: BotTrade["id"];
 
   @Expose()
-  executionOrder: number;
+  executionOrder: BotTrade["executionOrder"];
 
   @Expose()
-  status: BotTradeStatus;
+  status: BotTrade["status"];
+
+  @Expose()
+  cancelReason: BotTrade["cancelReason"];
+
+  // Wire-only: whether the user is currently in this leg's bot lobby (Redis
+  // bot_trade:{id}:joined) — no Prisma column. Stamped on active-trade reads.
+  @Expose()
+  joined?: boolean;
 
   @Expose()
   @Type(() => BotResponseDto)

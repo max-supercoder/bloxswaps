@@ -179,6 +179,11 @@ async function main() {
     // We use the seed item IDs and recent dates to scope the cleanup
     const seedItemIds = assignments.map((a) => a.itemId);
     const since = dayAgo(DAYS);
+    // The stock recorder pins each snapshot to the price live at capture, so those rows must go
+    // first — price_id is RESTRICT, same reason trade_item is deleted above.
+    await prisma.itemStockSnapshot.deleteMany({
+      where: { itemDetailsId: { in: seedItemIds } },
+    });
     await prisma.price.deleteMany({
       where: {
         itemDetailsId: { in: seedItemIds },

@@ -1,17 +1,26 @@
-import type { Bot } from "@bloxswaps/database";
+import {
+  ROBLOX_BLOCK_RATE_LIMIT,
+  ROBLOX_UNBLOCK_RATE_LIMIT,
+} from "@bloxswaps/common";
+import { type Bot, BotTradeStatus } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
-import { RobloxClient } from "@bloxswaps/roblox";
+import {
+  isRateLimited,
+  RobloxApiError,
+  RobloxClient,
+  rateLimitResetMs,
+} from "@bloxswaps/roblox";
 import {
   Injectable,
   Logger,
   type OnModuleDestroy,
   type OnModuleInit,
 } from "@nestjs/common";
+import { isFirstInWindow } from "../../common/utils/discord-notification";
 import {
   BLOCK_QUEUE_PROCESS_INTERVAL,
+  IMPERSONATION_ALERT_WINDOW_MS,
   ROBLOX_BLOCK_DURATION,
-  ROBLOX_BLOCK_RATE_LIMIT,
-  ROBLOX_UNBLOCK_RATE_LIMIT,
   SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED,
   UNBLOCK_SCHEDULER_INTERVAL,
 } from "../../constants/bot.constants";
@@ -23,9 +32,10 @@ import { TaskManagerService } from "../task/task-manager.service";
 import { UserService } from "../user/user.service";
 
 interface BlockRequest {
+  // Roblox sends the user id as a number; User.robloxUserId is a String column
   userId: number;
   cookie: string;
-  botId: string;
+  botId: Bot["id"];
   timestamp: number;
 }
 
@@ -36,9 +46,12 @@ interface ActiveBlockState {
 
 type QueueType = "block" | "unblock";
 
+// Roblox meters block/unblock per account over a rolling minute
+const RATE_LIMIT_WINDOW_MS = 60_000;
+
 // Interface for the GameSessionManager dependency (injected later, not at construction)
 interface GameSessionManagerLike {
-  getAllLobbyPlayers(botId: string): Promise<Array<{
+  getAllLobbyPlayers(botId: Bot["id"]): Promise<Array<{
     userId: number;
     displayName: string;
     username: string;
@@ -56,19 +69,21 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   private gameSessionManager: GameSessionManagerLike | null = null;
   private blockQueue: BlockRequest[] = [];
   private unblockQueue: BlockRequest[] = [];
-  private blockedUsersByBot: Map<string, Map<number, ActiveBlockState>> =
+  private blockedUsersByBot: Map<Bot["id"], Map<number, ActiveBlockState>> =
     new Map();
   private pendingBlocks = new Set<string>();
   private pendingUnblocks = new Set<string>();
   private isProcessingBlocks = false;
   private isProcessingUnblocks = false;
   // Per-bot counters so each account's budget is tracked independently
-  private blockCountByBot: Map<string, number> = new Map();
-  private unblockCountByBot: Map<string, number> = new Map();
-  private blockResetByBot: Map<string, number> = new Map();
-  private unblockResetByBot: Map<string, number> = new Map();
+  private blockCountByBot: Map<Bot["id"], number> = new Map();
+  private unblockCountByBot: Map<Bot["id"], number> = new Map();
+  private blockResetByBot: Map<Bot["id"], number> = new Map();
+  private unblockResetByBot: Map<Bot["id"], number> = new Map();
+  // `${type}:${botId}` -> epoch ms until which Roblox told us (via x-ratelimit-reset) to back off.
+  private rateLimitedUntil: Map<string, number> = new Map();
 
-  private delayedBlocksByBot: Map<string, Map<number, NodeJS.Timeout>> =
+  private delayedBlocksByBot: Map<Bot["id"], Map<number, NodeJS.Timeout>> =
     new Map();
   private blockQueueInterval: NodeJS.Timeout | null = null;
   private unblockQueueInterval: NodeJS.Timeout | null = null;
@@ -90,13 +105,13 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     this.gameSessionManager = gsm;
   }
 
-  private getBlockKey(userId: number, botId: string): string {
+  private getBlockKey(userId: number, botId: Bot["id"]): string {
     return `${botId}:${userId}`;
   }
 
   private getOrCreateBotMap<T>(
-    store: Map<string, Map<number, T>>,
-    botId: string,
+    store: Map<Bot["id"], Map<number, T>>,
+    botId: Bot["id"],
   ): Map<number, T> {
     const existing = store.get(botId);
     if (existing) return existing;
@@ -108,13 +123,13 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
 
   private setBlockedUser(
     userId: number,
-    botId: string,
+    botId: Bot["id"],
     data: ActiveBlockState,
   ): void {
     this.getOrCreateBotMap(this.blockedUsersByBot, botId).set(userId, data);
   }
 
-  private clearBlockedUser(userId: number, botId: string): void {
+  private clearBlockedUser(userId: number, botId: Bot["id"]): void {
     const blockedUsers = this.blockedUsersByBot.get(botId);
     if (!blockedUsers) return;
 
@@ -122,14 +137,14 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     if (blockedUsers.size === 0) this.blockedUsersByBot.delete(botId);
   }
 
-  private removeQueuedBlockRequest(userId: number, botId: string): void {
+  private removeQueuedBlockRequest(userId: number, botId: Bot["id"]): void {
     this.pendingBlocks.delete(this.getBlockKey(userId, botId));
     this.blockQueue = this.blockQueue.filter((request) => {
       return !(request.userId === userId && request.botId === botId);
     });
   }
 
-  private removeQueuedUnblockRequest(userId: number, botId: string): void {
+  private removeQueuedUnblockRequest(userId: number, botId: Bot["id"]): void {
     this.pendingUnblocks.delete(this.getBlockKey(userId, botId));
     this.unblockQueue = this.unblockQueue.filter((request) => {
       return !(request.userId === userId && request.botId === botId);
@@ -197,40 +212,52 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     return Boolean(this.delayedBlocksByBot.get(botId)?.has(robloxUserId));
   }
 
-  hasPendingBlock(userId: number, botId: string): boolean {
+  hasPendingBlock(userId: number, botId: Bot["id"]): boolean {
     return this.pendingBlocks.has(this.getBlockKey(userId, botId));
   }
 
   /**
-   * The goal of blocking someone is to free up lobby space after a trade.
-   * We ensure block preconditions are met:
-   * - not an admin
-   * - still in the lobby
+   * Blocking frees lobby space after a trade, so it is skipped for an admin, for a user still owed
+   * legs on other bots (a block kicks them out of the server, which stranded the trade), and for a
+   * user who already left. Those are expected and return false.
+   *
+   * A database or session failure is NOT expected and throws — swallowing it would make a broken
+   * database look exactly like "this user is not eligible", and the block would vanish silently.
+   *
+   * Bans and impersonators set skipActiveTradeCheck — they come out even mid-trade.
    */
-  private async checkBlockPreconditions(userId: number, botId: string) {
-    const isAdmin = await this.userService.isAdmin(userId.toString());
-
-    if (isAdmin) {
-      throw new Error(`User ${userId} is an admin, skipping block`);
-    }
-
-    if (!this.gameSessionManager) {
+  private async canBlock(
+    userId: number,
+    botId: Bot["id"],
+    { skipActiveTradeCheck = false }: { skipActiveTradeCheck?: boolean } = {},
+  ): Promise<boolean> {
+    if (!this.gameSessionManager)
       throw new Error("GameSessionManager not initialized");
+
+    if (await this.userService.isAdmin(userId.toString())) return false;
+
+    if (!skipActiveTradeCheck) {
+      const inProgressLegs = await this.prisma.botTrade.count({
+        where: {
+          status: BotTradeStatus.IN_PROGRESS,
+          trade: { user: { robloxUserId: userId.toString() } },
+        },
+      });
+
+      if (inProgressLegs > 0) return false;
     }
 
     const players = await this.gameSessionManager.getAllLobbyPlayers(botId);
 
-    const isInGame = players?.some((player) => player.userId === userId);
-
-    if (!isInGame) {
-      throw new Error(`User ${userId} is not in the game, skipping block`);
-    }
+    return Boolean(players?.some((player) => player.userId === userId));
   }
 
   /**
-   * Add a user to the block queue (with admin check)
+   * Queue a user to be blocked. Eligibility is NOT decided here — the request can wait a minute for
+   * rate-limit budget, and the user may start a leg on another bot in that time — so processQueue
+   * re-checks it at the moment the block would land.
    */
-  async blockUser(userId: number, botId: string) {
+  async blockUser(userId: number, botId: Bot["id"]) {
     const blockKey = this.getBlockKey(userId, botId);
     if (
       this.isUserBlocked(userId, botId) ||
@@ -238,39 +265,45 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     )
       return;
 
-    try {
-      await this.checkBlockPreconditions(userId, botId);
+    const cookieInfo = await this.cookieManager.getValidCookie(botId);
 
-      const cookieInfo = await this.cookieManager.getValidCookie(botId);
-      const blockRequest = {
-        userId,
-        cookie: cookieInfo.cookie,
-        botId,
-        timestamp: Date.now(),
-      };
-
-      this.blockQueue.push(blockRequest);
-      this.pendingBlocks.add(blockKey);
-    } catch {
-      // because we know the reasons admin or not ingame, or no cookie (no surprises)
-      return;
-    }
+    this.blockQueue.push({
+      userId,
+      cookie: cookieInfo.cookie,
+      botId,
+      timestamp: Date.now(),
+    });
+    this.pendingBlocks.add(blockKey);
   }
 
   /**
    * Immediately block a user on all lobby-owner bots.
    * Used for banned users and impersonators so they cannot enter any bot's game.
+   *
+   * Deliberately resolves rather than throwing when every owner fails: partial failure across ~69
+   * bots is the normal case (one parked emulator, one dead cookie), so an aggregate throw would make
+   * routine noise indistinguishable from an incident, and all three callers are fire-and-forget.
+   * The failure signal is the per-owner error log plus the single page below.
    */
-  async blockUserOnAllBots(userId: number, permanent = false): Promise<void> {
+  async blockUserOnAllBots(
+    userId: number,
+    permanent = false,
+    isImpersonator = false,
+  ): Promise<void> {
     const isAdmin = await this.userService.isAdmin(userId.toString());
     if (isAdmin) return;
 
     try {
+      // Disabled bots are parked, not broken — paging for them is noise, not signal.
       const lobbyOwners = await this.prisma.bot.findMany({
-        where: { lobbyOwner: true },
+        where: { lobbyOwner: true, enabled: true },
       });
+      const failed: Bot["name"][] = [];
+      let lastFailure: unknown;
+
       for (const owner of lobbyOwners) {
         let blocked = false;
+        let failure: unknown;
         try {
           const cookieInfo = await this.cookieManager.getValidCookie(owner.id);
 
@@ -292,22 +325,28 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
               blocked = true;
               break;
             } catch (error) {
-              if (attempt < 3) {
+              failure = error;
+              if (attempt < 3)
                 await new Promise((resolve) =>
                   setTimeout(resolve, 1000 * attempt),
                 );
-              } else {
-                this.logger.error(
-                  `[RobloxBlockQueue] Failed to block user ${userId} on bot ${owner.id} after 3 attempts:`,
-                  error,
-                );
-              }
             }
           }
-        } catch {
-          // No valid cookie for this bot, skip
+        } catch (error) {
+          // getValidCookie throwing here used to be swallowed as "skip". It is the exact shape of
+          // the outage that left impersonators resident in lobbies for weeks with no signal.
+          failure = error;
         }
-        if (!blocked) continue;
+
+        if (!blocked) {
+          this.logger.error(
+            `[RobloxBlockQueue] Could not block user ${userId} on bot ${owner.id}:`,
+            failure,
+          );
+          failed.push(owner.name);
+          lastFailure = failure;
+          continue;
+        }
 
         this.removeQueuedBlockRequest(userId, owner.id);
         this.removeQueuedUnblockRequest(userId, owner.id);
@@ -316,6 +355,25 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
           permanent,
         });
       }
+
+      // One page for the whole operation. This loop spans the entire fleet, so alerting per owner
+      // turned a single sighting into one message per lobby-owner bot.
+      if (
+        isImpersonator &&
+        failed.length > 0 &&
+        isFirstInWindow(
+          `impersonator-block-failed:all:${userId}`,
+          IMPERSONATION_ALERT_WINDOW_MS,
+        )
+      )
+        this.notificationService.queueDiscordNotification(
+          `**Impersonator Block Failed**\n` +
+            `**Player ID:** ${userId}\n` +
+            `**Failed on:** ${failed.length}/${lobbyOwners.length} bots\n` +
+            `**Bots:** ${failed.slice(0, 10).join(", ")}${failed.length > 10 ? ", …" : ""}\n` +
+            `**Error:** ${lastFailure instanceof Error ? lastFailure.message : "Unknown"}`,
+          IMPERSONATION_ALERTS_WEBHOOK,
+        );
     } catch (error) {
       this.logger.error(
         `[RobloxBlockQueue] Failed to cross-bot block user ${userId}:`,
@@ -330,7 +388,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
    */
   async blockUserImmediately(
     userId: number,
-    botId: string,
+    botId: Bot["id"],
     options: {
       maxRetries?: number;
       permanent?: boolean;
@@ -345,11 +403,15 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     this.removeQueuedBlockRequest(userId, botId);
     this.removeQueuedUnblockRequest(userId, botId);
 
+    // The catch below is the terminal handler for this fire-and-forget path, so it must only ever see
+    // a real failure — an expected skip returns before it and never reaches the error log.
     try {
-      await this.checkBlockPreconditions(userId, botId);
+      const eligible = await this.canBlock(userId, botId, {
+        skipActiveTradeCheck: permanent || isImpersonator,
+      });
+      if (!eligible) return;
 
       const cookieInfo = await this.cookieManager.getValidCookie(botId);
-      let blocked = false;
 
       for (let attempt = 1; attempt <= maxRetries; attempt++) {
         try {
@@ -362,7 +424,6 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
             this.logger.log(
               `[RobloxBlockQueue] User ${userId} already blocked on bot ${botId}`,
             );
-            blocked = true;
             break;
           }
 
@@ -371,46 +432,50 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
           this.logger.log(
             `[RobloxBlockQueue] Immediately blocked user ${userId} on bot ${botId}`,
           );
-          blocked = true;
           break;
         } catch (error) {
           this.logger.error(
             `[RobloxBlockQueue] Attempt ${attempt}/${maxRetries} to block user ${userId} failed:`,
             error,
           );
-          if (attempt < maxRetries) {
-            await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
-          } else if (isImpersonator) {
-            void this.notificationService.sendDiscordNotification(
-              `**Impersonator Block Failed**\n` +
-                `**Player ID:** ${userId}\n` +
-                `**Bot ID:** ${botId}\n` +
-                `**Attempts:** ${maxRetries}\n` +
-                `**Error:** ${error instanceof Error ? error.message : "Unknown"}`,
-              IMPERSONATION_ALERTS_WEBHOOK,
-            );
-          }
+          if (attempt === maxRetries) throw error;
+          await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
         }
       }
 
-      if (blocked) {
-        this.setBlockedUser(userId, botId, {
-          timestamp: Date.now(),
-          permanent,
-        });
-      }
+      // Reached only by a break — the loop throws on its last attempt rather than falling through.
+      this.setBlockedUser(userId, botId, {
+        timestamp: Date.now(),
+        permanent,
+      });
     } catch (error) {
       this.logger.error(
         `[RobloxBlockQueue] Failed to immediately block user ${userId}:`,
         error,
       );
+      // Alerts from the outer catch, not the retry loop — getValidCookie throws before the loop is
+      // ever entered, which is how a fleet-wide cookie outage produced no block-failure page at all.
+      if (
+        isImpersonator &&
+        isFirstInWindow(
+          `impersonator-block-failed:${botId}:${userId}`,
+          IMPERSONATION_ALERT_WINDOW_MS,
+        )
+      )
+        this.notificationService.queueDiscordNotification(
+          `**Impersonator Block Failed**\n` +
+            `**Player ID:** ${userId}\n` +
+            `**Bot ID:** ${botId}\n` +
+            `**Error:** ${error instanceof Error ? error.message : "Unknown"}`,
+          IMPERSONATION_ALERTS_WEBHOOK,
+        );
     }
   }
 
   /**
    * Add a user to the unblock queue
    */
-  async unblockUser(userId: number, botId: string) {
+  async unblockUser(userId: number, botId: Bot["id"]) {
     const unblockKey = this.getBlockKey(userId, botId);
     if (this.pendingUnblocks.has(unblockKey)) return;
 
@@ -461,8 +526,11 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
       let requestIdx = -1;
       for (let i = 0; i < queue.length; i++) {
         const { botId } = queue[i];
+        // Roblox already 429'd this bot — wait out the x-ratelimit-reset it gave us.
+        if ((this.rateLimitedUntil.get(`${type}:${botId}`) ?? 0) > now)
+          continue;
         // Reset this bot's counter if the 60s window has rolled over
-        if (now - (resetMap.get(botId) ?? now) >= 60000) {
+        if (now - (resetMap.get(botId) ?? now) >= RATE_LIMIT_WINDOW_MS) {
           countMap.set(botId, 0);
           resetMap.set(botId, now);
         }
@@ -482,6 +550,36 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
       const request = queue.splice(requestIdx, 1)[0];
       const requestKey = this.getBlockKey(request.userId, request.botId);
 
+      // A block kicks the user out of the bot's server, and at 3 blocks/60s per bot this request can
+      // sit here for a minute — long enough for them to start a leg on another bot. Eligibility is
+      // therefore decided HERE, when the block would actually land, not when it was queued. Before
+      // the budget reservation below, so a dropped request doesn't spend Roblox quota.
+      if (type === "block") {
+        const eligible = await this.canBlock(
+          request.userId,
+          request.botId,
+        ).catch((error: unknown) => {
+          // Not "ineligible" — we don't know. Requeue (keeping the pending key) rather than drop it.
+          queue.push(request);
+          this.logger.error(
+            `[RobloxBlockQueue] Eligibility check failed for user ${request.userId}, requeued:`,
+            error,
+          );
+          return null;
+        });
+        if (eligible === null) return;
+        if (!eligible) {
+          this.pendingBlocks.delete(requestKey);
+          return;
+        }
+      }
+
+      // Reserve budget before the call — a failed request still spends quota, so counting only successes re-dequeues 429s forever.
+      const usedCount = (countMap.get(request.botId) ?? 0) + 1;
+      countMap.set(request.botId, usedCount);
+      if (!resetMap.has(request.botId)) resetMap.set(request.botId, now);
+
+      let rateLimited = false;
       try {
         const isBlocked = await this.roblox.isBlocked(
           request.userId,
@@ -491,23 +589,17 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
           if (!isBlocked) {
             await this.roblox.block(request.userId, request.cookie);
           }
-          const newCount = (countMap.get(request.botId) ?? 0) + 1;
-          countMap.set(request.botId, newCount);
-          if (!resetMap.has(request.botId)) resetMap.set(request.botId, now);
           this.setBlockedUser(request.userId, request.botId, {
             timestamp: Date.now(),
           });
           this.logger.log(
-            `[RobloxBlockQueue] Blocked user ${request.userId} via bot ${request.botId} (${newCount}/${rateLimit})`,
+            `[RobloxBlockQueue] Blocked user ${request.userId} via bot ${request.botId} (${usedCount}/${rateLimit})`,
           );
         } else {
           if (isBlocked) {
             await this.roblox.unblock(request.userId, request.cookie);
-            const newCount = (countMap.get(request.botId) ?? 0) + 1;
-            countMap.set(request.botId, newCount);
-            if (!resetMap.has(request.botId)) resetMap.set(request.botId, now);
             this.logger.log(
-              `[RobloxBlockQueue] Unblocked user ${request.userId} via bot ${request.botId} (${newCount}/${rateLimit})`,
+              `[RobloxBlockQueue] Unblocked user ${request.userId} via bot ${request.botId} (${usedCount}/${rateLimit})`,
             );
           } else {
             this.logger.log(
@@ -517,15 +609,31 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
           this.clearBlockedUser(request.userId, request.botId);
         }
       } catch (error) {
+        rateLimited = error instanceof RobloxApiError && isRateLimited(error);
+        if (rateLimited) {
+          const backoffMs = rateLimitResetMs(error as RobloxApiError);
+          this.rateLimitedUntil.set(
+            `${type}:${request.botId}`,
+            Date.now() + backoffMs,
+          );
+          // Requeue for retry once the backoff clears; the scan skips this bot until then.
+          queue.push(request);
+          this.logger.warn(
+            `[RobloxBlockQueue] Roblox rate limited ${type} for bot ${request.botId}; requeued, backing off ${backoffMs / 1000}s per x-ratelimit-reset`,
+          );
+        }
         this.logger.error(
           `[RobloxBlockQueue] Failed to ${type} user ${request.userId}:`,
           error,
         );
       } finally {
-        if (type === "block") {
-          this.pendingBlocks.delete(requestKey);
-        } else {
-          this.pendingUnblocks.delete(requestKey);
+        // A requeued (rate-limited) request keeps its pending key so it isn't enqueued twice.
+        if (!rateLimited) {
+          if (type === "block") {
+            this.pendingBlocks.delete(requestKey);
+          } else {
+            this.pendingUnblocks.delete(requestKey);
+          }
         }
       }
     } finally {
@@ -577,7 +685,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
       // Collect all users whose block duration has elapsed
       const expired: Array<{
         userId: number;
-        botId: string;
+        botId: Bot["id"];
         timestamp: number;
         permanent?: boolean;
       }> = [];
@@ -615,7 +723,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   /**
    * Schedule an unblock task for a user
    */
-  private scheduleUnblockTask(userId: number, botId: string): void {
+  private scheduleUnblockTask(userId: number, botId: Bot["id"]): void {
     const unblockTask = new RobloxUnblockTask(
       botId,
       userId,
@@ -638,7 +746,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     blockRequestCount: number;
     unblockRequestCount: number;
   } {
-    const sum = (map: Map<string, number>) =>
+    const sum = (map: Map<Bot["id"], number>) =>
       [...map.values()].reduce((a, b) => a + b, 0);
     return {
       blockQueueLength: this.blockQueue.length,
@@ -657,7 +765,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   /**
    * Check if a user is currently blocked
    */
-  isUserBlocked(userId: number, botId: string): boolean {
+  isUserBlocked(userId: number, botId: Bot["id"]): boolean {
     return Boolean(this.blockedUsersByBot.get(botId)?.has(userId));
   }
 }

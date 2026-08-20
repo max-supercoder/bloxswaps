@@ -6,11 +6,9 @@ interface InventoryItem {
   inGameName: string;
 }
 
-type ItemChange = {
-  name: string;
-  category: string;
-  expected: number;
-  actual: number;
+export type ItemChange = Pick<TradeItem, "name" | "category"> & {
+  expected: TradeItem["quantity"];
+  actual: number; // signed delta between snapshots, not a quantity field
 };
 
 type VerificationSignal = boolean | null;
@@ -81,6 +79,26 @@ function hasExpectedChange(changes: ItemChange[]): boolean {
 
 export function hasAnyMovement(changes: ItemChange[]): boolean {
   return changes.some((change) => change.actual > 0);
+}
+
+/**
+ * Collects the unique items to look up, from both sides of the trade.
+ */
+export function collectItemsToCheck(
+  expectedUserItems: TradeItem[],
+  expectedBotItems: TradeItem[],
+): Array<Pick<TradeItem, "name" | "category">> {
+  const seen = new Set<string>();
+  const items: Array<Pick<TradeItem, "name" | "category">> = [];
+
+  for (const item of [...expectedUserItems, ...expectedBotItems]) {
+    const key = getInventoryKey(item.name, item.category);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    items.push({ name: item.name, category: item.category });
+  }
+
+  return items;
 }
 
 /**

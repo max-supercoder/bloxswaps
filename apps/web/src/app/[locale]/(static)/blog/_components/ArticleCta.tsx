@@ -1,0 +1,63 @@
+import env from "@web/env.mts";
+import Image from "next/image";
+import type { ResolvedArticleCta } from "../_utils/types";
+import ArticleCtaButton from "./ArticleCtaButton";
+
+interface ArticleCtaProps {
+  cta: ResolvedArticleCta;
+  fallbackImageUrl?: string | null;
+  localePrefix: string;
+}
+
+const slugCmpid = (path: string) =>
+  `${path.replace(/[^a-z\d]+/gi, "-").replace(/^-+|-+$/g, "") || "home"}-banner`;
+
+export default function ArticleCta({
+  cta,
+  fallbackImageUrl,
+  localePrefix,
+}: ArticleCtaProps) {
+  const { title, description, buttonLabel, url } = cta;
+
+  const imageUrl = cta.image?.url ?? fallbackImageUrl;
+  const path = url.replace(env.NEXT_PUBLIC_SITE_DOMAIN, "");
+  // Editors type bare slugs too, so only a scheme or a protocol-relative host leaves the site
+  const isExternal = /^[a-z][a-z\d+.-]*:|^\/\//i.test(path);
+  const href = isExternal ? path : `/${localePrefix}${path.replace(/^\//, "")}`;
+
+  return (
+    <section className="relative isolate flex h-48 shrink-0 flex-col overflow-hidden rounded-xl border border-[#E33C3C]/30 bg-panel">
+      {imageUrl && (
+        <>
+          <Image
+            fill
+            alt=""
+            className="-z-10 object-cover"
+            sizes="(min-width: 1280px) 368px, 100vw"
+            src={imageUrl}
+          />
+          <div className="-z-10 absolute inset-0 bg-linear-to-t from-background/95 via-background/85 to-background/45" />
+        </>
+      )}
+
+      <div className="mt-auto p-5">
+        <p className="text-balance text-base font-semibold leading-snug text-foreground">
+          {title}
+        </p>
+        {description && (
+          <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-foreground/70">
+            {description}
+          </p>
+        )}
+
+        <ArticleCtaButton
+          cmpid={cta.cmpid || slugCmpid(path)}
+          href={href}
+          isExternal={isExternal}
+        >
+          {buttonLabel}
+        </ArticleCtaButton>
+      </div>
+    </section>
+  );
+}

@@ -2,27 +2,41 @@ import {
   APIS_HOST,
   ASSET_THUMBNAIL_SIZE,
   BLOCKED_USERS_PAGE_SIZE,
+  FRIEND_REQUEST_PAGE_SIZE,
   FRIENDS_HOST,
+  GAMEJOIN_HOST,
   GAMES_HOST,
   HEADSHOT_SIZE,
+  PRESENCE_BATCH_SIZE,
+  PRESENCE_HOST,
   THUMBNAIL_BATCH_SIZE,
   THUMBNAILS_HOST,
   USERS_HOST,
 } from "./constants";
+import { RobloxApiError } from "./errors";
 import type { RequestContext } from "./http";
 import { request } from "./http";
 import { FriendRequestListener } from "./notifications";
 import type {
   AuthenticatedUser,
   Friend,
+  FriendStatus,
+  JoinProbe,
+  PendingFriendRequest,
   PrivateServer,
   RobloxClientConfig,
   UserInfo,
+  UserPresence,
   VipServer,
 } from "./types";
 
 interface ListEnvelope<T> {
   data?: T[];
+}
+
+interface FriendRequestsPage {
+  data?: PendingFriendRequest[];
+  nextPageCursor?: string | null;
 }
 
 interface BlockedUsersPage {
@@ -39,6 +53,20 @@ interface ThumbnailEntry {
   imageUrl: string;
   state: string;
 }
+
+// A private asset answers "Completed" with a placeholder, so only the URL says the art is missing
+const PLACEHOLDER_THUMBNAIL_MARKERS = [
+  "PrivateImage",
+  "8bdcd57878e4ba66da6fad1b4c3b94f3",
+];
+
+export const isPlaceholderThumbnail = (
+  imageUrl: string | null | undefined,
+): boolean =>
+  Boolean(
+    imageUrl &&
+      PLACEHOLDER_THUMBNAIL_MARKERS.some((marker) => imageUrl.includes(marker)),
+  );
 
 export class RobloxClient {
   private readonly ctx: RequestContext;
@@ -62,6 +90,52 @@ export class RobloxClient {
     return data;
   }
 
+  /**
+   * Ask Roblox to join the bot's place. The challenge is account-level, so this answers whether a
+   * captcha is blocking the bot without needing a private server's accessCode, which we never store
+   * — the bots enter their own servers through the client deeplink, not this API.
+   */
+  async probeJoin(cookie: string, placeId: number): Promise<JoinProbe> {
+    const read = (
+      status: number,
+      body: unknown,
+      headers: Record<string, unknown>,
+    ): JoinProbe => {
+      const raw = typeof body === "string" ? body : JSON.stringify(body ?? "");
+      const message =
+        body && typeof body === "object" && "message" in body
+          ? String((body as { message: unknown }).message)
+          : null;
+
+      // Matches the captcha poller's rule, which is the one proven against live traffic
+      const challenged =
+        headers["rblx-challenge-type"] !== undefined ||
+        headers["rblx-challenge-id"] !== undefined ||
+        raw.includes("unifiedCaptchaId");
+      if (challenged) return { state: "captcha", status, message };
+
+      return { state: status === 200 ? "clean" : "failed", status, message };
+    };
+
+    try {
+      const { status, headers, data } = await request<unknown>(this.ctx, {
+        host: GAMEJOIN_HOST,
+        path: "/v1/join-game",
+        method: "POST",
+        cookie,
+        needsCsrf: true,
+        body: { placeId: Number(placeId), isTeleport: false },
+        maxRedirects: 0,
+      });
+      return read(status, data, headers);
+    } catch (error) {
+      if (error instanceof RobloxApiError) {
+        return read(error.status, error.body, error.headers);
+      }
+      throw error;
+    }
+  }
+
   async getUserInfo(userId: number): Promise<UserInfo> {
     const { data } = await request<UserInfo>(this.ctx, {
       host: USERS_HOST,
@@ -69,6 +143,25 @@ export class RobloxClient {
       method: "GET",
     });
     return data;
+  }
+
+  // Public endpoint — no cookie/CSRF needed. Batched because Roblox caps ids per request; run in parallel.
+  async getUsersPresence(userIds: number[]): Promise<UserPresence[]> {
+    const batches: number[][] = [];
+    for (let i = 0; i < userIds.length; i += PRESENCE_BATCH_SIZE)
+      batches.push(userIds.slice(i, i + PRESENCE_BATCH_SIZE));
+
+    const responses = await Promise.all(
+      batches.map((batch) =>
+        request<{ userPresences?: UserPresence[] }>(this.ctx, {
+          host: PRESENCE_HOST,
+          path: "/v1/presence/users",
+          method: "POST",
+          body: { userIds: batch },
+        }),
+      ),
+    );
+    return responses.flatMap(({ data }) => data.userPresences ?? []);
   }
 
   async getFriends(userId: number, cookie: string): Promise<Friend[]> {
@@ -91,14 +184,26 @@ export class RobloxClient {
     });
   }
 
-  async sendFriendRequest(userId: number, cookie: string): Promise<void> {
-    await request(this.ctx, {
+  /**
+   * One page of the account's pending received friend requests. The poll beside the notification
+   * socket wants only the recent tail and ignores the cursor; the cleanup sweep pages the lot.
+   * `/v1/my/friends/requests` bills against a 100-per-60s per-account bucket.
+   */
+  async getFriendRequests(
+    cookie: string,
+    cursor = "",
+    limit: number = FRIEND_REQUEST_PAGE_SIZE,
+  ): Promise<{ requests: PendingFriendRequest[]; nextCursor: string | null }> {
+    const { data } = await request<FriendRequestsPage>(this.ctx, {
       host: FRIENDS_HOST,
-      path: `/v1/users/${userId}/request-friendship`,
-      method: "POST",
+      path: `/v1/my/friends/requests?limit=${limit}&cursor=${encodeURIComponent(cursor)}`,
+      method: "GET",
       cookie,
-      needsCsrf: true,
     });
+    return {
+      requests: data.data ?? [],
+      nextCursor: data.nextPageCursor ?? null,
+    };
   }
 
   async acceptFriendRequest(userId: number, cookie: string): Promise<void> {
@@ -109,6 +214,35 @@ export class RobloxClient {
       cookie,
       needsCsrf: true,
     });
+  }
+
+  async declineFriendRequest(userId: number, cookie: string): Promise<void> {
+    await request(this.ctx, {
+      host: FRIENDS_HOST,
+      path: `/v1/users/${userId}/decline-friend-request`,
+      method: "POST",
+      cookie,
+      needsCsrf: true,
+      body: {},
+    });
+  }
+
+  /**
+   * Friendship state between the cookie's own account and each id. Answers "did this user send us a
+   * request" in one call, which the paginated request list cannot — its sortOrder is not by sentAt.
+   */
+  async getFriendStatuses(
+    userId: number,
+    targetUserIds: number[],
+    cookie: string,
+  ): Promise<FriendStatus[]> {
+    const { data } = await request<ListEnvelope<FriendStatus>>(this.ctx, {
+      host: FRIENDS_HOST,
+      path: `/v1/users/${userId}/friends/statuses?userIds=${targetUserIds.join(",")}`,
+      method: "GET",
+      cookie,
+    });
+    return data.data ?? [];
   }
 
   watchFriendRequests(cookie: string): FriendRequestListener {
@@ -178,7 +312,7 @@ export class RobloxClient {
     return this.fetchThumbnails(
       assetIds,
       (batch) =>
-        `/v1/assets?assetIds=${batch.join(",")}&size=${ASSET_THUMBNAIL_SIZE}&format=Png`,
+        `/v1/assets?assetIds=${batch.join(",")}&size=${ASSET_THUMBNAIL_SIZE}&format=Webp`,
     );
   }
 
@@ -243,7 +377,10 @@ export class RobloxClient {
         method: "GET",
       });
       for (const entry of data.data ?? []) {
-        if (entry.imageUrl) result.set(entry.targetId, entry.imageUrl);
+        // No entry means the caller keeps whatever image it already stored
+        if (entry.state !== "Completed") continue;
+        if (isPlaceholderThumbnail(entry.imageUrl)) continue;
+        result.set(entry.targetId, entry.imageUrl);
       }
     }
     return result;

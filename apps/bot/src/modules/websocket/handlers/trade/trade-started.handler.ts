@@ -1,12 +1,14 @@
+import { actionableLegs, isDepositLeg, MESSAGE_TYPES } from "@bloxswaps/common";
 import {
   type Bot,
   BotTradeStatus,
+  Role,
   TradeCancelReason,
   TradeRole,
+  TradeStatus,
 } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { calculateTradeTimeout } from "../../../../constants/bot.constants";
-import { MESSAGE_TYPES } from "../../../../constants/messaging.constants";
 import {
   FRAUD_ALERTS_WEBHOOK,
   INVENTORY_DIAGNOSTICS_WEBHOOK,
@@ -15,7 +17,6 @@ import {
 import type { TradeWithAllRelations } from "../../../trade/trade.types";
 import { TradeTimeoutService } from "../../../trade/trade-timeout.service";
 import type { GameData, TradeItem, TradeStartedMessage } from "../../schemas";
-import { currentBotTrade } from "../../utils/current-bot-trade";
 import { performFraudCheck } from "../../utils/fraud-detection";
 import type { TradeState } from "../../websocket.types";
 import { BaseEventHandler } from "../base.handler";
@@ -61,9 +62,11 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     const { bot, userTrade, botTrade } =
       await this.resolveTradeContext(message);
 
-    // Execution order must be checked first — if the user is on the wrong bot,
-    // the fraud check would see incomplete items and produce false positives.
-    await this.assertExecutionOrder(bot, botTrade, userTrade, message);
+    await this.assertNotHoldingForAdmin(bot, userTrade, message);
+
+    // Deposit-first must be checked before the fraud check: on a gated withdraw
+    // bot the fraud check would see incomplete items and produce false positives.
+    await this.assertDepositFirst(bot, botTrade, userTrade, message);
     await this.assertNoFraud(bot, userTrade, botTrade, message);
 
     // Send botTradeId to Lua after fast guards pass so waitForBotTradeId()
@@ -133,6 +136,87 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     );
   }
 
+  // The lua auto-accepts whoever asks first, so a waiting admin would lose the window to a faster user
+  private async assertNotHoldingForAdmin(
+    bot: Bot,
+    userTrade: TradeWithAllRelations,
+    message: TradeStartedMessage,
+  ): Promise<void> {
+    if (userTrade.user.roles.includes(Role.ADMIN)) return;
+
+    // A decline carries no leg id, so trade_cancelled attributes it to whatever leg the bot's state
+    // still points at. Firing one while another trade owns that state would cancel that leg instead
+    // of this window — leave those to the stale-state clear in buildTradeState.
+    if (this.ctx.gameSessionManager.getBotState(bot.id)?.currentTrade) return;
+
+    // Indexed read first: it keeps the lobby round trip below off every window with no admin waiting
+    const adminLegs = await this.ctx.prisma.botTrade.findMany({
+      where: {
+        botId: bot.id,
+        status: BotTradeStatus.IN_PROGRESS,
+        trade: {
+          status: TradeStatus.IN_PROGRESS,
+          user: { roles: { has: Role.ADMIN } },
+        },
+      },
+      select: {
+        trade: {
+          select: {
+            user: {
+              select: { robloxUserId: true, robloxUsername: true },
+            },
+            botTrades: {
+              select: {
+                botId: true,
+                status: true,
+                items: { select: { tradeRole: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    // Same predicate the outgoing gate serves on: a withdrawal still waiting on its deposit can't
+    // execute here yet, so it must not hold the bot against a user who can trade now.
+    const waitingAdmins = adminLegs
+      .map((leg) => leg.trade)
+      .filter((trade) =>
+        actionableLegs(trade.botTrades).some((leg) => leg.botId === bot.id),
+      )
+      .map((trade) => trade.user);
+    if (waitingAdmins.length === 0) return;
+
+    // An admin holds a leg here, so presence decides the gate
+    // A roster we cannot read leaves the gate off — declining paying users on a failed read is worse
+    const lobby = await this.ctx.gameSessionManager
+      .getAllLobbyPlayers(bot.id)
+      .catch((error) => {
+        this.log(
+          "warn",
+          "Lobby read failed while checking for a waiting admin",
+          {
+            botId: bot.id,
+            error: error instanceof Error ? error.message : String(error),
+          },
+        );
+        return [];
+      });
+    const present = new Set(lobby.map((player) => String(player.userId)));
+    const holder = waitingAdmins.find((admin) =>
+      present.has(admin.robloxUserId),
+    );
+    if (!holder) return;
+
+    this.log("info", "Holding the bot for an admin waiting in its lobby", {
+      botId: bot.id,
+      declinedUser: message.username,
+      waitingAdmin: holder.robloxUsername,
+    });
+    await this.rejectTrade(bot.id, { targetUserId: message.userId });
+    throw new Error(`Bot ${bot.id} is held for admin ${holder.robloxUsername}`);
+  }
+
   private async resolveTradeContext(message: TradeStartedMessage): Promise<{
     bot: Bot;
     userTrade: TradeWithAllRelations;
@@ -142,7 +226,10 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     const bot = await this.ctx.prisma.bot.findUnique({ where: { id: botId } });
     if (!bot) throw new Error(`Bot ${botId} not found`);
 
-    const userTrade = await this.ctx.tradeService.getUserTrade(username);
+    // message.userId is the roblox id the event itself carries — resolve on that, not the name.
+    const userTrade = await this.ctx.tradeService.getUserTradeByRobloxUserId(
+      message.userId,
+    );
     if (!userTrade) {
       this.log(
         "warn",
@@ -244,36 +331,37 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     throw new Error(`Fraud detected for bot ${botId}: ${reason}`);
   }
 
-  private async assertExecutionOrder(
+  private async assertDepositFirst(
     bot: Bot,
     botTrade: BotTradeFromTrade,
     userTrade: TradeWithAllRelations,
     message: TradeStartedMessage,
   ): Promise<void> {
-    const { botId, userId, username } = message;
-    const nextPending = currentBotTrade(userTrade.botTrades);
-    if (!nextPending || nextPending.botId === botId) return;
+    const { botId, username } = message;
+    const actionable = actionableLegs(userTrade.botTrades);
+    if (actionable.some((leg) => leg.botId === botId)) return;
 
-    const nextBot = await this.ctx.prisma.bot.findUnique({
-      where: { id: nextPending.botId },
+    // Not actionable here means the blocker is the IN_PROGRESS deposit leg on another bot.
+    const depositLeg = actionable[0];
+    const depositBot = await this.ctx.prisma.bot.findUnique({
+      where: { id: depositLeg.botId },
     });
     this.log(
       "warn",
-      "Execution order mismatch",
+      "Withdraw attempted before deposit leg completed",
       this.buildLogContext({
         message,
         extra: {
           parentTradeId: userTrade.id,
           botTradeId: botTrade.id,
           currentBotName: bot.name,
-          expectedNextBotId: nextPending.botId,
-          expectedNextBotName: nextBot?.name,
-          expectedExecutionOrder: nextPending.executionOrder,
+          depositBotId: depositLeg.botId,
+          depositBotName: depositBot?.name,
         },
       }),
     );
-    // Fire-and-forget all Lua/API calls — no DB mutation in this path. Decline is
-    // listed first so its WS frame is sent ahead of the chat, closing the wrong-order
+    // Fire-and-forget all Lua/API calls, no DB mutation in this path. Decline is
+    // listed first so its WS frame is sent ahead of the chat, closing the gated
     // window promptly (rejectTrade fire-and-forgets the Lua decline internally).
     void Promise.all([
       this.rejectTrade(botId, { targetUserId: message.userId }),
@@ -281,29 +369,12 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         botId,
         MESSAGE_TYPES.CHAT_MESSAGE,
         username,
-        `You should be trading with ${nextBot?.name} next, not ${bot.name}. Please trade with the next bot in the sequence.`,
+        `Please deposit your items with ${depositBot?.name} first, then come back to withdraw.`,
       ),
-      this.ctx.socialService
-        .sendFriendRequest(nextPending.botId, userId)
-        .then(() =>
-          this.ctx.gameSessionManager
-            .sendUserMessage(
-              botId,
-              MESSAGE_TYPES.CHAT_MESSAGE,
-              username,
-              `${nextBot?.name} tried sending you a connection request`,
-            )
-            .catch((e: unknown) =>
-              this.logger.error("Failed to send connection request message", e),
-            ),
-        )
-        .catch((e: unknown) =>
-          this.logger.error("Failed to send friend request", e),
-        ),
     ]).catch((e: unknown) =>
-      this.logger.warn("Fire-and-forget execution order rejection failed", e),
+      this.logger.warn("Fire-and-forget deposit-first rejection failed", e),
     );
-    throw new Error(`Execution order mismatch for bot ${botId}`);
+    throw new Error(`Deposit leg not completed yet for bot ${botId}`);
   }
 
   private initTradeState(
@@ -862,16 +933,18 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       );
     void this.fetchAndUpdateUserInventory(
       botId,
+      userTrade.user.id,
       userTrade.user.robloxUsername,
     ).catch((e: unknown) =>
       this.logger.warn("Failed to refresh user inventory", e),
     );
-    // Await only the DB cancellation
-    await this.rejectTrade(botId, {
-      cancelTradeId: userTrade.id,
-      cancelReason: TradeCancelReason.USER_MISSING_ITEMS,
-      targetUserId: userTrade.user.robloxUserId,
-    });
+    await this.rejectLeg(
+      botId,
+      userTrade,
+      userTrade.botTrades.find(isDepositLeg),
+      TradeCancelReason.USER_MISSING_ITEMS,
+      userTrade.user.robloxUserId,
+    );
   }
 
   private async handleBotMissingItems(
@@ -910,12 +983,16 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       .catch((e: unknown) =>
         this.logger.warn("Failed to send bot missing items message", e),
       );
-    // Await only the DB cancellation
-    await this.rejectTrade(bot.id, {
-      cancelTradeId: userTrade.id,
-      cancelReason: TradeCancelReason.BOT_MISSING_ITEMS,
-      targetUserId: userTrade.user.robloxUserId,
-    });
+    // The bot can't fulfill this leg — cancel just it (a deposit whose credit funds the withdrawals cascades).
+    await this.rejectLeg(
+      bot.id,
+      userTrade,
+      userTrade.botTrades.find(
+        (bt) => bt.botId === bot.id && bt.status === BotTradeStatus.IN_PROGRESS,
+      ),
+      TradeCancelReason.BOT_MISSING_ITEMS,
+      userTrade.user.robloxUserId,
+    );
 
     if (botInventorySnapshot?.length) {
       try {
@@ -1010,11 +1087,15 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       .catch((e: unknown) =>
         this.logger.warn("Failed to send inventory unavailable message", e),
       );
-    // Await only the DB cancellation
-    await this.rejectTrade(bot.id, {
-      cancelTradeId: userTrade.id,
-      cancelReason: TradeCancelReason.BOT_INVENTORY_UNAVAILABLE,
-      targetUserId: userTrade.user.robloxUserId,
-    });
+    // Can't verify this bot for the leg — cancel just it (a deposit whose credit funds the withdrawals cascades).
+    await this.rejectLeg(
+      bot.id,
+      userTrade,
+      userTrade.botTrades.find(
+        (bt) => bt.botId === bot.id && bt.status === BotTradeStatus.IN_PROGRESS,
+      ),
+      TradeCancelReason.BOT_INVENTORY_UNAVAILABLE,
+      userTrade.user.robloxUserId,
+    );
   }
 }

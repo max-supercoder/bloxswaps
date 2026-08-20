@@ -5,6 +5,7 @@
     "NO": "Tidak",
     "CONFIRM": "Konfirmasi",
     "CLOSE": "Tutup",
+    "COPIED": "Sudah disalin!",
     "NAVIGATION": "Navigasi",
     "RETURN_TO_HOME": "Kembali ke Beranda",
     "SIGN_IN_VIA_ROBLOX": "Masuk via Roblox",
@@ -49,12 +50,13 @@
       "ROWS_PER_PAGE": "Baris per halaman",
       "ROWS_LABEL": "{count, number} baris",
       "SHOWING_RANGE": "Menampilkan {start, number}–{end, number} dari {total, number} item",
-      "PREVIOUS": "Halaman sebelumnya",
-      "NEXT": "Halaman berikutnya",
+      "PREV_LABEL": "Sebelumnya",
+      "NEXT_LABEL": "Selanjutnya",
       "GO_TO_PAGE": "Ke halaman {page, number}",
-      "JUMP_BACK": "Mundur {count, number} halaman",
-      "JUMP_FORWARD": "Maju {count, number} halaman"
-    }
+      "PAGED_TITLE": "{title} - Halaman {page, number}"
+    },
+    "ARTICLE_COUNT": "{count, plural, other {# artikel}}",
+    "GOOGLE_PREFERRED_SOURCE": "Tetapkan BloxSwaps sebagai Sumber Pilihan"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Dapatkan Koin",
@@ -84,6 +86,20 @@
     "VIEW_ROBLOX_PROFILE": "Lihat Profil Roblox",
     "CONFIRM_ACCOUNT_MESSAGE": "Klik \"Ya, ini saya\" untuk melanjutkan atau \"Tidak, coba lagi\" untuk memasukkan username lain.",
     "PRESS_ENTER_TO_CONFIRM": "Tekan Enter untuk konfirmasi",
+    "METHOD_PROMPT": "Bagaimana Anda ingin membuktikan bahwa akun ini milik Anda?",
+    "METHOD_BIO_TITLE": "Tambahkan frasa sandi ke bio Anda",
+    "METHOD_BIO_DETAIL": "Kami memberikan kalimat yang dapat Anda salin dan tempelkan ke profil Roblox Anda. Profil tersebut harus dapat dilihat oleh orang lain.",
+    "METHOD_FRIEND_TITLE": "Kirim permintaan pertemanan",
+    "METHOD_FRIEND_DETAIL": "Tambahkan beberapa akun kami sebagai teman. Fitur ini tetap berfungsi meskipun profil Anda disembunyikan.",
+    "FRIEND_INSTRUCTIONS": "Kirim permintaan pertemanan ke setiap akun di bawah ini, lalu tekan \"verifikasi\". Kami akan membatalkan permintaan tersebut setelah Anda masuk.",
+    "FRIEND_ADD": "Tambahkan",
+    "FRIEND_STATUS_IDLE": "Menunggu permintaan Anda",
+    "FRIEND_STATUS_RECEIVED": "Permintaan telah diterima",
+    "FRIEND_STATUS_MISSING": "Belum ada permintaan",
+    "FRIEND_PROGRESS": "{received} dari {total} diterima",
+    "GET_NEW_BOTS": "Pilih akun yang berbeda",
+    "FRIEND_CHALLENGE_ERROR": "Kami tidak dapat memilih akun yang akan Anda tambahkan. Silakan coba lagi sebentar lagi.",
+    "VERIFY_FAILED": "Kami tidak dapat memverifikasi akun Anda. Silakan coba lagi.",
     "VERIFICATION_INSTRUCTIONS": "Untuk memverifikasi akun Anda, tambahkan passphrase berikut ke profil Roblox Anda:",
     "COPY_PASSPHRASE": "Salin passphrase",
     "GET_NEW_PASSPHRASE": "Dapatkan passphrase baru",
@@ -101,15 +117,15 @@
     "BACK": "Kembali",
     "INVALID_USERNAME_ERROR": "Username Roblox tidak valid atau pengguna tidak ditemukan. Periksa dan coba lagi.",
     "FETCH_PROFILE_ERROR": "Terjadi error saat mengambil profil Roblox Anda. Coba lagi.",
-    "USER_NOT_FOUND_ERROR": "Pengguna Roblox tidak ditemukan atau terjadi error API.",
     "FETCH_IDENTITY_ERROR": "Gagal mengambil identitas Roblox (Error {status}). Coba lagi.",
     "CONNECTION_ERROR": "Terjadi error saat mengambil identitas Roblox. Periksa koneksi Anda."
   },
   "NAV": {
+    "TRADE": "Trade MM2",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Kode Kreator",
     "VALUES": "Nilai",
-    "TRADE_CHECKER": "Pemeriksa Trade",
+    "TRADE_CHECKER": "Pemeriksa Trade MM2",
     "FREE_MM2_ITEMS": "Item MM2 Gratis"
   },
   "PAGES": {
@@ -199,6 +215,9 @@
           "JOINED": {
             "TITLE": "Error Pembatalan Trade",
             "DESCRIPTION": "Anda tidak bisa membatalkan trade setelah bergabung ke game. Keluar dari game untuk membatalkannya."
+          },
+          "LEG": {
+            "DESCRIPTION": "Transaksi ini tidak dapat dibatalkan lagi. Transaksi tersebut mungkin sudah selesai, atau Anda masih berada dalam permainan."
           }
         }
       },
@@ -334,10 +353,30 @@
         "YOU_RECEIVE": "ANDA TERIMA",
         "ADD_BOT": "Tambah Bot",
         "JOIN_LOBBY": "Gabung Lobby",
-        "STEP": "Langkah {order, number}",
-        "NO_STEPS_FOUND": "Langkah trade tidak ditemukan.",
-        "PREV": "Sebelumnya",
-        "NEXT": "Berikutnya"
+        "JOIN": "Bergabunglah",
+        "DEPOSIT_TAB": "Setoran",
+        "WITHDRAW_TAB": "Penarikan",
+        "PLAYERS_IN_LOBBY": "{count, number} dari {max, number} pemain di lobi",
+        "WAIT_FOR_DEPOSIT": "Selesaikan proses deposit terlebih dahulu",
+        "VIEW_ITEMS": "Lihat item",
+        "CANT_CANCEL_IN_GAME": "Anda tidak dapat membatalkan saat sedang bermain",
+        "CANCEL_LEG": {
+          "TITLE": "Apakah Anda ingin membatalkan penarikan ini?",
+          "DESCRIPTION": "Hanya transaksi bot ini yang dibatalkan. Transaksi Anda yang lain tetap berlanjut."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "Batalkan setoran?",
+          "DESCRIPTION": "Membatalkan setoran akan membatalkan seluruh transaksi."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Nilai",
+          "ITEMS": "Item",
+          "PLAYERS": "Pemain"
+        },
+        "NO_BOT_TRADES": "Tidak ditemukan transaksi bot.",
+        "COMPLETED_LABEL": "selesai",
+        "CANCELLED_LABEL": "dibatalkan"
       },
       "VIEW_TRADE": {
         "TITLE": "Ringkasan Trade",
@@ -362,7 +401,9 @@
           "YOU_RECEIVED": "Anda Menerima",
           "NET_VALUE": "Nilai Bersih",
           "DONE": "Selesai",
-          "NO_ITEMS": "Tidak ada item"
+          "NO_ITEMS": "Tidak ada item",
+          "REVIEW_PROMPT": "Puas dengan transaksi Anda?",
+          "REVIEW_CTA": "Berikan ulasan di Trustpilot"
         },
         "CANCELLED": {
           "TITLE": "Trade Dibatalkan",
@@ -420,6 +461,10 @@
           "TRADE_EXPIRED": {
             "TITLE": "Trade kedaluwarsa",
             "DESCRIPTION": "Trade ini kedaluwarsa sebelum dapat diselesaikan. Mulai trade baru saat Anda siap."
+          },
+          "USER_BANNED": {
+            "TITLE": "Akun Anda telah diblokir",
+            "DESCRIPTION": "Transaksi ini dibatalkan karena akun Anda telah diblokir. Jika Anda merasa ini adalah kesalahan, silakan hubungi kami melalui Discord."
           }
         }
       },
@@ -520,11 +565,11 @@
       "META_KEYWORDS": "trading MM2, item Murder Mystery 2, FAQ BloxSwaps, MM2 Godly, MM2 Chroma, trading MM2 aman, trade MM2 instan",
       "QUESTIONS": {
         "Q1": "Apa Itu BloxSwaps?",
-        "A1": "Bloxswaps adalah platform trading <b> Murder Mystery 2 (MM2)</b> terbaik. Jika Anda mencari cara cepat, aman, dan bebas repot untuk menukar item MM2 dengan item lain yang Anda inginkan, BloxSwaps siap membantu. Tukar pisau dan pistol yang tidak Anda inginkan dengan mudah, lalu upgrade ke <b>godly</b> impian sambil tetap aman dari scam. Mari lihat apa yang membuat BloxSwaps menjadi pilihan utama komunitas <b>MM2</b>. <br></br> BloxSwaps adalah platform tempat pemain <b>Murder Mystery 2</b> dapat langsung menukar item dalam game mereka dengan item lain yang mereka inginkan. Baik Anda berburu pisau Godly atau ingin menukar pistol langka, BloxSwaps menyediakan solusi mulus dan aman untuk kebutuhan trading Anda. Platform kami disesuaikan untuk <b>MM2</b>, memastikan trade cepat dengan transparansi dan keamanan penuh.",
+        "A1": "BloxSwaps adalah platform trading <b>Murder Mystery 2 (MM2)</b> terbaik. Jika Anda mencari cara cepat, aman, dan bebas repot untuk menukar item MM2 dengan item lain yang Anda inginkan, BloxSwaps siap membantu. Tukar pisau dan pistol yang tidak Anda inginkan dengan mudah, lalu upgrade ke <b>godly</b> impian sambil tetap aman dari scam. Mari lihat apa yang membuat BloxSwaps menjadi pilihan utama komunitas <b>MM2</b>. <br></br> BloxSwaps adalah platform tempat pemain <b>Murder Mystery 2</b> dapat langsung menukar item dalam game mereka dengan item lain yang mereka inginkan. Baik Anda berburu pisau Godly atau ingin menukar pistol langka, BloxSwaps menyediakan solusi mulus dan aman untuk kebutuhan trading Anda. Platform kami disesuaikan untuk <b>MM2</b>, memastikan trade cepat dengan transparansi dan keamanan penuh.",
         "Q2": "Cara Trade di Murder Mystery 2",
         "A2": "Trading di Murder Mystery 2 adalah salah satu cara utama untuk mengoleksi item langka dan bernilai. Untuk trade dengan pemain lain: <br></br><ol><li>Buka game MM2 di Roblox.</li><li>Temukan pemain yang ingin Anda ajak trade.</li><li>Klik profil mereka dan pilih opsi trade.</li><li>Kedua pemain dapat menawarkan item, dan setelah sepakat, trade selesai.</li></ol><br></br>Meski trading di MM2 bisa menyenangkan, menemukan pemain tepercaya dan deal bagus tidak selalu mudah. Di sinilah <b>BloxSwaps</b> membantu!",
         "Q3": "Cara Menggunakan BloxSwaps?",
-        "A3": "Menggunakan BloxSwaps itu sederhana, cepat, dan efisien. Berikut panduan langkah demi langkah untuk mulai: <ol><li><b>Login:</b> Mulailah dengan login melalui Roblox.</li> <li><b>Pilih Item Anda:</b> Pilih item dari inventaris yang ingin Anda tukar di bagian \"Your Offer\".</li> <li><b>Jelajahi Inventaris Kami:</b> Jelajahi bagian \"You Receive\" yang menampilkan inventaris besar Bloxswaps dengan setiap item yang tersedia; kami pastikan memiliki item yang Anda inginkan!</li> <li><b>Tukar Instan:</b> Setelah menemukan trade yang tepat, konfirmasi swap, tambahkan bot sebagai teman, masuk lobby, dan selesaikan trade secara instan.</li></ol><br></br>Semudah itu! Tidak perlu lagi menunggu lama atau mencari partner trading tepercaya.",
+        "A3": "Menggunakan BloxSwaps itu sederhana, cepat, dan efisien. Berikut panduan langkah demi langkah untuk mulai: <ol><li><b>Login:</b> Mulailah dengan login melalui Roblox.</li> <li><b>Pilih Item Anda:</b> Pilih item dari inventaris yang ingin Anda tukar di bagian \"Your Offer\".</li> <li><b>Jelajahi Inventaris Kami:</b> Jelajahi bagian \"You Receive\" yang menampilkan inventaris besar BloxSwaps dengan setiap item yang tersedia; kami pastikan memiliki item yang Anda inginkan!</li> <li><b>Tukar Instan:</b> Setelah menemukan trade yang tepat, konfirmasi swap, tambahkan bot sebagai teman, masuk lobby, dan selesaikan trade secara instan.</li></ol><br></br>Semudah itu! Tidak perlu lagi menunggu lama atau mencari partner trading tepercaya.",
         "Q4": "Apakah BloxSwaps Legit?",
         "A4": "Ya, BloxSwaps 100% sah dan dipercaya oleh ribuan pemain MM2. Sistem aman kami memastikan setiap trade adil dan semua pihak menerima item mereka secara instan. Kami memprioritaskan keamanan item dan akun Anda, memastikan semua trade dilakukan tanpa risiko. <br></br> Di BloxSwaps, kami juga menerapkan langkah anti-scam, memastikan setiap transaksi transparan. Dengan platform kami, Anda dapat trade dengan percaya diri karena item Anda berada di tangan yang aman.",
         "Q5": "Item apa yang bisa saya tukar di BloxSwaps?",
@@ -540,19 +585,19 @@
         "Q10": "Bagaimana Cara Kerja BloxSwaps?",
         "A10": "BloxSwaps memungkinkan Anda langsung menukar item MM2 yang ada dengan item impian yang tersedia di inventaris situs kami yang SANGAT BESAR. Cukup pilih item Murder Mystery 2 Anda, jelajahi inventaris yang tersedia, dan mulai trade. Prosesnya mudah, aman, dan instan!",
         "Q11": "Apakah Ada Biaya Untuk Trading?",
-        "A11": "BloxSwaps beroperasi sebagai trader MM2 biasa, yang berarti membeli dan menjual item. Biaya berbeda untuk tiap item, mempertimbangkan supply dan demand. Harga di Bloxswaps bersifat final dan instan, menghemat waktu serta memberi pengalaman trading yang adil! Biaya kecil yang diambil menutup biaya operasional, yang membantu menjaga keamanan dan efisiensi platform.",
+        "A11": "BloxSwaps beroperasi sebagai trader MM2 biasa, yang berarti membeli dan menjual item. Biaya berbeda untuk tiap item, mempertimbangkan supply dan demand. Harga di BloxSwaps bersifat final dan instan, menghemat waktu serta memberi pengalaman trading yang adil! Biaya kecil yang diambil menutup biaya operasional, yang membantu menjaga keamanan dan efisiensi platform.",
         "Q12": "Item Apa Saja yang Bisa Saya Tukar di BloxSwaps?",
         "A12": "BloxSwaps memungkinkan Anda menukar setiap item Murder Mystery 2, mulai dari common hingga godly favorit Anda! BloxSwaps memiliki ribuan item dalam stok, memastikan semua orang dapat menemukan item impiannya!",
         "Q13": "Mengapa Item Saya Dalam Overstock?",
-        "A13": "Meski Bloxswaps berupaya membeli setiap item MM2, itu tidak berarti kami membeli supply tanpa batas. Overstock berubah berdasarkan pertumbuhan situs dan juga mempertimbangkan supply dan demand. Overstock memastikan bahwa setelah kami memiliki jumlah tertentu dari item spesifik, kami tidak akan membeli lagi sampai item itu terjual dari inventaris kami. Ini memastikan kami memiliki setiap item dalam stok dan inventaris kami tidak dipenuhi item yang tidak diinginkan siapa pun.",
+        "A13": "Meski BloxSwaps berupaya membeli setiap item MM2, itu tidak berarti kami membeli supply tanpa batas. Overstock berubah berdasarkan pertumbuhan situs dan juga mempertimbangkan supply dan demand. Overstock memastikan bahwa setelah kami memiliki jumlah tertentu dari item spesifik, kami tidak akan membeli lagi sampai item itu terjual dari inventaris kami. Ini memastikan kami memiliki setiap item dalam stok dan inventaris kami tidak dipenuhi item yang tidak diinginkan siapa pun.",
         "Q14": "Berapa Lama Untuk Menyelesaikan Trade?",
-        "A14": "Trade selesai secara instan. Cukup pilih item MM2 Anda di Bloxswaps atau impor inventaris Anda (ini akan menampilkan item Anda di situs, menghemat waktu pencarian satu per satu). Selanjutnya, pilih item yang ingin Anda tukar dan pilih item impian dari inventaris situs. Konfirmasi trade, gabung lobby, dan terima item Anda!",
-        "Q15": "Apakah Inventaris Anda Aman di Bloxswaps?",
-        "A15": "Ya, inventaris Anda aman di Bloxswaps karena kami tidak pernah menahan item Anda! Kami juga tidak pernah meminta informasi akun Roblox Anda! Jika seseorang meminta Anda mengubah deskripsi profil Roblox, JANGAN lakukan!",
+        "A14": "Trade selesai secara instan. Cukup pilih item MM2 Anda di BloxSwaps atau impor inventaris Anda (ini akan menampilkan item Anda di situs, menghemat waktu pencarian satu per satu). Selanjutnya, pilih item yang ingin Anda tukar dan pilih item impian dari inventaris situs. Konfirmasi trade, gabung lobby, dan terima item Anda!",
+        "Q15": "Apakah Inventaris Anda Aman di BloxSwaps?",
+        "A15": "Ya, inventaris Anda aman di BloxSwaps karena kami tidak pernah menahan item Anda! Kami juga tidak pernah meminta informasi akun Roblox Anda! Jika seseorang meminta Anda mengubah deskripsi profil Roblox, JANGAN lakukan!",
         "Q16": "Mengapa Saya Tidak Bisa Gabung Lobby?",
         "A16": "Saat memulai trade, Anda mungkin melihat dua opsi: link gabung lobby dan tambah Bot sebagai teman. Opsi pertama paling mudah karena satu klik tombol dan Anda masuk lobby! Namun, mungkin muncul error \"You don't have permission to join\". Jika ini terjadi, berarti akun Anda berusia di bawah 13 tahun. Untuk mengatasinya, pilih opsi ke-2 dengan mengirim permintaan teman ke bot. Setelah bot menambahkan Anda kembali, gabung lobby dari profil dan selesaikan trade Anda!",
-        "Q17": "Apakah Bloxswaps Scam?",
-        "A17": "Tidak! Bloxswaps bukan scam, dan banyak content creator telah mempromosikannya sebagai cara aman untuk trade item MM2. Kami tidak pernah meminta akses ke akun Roblox Anda; kami hanyalah platform trading. Selain itu, semua harga ditampilkan jelas di website, tidak ada biaya tersembunyi!",
+        "Q17": "Apakah BloxSwaps Scam?",
+        "A17": "Tidak! BloxSwaps bukan scam, dan banyak content creator telah mempromosikannya sebagai cara aman untuk trade item MM2. Kami tidak pernah meminta akses ke akun Roblox Anda; kami hanyalah platform trading. Selain itu, semua harga ditampilkan jelas di website, tidak ada biaya tersembunyi!",
         "Q18": "Bisakah Saya Refund Trade Saya?",
         "A18": "Sayangnya, Anda tidak dapat membatalkan trade setelah selesai. Ini karena segera setelah Anda memberikan item kepada kami, item tersebut akan dijual dan tersedia untuk ditukar oleh orang lain. Hal ini membuat trade tidak mungkin dibalik. Sebelum menyelesaikan trade, pastikan Anda puas dengan item yang akan Anda terima!",
         "Q19": "Mengapa Bot Tidak Trade Dengan Saya?",
@@ -560,7 +605,7 @@
         "Q20": "Mengapa Bot Tidak Ada di Lobby?",
         "A20": "Jika bot tidak ada di lobby, mungkin bot sedang restart. Setelah beberapa menit, jika masih belum bergabung, hubungi \"Support\" di Discord agar kami dapat segera memperbaikinya!",
         "Q21": "Mengapa Item Tidak Ada Stok?",
-        "A21": "Di Bloxswaps, kami mencoba menjaga setiap item tetap tersedia, tetapi jika suatu item terus tidak tersedia, mungkin kami perlu menyesuaikan beberapa harga. Tenang, kami akan berusaha memasukkan item favorit Anda ke stok!",
+        "A21": "Di BloxSwaps, kami mencoba menjaga setiap item tetap tersedia, tetapi jika suatu item terus tidak tersedia, mungkin kami perlu menyesuaikan beberapa harga. Tenang, kami akan berusaha memasukkan item favorit Anda ke stok!",
         "Q22": "Mengapa Bot Tidak Menambahkan Saya",
         "A22": "Anda mungkin perlu me-refresh halaman untuk melihat bahwa bot telah menambahkan Anda kembali. Penambahan kembali seharusnya instan, jadi jika tidak, berarti ada masalah di pihak kami dan Anda mungkin perlu mencoba nanti. Seiring pertumbuhan kami, kami mungkin perlu meningkatkan layanan untuk mendukung basis pengguna yang berkembang, yang akan menyelesaikan masalah ini.",
         "Q23": "Mengapa Bot Memblokir Saya?",
@@ -603,11 +648,11 @@
       "SOMETHING_WENT_WRONG": "Ada yang salah"
     },
     "PRIVACY_POLICY": {
-      "META_TITLE": "Bloxswaps - Kebijakan Privasi",
+      "META_TITLE": "BloxSwaps - Kebijakan Privasi",
       "META_DESCRIPTION": "Lihat bagaimana kami melindungi dan menggunakan data Anda saat menggunakan bot trading MM2 kami. Privasi dan keamanan Anda adalah prioritas kami. Baca kebijakan lengkap kami di sini.",
       "TITLE": "Kebijakan Privasi",
       "EFFECTIVE_DATE": "Tanggal Berlaku: 1 Mei 2025",
-      "INTRO": "Di Bloxswaps, privasi Anda penting bagi kami. Kebijakan Privasi ini menjelaskan bagaimana kami mengumpulkan, menggunakan, dan melindungi informasi Anda.",
+      "INTRO": "Di BloxSwaps, privasi Anda penting bagi kami. Kebijakan Privasi ini menjelaskan bagaimana kami mengumpulkan, menggunakan, dan melindungi informasi Anda.",
       "SECTION_COLLECT_TITLE": "1. Apa yang Kami Kumpulkan",
       "SECTION_COLLECT_BODY_1": "Kami dapat mengumpulkan informasi berikut:",
       "SECTION_COLLECT_ITEM_1": "Nama pengguna Roblox Anda",
@@ -624,7 +669,7 @@
       "SECTION_USE_ITEM_3": "Melacak dan memverifikasi trade",
       "SECTION_USE_BODY_2": "Kami tidak menjual atau membagikan data pribadi Anda kepada pihak ketiga.",
       "SECTION_COOKIES_TITLE": "3. Cookie",
-      "SECTION_COOKIES_BODY_1": "Bloxswaps dapat menggunakan cookie untuk:",
+      "SECTION_COOKIES_BODY_1": "BloxSwaps dapat menggunakan cookie untuk:",
       "SECTION_COOKIES_ITEM_1": "Menyimpan informasi sesi",
       "SECTION_COOKIES_ITEM_2": "Melacak penggunaan situs untuk peningkatan",
       "SECTION_COOKIES_BODY_2": "Anda dapat menonaktifkan cookie di browser Anda, tetapi beberapa fitur mungkin tidak berfungsi dengan baik.",
@@ -640,46 +685,46 @@
       "SECTION_CONTACT_BODY": "Untuk pertanyaan tentang kebijakan ini, kirim email kepada kami di:"
     },
     "REFUND_POLICY": {
-      "META_TITLE": "Bloxswaps - Kebijakan Pengembalian Dana",
+      "META_TITLE": "BloxSwaps - Kebijakan Pengembalian Dana",
       "META_DESCRIPTION": "Baca kebijakan pengembalian dana kami untuk trade bot MM2. Pahami kelayakan, ketentuan, dan cara mengajukan pengembalian dana untuk kasus yang memenuhi syarat.",
       "TITLE": "Kebijakan Pengembalian Dana",
       "HEADLINE": "Tidak ada pengembalian dana atau pembatalan trade yang akan diberikan.",
-      "PARAGRAPH_1": "Bloxswaps adalah platform trading yang memungkinkan pengguna untuk langsung membeli dan menjual item MM2 favorit mereka. Segera setelah Anda menyelesaikan trade, item Anda akan terdaftar di situs, sehingga pengguna lain dapat mentradekannya.",
+      "PARAGRAPH_1": "BloxSwaps adalah platform trading yang memungkinkan pengguna untuk langsung membeli dan menjual item MM2 favorit mereka. Segera setelah Anda menyelesaikan trade, item Anda akan terdaftar di situs, sehingga pengguna lain dapat mentradekannya.",
       "PARAGRAPH_2": "Hal ini membuat Anda tidak mungkin membatalkan trade Anda, karena item Anda mungkin sudah terjual.",
       "NOTICE": "Sebelum menyelesaikan trade, harap lakukan riset Anda dan pastikan Anda puas!",
       "CONTACT_TITLE": "Hubungi Kami",
       "CONTACT_TEXT": "Jika Anda memiliki pertanyaan tentang kebijakan pengembalian dana kami, silakan hubungi kami di:"
     },
     "TERMS_OF_SERVICE": {
-      "META_TITLE": "Bloxswaps - Ketentuan Layanan",
+      "META_TITLE": "BloxSwaps - Ketentuan Layanan",
       "META_DESCRIPTION": "Tinjau ketentuan layanan kami sebelum menggunakan bot MM2. Pahami hak, tanggung jawab Anda, dan bagaimana kami menangani sengketa atau penyalahgunaan.",
       "TITLE": "Ketentuan Layanan",
       "EFFECTIVE_DATE": "Tanggal Berlaku: 1 Mei 2025",
-      "INTRO": "Selamat datang di Bloxswaps. Dengan mengakses atau menggunakan situs web kami, Anda setuju untuk mematuhi dan terikat oleh Ketentuan Layanan berikut. Jika Anda tidak setuju, harap jangan gunakan situs ini.",
+      "INTRO": "Selamat datang di BloxSwaps. Dengan mengakses atau menggunakan situs web kami, Anda setuju untuk mematuhi dan terikat oleh Ketentuan Layanan berikut. Jika Anda tidak setuju, harap jangan gunakan situs ini.",
       "SECTION_OVERVIEW_TITLE": "1. Ikhtisar",
-      "SECTION_OVERVIEW_BODY_1": "Bloxswaps adalah platform trading otomatis independen yang dirancang untuk pemain game Roblox Murder Mystery 2 (MM2). Layanan kami memfasilitasi trading item dalam lingkungan yang terstruktur dan ramah pengguna.",
-      "SECTION_OVERVIEW_BODY_2": "Penting: Bloxswaps tidak berafiliasi dengan, didukung oleh, atau dioperasikan oleh Roblox Corporation, Murder Mystery 2, atau pengembang terkait mana pun.",
+      "SECTION_OVERVIEW_BODY_1": "BloxSwaps adalah platform trading otomatis independen yang dirancang untuk pemain game Roblox Murder Mystery 2 (MM2). Layanan kami memfasilitasi trading item dalam lingkungan yang terstruktur dan ramah pengguna.",
+      "SECTION_OVERVIEW_BODY_2": "Penting: BloxSwaps tidak berafiliasi dengan, didukung oleh, atau dioperasikan oleh Roblox Corporation, Murder Mystery 2, atau pengembang terkait mana pun.",
       "SECTION_ELIGIBILITY_TITLE": "2. Kelayakan",
-      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 mengharuskan Anda berusia 13+ kecuali Anda memiliki izin orang tua. Hal yang sama berlaku untuk Bloxswaps. Jika Anda berusia di bawah 18 tahun, Anda harus memiliki izin dari orang tua atau wali.",
+      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 mengharuskan Anda berusia 13+ kecuali Anda memiliki izin orang tua. Hal yang sama berlaku untuk BloxSwaps. Jika Anda berusia di bawah 18 tahun, Anda harus memiliki izin dari orang tua atau wali.",
       "SECTION_ACCOUNT_TITLE": "3. Akun dan Penggunaan",
-      "SECTION_ACCOUNT_BODY_1": "Anda bertanggung jawab atas akun Roblox Anda dan setiap aktivitas yang dilakukan melalui Bloxswaps. Anda mengakui bahwa Bloxswaps tidak mengakses akun Roblox Anda, dan keamanan akun Anda adalah tanggung jawab Anda.",
+      "SECTION_ACCOUNT_BODY_1": "Anda bertanggung jawab atas akun Roblox Anda dan setiap aktivitas yang dilakukan melalui BloxSwaps. Anda mengakui bahwa BloxSwaps tidak mengakses akun Roblox Anda, dan keamanan akun Anda adalah tanggung jawab Anda.",
       "SECTION_ACCOUNT_AGREE_INTRO": "Anda setuju untuk tidak:",
       "SECTION_ACCOUNT_ITEM_1": "Mencoba mengeksploitasi, meretas, atau merekayasa balik platform.",
       "SECTION_ACCOUNT_ITEM_2": "Menggunakan alat otomatis (bot/skrip) yang mengganggu layanan.",
       "SECTION_ACCOUNT_ITEM_3": "Terlibat dalam penipuan, perilaku menyesatkan, atau penyalahgunaan pengguna lain.",
       "SECTION_TRADING_TITLE": "4. Penafian Trading",
-      "SECTION_TRADING_BODY": "Bloxswaps memfasilitasi trade menggunakan mekanik dalam game tetapi tidak dapat menjamin ketersediaan, nilai, atau keberlanjutan item dalam game.",
+      "SECTION_TRADING_BODY": "BloxSwaps memfasilitasi trade menggunakan mekanik dalam game tetapi tidak dapat menjamin ketersediaan, nilai, atau keberlanjutan item dalam game.",
       "SECTION_TRADING_ITEM_1": "Semua trade bersifat final setelah diproses.",
       "SECTION_TRADING_ITEM_2": "Kami tidak bertanggung jawab atas perubahan dalam game atau pemblokiran yang terkait dengan kebijakan Roblox atau MM2.",
       "SECTION_AFFILIATION_TITLE": "5. Tidak Ada Afiliasi",
-      "SECTION_AFFILIATION_BODY": "Bloxswaps adalah layanan independen. Kami tidak terkait dengan:",
+      "SECTION_AFFILIATION_BODY": "BloxSwaps adalah layanan independen. Kami tidak terkait dengan:",
       "SECTION_AFFILIATION_ITEM_1": "Roblox Corporation",
       "SECTION_AFFILIATION_ITEM_2": "Murder Mystery 2",
       "SECTION_AFFILIATION_ITEM_3": "Pengembang atau studio mana pun yang terhubung dengan entitas-entitas ini",
       "SECTION_MODIFICATIONS_TITLE": "6. Modifikasi",
       "SECTION_MODIFICATIONS_BODY": "Kami berhak untuk memperbarui atau mengubah Ketentuan ini kapan saja. Penggunaan layanan yang berkelanjutan menunjukkan penerimaan terhadap ketentuan yang direvisi.",
       "SECTION_LIABILITY_TITLE": "7. Pembatasan Tanggung Jawab",
-      "SECTION_LIABILITY_BODY": "Sejauh diizinkan oleh hukum, Bloxswaps tidak bertanggung jawab atas:",
+      "SECTION_LIABILITY_BODY": "Sejauh diizinkan oleh hukum, BloxSwaps tidak bertanggung jawab atas:",
       "SECTION_LIABILITY_ITEM_1": "Item virtual yang hilang",
       "SECTION_LIABILITY_ITEM_2": "Pemblokiran/penangguhan akun",
       "SECTION_LIABILITY_ITEM_3": "Waktu henti platform atau kesalahan layanan",
@@ -700,24 +745,39 @@
         "UNTITLED_POST": "Post Tanpa Judul"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Isi"
+        "TITLE": "Isi",
+        "ON_THIS_PAGE": "Di halaman ini",
+        "SECTION_NUMBER": "Bagian {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> baca",
+        "PROGRESS_LABEL": "Kemajuan membaca",
+        "SHOW_MORE": "Tampilkan {count, number} lebih banyak",
+        "SHOW_LESS": "Tampilkan lebih sedikit"
+      },
+      "ALSO_READ": {
+        "TITLE": "Baca Juga",
+        "VIEW_MORE": "Lihat Lainnya",
+        "PREVIOUS": "Artikel sebelumnya",
+        "NEXT": "Artikel berikutnya"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Kembali ke Blog",
+        "SUMMARY_LABEL": "Ringkasan Artikel",
+        "PUBLISHED": "Diterbitkan",
+        "UPDATED": "Diperbarui",
         "DEFAULT_COVER_IMAGE_ALT": "Gambar sampul post blog",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Penulis",
-        "BY_AUTHOR_PREFIX": "Oleh ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Mungkin Anda Juga ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Suka",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Artikel ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Terbaru",
-        "READ_ARTICLE_LINK": "Baca artikel",
-        "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Gambar post terkait"
+        "FAQ_TITLE": "<accent>Pertanyaan</accent> yang Sering Diajukan",
+        "AUTHOR_BIO_LABEL": "Ditulis oleh",
+        "CATEGORIES_LABEL": "Jelajahi kategori"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mode Pratinjau Aktif",
         "DESCRIPTION": "Anda sedang melihat konten draf."
+      },
+      "FEEDBACK": {
+        "QUESTION": "Apakah artikel ini bermanfaat?",
+        "YES": "Ya",
+        "NO": "Tidak",
+        "THANKS_POSITIVE": "Terima kasih, senang bisa membantu.",
+        "THANKS_NEGATIVE": "Terima kasih, kami akan mengerjakannya."
       }
     },
     "BLOG_INDEX": {
@@ -733,26 +793,35 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Blog",
-        "MAIN_TITLE_PART_2": "Kami",
+        "MAIN_TITLE_PART_1": "Panduan & Berita",
+        "MAIN_TITLE_PART_2": "Roblox",
         "MAIN_SUBTITLE": "Temukan insight, update, dan cerita terbaru dari tim kami",
-        "LATEST_POST_TITLE_PART_1": "Post",
-        "LATEST_POST_TITLE_PART_2": "Terbaru",
-        "MORE_ARTICLES_TITLE_PART_1": "Artikel",
-        "MORE_ARTICLES_TITLE_PART_2": "Lainnya",
-        "PAGE_ARTICLES_TITLE_PART_1": "Artikel",
-        "PAGE_ARTICLES_TITLE_PART_2": "Halaman"
+        "FEATURED_TITLE_PART_1": "Fitur Unggulan",
+        "FEATURED_TITLE_PART_2": "Artikel",
+        "BROWSE_TITLE_PART_1": "Telusuri berdasarkan",
+        "BROWSE_TITLE_PART_2": "Game",
+        "LATEST_TITLE_PART_1": "Terbaru",
+        "LATEST_TITLE_PART_2": "Blog"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Artikel sebelumnya",
+        "NEXT": "Artikel berikutnya"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Cari panduan, nilai, kode...",
+        "CLEAR": "Pencarian yang jelas",
+        "BROWSE_TAGS": "Telusuri Tag",
+        "SEE_ALL_RESULTS": "Lihat semua hasil untuk \"{query}\"",
+        "NO_SUGGESTIONS": "Tidak ada artikel yang sesuai",
+        "RESULTS_TITLE_PART_1": "Cari",
+        "RESULTS_TITLE_PART_2": "Hasil",
+        "NO_RESULTS": "Tidak ditemukan artikel untuk \"{query}\"."
       },
       "NO_POSTS": {
         "MESSAGE": "Belum ada post blog saat ini.",
         "CHECK_BACK": "Cek lagi nanti untuk konten baru!"
       },
-      "PAGINATION": {
-        "PREVIOUS": "Sebelumnya",
-        "NEXT": "Berikutnya"
-      },
       "POST_CARD": {
-        "READ_ARTICLE": "Baca artikel",
         "BY_AUTHOR_PREFIX": "Oleh "
       }
     },
@@ -770,12 +839,11 @@
       },
       "HERO": {
         "DEFAULT_CATEGORY_IMAGE_ALT": "Gambar kategori",
-        "DEFAULT_DESCRIPTION": "Kategori ini mengumpulkan panduan MM2, tips trading, dan sumber daya yang ditulis untuk membantu pemain di semua level memahami game dengan lebih baik. Konten baru ditambahkan secara rutin untuk mengikuti update dan perubahan saat terjadi."
+        "DEFAULT_DESCRIPTION": "Kategori ini mengumpulkan panduan {game}, tips trading, dan sumber daya yang ditulis untuk membantu pemain di semua level memahami game dengan lebih baik. Konten baru ditambahkan secara rutin untuk mengikuti update dan perubahan saat terjadi."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Post di",
         "DEFAULT_POST_IMAGE_ALT": "Gambar post",
-        "READ_ARTICLE_LINK": "Baca artikel",
         "UNKNOWN_DATE": "Tanggal tidak diketahui"
       },
       "NO_POSTS": {
@@ -787,10 +855,36 @@
         "NEXT": "Berikutnya"
       }
     },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Tag Tidak Ditemukan",
+        "TAG_NOT_FOUND_DESCRIPTION": "Tag yang Anda cari tidak ditemukan.",
+        "TITLE": "{tag} - Panduan & Berita Roblox",
+        "DESCRIPTION": "Telusuri semua artikel BloxSwaps yang diberi tag {tag}. Temukan panduan, tips, dan pembaruan terkait {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Beranda",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "Artikel <accent>{tag}</accent>",
+        "DEFAULT_TAG_IMAGE_ALT": "Banner tag",
+        "DEFAULT_DESCRIPTION": "Setiap artikel yang diberi tag {tag}, ditampilkan dari yang terbaru terlebih dahulu. Tag mengelompokkan posting berdasarkan topik di seluruh game dan kategori, sehingga panduan yang terkait tetap berada dalam satu kelompok terlepas dari di mana mereka diterbitkan."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Postingan yang diberi tag",
+        "DEFAULT_POST_IMAGE_ALT": "Gambar post"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Tidak ditemukan posting dengan tag ini.",
+        "BACK_TO_BLOG_LINK": "Kembali ke Blog"
+      }
+    },
     "BLOG_AUTHOR": {
       "METADATA": {
         "AUTHOR_NOT_FOUND_TITLE": "Penulis Tidak Ditemukan",
         "AUTHOR_NOT_FOUND_DESCRIPTION": "Penulis yang Anda cari tidak dapat ditemukan.",
+        "TITLE": "Baca berita dan panduan Roblox terbaru dari {name}",
         "TITLE_PREFIX": "Artikel oleh",
         "DESCRIPTION_PREFIX": "Baca semua artikel yang ditulis oleh",
         "DESCRIPTION": "Jelajahi semua artikel BloxSwaps oleh {name}. Baca berita Roblox, panduan MM2, tips trading, dan rincian nilai item MM2 dari mereka."
@@ -806,8 +900,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Artikel oleh",
-        "DEFAULT_POST_IMAGE_ALT": "Gambar post",
-        "READ_ARTICLE_LINK": "Baca artikel"
+        "DEFAULT_POST_IMAGE_ALT": "Gambar post"
       },
       "NO_POSTS": {
         "MESSAGE": "Tidak ada artikel ditemukan untuk penulis ini.",
@@ -816,16 +909,13 @@
       "PAGINATION": {
         "PREVIOUS": "Sebelumnya",
         "NEXT": "Berikutnya"
-      },
-      "BIOS": {
-        "AUTHOR_1": "Mustafa adalah penulis konten SEO dan spesialis pemasaran digital dengan fokus pada platform gaming. Ia membahas panduan trading, pembaruan game, dan konten platform, membantu para pemain memahami alat dan sistem yang mereka gunakan setiap hari."
       }
     },
     "VALUE_SHEET": {
-      "TITLE": "Daftar Nilai MM2",
-      "SUBTITLE": "Harga, permintaan, dan supply MM2 live, diperbarui tiap jam.",
+      "TITLE": "Nilai-nilai MM2",
+      "SUBTITLE": "Nilai perdagangan MM2 yang akurat yang mencerminkan permintaan dan penawaran yang sebenarnya.",
       "SEO": {
-        "TITLE": "Daftar Nilai MM2 - Semua Nilai Trading Item",
+        "TITLE": "Nilai MM2 - Nilai Perdagangan Item Terkini",
         "DESC": "Cek nilai terkini untuk semua item MM2. Harga terbaru untuk pisau, pistol, dan pet. Gunakan nilai akurat untuk membuat trade yang adil dan mengembangkan koleksi Anda."
       },
       "FILTERS": {
@@ -1281,11 +1371,11 @@
     },
     "TRADE_CHECKER": {
       "SEO": {
-        "TITLE": "Pemeriksa Trade MM2 | Kalkulator Trade Murder Mystery 2",
-        "DESC": "Cek nilai trade MM2 secara instan. Bandingkan item, lihat apakah trade adil, dan hindari kerugian dengan pemeriksa trade Murder Mystery 2 kami yang akurat."
+        "TITLE": "MM2 Trade Checker | Kalkulator WFL",
+        "DESC": "Periksa apakah perdagangan MM2 Anda akan menghasilkan keuntungan, hasil imbang, atau kerugian sebelum Anda melakukan perdagangan. Alat pemeriksa perdagangan BloxSwaps MM2 menganalisis nilai item secara instan dengan data yang akurat."
       },
       "TITLE": "Pemeriksa Trade MM2",
-      "SUBTITLE": "Kalkulator nilai MM2 - Cek apakah trade adil secara instan",
+      "SUBTITLE": "Periksa apakah perdagangan MM2 Anda termasuk kategori Menang, Seri, atau Kalah",
       "YOUR_OFFER": "Penawaran Anda",
       "THEIR_OFFER": "Penawaran Mereka",
       "ADD_ITEM": "Tambah Item",
@@ -1309,7 +1399,7 @@
         "REMOVE": "Hapus Item"
       },
       "SEO_CONTENT": {
-        "HEADING_1": "Kalkulator Nilai MM2",
+        "HEADING_1": "Kalkulator Perdagangan MM2",
         "PARAGRAPH_1": "Pemeriksa trade membantu Anda mengecek apakah sebuah trade layak sebelum Anda menerimanya. Alat ini membandingkan total nilai item yang Anda tawarkan dengan total nilai item yang ditawarkan pemain lain dan menunjukkan apakah deal itu menang, adil, atau rugi.",
         "PARAGRAPH_1B": "Pemeriksa Trade BloxSwaps menggunakan nilai paling akurat berdasarkan aktivitas pasar saat ini, memastikan Anda menggunakan data real-time yang mencerminkan nilai item sebenarnya dalam trading aktif. Anda dapat mencoba berbagai kombinasi trade sampai menemukan deal yang menguntungkan Anda, membuat negosiasi trade cerdas lebih mudah dan membantu menghindari kehilangan item bernilai karena keputusan buruk.",
         "HEADING_2": "Cara Menggunakan Pemeriksa Trade MM2",
@@ -1321,9 +1411,11 @@
           "4": "Total nilai muncul di bagian atas setiap sisi"
         },
         "PARAGRAPH_2_OUTRO": "Setelah melihat kedua nilai, bandingkan untuk menentukan apakah trade layak. Jika sisi Anda menunjukkan nilai lebih rendah daripada sisi mereka, Anda menang dalam trade. Jika kedua nilai sama atau sangat dekat, itu deal yang adil. Jika sisi Anda menunjukkan nilai lebih tinggi, Anda rugi dan sebaiknya mempertimbangkan ulang atau menegosiasikan item yang lebih baik. Gunakan informasi ini sebelum menerima trade apa pun agar tidak memberikan item bernilai dengan harga lebih rendah dari semestinya.",
-        "HEADING_3": "Cara Mengecek Nilai Item",
-        "PARAGRAPH_3": "Nilai item menunjukkan berapa nilai sebuah item dalam komunitas trading MM2. Nilai inilah yang digunakan website dalam pemeriksa trade untuk membandingkan dan menghitung trade. Nilai ditentukan oleh beberapa faktor, termasuk rarity, permintaan, supply, dan seberapa sulit item diperoleh.",
-        "PARAGRAPH_3B": "Godly berpermintaan tinggi dengan ketersediaan terbatas akan memiliki nilai lebih tinggi, sementara item common yang mudah didapat akan memiliki nilai lebih rendah. Pemain dapat menggunakan <valuesLink>daftar Nilai MM2</valuesLink> untuk tetap mengikuti tren pasar saat ini dan mengecek berapa nilai item tertentu. Daftar ini diperbarui rutin untuk mencerminkan aktivitas trading nyata, memberi Anda informasi yang andal.",
+        "HEADING_3": "Apa itu WFL di MM2?",
+        "PARAGRAPH_3": "WFL adalah singkatan dari Win, Fair, atau Loss. Istilah ini digunakan oleh para trader di Murder Mystery 2 untuk menggambarkan hasil suatu transaksi sebelum transaksi tersebut terjadi. Saat Anda menukar barang Anda dengan barang orang lain, hasil WFL akan memberi tahu Anda apakah Anda mendapatkan keuntungan, bertukar secara seimbang, atau memberikan lebih banyak daripada yang Anda terima.",
+        "PARAGRAPH_3B": "\"Menang\" berarti barang yang Anda terima bernilai lebih tinggi daripada yang Anda serahkan. \"Pertukaran yang adil\" berarti nilai kedua belah pihak kurang lebih setara. \"Kekalahan\" berarti Anda menyerahkan nilai yang lebih besar daripada yang Anda terima.",
+        "PARAGRAPH_3C": "Sebagian besar pedagang MM2 memeriksa status WFL sebelum menyetujui suatu transaksi untuk menghindari penipuan atau merendahkan nilai barang mereka. Karena nilai barang berubah berdasarkan permintaan dan kelangkaan, transaksi yang adil minggu lalu mungkin menjadi merugikan hari ini. Inilah mengapa memeriksa nilai terkini sangat penting setiap kali Anda bertransaksi, bukan hanya saat Anda baru memulai permainan.",
+        "PARAGRAPH_3D": "Pemeriksa perdagangan MM2 kami menghitung hasil WFL secara instan dengan mengambil nilai <valuesLink>MM2</valuesLink> terkini, sehingga Anda selalu tahu posisi Anda sebelum mengonfirmasi perdagangan.",
         "FAQ_TITLE": "Pertanyaan yang Sering Diajukan",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1425,7 +1517,7 @@
     },
     "HOME_PAGE": {
       "SEO": {
-        "TITLE": "BloxSwaps - Website Trading MM2 Instan",
+        "TITLE": "BloxSwaps - Situs Trading MM2 Instan",
         "DESC": "Tukar item MM2 secara instan dengan BloxSwaps. Sistem bot otomatis 24/7, ribuan item, dan trade selesai dalam kurang dari 2 menit. Aman dan terlindungi."
       },
       "HERO_SECTION": {
@@ -1481,7 +1573,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "TERBARU DARI <accent>BLOG</accent> KAMI",
         "SUBTITLE": "Tips, panduan, dan update untuk membantu Anda trading lebih cerdas.",
-        "READ_ARTICLE": "Baca Artikel",
         "VIEW_ALL": "Lihat Semua Artikel"
       },
       "CTA_SECTION": {
@@ -1621,7 +1712,7 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
-      "MM2_VALUES": "Daftar Nilai MM2",
+      "MM2_VALUES": "Nilai-nilai MM2",
       "TRADE": "Trade MM2",
       "AFFILIATE": "Afiliasi",
       "TRADE_CHECKER": "Pemeriksa Trade MM2",
@@ -1645,7 +1736,7 @@
     },
     "PAGE": {
       "TITLE": "Program Afiliasi",
-      "SUBTITLE": "Dapatkan reward dengan membagikan Bloxswaps ke jaringan Anda"
+      "SUBTITLE": "Dapatkan reward dengan membagikan BloxSwaps ke jaringan Anda"
     },
     "STATS": {
       "TOTAL_TRADES": "Total Trade",
@@ -1833,6 +1924,7 @@
         "STATUS": "Status",
         "REASON": "Alasan",
         "UPDATED": "Diperbarui",
+        "USER": "Pengguna",
         "USER_ITEMS_VALUE": "Nilai Item Pengguna",
         "APP_ITEMS_VALUE": "Nilai Item Aplikasi",
         "BOT_TRADES": "Trade Bot"
@@ -1885,6 +1977,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "Kami tidak dapat menemukan pengguna dengan username itu.",
     "INVENTORY": "Inventaris",
     "NO_INVENTORY": "Tidak ada item di inventaris",
+    "BREADCRUMBS": {
+      "HOME": "Beranda"
+    },
+    "SEARCH_PLACEHOLDER": "Cari item...",
+    "SEARCH_ARIA": "Cari item",
+    "CLEAR_SEARCH": "Hapus pencarian",
+    "SEARCH_EMPTY": "Tidak ada item yang cocok dengan pencarian Anda",
+    "SORT_ARIA": "Urutkan inventaris",
+    "SORT": {
+      "PRICE_HIGH": "Harga: Tinggi → Rendah",
+      "PRICE_LOW": "Harga: Rendah → Tinggi",
+      "NAME_ASC": "Nama: A → Z",
+      "NAME_DESC": "Nama: Z → A",
+      "QTY_HIGH": "Jumlah: Tinggi → Rendah"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Total Nilai Inventaris",
       "COMPLETED_TRADES": "Trade Selesai",

@@ -2,6 +2,7 @@ import type { Trade } from "@bloxswaps/database";
 import { Expose, Type } from "class-transformer";
 import { DecimalTransform } from "../../decorators/decimal-transform.decorator";
 import { BotTradeResponseDto } from "./bot-trade-response";
+import { TradeUserResponseDto } from "./trade-user-response.dto";
 
 export class TradeResponseDto implements Partial<Trade> {
   @Expose()
@@ -33,4 +34,9 @@ export class TradeResponseDto implements Partial<Trade> {
   @Expose()
   @Type(() => BotTradeResponseDto)
   botTrades: BotTradeResponseDto[];
+
+  // Only present on admin reads, where the trade's owner isn't implied by the request
+  @Expose()
+  @Type(() => TradeUserResponseDto)
+  user?: TradeUserResponseDto;
 }

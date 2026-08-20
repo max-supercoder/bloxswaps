@@ -150,8 +150,8 @@ module "ecs" {
   name        = "bloxswaps-${var.environment}-proxy-service"
   cluster_arn = var.cluster_arn
 
-  cpu    = 512
-  memory = 1024
+  cpu    = var.cpu
+  memory = var.memory
 
   subnet_ids         = var.private_subnets
   security_group_ids = [aws_security_group.proxy.id]

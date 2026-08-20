@@ -1,3 +1,4 @@
+import type { User } from "@bloxswaps/database";
 import type {
   OwnProfileResponseDto,
   PublicProfileResponseDto,
@@ -22,9 +23,9 @@ export const user = {
       await api.get<ApiResponse<OwnProfileResponseDto>>("/account/profile");
     return response.data.data;
   },
-  getPublicProfile: async (username: string) => {
+  getPublicProfile: async (robloxUserId: User["robloxUserId"]) => {
     const response = await api.get<ApiResponse<UserProfileResponseDto>>(
-      `/users/${username}`,
+      `/users/${robloxUserId}`,
     );
     return response.data.data;
   },

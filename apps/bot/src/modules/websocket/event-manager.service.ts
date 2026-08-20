@@ -9,6 +9,8 @@ import { DebugLogHandler } from "./handlers/debug/debug-log.handler";
 import { UpdateItemDetailsHandler } from "./handlers/inventory/update-item-details.handler";
 import { PlayerJoinedHandler } from "./handlers/player/player-joined.handler";
 import { PlayerLeftHandler } from "./handlers/player/player-left.handler";
+import { SettlementCorruptHandler } from "./handlers/settlement/settlement-corrupt.handler";
+import { SettlementReplayHandler } from "./handlers/settlement/settlement-replay.handler";
 import { TradeAcceptRequestedHandler } from "./handlers/trade/trade-accept-requested.handler";
 import { TradeCancelledHandler } from "./handlers/trade/trade-cancelled.handler";
 import { TradeCompletedHandler } from "./handlers/trade/trade-completed.handler";
@@ -26,7 +28,7 @@ import { buildMessageLogContext } from "./utils/trade-logging";
 export class EventManagerService implements OnModuleInit {
   private readonly logger = new Logger(EventManagerService.name);
   private handlers = new Map<EventType, BaseEventHandler>();
-  private readonly botEventQueues = new Map<string, Promise<void>>();
+  private readonly botEventQueues = new Map<Bot["id"], Promise<void>>();
 
   constructor(
     private readonly connectionHandler: ConnectionHandler,
@@ -41,6 +43,8 @@ export class EventManagerService implements OnModuleInit {
     private readonly updateItemDetailsHandler: UpdateItemDetailsHandler,
     private readonly disconnectModalHandler: DisconnectModalHandler,
     private readonly debugLogHandler: DebugLogHandler,
+    private readonly settlementReplayHandler: SettlementReplayHandler,
+    private readonly settlementCorruptHandler: SettlementCorruptHandler,
   ) {}
 
   onModuleInit(): void {
@@ -64,6 +68,8 @@ export class EventManagerService implements OnModuleInit {
     this.registerHandler("trade_completed", this.tradeCompletedHandler);
     this.registerHandler("trade_cancelled", this.tradeCancelledHandler);
     this.registerHandler("trade_id_timeout", this.tradeIdTimeoutHandler);
+    this.registerHandler("settlement_replay", this.settlementReplayHandler);
+    this.registerHandler("settlement_corrupt", this.settlementCorruptHandler);
 
     // Player events
     this.registerHandler("player_joined", this.playerJoinedHandler);
@@ -121,6 +127,8 @@ export class EventManagerService implements OnModuleInit {
     return this.executeHandler(eventType, handler, message, ws);
   }
 
+  // settlement_replay is deliberately NOT serialized: it touches no shared bot state, and on
+  // reconnect a bot's journal entries would queue ahead of its live trade events.
   private requiresBotSerialization(eventType: EventType): boolean {
     return (
       eventType.startsWith("trade_") ||
@@ -130,7 +138,7 @@ export class EventManagerService implements OnModuleInit {
   }
 
   private async enqueueForBot(
-    botId: string,
+    botId: Bot["id"],
     eventType: EventType,
     handler: BaseEventHandler,
     message: WebSocketMessage,

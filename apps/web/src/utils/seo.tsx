@@ -1,4 +1,4 @@
-import { toHreflang } from "@web/data/i18n-shared.config";
+import { toHreflang } from "@bloxswaps/common";
 import type { Href } from "@web/data/Navigation";
 import { env } from "@web/env.mts";
 import { routing } from "@web/src/i18n/routing";
@@ -89,18 +89,42 @@ export function generateBreadcrumbListSchema(
   };
 }
 
+export interface FaqQuestionSchema {
+  question: string;
+  answer: string;
+}
+
+export function generateFaqPageSchema(items: FaqQuestionSchema[]): object {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+}
+
+const pageQuery = (page?: number) => (page && page > 1 ? `?page=${page}` : "");
+
 /**
  * Generate optimized hreflang alternate URLs for internationalization.
  * Includes an x-default entry pointing at the default-locale URL.
  * @param pathname - The current pathname without locale prefix
  * @param locales - Array of supported locales
  * @param defaultLocale - The default locale
+ * @param page - Current page of a paginated route, appended as `?page=N`
  * @returns Object with locale keys (plus x-default) and full URLs
  */
 export function generateHreflangAlternates(
   pathname: string,
   locales: typeof routing.locales,
   defaultLocale = "en",
+  page?: number,
 ): Record<string, string> {
   const baseUrl = env.NEXT_PUBLIC_SITE_DOMAIN?.startsWith("http")
     ? env.NEXT_PUBLIC_SITE_DOMAIN
@@ -110,14 +134,15 @@ export function generateHreflangAlternates(
   const cleanPathname = pathname === "/" ? "" : pathname;
 
   const alternates: Record<string, string> = {};
+  const query = pageQuery(page);
 
   for (const locale of locales) {
     const localePrefix = locale === defaultLocale ? "" : `/${locale}`;
     alternates[toHreflang(locale)] =
-      `${cleanBaseUrl}${localePrefix}${cleanPathname}`;
+      `${cleanBaseUrl}${localePrefix}${cleanPathname}${query}`;
   }
 
-  alternates["x-default"] = `${cleanBaseUrl}${cleanPathname}`;
+  alternates["x-default"] = `${cleanBaseUrl}${cleanPathname}${query}`;
 
   return alternates;
 }
@@ -127,12 +152,15 @@ export function generateHreflangAlternates(
  * @param pathname - The current pathname
  * @param locale - The current locale
  * @param defaultLocale - The default locale
+ * @param page - Current page of a paginated route, appended as `?page=N` so each
+ * paginated variant canonicals to itself
  * @returns Canonical URL string
  */
 export function generateCanonicalUrl(
   pathname: string,
   locale: string,
   defaultLocale = "en",
+  page?: number,
 ): string {
   const baseUrl = env.NEXT_PUBLIC_SITE_DOMAIN?.startsWith("http")
     ? env.NEXT_PUBLIC_SITE_DOMAIN
@@ -142,7 +170,7 @@ export function generateCanonicalUrl(
   const cleanPathname = pathname === "/" ? "" : pathname;
   const localePrefix = locale === defaultLocale ? "" : `/${locale}`;
 
-  return `${cleanBaseUrl}${localePrefix}${cleanPathname}`;
+  return `${cleanBaseUrl}${localePrefix}${cleanPathname}${pageQuery(page)}`;
 }
 
 export default function generateSEO(props: Metadata = {}): Metadata {

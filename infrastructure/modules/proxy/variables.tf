@@ -76,3 +76,15 @@ variable "zenrows_port" {
   type        = number
   default     = 1337
 }
+
+variable "cpu" {
+  description = "Task-level CPU units for the API service"
+  type        = number
+  default     = 256
+}
+
+variable "memory" {
+  description = "Task-level memory (MiB) for the API service"
+  type        = number
+  default     = 1024
+}

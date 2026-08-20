@@ -5,6 +5,7 @@
     "NO": "Nein",
     "CONFIRM": "Bestätigen Sie",
     "CLOSE": "Schließen",
+    "COPIED": "Kopiert!",
     "NAVIGATION": "Navigation",
     "RETURN_TO_HOME": "Zurück zur Startseite",
     "SIGN_IN_VIA_ROBLOX": "Anmelden über Roblox",
@@ -49,12 +50,13 @@
       "ROWS_PER_PAGE": "Rows pro Seite",
       "ROWS_LABEL": "{count, number} Zeilen",
       "SHOWING_RANGE": "Zeigt {start, number}-{end, number} von {total, number} Artikeln",
-      "PREVIOUS": "Vorherige Seite",
-      "NEXT": "Nächste Seite",
+      "PREV_LABEL": "Zurück",
+      "NEXT_LABEL": "Weiter",
       "GO_TO_PAGE": "Zur Seite {page, number}",
-      "JUMP_BACK": "{count, number} Seiten zurück",
-      "JUMP_FORWARD": "{count, number} Seiten vor"
-    }
+      "PAGED_TITLE": "{title} – Seite {page, number}"
+    },
+    "ARTICLE_COUNT": "{count, plural, one {# Beitrag} other {# Beiträge}}",
+    "GOOGLE_PREFERRED_SOURCE": "BloxSwaps als bevorzugte Quelle festlegen"
   },
   "EARN_COINS_MODAL": {
     "TITLE": "Coins verdienen",
@@ -84,6 +86,20 @@
     "VIEW_ROBLOX_PROFILE": "Roblox-Profil ansehen",
     "CONFIRM_ACCOUNT_MESSAGE": "Klicken Sie auf \"Ja, ich bin es\", um fortzufahren, oder auf \"Nein, versuchen Sie es erneut\", um einen anderen Benutzernamen einzugeben.",
     "PRESS_ENTER_TO_CONFIRM": "Bestätigen Sie mit Enter",
+    "METHOD_PROMPT": "Wie möchten Sie nachweisen, dass dieses Konto Ihnen gehört?",
+    "METHOD_BIO_TITLE": "Fügen Sie Ihrer Biografie eine Passphrase hinzu",
+    "METHOD_BIO_DETAIL": "Wir geben dir einen Text, den du in dein Roblox-Profil einfügen kannst. Dazu benötigst du ein Profil, das andere Nutzer einsehen können.",
+    "METHOD_FRIEND_TITLE": "Freundschaftsanfragen senden",
+    "METHOD_FRIEND_DETAIL": "Füge ein paar unserer Konten als Freunde hinzu. Funktioniert auch, wenn dein Profil verborgen ist.",
+    "FRIEND_INSTRUCTIONS": "Sende an jedes der unten aufgeführten Konten eine Freundschaftsanfrage und klicke anschließend auf „Bestätigen“. Wir werden die Anfragen stornieren, sobald du dich angemeldet hast.",
+    "FRIEND_ADD": "Hinzufügen",
+    "FRIEND_STATUS_IDLE": "Ich warte auf Ihre Anfrage",
+    "FRIEND_STATUS_RECEIVED": "Anfrage erhalten",
+    "FRIEND_STATUS_MISSING": "Noch keine Anfrage",
+    "FRIEND_PROGRESS": "{received} von {total} erhalten",
+    "GET_NEW_BOTS": "Verschiedene Konten auswählen",
+    "FRIEND_CHALLENGE_ERROR": "Wir konnten keine Konten zum Hinzufügen für Sie auswählen. Bitte versuchen Sie es in Kürze erneut.",
+    "VERIFY_FAILED": "Wir konnten Ihr Konto nicht verifizieren. Bitte versuchen Sie es erneut.",
     "VERIFICATION_INSTRUCTIONS": "Um Ihr Konto zu verifizieren, fügen Sie bitte die folgende Passphrase zu Ihrem Roblox-Profil hinzu:",
     "COPY_PASSPHRASE": "Passphrase kopieren",
     "GET_NEW_PASSPHRASE": "Neue Passphrase abrufen",
@@ -101,15 +117,15 @@
     "BACK": "Zurück",
     "INVALID_USERNAME_ERROR": "Ungültiger Roblox-Benutzername oder Benutzer nicht gefunden. Bitte überprüfe das und versuche es erneut.",
     "FETCH_PROFILE_ERROR": "Beim Abrufen deines Roblox-Profils ist ein Fehler aufgetreten. Bitte versuche es erneut.",
-    "USER_NOT_FOUND_ERROR": "Roblox-Benutzer nicht gefunden oder API-Fehler.",
     "FETCH_IDENTITY_ERROR": "Roblox-Identität konnte nicht abgerufen werden (Fehler {status}). Bitte versuche es erneut.",
     "CONNECTION_ERROR": "Beim Abrufen der Roblox-Identität ist ein Fehler aufgetreten. Überprüfe deine Verbindung."
   },
   "NAV": {
+    "TRADE": "MM2 Handel",
     "FAQ": "FAQ",
     "CREATOR_CODE": "Creator Code",
     "VALUES": "Values",
-    "TRADE_CHECKER": "Trade Checker",
+    "TRADE_CHECKER": "MM2 Trade Checker",
     "INVENTORY_TRACKER": "Bestandsübersicht",
     "FREE_MM2_ITEMS": "Kostenlose MM2-Gegenstände"
   },
@@ -200,6 +216,9 @@
           "JOINED": {
             "TITLE": "Fehler bei der Stornierung eines Handels",
             "DESCRIPTION": "Sobald du dem Spiel beigetreten bist, kannst du einen Handel nicht mehr stornieren. Verlasse das Spiel, um ihn zu stornieren."
+          },
+          "LEG": {
+            "DESCRIPTION": "Dieser Handel kann nicht mehr storniert werden. Er ist möglicherweise bereits abgeschlossen, oder du bist noch im Spiel."
           }
         }
       },
@@ -335,10 +354,30 @@
         "YOU_RECEIVE": "SIE ERHALTEN",
         "ADD_BOT": "Bot hinzufügen",
         "JOIN_LOBBY": "Lobby beitreten",
-        "STEP": "Schritt {order}",
-        "NO_STEPS_FOUND": "Keine Handelsschritte gefunden.",
-        "PREV": "Zurück",
-        "NEXT": "Weiter"
+        "JOIN": "Mitmachen",
+        "DEPOSIT_TAB": "Einzahlung",
+        "WITHDRAW_TAB": "Auszahlung",
+        "PLAYERS_IN_LOBBY": "{count, number} von {max, number} Spielern in der Lobby",
+        "WAIT_FOR_DEPOSIT": "Führen Sie zunächst die Einzahlung durch",
+        "VIEW_ITEMS": "Elemente anzeigen",
+        "CANT_CANCEL_IN_GAME": "Während des Spiels ist ein Abbruch nicht möglich.",
+        "CANCEL_LEG": {
+          "TITLE": "Diese Auszahlung stornieren?",
+          "DESCRIPTION": "Nur der Handel dieses Bots wird storniert. Der Rest Ihrer Handelsaktivitäten läuft weiter."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "Einzahlung stornieren?",
+          "DESCRIPTION": "Durch das Stornieren der Einzahlung wird der gesamte Handel storniert."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Wert",
+          "ITEMS": "Elemente",
+          "PLAYERS": "Spieler"
+        },
+        "NO_BOT_TRADES": "Es wurden keine Bot-Trades gefunden.",
+        "COMPLETED_LABEL": "abgeschlossen",
+        "CANCELLED_LABEL": "storniert"
       },
       "VIEW_TRADE": {
         "TITLE": "Überblick über den Handel",
@@ -363,7 +402,9 @@
           "YOU_RECEIVED": "Sie haben erhalten",
           "NET_VALUE": "Nettowert",
           "DONE": "Fertig",
-          "NO_ITEMS": "Keine Elemente"
+          "NO_ITEMS": "Keine Elemente",
+          "REVIEW_PROMPT": "Hat Ihnen der Handel gefallen?",
+          "REVIEW_CTA": "Hinterlassen Sie eine Bewertung auf Trustpilot"
         },
         "CANCELLED": {
           "TITLE": "Handel storniert",
@@ -421,6 +462,10 @@
           "TRADE_EXPIRED": {
             "TITLE": "Handel abgelaufen",
             "DESCRIPTION": "Dieser Handel ist abgelaufen, bevor er abgeschlossen werden konnte. Starten Sie einen neuen Handel, wenn Sie bereit sind."
+          },
+          "USER_BANNED": {
+            "TITLE": "Ihr Konto wurde gesperrt",
+            "DESCRIPTION": "Dieser Handel wurde storniert, da Ihr Konto gesperrt wurde. Wenn Sie der Meinung sind, dass es sich um einen Fehler handelt, wenden Sie sich bitte über Discord an uns."
           }
         }
       },
@@ -521,11 +566,11 @@
       "META_KEYWORDS": "MM2 Handel, Murder Mystery 2 Artikel, BloxSwaps FAQ, MM2 Godlys, MM2 Chromas, sicherer MM2 Handel, sofortiger MM2 Handel",
       "QUESTIONS": {
         "Q1": "Was ist BloxSwaps?",
-        "A1": "Bloxswaps ist die ultimative <b>Murder Mystery 2 (MM2)</b> Handelsplattform. Wenn du nach einer schnellen, sicheren und problemlosen Möglichkeit suchst, deine MM2-Gegenstände gegen andere zu tauschen, die du bevorzugst, hat BloxSwaps sie für dich. Tausche deine ungewollten Messer und Waffen mit Leichtigkeit und verbessere sie zu deinem <b>göttlichen</b> Traumgegenstand, während du vor Betrug geschützt bist. Was macht BloxSwaps zur ersten Wahl für die <b>MM2</b>-Community? <br></br> BloxSwaps ist eine Plattform, auf der <b>Murder Mystery 2</b>-Spieler ihre Gegenstände im Spiel sofort gegen andere tauschen können, die sie wünschen. Egal, ob du auf der Jagd nach einem göttlichen Messer bist oder eine seltene Waffe eintauschen möchtest, BloxSwaps bietet eine nahtlose und sichere Lösung für deine Tauschwünsche. Unsere Plattform ist auf <b>MM2</b> zugeschnitten und gewährleistet schnellen Handel mit vollständiger Transparenz und Sicherheit.",
+        "A1": "BloxSwaps ist die ultimative <b>Murder Mystery 2 (MM2)</b> Handelsplattform. Wenn du nach einer schnellen, sicheren und problemlosen Möglichkeit suchst, deine MM2-Gegenstände gegen andere zu tauschen, die du bevorzugst, hat BloxSwaps sie für dich. Tausche deine ungewollten Messer und Waffen mit Leichtigkeit und verbessere sie zu deinem <b>göttlichen</b> Traumgegenstand, während du vor Betrug geschützt bist. Was macht BloxSwaps zur ersten Wahl für die <b>MM2</b>-Community? <br></br> BloxSwaps ist eine Plattform, auf der <b>Murder Mystery 2</b>-Spieler ihre Gegenstände im Spiel sofort gegen andere tauschen können, die sie wünschen. Egal, ob du auf der Jagd nach einem göttlichen Messer bist oder eine seltene Waffe eintauschen möchtest, BloxSwaps bietet eine nahtlose und sichere Lösung für deine Tauschwünsche. Unsere Plattform ist auf <b>MM2</b> zugeschnitten und gewährleistet schnellen Handel mit vollständiger Transparenz und Sicherheit.",
         "Q2": "Wie man in Murder Mystery 2 handelt",
         "A2": "Der Handel in Murder Mystery 2 ist eine der wichtigsten Möglichkeiten, um seltene und wertvolle Gegenstände zu sammeln. Um mit anderen Spielern zu handeln: <br></br><ol><li>Öffne das MM2-Spiel auf Roblox.</li><li>Finde einen Spieler, mit dem du tauschen möchtest.</li><li>Klicke auf sein Profil und wähle die Handelsoption.</li><li>Beide Spieler können Gegenstände anbieten, und sobald sie sich einig sind, ist der Handel abgeschlossen.</li></ol><br></br>Während der Handel in MM2 aufregend sein kann, ist es nicht immer einfach, vertrauenswürdige Spieler und gute Angebote zu finden. Genau hier kommt <b>BloxSwaps</b> ins Spiel!",
         "Q3": "Wie benutzt man BloxSwaps?",
-        "A3": "Die Verwendung von BloxSwaps ist einfach, schnell und effizient. Hier ist eine Schritt-für-Schritt-Anleitung, um loszulegen: <ol><li><b>Einloggen:</b> Beginnen Sie mit dem Einloggen, das Sie über Roblox vornehmen können.</li> <li><b>Wählen Sie Ihre Gegenstände aus:</b> Wählen Sie die Gegenstände aus Ihrem Inventar, die Sie tauschen möchten, im Abschnitt \"Ihr Angebot\".</li> <li><b>Stöbern Sie in unserem Inventar:</b> Stöbern Sie im Abschnitt \"Sie erhalten\", der Bloxswaps riesiges Inventar mit allen verfügbaren Gegenständen anzeigt - wir sind sicher, dass Sie die gewünschten Gegenstände haben!</li> <li><b>Sofortiger Tausch:</b> Sobald Sie den perfekten Tausch gefunden haben, bestätigen Sie den Tausch, fügen Sie den Bot als Freund hinzu, treten Sie der Lobby bei und schließen Sie den Tausch sofort ab.</li></ol><br></br>So einfach ist das! Kein endloses Warten oder Suchen nach vertrauenswürdigen Tauschpartnern mehr.",
+        "A3": "Die Verwendung von BloxSwaps ist einfach, schnell und effizient. Hier ist eine Schritt-für-Schritt-Anleitung, um loszulegen: <ol><li><b>Einloggen:</b> Beginnen Sie mit dem Einloggen, das Sie über Roblox vornehmen können.</li> <li><b>Wählen Sie Ihre Gegenstände aus:</b> Wählen Sie die Gegenstände aus Ihrem Inventar, die Sie tauschen möchten, im Abschnitt \"Ihr Angebot\".</li> <li><b>Stöbern Sie in unserem Inventar:</b> Stöbern Sie im Abschnitt \"Sie erhalten\", der BloxSwaps riesiges Inventar mit allen verfügbaren Gegenständen anzeigt - wir sind sicher, dass Sie die gewünschten Gegenstände haben!</li> <li><b>Sofortiger Tausch:</b> Sobald Sie den perfekten Tausch gefunden haben, bestätigen Sie den Tausch, fügen Sie den Bot als Freund hinzu, treten Sie der Lobby bei und schließen Sie den Tausch sofort ab.</li></ol><br></br>So einfach ist das! Kein endloses Warten oder Suchen nach vertrauenswürdigen Tauschpartnern mehr.",
         "Q4": "Ist BloxSwaps seriös?",
         "A4": "Ja, BloxSwaps ist 100 % seriös und wird von Tausenden von MM2-Spielern geschätzt. Unser sicheres System stellt sicher, dass jeder Handel fair ist und dass alle Parteien ihre Gegenstände sofort erhalten. Die Sicherheit Ihrer Gegenstände und Konten steht bei uns an erster Stelle, um sicherzustellen, dass alle Tauschgeschäfte ohne Risiko durchgeführt werden. <br></br> Bei BloxSwaps setzen wir auch Anti-Betrugs-Maßnahmen ein, um sicherzustellen, dass jede Transaktion transparent ist. Mit unserer Plattform können Sie in der Gewissheit handeln, dass Ihre Artikel in sicheren Händen sind.",
         "Q5": "Welche Artikel kann ich auf BloxSwaps tauschen?",
@@ -545,15 +590,15 @@
         "Q12": "Welche Artikel kann ich auf BloxSwaps handeln?",
         "A12": "BloxSwaps ermöglicht es dir, jeden Murder Mystery 2 Gegenstand zu tauschen, von Commons bis hin zu deinem Lieblingsgöttlichen! BloxSwaps hat Tausende von Gegenständen auf Lager, so dass jeder seinen Traumgegenstand finden kann!",
         "Q13": "Warum sind meine Artikel bei Overstock?",
-        "A13": "Bloxswaps rühmt sich zwar damit, jeden einzelnen MM2-Artikel zu kaufen, aber das bedeutet nicht, dass wir einen unbegrenzten Vorrat erwerben. Der Überbestand ändert sich mit dem Wachstum der Website und berücksichtigt auch Angebot und Nachfrage. Der Überbestand stellt sicher, dass wir, sobald wir eine bestimmte Menge eines bestimmten Artikels haben, keinen weiteren mehr kaufen, bis wir ihn aus unserem Bestand verkauft haben. Dadurch wird sichergestellt, dass wir jeden Artikel auf Lager haben und unser Bestand nicht mit Artikeln gefüllt wird, die niemand haben will.",
+        "A13": "BloxSwaps rühmt sich zwar damit, jeden einzelnen MM2-Artikel zu kaufen, aber das bedeutet nicht, dass wir einen unbegrenzten Vorrat erwerben. Der Überbestand ändert sich mit dem Wachstum der Website und berücksichtigt auch Angebot und Nachfrage. Der Überbestand stellt sicher, dass wir, sobald wir eine bestimmte Menge eines bestimmten Artikels haben, keinen weiteren mehr kaufen, bis wir ihn aus unserem Bestand verkauft haben. Dadurch wird sichergestellt, dass wir jeden Artikel auf Lager haben und unser Bestand nicht mit Artikeln gefüllt wird, die niemand haben will.",
         "Q14": "Wie lange dauert es, einen Handel abzuschließen?",
-        "A14": "Tauschgeschäfte werden sofort abgeschlossen. Wählen Sie einfach Ihre MM2-Gegenstände auf Bloxswaps aus oder importieren Sie Ihr Inventar (dadurch werden Ihre Gegenstände vor Ort angezeigt und Sie sparen Zeit bei der Suche nach den einzelnen Gegenständen). Wählen Sie dann die Gegenstände aus, die Sie tauschen möchten, und wählen Sie Ihren Wunschgegenstand aus dem Inventar der Website. Bestätigen Sie den Tausch, betreten Sie die Lobby und erhalten Sie Ihre Gegenstände!",
-        "Q15": "Ist Ihr Inventar auf Bloxswaps sicher?",
-        "A15": "Ja, Ihr Inventar ist bei Bloxswaps sicher, da wir Ihre Artikel niemals aufbewahren! Wir benötigen auch niemals Ihre Roblox-Kontoinformationen! Wenn Sie jemand auffordert, Ihre Roblox-Profilbeschreibung zu ändern, tun Sie es NICHT!",
+        "A14": "Tauschgeschäfte werden sofort abgeschlossen. Wählen Sie einfach Ihre MM2-Gegenstände auf BloxSwaps aus oder importieren Sie Ihr Inventar (dadurch werden Ihre Gegenstände vor Ort angezeigt und Sie sparen Zeit bei der Suche nach den einzelnen Gegenständen). Wählen Sie dann die Gegenstände aus, die Sie tauschen möchten, und wählen Sie Ihren Wunschgegenstand aus dem Inventar der Website. Bestätigen Sie den Tausch, betreten Sie die Lobby und erhalten Sie Ihre Gegenstände!",
+        "Q15": "Ist Ihr Inventar auf BloxSwaps sicher?",
+        "A15": "Ja, Ihr Inventar ist bei BloxSwaps sicher, da wir Ihre Artikel niemals aufbewahren! Wir benötigen auch niemals Ihre Roblox-Kontoinformationen! Wenn Sie jemand auffordert, Ihre Roblox-Profilbeschreibung zu ändern, tun Sie es NICHT!",
         "Q16": "Warum kann ich der Lobby nicht beitreten?",
         "A16": "Sie werden feststellen, dass Sie bei der Einleitung des Handels zwei Optionen haben. Lobby-Link beitreten. Bot als Freund hinzufügen. Die erste Option ist bei weitem die einfachste, denn ein Klick auf eine Schaltfläche und Sie sind in der Lobby! Es kann jedoch zu einer Fehlermeldung kommen: \"Sie haben keine Berechtigung zum Beitritt\". Wenn du diese Meldung erhältst, bedeutet das, dass dein Konto noch nicht 13 Jahre alt ist. Um dieses Problem zu lösen, wähle einfach die 2. Option, bei der du dem Bot eine Freundschaftsanfrage schickst. Wenn der Bot Sie wieder hinzugefügt hat, treten Sie einfach der Lobby über Ihr Profil bei und schließen Sie Ihren Handel ab!",
-        "Q17": "Ist Bloxswaps ein Betrug?",
-        "A17": "Nein! Bloxswaps ist kein Betrug, und viele Inhaltsersteller haben es als eine sichere Möglichkeit zum Handel mit MM2-Gegenständen beworben. Wir benötigen niemals Zugang zu Ihrem Roblox-Konto; wir sind einfach eine Handelsplattform. Außerdem sind alle Preise klar auf der Website angegeben, es gibt keine versteckten Gebühren!",
+        "Q17": "Ist BloxSwaps ein Betrug?",
+        "A17": "Nein! BloxSwaps ist kein Betrug, und viele Inhaltsersteller haben es als eine sichere Möglichkeit zum Handel mit MM2-Gegenständen beworben. Wir benötigen niemals Zugang zu Ihrem Roblox-Konto; wir sind einfach eine Handelsplattform. Außerdem sind alle Preise klar auf der Website angegeben, es gibt keine versteckten Gebühren!",
         "Q18": "Kann ich meinen Handel zurückerstatten?",
         "A18": "Leider können Sie Ihren Tausch nicht mehr rückgängig machen, nachdem er abgeschlossen wurde. Denn sobald Sie uns einen Gegenstand geben, wird er zum Verkauf angeboten und kann von einem anderen Käufer erworben werden. Das macht es unmöglich, einen Handel rückgängig zu machen. Vergewissern Sie sich vor dem Abschluss eines Tauschs, dass Sie mit den Gegenständen, die Sie erhalten werden, zufrieden sind!",
         "Q19": "Warum handelt der Bot nicht mit mir?",
@@ -561,7 +606,7 @@
         "Q20": "Warum ist der Bot nicht in der Lobby?",
         "A20": "Wenn der Bot nicht in der Lobby ist, kann es daran liegen, dass er neu gestartet wird. Wenn er sich nach ein paar Minuten immer noch nicht gemeldet hat, kontaktiere bitte den \"Support\" auf Discord, damit wir das Problem so schnell wie möglich beheben können!",
         "Q21": "Warum sind die Artikel nicht auf Lager?",
-        "A21": "Bei Bloxswaps versuchen wir, jeden Artikel auf Lager zu haben. Wenn ein Artikel jedoch ständig nicht verfügbar ist, kann es daran liegen, dass wir einige Preise anpassen müssen. Seien Sie versichert, dass wir uns bemühen werden, Ihre Lieblingsartikel auf Lager zu haben!",
+        "A21": "Bei BloxSwaps versuchen wir, jeden Artikel auf Lager zu haben. Wenn ein Artikel jedoch ständig nicht verfügbar ist, kann es daran liegen, dass wir einige Preise anpassen müssen. Seien Sie versichert, dass wir uns bemühen werden, Ihre Lieblingsartikel auf Lager zu haben!",
         "Q22": "Warum fügt der Bot mich nicht hinzu?",
         "A22": "Möglicherweise müssen Sie Ihre Seite aktualisieren, um zu sehen, dass der Bot Sie wieder hinzugefügt hat. Wenn das nicht der Fall ist, liegt das an einem Problem auf unserer Seite und Sie müssen es möglicherweise später noch einmal versuchen. Da wir wachsen, müssen wir möglicherweise unsere Dienste aktualisieren, um unsere wachsende Nutzerbasis zu unterstützen, was diese Probleme lösen wird.",
         "Q23": "Warum blockiert mich der Bot?",
@@ -604,11 +649,11 @@
       "SOMETHING_WENT_WRONG": "Etwas ist schief gelaufen"
     },
     "PRIVACY_POLICY": {
-      "META_TITLE": "Bloxswaps - Datenschutzrichtlinie",
+      "META_TITLE": "BloxSwaps - Datenschutzrichtlinie",
       "META_DESCRIPTION": "Erfahre, wie wir deine Daten bei der Nutzung unseres MM2-Trading-Bots schützen und verwenden. Dein Datenschutz und deine Sicherheit haben für uns Priorität. Lies hier unsere vollständige Richtlinie.",
       "TITLE": "Datenschutzrichtlinie",
       "EFFECTIVE_DATE": "Gültig ab: 1. Mai 2025",
-      "INTRO": "Bei Bloxswaps ist uns dein Datenschutz wichtig. Diese Datenschutzrichtlinie erläutert, wie wir deine Daten erheben, verwenden und schützen.",
+      "INTRO": "Bei BloxSwaps ist uns dein Datenschutz wichtig. Diese Datenschutzrichtlinie erläutert, wie wir deine Daten erheben, verwenden und schützen.",
       "SECTION_COLLECT_TITLE": "1. Was wir erheben",
       "SECTION_COLLECT_BODY_1": "Wir erheben möglicherweise die folgenden Informationen:",
       "SECTION_COLLECT_ITEM_1": "Deinen Roblox-Benutzernamen",
@@ -625,7 +670,7 @@
       "SECTION_USE_ITEM_3": "Trades zu verfolgen und zu überprüfen",
       "SECTION_USE_BODY_2": "Wir verkaufen oder teilen deine persönlichen Daten nicht mit Dritten.",
       "SECTION_COOKIES_TITLE": "3. Cookies",
-      "SECTION_COOKIES_BODY_1": "Bloxswaps verwendet möglicherweise Cookies, um:",
+      "SECTION_COOKIES_BODY_1": "BloxSwaps verwendet möglicherweise Cookies, um:",
       "SECTION_COOKIES_ITEM_1": "Sitzungsinformationen zu speichern",
       "SECTION_COOKIES_ITEM_2": "Die Seitennutzung für Verbesserungen zu verfolgen",
       "SECTION_COOKIES_BODY_2": "Du kannst Cookies in deinem Browser deaktivieren, einige Funktionen funktionieren dann jedoch möglicherweise nicht richtig.",
@@ -641,46 +686,46 @@
       "SECTION_CONTACT_BODY": "Bei Fragen zu dieser Richtlinie schreibe uns eine E-Mail an:"
     },
     "REFUND_POLICY": {
-      "META_TITLE": "Bloxswaps - Rückerstattungsrichtlinie",
+      "META_TITLE": "BloxSwaps - Rückerstattungsrichtlinie",
       "META_DESCRIPTION": "Lies unsere Rückerstattungsrichtlinie für MM2-Bot-Trades. Verstehe die Voraussetzungen, Bedingungen und wie du in berechtigten Fällen eine Rückerstattung beantragst.",
       "TITLE": "Rückerstattungsrichtlinie",
       "HEADLINE": "Es werden keine Rückerstattungen oder Trade-Rückabwicklungen gewährt.",
-      "PARAGRAPH_1": "Bloxswaps ist eine Trading-Plattform, die es Nutzern ermöglicht, ihre liebsten MM2-Items sofort zu kaufen und zu verkaufen. Sobald du einen Trade abschließt, werden deine Items auf der Seite gelistet, sodass andere Nutzer dafür traden können.",
+      "PARAGRAPH_1": "BloxSwaps ist eine Trading-Plattform, die es Nutzern ermöglicht, ihre liebsten MM2-Items sofort zu kaufen und zu verkaufen. Sobald du einen Trade abschließt, werden deine Items auf der Seite gelistet, sodass andere Nutzer dafür traden können.",
       "PARAGRAPH_2": "Dadurch ist es dir unmöglich, deinen Trade rückgängig zu machen, da deine Items möglicherweise bereits verkauft wurden.",
       "NOTICE": "Bevor du einen Trade abschließt, informiere dich bitte und stelle sicher, dass du zufrieden bist!",
       "CONTACT_TITLE": "Kontaktiere uns",
       "CONTACT_TEXT": "Wenn du Fragen zu unserer Rückerstattungsrichtlinie hast, kontaktiere uns bitte unter:"
     },
     "TERMS_OF_SERVICE": {
-      "META_TITLE": "Bloxswaps - Nutzungsbedingungen",
+      "META_TITLE": "BloxSwaps - Nutzungsbedingungen",
       "META_DESCRIPTION": "Lies unsere Nutzungsbedingungen, bevor du den MM2-Bot verwendest. Verstehe deine Rechte, Pflichten und wie wir mit Streitigkeiten oder Missbrauch umgehen.",
       "TITLE": "Nutzungsbedingungen",
       "EFFECTIVE_DATE": "Gültig ab: 1. Mai 2025",
-      "INTRO": "Willkommen bei Bloxswaps. Durch den Zugriff auf oder die Nutzung unserer Website erklärst du dich damit einverstanden, die folgenden Nutzungsbedingungen einzuhalten und an sie gebunden zu sein. Wenn du nicht einverstanden bist, nutze die Seite bitte nicht.",
+      "INTRO": "Willkommen bei BloxSwaps. Durch den Zugriff auf oder die Nutzung unserer Website erklärst du dich damit einverstanden, die folgenden Nutzungsbedingungen einzuhalten und an sie gebunden zu sein. Wenn du nicht einverstanden bist, nutze die Seite bitte nicht.",
       "SECTION_OVERVIEW_TITLE": "1. Überblick",
-      "SECTION_OVERVIEW_BODY_1": "Bloxswaps ist eine unabhängige automatisierte Trading-Plattform für Spieler des Roblox-Spiels Murder Mystery 2 (MM2). Unser Dienst ermöglicht das Traden von Items in einer strukturierten, benutzerfreundlichen Umgebung.",
-      "SECTION_OVERVIEW_BODY_2": "Wichtig: Bloxswaps ist nicht mit Roblox Corporation, Murder Mystery 2 oder zugehörigen Entwicklern verbunden, wird von diesen nicht unterstützt und nicht betrieben.",
+      "SECTION_OVERVIEW_BODY_1": "BloxSwaps ist eine unabhängige automatisierte Trading-Plattform für Spieler des Roblox-Spiels Murder Mystery 2 (MM2). Unser Dienst ermöglicht das Traden von Items in einer strukturierten, benutzerfreundlichen Umgebung.",
+      "SECTION_OVERVIEW_BODY_2": "Wichtig: BloxSwaps ist nicht mit Roblox Corporation, Murder Mystery 2 oder zugehörigen Entwicklern verbunden, wird von diesen nicht unterstützt und nicht betrieben.",
       "SECTION_ELIGIBILITY_TITLE": "2. Teilnahmeberechtigung",
-      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 setzt voraus, dass du mindestens 13 Jahre alt bist, sofern du nicht die Erlaubnis eines Elternteils hast. Dasselbe gilt für Bloxswaps. Wenn du unter 18 Jahre alt bist, benötigst du die Erlaubnis eines Elternteils oder Erziehungsberechtigten.",
+      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 setzt voraus, dass du mindestens 13 Jahre alt bist, sofern du nicht die Erlaubnis eines Elternteils hast. Dasselbe gilt für BloxSwaps. Wenn du unter 18 Jahre alt bist, benötigst du die Erlaubnis eines Elternteils oder Erziehungsberechtigten.",
       "SECTION_ACCOUNT_TITLE": "3. Konto und Nutzung",
-      "SECTION_ACCOUNT_BODY_1": "Du bist für dein Roblox-Konto und jegliche über Bloxswaps durchgeführte Aktivität verantwortlich. Du erkennst an, dass Bloxswaps nicht auf dein Roblox-Konto zugreift und dass die Sicherheit deines Kontos in deiner Verantwortung liegt.",
+      "SECTION_ACCOUNT_BODY_1": "Du bist für dein Roblox-Konto und jegliche über BloxSwaps durchgeführte Aktivität verantwortlich. Du erkennst an, dass BloxSwaps nicht auf dein Roblox-Konto zugreift und dass die Sicherheit deines Kontos in deiner Verantwortung liegt.",
       "SECTION_ACCOUNT_AGREE_INTRO": "Du verpflichtest dich, nicht:",
       "SECTION_ACCOUNT_ITEM_1": "Zu versuchen, die Plattform auszunutzen, zu hacken oder zurückzuentwickeln.",
       "SECTION_ACCOUNT_ITEM_2": "Automatisierte Tools (Bots/Skripte) zu verwenden, die den Dienst stören.",
       "SECTION_ACCOUNT_ITEM_3": "Betrug, betrügerisches Verhalten oder Missbrauch anderer Nutzer zu betreiben.",
       "SECTION_TRADING_TITLE": "4. Trading-Haftungsausschluss",
-      "SECTION_TRADING_BODY": "Bloxswaps ermöglicht Trades über die Spielmechaniken im Spiel, kann jedoch die Verfügbarkeit, den Wert oder die Beständigkeit von Items im Spiel nicht garantieren.",
+      "SECTION_TRADING_BODY": "BloxSwaps ermöglicht Trades über die Spielmechaniken im Spiel, kann jedoch die Verfügbarkeit, den Wert oder die Beständigkeit von Items im Spiel nicht garantieren.",
       "SECTION_TRADING_ITEM_1": "Alle Trades sind nach der Verarbeitung endgültig.",
       "SECTION_TRADING_ITEM_2": "Wir sind nicht verantwortlich für Änderungen im Spiel oder Sperren im Zusammenhang mit den Richtlinien von Roblox oder MM2.",
       "SECTION_AFFILIATION_TITLE": "5. Keine Verbindung",
-      "SECTION_AFFILIATION_BODY": "Bloxswaps ist ein unabhängiger Dienst. Wir stehen in keiner Verbindung zu:",
+      "SECTION_AFFILIATION_BODY": "BloxSwaps ist ein unabhängiger Dienst. Wir stehen in keiner Verbindung zu:",
       "SECTION_AFFILIATION_ITEM_1": "Roblox Corporation",
       "SECTION_AFFILIATION_ITEM_2": "Murder Mystery 2",
       "SECTION_AFFILIATION_ITEM_3": "Jeglichen Entwicklern oder Studios, die mit diesen Unternehmen verbunden sind",
       "SECTION_MODIFICATIONS_TITLE": "6. Änderungen",
       "SECTION_MODIFICATIONS_BODY": "Wir behalten uns das Recht vor, diese Bedingungen jederzeit zu aktualisieren oder zu ändern. Die fortgesetzte Nutzung des Dienstes gilt als Zustimmung zu den geänderten Bedingungen.",
       "SECTION_LIABILITY_TITLE": "7. Haftungsbeschränkung",
-      "SECTION_LIABILITY_BODY": "Im größtmöglichen gesetzlich zulässigen Umfang haftet Bloxswaps nicht für:",
+      "SECTION_LIABILITY_BODY": "Im größtmöglichen gesetzlich zulässigen Umfang haftet BloxSwaps nicht für:",
       "SECTION_LIABILITY_ITEM_1": "Verlorene virtuelle Items",
       "SECTION_LIABILITY_ITEM_2": "Kontosperren/-suspendierungen",
       "SECTION_LIABILITY_ITEM_3": "Ausfallzeiten der Plattform oder Dienstfehler",
@@ -701,29 +746,44 @@
         "UNTITLED_POST": "Unbenannter Beitrag"
       },
       "TABLE_OF_CONTENTS": {
-        "TITLE": "Inhalt"
+        "TITLE": "Inhalt",
+        "ON_THIS_PAGE": "Auf dieser Seite",
+        "SECTION_NUMBER": "Abschnitt {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> lesen",
+        "PROGRESS_LABEL": "Lesefortschritt",
+        "SHOW_MORE": "Mehr anzeigen {count, number}",
+        "SHOW_LESS": "Weniger anzeigen"
+      },
+      "ALSO_READ": {
+        "TITLE": "Lesen Sie auch",
+        "VIEW_MORE": "Mehr anzeigen",
+        "PREVIOUS": "Vorheriger Artikel",
+        "NEXT": "Nächster Artikel"
       },
       "CONTENT": {
-        "BACK_TO_BLOG": "Zurück zu Blog",
+        "SUMMARY_LABEL": "Zusammenfassung des Artikels",
+        "PUBLISHED": "Veröffentlicht",
+        "UPDATED": "Aktualisiert",
         "DEFAULT_COVER_IMAGE_ALT": "Blogpost-Titelbild",
-        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
-        "BY_AUTHOR_PREFIX": "Von ",
-        "RECOMMENDED_POSTS_TITLE_PREFIX": "Das könnte Sie auch ",
-        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "interessieren",
-        "LATEST_ARTICLES_TITLE_PREFIX": "Neueste ",
-        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Artikel",
-        "READ_ARTICLE_LINK": "Artikel lesen",
-        "ARTICLE_BADGE": "Artikel",
-        "DEFAULT_RELATED_POST_IMAGE_ALT": "Bild zum Beitrag"
+        "FAQ_TITLE": "Häufig gestellte <accent>Fragen</accent>",
+        "AUTHOR_BIO_LABEL": "Verfasst von",
+        "CATEGORIES_LABEL": "Kategorien durchsuchen"
       },
       "PREVIEW_MODE": {
         "TITLE": "Vorschaumodus aktiv",
         "DESCRIPTION": "Sie sehen den Entwurf des Inhalts."
+      },
+      "FEEDBACK": {
+        "QUESTION": "War dieser Artikel hilfreich?",
+        "YES": "Ja",
+        "NO": "Nein",
+        "THANKS_POSITIVE": "Danke, schön, dass es geholfen hat.",
+        "THANKS_NEGATIVE": "Danke, wir kümmern uns darum."
       }
     },
     "BLOG_INDEX": {
       "METADATA": {
-        "DEFAULT_TITLE": "Blog",
+        "DEFAULT_TITLE": "BloxSwaps Blog – Roblox-Guides, News & Tipps",
         "DESCRIPTION": "Entdecken Sie unsere neuesten Erkenntnisse, Updates und Geschichten vom BloxSwaps-Team. Entdecken Sie Trading-Tipps, Plattform-Updates und Community-Highlights.",
         "DESCRIPTION_PREFIX": "Entdecken Sie unsere neuesten Erkenntnisse, Updates und Geschichten. Finden Sie Artikel über",
         "DESCRIPTION_SUFFIX": "und mehr.",
@@ -734,26 +794,35 @@
         "BLOG": "Blog"
       },
       "HEADINGS": {
-        "MAIN_TITLE_PART_1": "Unser",
-        "MAIN_TITLE_PART_2": "Blog",
+        "MAIN_TITLE_PART_1": "Roblox",
+        "MAIN_TITLE_PART_2": "Guides & News",
         "MAIN_SUBTITLE": "Entdecken Sie die neuesten Erkenntnisse, Aktualisierungen und Geschichten aus unserem Team",
-        "LATEST_POST_TITLE_PART_1": "Neueste",
-        "LATEST_POST_TITLE_PART_2": "Beitrag",
-        "MORE_ARTICLES_TITLE_PART_1": "Mehr",
-        "MORE_ARTICLES_TITLE_PART_2": "Artikel",
-        "PAGE_ARTICLES_TITLE_PART_1": "Seite",
-        "PAGE_ARTICLES_TITLE_PART_2": "Artikel"
+        "FEATURED_TITLE_PART_1": "Im Fokus",
+        "FEATURED_TITLE_PART_2": "Artikel",
+        "BROWSE_TITLE_PART_1": "Durchsuchen nach",
+        "BROWSE_TITLE_PART_2": "Spiel",
+        "LATEST_TITLE_PART_1": "Aktuell",
+        "LATEST_TITLE_PART_2": "Blogs"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Vorherige Artikel",
+        "NEXT": "Nächste Artikel"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Guides, Werte, Codes suchen...",
+        "CLEAR": "Suche löschen",
+        "BROWSE_TAGS": "Tags durchsuchen",
+        "SEE_ALL_RESULTS": "Alle Ergebnisse für „{query}“ anzeigen",
+        "NO_SUGGESTIONS": "Keine passenden Artikel",
+        "RESULTS_TITLE_PART_1": "Suche",
+        "RESULTS_TITLE_PART_2": "Ergebnisse",
+        "NO_RESULTS": "Es wurden keine Artikel zu „{query}“ gefunden."
       },
       "NO_POSTS": {
         "MESSAGE": "Im Moment wurden keine Blog-Einträge gefunden.",
         "CHECK_BACK": "Schauen Sie bald wieder vorbei für neue Inhalte!"
       },
-      "PAGINATION": {
-        "PREVIOUS": "Vorherige",
-        "NEXT": "Weiter"
-      },
       "POST_CARD": {
-        "READ_ARTICLE": "Artikel lesen",
         "BY_AUTHOR_PREFIX": "Unter"
       }
     },
@@ -771,27 +840,52 @@
       },
       "HERO": {
         "DEFAULT_CATEGORY_IMAGE_ALT": "Kategorie Bild",
-        "DEFAULT_DESCRIPTION": "Diese Kategorie vereint MM2-Guides, Trading-Tipps und Ressourcen, die Spielern aller Stufen helfen, das Spiel besser zu verstehen. Es werden regelmäßig neue Inhalte hinzugefügt, um mit Updates und Änderungen Schritt zu halten, sobald sie erscheinen."
+        "DEFAULT_DESCRIPTION": "Diese Kategorie vereint {game}-Guides, Trading-Tipps und Ressourcen, die Spielern aller Stufen helfen, das Spiel besser zu verstehen. Es werden regelmäßig neue Inhalte hinzugefügt, um mit Updates und Änderungen Schritt zu halten, sobald sie erscheinen."
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Beiträge in",
-        "DEFAULT_POST_IMAGE_ALT": "Bild posten",
-        "READ_ARTICLE_LINK": "Artikel lesen",
+        "DEFAULT_POST_IMAGE_ALT": "Beitragsbild",
         "UNKNOWN_DATE": "Unbekanntes Datum"
       },
       "NO_POSTS": {
         "MESSAGE": "Es wurden keine Beiträge in dieser Kategorie gefunden.",
-        "BACK_TO_BLOG_LINK": "Zurück zu Blog"
+        "BACK_TO_BLOG_LINK": "Zurück zum Blog"
       },
       "PAGINATION": {
         "PREVIOUS": "Vorherige",
         "NEXT": "Weiter"
       }
     },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Tag nicht gefunden",
+        "TAG_NOT_FOUND_DESCRIPTION": "Das gesuchte Tag wurde nicht gefunden.",
+        "TITLE": "{tag} – Roblox-Anleitungen & Neuigkeiten",
+        "DESCRIPTION": "Alle BloxSwaps-Artikel mit dem Tag {tag} anzeigen. Hier finden Sie Anleitungen, Tipps und Neuigkeiten zu {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Startseite",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "TITLE": "<accent>{tag}</accent> Artikel",
+        "DEFAULT_TAG_IMAGE_ALT": "Tag-Banner",
+        "DEFAULT_DESCRIPTION": "Alle Artikel mit dem Tag {tag}, die neuesten zuerst. Tags gruppieren Beiträge nach Themen über Spiele und Kategorien hinweg, sodass verwandte Anleitungen zusammenbleiben, unabhängig davon, wo sie veröffentlicht wurden."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Beiträge mit dem Tag",
+        "DEFAULT_POST_IMAGE_ALT": "Beitragsbild"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Es wurden keine Beiträge mit diesem Tag gefunden.",
+        "BACK_TO_BLOG_LINK": "Zurück zum Blog"
+      }
+    },
     "BLOG_AUTHOR": {
       "METADATA": {
         "AUTHOR_NOT_FOUND_TITLE": "Autor nicht gefunden",
         "AUTHOR_NOT_FOUND_DESCRIPTION": "Der gesuchte Autor konnte nicht gefunden werden.",
+        "TITLE": "Lies die neuesten Roblox-News und Guides von {name}",
         "TITLE_PREFIX": "Artikel von",
         "DESCRIPTION_PREFIX": "Alle Artikel von",
         "DESCRIPTION": "Alle BloxSwaps-Artikel von {name}. Roblox-News, MM2-Guides, Trading-Tipps und Analysen der MM2-Gegenstandswerte."
@@ -807,26 +901,22 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Artikel von",
-        "DEFAULT_POST_IMAGE_ALT": "Artikelbild",
-        "READ_ARTICLE_LINK": "Artikel lesen"
+        "DEFAULT_POST_IMAGE_ALT": "Beitragsbild"
       },
       "NO_POSTS": {
         "MESSAGE": "Keine Artikel für diesen Autor gefunden.",
-        "BACK_TO_BLOG_LINK": "Zurück zu Blog"
+        "BACK_TO_BLOG_LINK": "Zurück zum Blog"
       },
       "PAGINATION": {
         "PREVIOUS": "Vorherige",
         "NEXT": "Weiter"
-      },
-      "BIOS": {
-        "AUTHOR_1": "Mustafa ist SEO-Content-Writer und Spezialist für digitales Marketing mit Schwerpunkt auf Gaming-Plattformen. Er behandelt Trading-Guides, Spiele-Updates und Plattform-Inhalte und hilft Spielern, sich in den Tools und Systemen zurechtzufinden, die sie täglich nutzen."
       }
     },
     "VALUE_SHEET": {
-      "TITLE": "Wertblatt",
-      "SUBTITLE": "Live-Werte, Verfügbarkeit und Marktübersicht für alle Artikel.",
+      "TITLE": "MM2-Werte",
+      "SUBTITLE": "Genaue MM2-Handelswerte, die das tatsächliche Angebot und die tatsächliche Nachfrage widerspiegeln.",
       "SEO": {
-        "TITLE": "MM2-Werteliste – Handelswerte aller Gegenstände",
+        "TITLE": "MM2-Werte – Aktuelle Handelswerte der Gegenstände",
         "DESC": "Überprüfen Sie die aktuellen Werte für alle MM2-Artikel. Aktualisierte Preise für Messer, Waffen und Haustiere. Verwenden Sie genaue Werte, um faire Geschäfte zu machen und Ihre Sammlung zu vergrößern."
       },
       "FILTERS": {
@@ -1282,11 +1372,11 @@
     },
     "TRADE_CHECKER": {
       "SEO": {
-        "TITLE": "MM2 Trade Checker | Murder Mystery 2 Trade Calculator",
-        "DESC": "Überprüfen Sie MM2-Handelswerte sofort. Vergleichen Sie Artikel, prüfen Sie, ob die Geschäfte fair sind, und vermeiden Sie Verluste mit unserem präzisen Murder Mystery 2-Handelsprüfer."
+        "TITLE": "MM2 Trade Checker | WFL-Rechner",
+        "DESC": "Prüfen Sie vor dem Handel, ob Ihr MM2-Handel ein Gewinn, ein Unentschieden oder ein Verlust ist. Der BloxSwaps MM2 Trade Checker analysiert die Werte der Gegenstände sofort anhand präziser Daten."
       },
       "TITLE": "MM2 Handelsprüfer",
-      "SUBTITLE": "MM2-Wertrechner – Überprüfen Sie sofort, ob Trades fair sind.",
+      "SUBTITLE": "Prüfen Sie, ob Ihr MM2-Trade „Gewinn“, „Unentschieden“ oder „Verlust“ ist",
       "YOUR_OFFER": "Ihr Angebot",
       "THEIR_OFFER": "Ihr Angebot",
       "ADD_ITEM": "Element hinzufügen",
@@ -1310,7 +1400,7 @@
         "REMOVE": "Artikel entfernen"
       },
       "SEO_CONTENT": {
-        "HEADING_1": "MM2-Wertrechner",
+        "HEADING_1": "MM2-Handelsrechner",
         "PARAGRAPH_1": "Mit Trade Checkers können Sie überprüfen, ob sich ein Handel lohnt, bevor Sie ihn akzeptieren. Sie vergleichen den Gesamtwert der von Ihnen angebotenen Gegenstände mit dem Gesamtwert der vom anderen Spieler angebotenen Gegenstände und zeigen Ihnen, ob das Geschäft ein Gewinn, fair oder ein Verlust ist.",
         "PARAGRAPH_1B": "BloxSwaps Trade Checker verwendet die genauesten Werte basierend auf der aktuellen Marktaktivität und stellt so sicher, dass Sie mit Echtzeitdaten arbeiten, die den tatsächlichen Wert der Artikel im aktiven Handel widerspiegeln. Sie können verschiedene Handelskombinationen testen, bis Sie ein für Sie vorteilhaftes Geschäft finden. So können Sie leichter kluge Handelsgeschäfte aushandeln und vermeiden, wertvolle Artikel durch schlechte Entscheidungen zu verlieren.",
         "HEADING_2": "So verwenden Sie den MM2 Trade Checker",
@@ -1322,9 +1412,11 @@
           "4": "Der Gesamtwert wird oben in jedem Abschnitt angezeigt."
         },
         "PARAGRAPH_2_OUTRO": "Sobald Sie beide Werte sehen, vergleichen Sie sie, um festzustellen, ob sich der Handel lohnt. Wenn Ihre Seite einen niedrigeren Wert als die andere Seite aufweist, gewinnen Sie den Handel. Wenn beide Werte gleich oder sehr ähnlich sind, handelt es sich um ein faires Geschäft. Wenn Ihre Seite einen höheren Wert aufweist, verlieren Sie und sollten den Handel überdenken oder um bessere Gegenstände verhandeln. Nutzen Sie diese Informationen, bevor Sie einen Handel akzeptieren, um zu vermeiden, dass Sie wertvolle Gegenstände unter ihrem Wert abgeben.",
-        "HEADING_3": "So überprüfen Sie Artikelwerte",
-        "PARAGRAPH_3": "Die Werte der Artikel geben an, wie viel ein Artikel in der MM2-Handelsgemeinschaft wert ist. Diese Werte werden von Websites in Handelsprüfern verwendet, um Handelsgeschäfte zu vergleichen und zu berechnen. Die Werte werden durch mehrere Faktoren bestimmt, darunter Seltenheit, Nachfrage, Angebot und die Schwierigkeit, den Artikel zu erwerben.",
-        "PARAGRAPH_3B": "Begehrte Gegenstände mit begrenzter Verfügbarkeit haben einen höheren Wert, während gewöhnliche Gegenstände, die leicht zu bekommen sind, einen geringeren Wert haben. Spieler können die <valuesLink>BloxSwaps MM2-Werteliste</valuesLink> nutzen, um sich über aktuelle Markttrends auf dem Laufenden zu halten und den Wert eines bestimmten Gegenstands zu überprüfen. Die Liste wird regelmäßig aktualisiert, um die tatsächlichen Handelsaktivitäten widerzuspiegeln, sodass Sie zuverlässige Informationen erhalten.",
+        "HEADING_3": "Was bedeutet WFL in MM2?",
+        "PARAGRAPH_3": "WFL steht für „Win“, „Fair“ oder „Loss“. Dieser Begriff wird von Händlern in Murder Mystery 2 verwendet, um das Ergebnis eines Handels bereits vor dessen Abschluss zu beschreiben. Wenn Sie Ihre Gegenstände gegen die Gegenstände eines anderen eintauschen, gibt Ihnen das WFL-Ergebnis Auskunft darüber, ob Sie einen Gewinn erzielen, einen ausgeglichenen Tausch tätigen oder mehr abgeben, als Sie erhalten.",
+        "PARAGRAPH_3B": "Ein „Gewinn“ bedeutet, dass die Gegenstände, die Sie erhalten, mehr wert sind als das, was Sie dafür abgeben. Ein „fairer Tausch“ bedeutet, dass beide Seiten in etwa den gleichen Wert haben. Ein „Verlust“ bedeutet, dass Sie mehr Wert abgeben, als Sie erhalten.",
+        "PARAGRAPH_3C": "Die meisten MM2-Händler prüfen den WFL-Status, bevor sie einem Handel zustimmen, um Betrug zu vermeiden und ihre Gegenstände nicht unter Wert zu verkaufen. Da sich die Werte der Gegenstände je nach Nachfrage und Seltenheit ändern, kann ein Handel, der letzte Woche noch fair war, heute bereits einen Verlust bedeuten. Deshalb ist es wichtig, bei jedem Handel die aktuellen Werte zu überprüfen – nicht nur, wenn man neu im Spiel ist.",
+        "PARAGRAPH_3D": "Unser MM2-Trade-Checker berechnet WFL-Ergebnisse sofort, indem er aktuelle <valuesLink>MM2-Werte</valuesLink> abruft, sodass Sie vor der Bestätigung eines Handelsgeschäfts immer wissen, wo Sie stehen.",
         "FAQ_TITLE": "Häufig gestellte Fragen",
         "FAQ_ITEMS": {
           "ITEM_1": {
@@ -1482,7 +1574,6 @@
       "LATEST_BLOGS_SECTION": {
         "HEADING": "NEUESTE BEITRÄGE AUS UNSEREM <accent>BLOG</accent>",
         "SUBTITLE": "Tipps, Anleitungen und Updates, die Ihnen helfen, smarter zu handeln.",
-        "READ_ARTICLE": "Artikel lesen",
         "VIEW_ALL": "Alle Artikel anzeigen"
       },
       "CTA_SECTION": {
@@ -1622,7 +1713,7 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
-      "MM2_VALUES": "MM2-Werteliste",
+      "MM2_VALUES": "MM2-Werte",
       "TRADE": "MM2 Handel",
       "AFFILIATE": "Tochtergesellschaft",
       "TRADE_CHECKER": "MM2 Trade Checker",
@@ -1646,7 +1737,7 @@
     },
     "PAGE": {
       "TITLE": "Partnerprogramm",
-      "SUBTITLE": "Verdienen Sie Belohnungen, indem Sie Bloxswaps mit Ihrem Netzwerk teilen"
+      "SUBTITLE": "Verdienen Sie Belohnungen, indem Sie BloxSwaps mit Ihrem Netzwerk teilen"
     },
     "STATS": {
       "TOTAL_TRADES": "Gesamte Trades",
@@ -1834,6 +1925,7 @@
         "STATUS": "Status",
         "REASON": "Grund",
         "UPDATED": "Aktualisiert",
+        "USER": "Benutzer",
         "USER_ITEMS_VALUE": "Wert der Benutzerelemente",
         "APP_ITEMS_VALUE": "App-Artikel Wert",
         "BOT_TRADES": "Bot-Trades"
@@ -1886,6 +1978,21 @@
     "USER_NOT_FOUND_DESCRIPTION": "Wir konnten keinen Benutzer mit diesem Benutzernamen finden.",
     "INVENTORY": "Bestand",
     "NO_INVENTORY": "Keine Artikel im Inventar",
+    "BREADCRUMBS": {
+      "HOME": "Startseite"
+    },
+    "SEARCH_PLACEHOLDER": "Elemente suchen...",
+    "SEARCH_ARIA": "Items suchen",
+    "CLEAR_SEARCH": "Suche löschen",
+    "SEARCH_EMPTY": "Keine Elemente entsprechen Ihrer Suche",
+    "SORT_ARIA": "Inventar sortieren",
+    "SORT": {
+      "PRICE_HIGH": "Preis: Hoch → Niedrig",
+      "PRICE_LOW": "Preis: Niedrig → Hoch",
+      "NAME_ASC": "Name: A → Z",
+      "NAME_DESC": "Name: Z → A",
+      "QTY_HIGH": "Menge: Hoch → Niedrig"
+    },
     "STATS": {
       "TOTAL_INVENTORY_VALUE": "Gesamtwert des Bestands",
       "COMPLETED_TRADES": "Abgeschlossene Trades",

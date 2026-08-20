@@ -4,6 +4,7 @@ import {
   Popover,
   PopoverContent,
   ScrollShadow,
+  Spinner,
 } from "@heroui/react";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import RarityFilter from "@web/src/components/trade/filters/CheckboxFilters/RarityFilter";
@@ -124,7 +125,9 @@ function MidFilters({
                 />
               ) : null}
               <AnimatePresence mode="wait">
-                {!startTradeLoading && (
+                {startTradeLoading ? (
+                  <Spinner color="current" size="sm" />
+                ) : (
                   <>
                     {!isCooldownActive && <Logo />}
                     <div className="text-white text-sm leading-4 font-bold tracking-wide">

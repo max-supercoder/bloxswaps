@@ -2,6 +2,7 @@ import {
   Prisma,
   PrismaClient,
   SiteBalanceTransactionReason,
+  type User,
 } from "@bloxswaps/database";
 import {
   AffiliateProgressResponseDto,
@@ -88,21 +89,14 @@ export class AffiliateService {
    * Get the progress (total trade give value) that a user has traded with an affiliate code applied
    */
   async getAffiliateProgress(
-    userId: string,
+    userId: User["id"],
   ): Promise<AffiliateProgressResponseDto> {
-    const totalTradeValue =
-      (
-        await this.prisma.affiliateTrade.aggregate({
-          _sum: {
-            tradeGiveValue: true,
-          },
-          where: {
-            userId,
-          },
-        })
-      )._sum.tradeGiveValue || new Decimal(0); // Set to 0 if no affiliate linked trades have been completed by the user
+    const { affiliateTradeTotal } = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { affiliateTradeTotal: true },
+    });
 
-    return { totalTradeValue };
+    return { totalTradeValue: affiliateTradeTotal };
   }
 
   async getTotalUnclaimedProfit(

@@ -1,4 +1,9 @@
-import type { TradeCancelReason } from "@bloxswaps/database";
+import type {
+  Bot,
+  BotTrade,
+  TradeCancelReason,
+  User,
+} from "@bloxswaps/database";
 import type { z } from "zod";
 import type { ItemsMapSchema } from "../../schemas/shared/common.schema";
 import type { GameData, TradeItem } from "./schemas";
@@ -24,13 +29,14 @@ export type BotAction =
   | "get_all_players"
   | "update_item_details"
   | "send_trade_request"
-  | "get_inventory_quantities";
+  | "get_inventory_quantities"
+  | "delete_settlement";
 
 export interface TradeState {
-  tradeId: number; // this no longer refers to the trade id, but the bot trade id
-  userId: string; // this refers to the user id in the database
-  robloxUserId: string;
-  robloxUsername: string;
+  tradeId: BotTrade["id"]; // this no longer refers to the trade id, but the bot trade id
+  userId: User["id"]; // this refers to the user id in the database
+  robloxUserId: User["robloxUserId"];
+  robloxUsername: User["robloxUsername"];
   startedAt?: number; // ms epoch — stamped by setBotTrade on first set, preserved across updates
   cancellationReason?: TradeCancelReason;
   acceptRequestedAt?: number;
@@ -44,7 +50,7 @@ export interface TradeState {
 
 interface BaseMessage {
   messageId: string;
-  botId: string;
+  botId: Bot["id"];
   type: string;
   timestamp: number;
 }
@@ -56,9 +62,9 @@ export interface BotActionRequest extends BaseMessage {
 }
 
 type Player = {
-  displayName: string;
-  username: string;
-  userId: number;
+  displayName: User["robloxDisplayName"];
+  username: User["robloxUsername"];
+  userId: number; // Lua sends the roblox id as a number; User.robloxUserId is a String column
   isLoaded: boolean;
   Level?: number;
   Prestige?: number;
@@ -85,7 +91,7 @@ type PreciseBotActionPayloads = {
   };
   get_user_inventory: {
     items?: z.infer<typeof ItemsMapSchema>;
-    playerName: string;
+    playerName: User["robloxUsername"];
   };
   get_all_players: {
     players: Player[];
@@ -95,7 +101,7 @@ type PreciseBotActionPayloads = {
     error?: string;
   };
   send_trade_request: {
-    playerName: string;
+    playerName: User["robloxUsername"];
     error?: string;
   };
   get_inventory_quantities: {

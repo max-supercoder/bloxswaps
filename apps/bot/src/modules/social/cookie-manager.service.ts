@@ -1,133 +1,158 @@
+import type { Bot, BotCookie } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
+import {
+  classifyRobloxFailure,
+  RobloxApiError,
+  RobloxClient,
+} from "@bloxswaps/roblox";
 import { Injectable } from "@nestjs/common";
+import { VIP_SERVER_WEBHOOK } from "../../constants/webhook.constants";
 import { SOCIALS_CONFIG } from "./constants/social.constants";
 import { CacheInstance } from "./social-cache.service";
+import { SocialNotificationService } from "./social-notification.service";
 import type { CookieInfo } from "./types/social.types";
 
-/**
- * Enhanced Cookie Management System
- * Manages cookies with rotation, validation, and caching
- */
+// What /v1/users/authenticated proved about a cookie. "inconclusive" is deliberately distinct from
+// "alive": a 429 there says nothing, and treating it as alive would strand a dead cookie in rotation.
+type CookieVerdict = "alive" | "refused" | "inconclusive";
+
+// Retired by value, not id — an edit in the ops console keeps the row id but earns a fresh try
 @Injectable()
 export class CookieManagerService {
-  private ownerCookies = new Map<string, CookieInfo[]>();
-  private currentIndexes = new Map<string, number>();
+  private readonly retired = new Map<Bot["id"], Set<BotCookie["cookie"]>>();
   private readonly validCookieCache = new CacheInstance<CookieInfo>(
     SOCIALS_CONFIG.cache.validCookies,
   );
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: SocialNotificationService,
+    private readonly roblox: RobloxClient,
+  ) {}
 
-  /**
-   * Add or update cookies for an owner
-   * @param owner Owner ID
-   * @param cookies Array of cookie information
-   */
-  addCookies(owner: string, cookies: CookieInfo[]): void {
-    if (!this.ownerCookies.has(owner)) this.currentIndexes.set(owner, 0);
-    this.ownerCookies.set(owner, cookies);
+  /** Roblox refused this identity — take it out of rotation and pick a different one next time. */
+  retireCookie(
+    botId: Bot["id"],
+    cookie: BotCookie["cookie"],
+    reason: string,
+  ): void {
+    const refused = this.retired.get(botId) ?? new Set<BotCookie["cookie"]>();
+    if (refused.has(cookie)) return;
+
+    refused.add(cookie);
+    this.retired.set(botId, refused);
+    this.validCookieCache.delete(botId);
+    // A refused cookie needs a human to paste a new one, so it pages rather than rotating quietly
+    void this.alertRetired(botId, reason);
   }
 
-  /**
-   * Get next cookie in rotation for an owner
-   * @param owner Owner ID
-   * @returns Next cookie in rotation or null if none available
-   */
-  /**
-   * Remove a failed cookie from rotation
-   * @param owner Owner ID
-   * @param cookieId Cookie ID to remove
-   * @returns True if the cookie was found and removed
-   */
-  removeCookie(owner: string, cookieId: string): boolean {
-    const cookies = this.ownerCookies.get(owner);
-    if (!cookies) return false;
+  // Names the bot, because the operator replacing the cookie in botops searches by name, not id
+  private async alertRetired(botId: Bot["id"], reason: string): Promise<void> {
+    const [bot, cookies] = await Promise.all([
+      this.prisma.bot
+        .findUnique({ where: { id: botId }, select: { name: true } })
+        .catch(() => null),
+      this.prisma.botCookie
+        .findMany({ where: { botId }, select: { cookie: true } })
+        .catch(() => []),
+    ]);
 
-    const initialLength = cookies.length;
-    const filteredCookies = cookies.filter((cookie) => cookie.id !== cookieId);
+    // Counted against the cookies that exist now: `retired` is keyed by value and keeps entries for
+    // cookies an operator has since replaced, so its own size can exceed the real total.
+    const refused = this.retired.get(botId);
+    const out = cookies.filter((entry) => refused?.has(entry.cookie)).length;
 
-    if (filteredCookies.length < initialLength) {
-      this.ownerCookies.set(owner, filteredCookies);
-
-      // Reset index if needed
-      const currentIndex = this.currentIndexes.get(owner) || 0;
-      if (currentIndex >= filteredCookies.length)
-        this.currentIndexes.set(owner, 0);
-
-      // Clear from cache
-      this.validCookieCache.delete(owner);
-
-      return true;
-    }
-
-    return false;
+    await this.notifications
+      .sendAlertNotification(
+        `**${bot?.name ?? botId}** — Roblox refused a cookie (${out}/${cookies.length} out of rotation).\n` +
+          `**Refused with:** ${reason}, confirmed against /v1/users/authenticated\n` +
+          (cookies.length > 0 && out >= cookies.length
+            ? `**This bot is now OFFLINE for blocking, friending and VIP servers.** Replace the cookie in botops.`
+            : `Replace it in botops.`),
+        VIP_SERVER_WEBHOOK,
+      )
+      .catch(() => undefined);
   }
 
-  /**
-   * Get a valid cookie for a specific owner with caching
-   * @param lobbyOwnerId Owner ID
-   * @returns Valid cookie information or null if none available
-   */
-  async getValidCookie(lobbyOwnerId: string) {
-    // Check cache first
-    const cached = this.validCookieCache.get(lobbyOwnerId);
+  /** The bot's first cookie Roblox has not refused. Throws once every one of them has been. */
+  async getValidCookie(botId: Bot["id"]): Promise<CookieInfo> {
+    const cached = this.validCookieCache.get(botId);
     if (cached) return cached;
 
-    // Get all cookies from database
     const cookies = await this.prisma.botCookie.findMany({
-      where: { botId: lobbyOwnerId },
+      where: { botId },
       select: { id: true, cookie: true, botId: true },
+      orderBy: { id: "asc" },
     });
+    if (cookies.length === 0) throw new Error(`No cookies found for ${botId}`);
 
-    if (cookies.length > 0) {
-      // Add valid cookies to rotation
-      this.addCookies(lobbyOwnerId, cookies);
-
-      // Cache the first valid cookie
-      const firstValid = cookies[0];
-      this.validCookieCache.set(lobbyOwnerId, firstValid);
-
-      return firstValid;
+    const refused = this.retired.get(botId);
+    const next = refused
+      ? cookies.find((entry) => !refused.has(entry.cookie))
+      : cookies[0];
+    if (!next) {
+      throw new Error(`Roblox refused every cookie on file for bot ${botId}`);
     }
 
-    throw new Error(`No cookies found for owner ${lobbyOwnerId}`);
+    this.validCookieCache.set(botId, next);
+    return next;
   }
 
-  /**
-   * Execute operation with cookie retry logic
-   * @param botId Bot ID to get cookies for
-   * @param operation Function that performs the operation with a cookie
-   * @param maxAttempts Maximum number of different cookies to try
-   * @returns Result of the operation or null if all attempts failed
-   */
+  // Throws once the attempts are spent, carrying the last failure rather than hiding it behind null
   async executeWithCookieRetry<T>(
-    botId: string,
+    botId: Bot["id"],
     operation: (cookie: CookieInfo) => Promise<T>,
     maxAttempts = SOCIALS_CONFIG.retry.maxAttempts,
-  ): Promise<T | null> {
+  ): Promise<T> {
+    let lastError: unknown;
+
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       const cookie = await this.getValidCookie(botId);
 
       try {
         return await operation(cookie);
-      } catch {
-        // Remove failed cookie and try next one
-        this.removeCookie(botId, cookie.id);
+      } catch (error) {
+        lastError = error;
+        if (classifyRobloxFailure(error) !== "rejected") continue;
 
-        if (attempt === maxAttempts - 1) return null;
+        const verdict = await this.probeCookie(cookie);
+        // Alive means the endpoint refused the ACTION, not the identity — another attempt would only
+        // ask Roblox to repeat a decision it has already made.
+        if (verdict === "alive") break;
+        // Inconclusive proves nothing either way, so keep the cookie and let the next attempt run.
+        if (verdict === "inconclusive") continue;
+
+        this.retireCookie(
+          botId,
+          cookie.cookie,
+          error instanceof RobloxApiError ? `HTTP ${error.status}` : "refused",
+        );
       }
     }
 
-    return null;
+    throw lastError ?? new Error(`No cookie attempt ran for bot ${botId}`);
   }
 
   /**
-   * Clear all cached cookies for an owner
-   * @param owner Owner ID
+   * The friend endpoints answer 401/403 for their own rules as readily as Roblox does for a dead
+   * cookie, so the failing call can never decide this alone. Ask the one endpoint with no business
+   * rule to fail. A 429 or a socket error there is "inconclusive", never "alive" — collapsing those
+   * into alive is what would leave a genuinely dead cookie in rotation.
    */
-  clearCache(owner: string): void {
-    this.validCookieCache.delete(owner);
-    this.ownerCookies.delete(owner);
-    this.currentIndexes.delete(owner);
+  private async probeCookie(cookie: CookieInfo): Promise<CookieVerdict> {
+    try {
+      await this.roblox.getAuthenticatedUser(cookie.cookie);
+      return "alive";
+    } catch (error) {
+      return classifyRobloxFailure(error) === "rejected"
+        ? "refused"
+        : "inconclusive";
+    }
+  }
+
+  /** Forget what this bot's cookies are, including which were refused. */
+  clearCache(botId: Bot["id"]): void {
+    this.validCookieCache.delete(botId);
+    this.retired.delete(botId);
   }
 }

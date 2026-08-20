@@ -1,0 +1,26 @@
+query GetTagCollection(
+  $limit: Int
+  $preview: Boolean
+  $locale: String!
+  $skip: Int
+) {
+  tagCollection(
+    limit: $limit
+    preview: $preview
+    where: { language: { code: $locale } }
+    skip: $skip
+    order: title_ASC
+  ) {
+    items {
+      sys {
+        id
+      }
+      title
+      slug
+      description
+      language {
+        code
+      }
+    }
+  }
+}

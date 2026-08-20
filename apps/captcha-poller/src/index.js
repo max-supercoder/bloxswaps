@@ -6,25 +6,145 @@ process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 
 require("dotenv").config();
 
+// rebrowser-patches Runtime.enable fix mode — addBinding is the recommended one.
+// Must be set before rebrowser-puppeteer-core is required.
+process.env.REBROWSER_PATCHES_RUNTIME_FIX_MODE =
+  process.env.REBROWSER_PATCHES_RUNTIME_FIX_MODE || "addBinding";
+
 const { PrismaClient } = require("@bloxswaps/database");
 const { ProxyAgent, fetch: undiciFetch } = require("undici");
-const puppeteerExtra = require("puppeteer-extra");
+const { addExtra } = require("puppeteer-extra");
 const StealthPlugin = require("puppeteer-extra-plugin-stealth");
 const { executablePath } = require("puppeteer");
-const { cpSync, mkdtempSync, readFileSync, writeFileSync } = require("node:fs");
-const { tmpdir } = require("node:os");
+const {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} = require("node:fs");
+const { homedir, tmpdir } = require("node:os");
 const path = require("node:path");
 
-puppeteerExtra.use(StealthPlugin());
-const puppeteer = puppeteerExtra;
+// rebrowser-puppeteer-core patches the Runtime.enable CDP leak that plain
+// puppeteer + stealth can't hide; puppeteer-extra layers stealth on top
+const puppeteer = addExtra(require("rebrowser-puppeteer-core"));
+puppeteer.use(StealthPlugin());
+
+// ─── logging ───────────────────────────────────────────────────────────────
+
+const pad = (s, w) => String(s).padEnd(w);
+const ts = () => {
+  const d = new Date();
+  return [d.getHours(), d.getMinutes(), d.getSeconds()]
+    .map((n) => String(n).padStart(2, "0"))
+    .join(":");
+};
+
+const SYS = (m) => console.log(`  ${ts()}   ${pad("SYS", 6)} ${m}`);
+const INFO = (m) => console.log(`  ${ts()}   ${pad("INFO", 6)} ${m}`);
+const OK = (m) => console.log(`  ${ts()}    ${pad("OK", 5)} ${m}`);
+const WARN = (m) => console.log(`  ${ts()}   ${pad("WARN", 6)} ${m}`);
+const ERR = (m) => console.log(`  ${ts()}   ${pad("ERR", 6)} ${m}`);
+const DIV = () =>
+  console.log(
+    `  ${ts()}   SYS    ──────────────────────────────────────────────────`,
+  );
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ─── config ────────────────────────────────────────────────────────────────
 
 // CHROME_PATH lets you point at a specific Chrome (e.g. the Chrome-for-Testing
 // build NOVA ships) — defaults to puppeteer's bundled Chrome
 const CHROME_EXE = process.env.CHROME_PATH || executablePath();
-const YES_EXTENSION_SOURCE = path.join(__dirname, "../captcha-extension");
-const OMO_EXTENSION_SOURCE = path.join(__dirname, "../omo-extension");
+// Chrome auto-updates the Web-Store-installed extensions in this profile, so build from the newest
+// installed version and a Chrome update flows through without re-vendoring. Falls back to the bundled
+// copy when it isn't installed or the copy is incomplete; set EXTENSIONS_PIN_BUNDLED=1 to force bundled.
+const CHROME_EXTENSIONS_DIR =
+  process.env.CHROME_EXTENSIONS_DIR ||
+  path.join(
+    process.env.LOCALAPPDATA || path.join(homedir(), "AppData", "Local"),
+    "Google/Chrome/User Data/Default/Extensions",
+  );
+
+// Compare "1.4.6_0"-style version-dir names numerically; highest wins.
+function cmpVersionDir(a, b) {
+  const pa = a.split("_")[0].split(".").map(Number);
+  const pb = b.split("_")[0].split(".").map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++)
+    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+  return 0;
+}
+
+// Every js/css a manifest's content_scripts + background declare — Chrome refuses
+// to load the whole extension if any of these is missing on disk ("Could not load
+// JavaScript/CSS '…' for script"). Content-script/background paths are concrete
+// (never globs), so a plain existsSync check is safe.
+function requiredExtensionFiles(dir) {
+  const manifest = JSON.parse(
+    readFileSync(path.join(dir, "manifest.json"), "utf8"),
+  );
+  const files = [];
+  for (const s of manifest.content_scripts || [])
+    files.push(...(s.js || []), ...(s.css || []));
+  const bg = manifest.background || {};
+  if (bg.service_worker) files.push(bg.service_worker);
+  if (bg.scripts) files.push(...bg.scripts);
+  return files;
+}
+
+// True when the manifest parses and every file it references is present. Chrome
+// mutates its live extension dir during auto-updates, so a version dir (or a copy
+// taken mid-update) can have a manifest but be missing resource files.
+function isExtensionComplete(dir) {
+  if (!existsSync(path.join(dir, "manifest.json"))) return false;
+  try {
+    return requiredExtensionFiles(dir).every((f) =>
+      existsSync(path.join(dir, f)),
+    );
+  } catch {
+    return false; // manifest present but mid-write / unparseable
+  }
+}
+
+// Newest COMPLETE installed version of a Chrome extension id, or the bundled
+// fallback. Skipping incomplete version dirs means a half-written mid-update dir
+// is ignored in favour of the previous good one (Chrome keeps it until the update
+// finalizes), so we never resolve to a partial tree.
+function resolveExtensionSource(extId, fallback) {
+  if (process.env.EXTENSIONS_PIN_BUNDLED) return fallback;
+  const dir = path.join(CHROME_EXTENSIONS_DIR, extId);
+  if (!existsSync(dir)) return fallback;
+  const versions = readdirSync(dir)
+    .filter((v) => isExtensionComplete(path.join(dir, v)))
+    .sort(cmpVersionDir);
+  return versions.length
+    ? path.join(dir, versions[versions.length - 1])
+    : fallback;
+}
+
+// One-line source label for the startup banner, e.g. "1.4.6 (chrome)".
+function extLabel(dir) {
+  const { version } = JSON.parse(
+    readFileSync(path.join(dir, "manifest.json"), "utf8"),
+  );
+  return `${version} (${dir.startsWith(CHROME_EXTENSIONS_DIR) ? "chrome" : "bundled"})`;
+}
+
+// In-repo copies, used as the fallback when Chrome's copy is absent or incomplete.
+const YES_BUNDLED = path.join(__dirname, "../captcha-extension");
+const OMO_BUNDLED = path.join(__dirname, "../omo-extension");
+const YES_EXTENSION_SOURCE = resolveExtensionSource(
+  "jiofmdifioeejeilfkpegipdjiopiekl",
+  YES_BUNDLED,
+);
+const OMO_EXTENSION_SOURCE = resolveExtensionSource(
+  "dfjghhjachoacpgpkmbpdlpppeagojhe",
+  OMO_BUNDLED,
+);
 // Real desktop window size — viewport tracks the window (see defaultViewport: null)
 const WINDOW_WIDTH = Number(process.env.WINDOW_WIDTH) || 1280;
 const WINDOW_HEIGHT = Number(process.env.WINDOW_HEIGHT) || 800;
@@ -43,9 +163,22 @@ const YES_RETRIES =
 const RETRY_DELAY = Number(process.env.RETRY_DELAY) || 5_000;
 // Near-immediate re-check while captchas are still pending — loop right back
 const RETRY_POLL_INTERVAL = Number(process.env.RETRY_POLL_INTERVAL) || 3_000;
+// Max Chrome solvers running at once — each is a full headful browser + its own proxy session/IP
+const MAX_CONCURRENT = Number(process.env.MAX_CONCURRENT) || 3;
 const YESCAPTCHA_KEY = process.env.YESCAPTCHA_KEY;
 const OMOCAPTCHA_KEY = process.env.OMOCAPTCHA_KEY;
 const DISCORD_WEBHOOK_URL = process.env.DISCORD_WEBHOOK_URL;
+
+// NegTVN solves server-side from the cookie alone — no Chrome, no proxy, no GPU —
+// so it runs ahead of the extension providers. Disabled when unkeyed.
+const NEGTVN_KEY = process.env.NEGTVN_KEY;
+const NEGTVN_BASE_URL = process.env.NEGTVN_BASE_URL || "https://negtvn.xyz";
+const NEGTVN_RETRIES = Number(process.env.NEGTVN_RETRIES) || 3;
+const NEGTVN_POLL_INTERVAL = Number(process.env.NEGTVN_POLL_INTERVAL) || 3_000;
+// A job typically settles in ~90s; give it double before abandoning it
+// Alert below this balance, in centipoints (a solve costs ~6cp; 2000cp ≈ 330 solves)
+const NEGTVN_LOW_BALANCE_CP =
+  Number(process.env.NEGTVN_LOW_BALANCE_CP) || 2_000;
 
 const ZENROWS_USER = process.env.ZENROWS_USER;
 const ZENROWS_PASS = process.env.ZENROWS_PASS;
@@ -75,6 +208,13 @@ const FALLBACK_TZ = COUNTRY_TZ[ZENROWS_COUNTRY] || "America/Toronto";
 const ACCEPT_LANGUAGE = COUNTRY_LANG[ZENROWS_COUNTRY] || "en-US,en;q=0.9";
 const LOCALE = ACCEPT_LANGUAGE.split(",")[0];
 
+// Human-like solve pacing for YesCaptcha (defaults slower than stock 200/500/100/0.1) —
+// Arkose scores interaction timing, so robotic-fast clicks are a tell. All tunable.
+const YES_CLICK_MS = Number(process.env.YES_CLICK_MS) || 1500; // base per-click interval (jittered)
+const YES_PREPAGE_MS = Number(process.env.YES_PREPAGE_MS) || 3000; // dwell before clicking Start/verify
+const YES_SUBMIT_MS = Number(process.env.YES_SUBMIT_MS) || 1200; // delay before submitting a wave
+const YES_SUBMIT_JITTER = Number(process.env.YES_SUBMIT_JITTER) || 0.4; // submit-delay float rate
+
 if (!ZENROWS_USER) {
   console.error("ZENROWS_USER required");
   process.exit(1);
@@ -88,28 +228,112 @@ if (!YESCAPTCHA_KEY) {
   process.exit(1);
 }
 
-// Inject the YesCaptcha key into a temp copy of the extension (config.js)
-function buildYesExtension(key) {
-  const dir = mkdtempSync(path.join(tmpdir(), "yescaptcha-"));
-  cpSync(YES_EXTENSION_SOURCE, dir, { recursive: true });
-  const configPath = path.join(dir, "config.js");
-  const patched = readFileSync(configPath, "utf8").replace(
+// Replace the (empty) clientKey literal in a file, asserting the swap happened
+function patchClientKey(file, key) {
+  const patched = readFileSync(file, "utf8").replace(
     /clientKey:\s*["'][^"']*["']/,
     `clientKey: "${key}"`,
   );
   if (!patched.includes(`clientKey: "${key}"`))
-    throw new Error(
-      "buildYesExtension: failed to inject YESCAPTCHA_KEY into config.js",
+    throw new Error(`failed to inject clientKey into ${path.basename(file)}`);
+  writeFileSync(file, patched);
+}
+
+// Slow the solve pacing to human-like values in a file (stock is 200/500/100/0.1).
+// Both config.js and background.js carry these defaults — patch whichever seeds storage.
+function patchTiming(file) {
+  const src = readFileSync(file, "utf8")
+    .replace(/times:\s*200\b/g, `times:${YES_CLICK_MS}`)
+    .replace(
+      /checkBoxClickDelayTime:\s*"500"/g,
+      `checkBoxClickDelayTime:"${YES_PREPAGE_MS}"`,
+    )
+    .replace(
+      /autoSubmitDelayTime:\s*100\b/g,
+      `autoSubmitDelayTime:${YES_SUBMIT_MS}`,
+    )
+    .replace(
+      /autoSubmitDelayFloatRate:\s*[\d.]+/g,
+      `autoSubmitDelayFloatRate:${YES_SUBMIT_JITTER}`,
     );
-  writeFileSync(configPath, patched);
+  writeFileSync(file, src);
+}
+
+// Don't copy the web-store _metadata/ signature into the temp copy: we modify files
+// below, and its presence lets Chrome content-verify (and reject) the modified copy.
+const skipMetadata = (src) => path.basename(src) !== "_metadata";
+
+// Copy an extension into a fresh temp dir, returning it only if the snapshot is
+// complete. Returns null on any failure — including cpSync throwing because Chrome
+// deleted the source version dir mid-copy while finalizing an update — cleaning up
+// the temp dir so the caller can fall back.
+function snapshotExtension(source, prefix, isComplete) {
+  const dir = mkdtempSync(path.join(tmpdir(), prefix));
+  try {
+    cpSync(source, dir, { recursive: true, filter: skipMetadata });
+    if (isComplete(dir)) return dir;
+  } catch {}
+  rmSync(dir, { recursive: true, force: true });
+  return null;
+}
+
+// Snapshot an extension into a temp dir, verifying the copy is complete. Chrome's
+// live extension dir mutates during auto-updates, so a snapshot can land missing a
+// manifest-referenced file — Chrome then refuses the whole extension ("Could not
+// load JavaScript/CSS '…' for script"). If the snapshot is unusable, fall back to
+// the bundled copy; the auto-updated one is picked up on the next restart. `extra`
+// lists non-manifest files the build step needs (e.g. config.js, configs.json).
+function copyExtension(source, fallback, prefix, extra = []) {
+  const isComplete = (d) =>
+    isExtensionComplete(d) && extra.every((f) => existsSync(path.join(d, f)));
+  const dir = snapshotExtension(source, prefix, isComplete);
+  if (dir) return dir;
+  if (source === fallback)
+    throw new Error(
+      `bundled extension ${fallback} is incomplete or unreadable`,
+    );
+  WARN(`unusable copy from ${source} — falling back to bundled ${fallback}`);
+  const bundledDir = snapshotExtension(fallback, prefix, isComplete);
+  if (!bundledDir)
+    throw new Error(
+      `bundled extension ${fallback} is incomplete or unreadable`,
+    );
+  return bundledDir;
+}
+
+// Non-manifest files each builder reads after copying — a snapshot missing one must
+// fall back (copyExtension's `extra`) instead of crashing the patch step, and the same
+// list re-verifies a cached copy before each launch (see makeBrowserProvider).
+const YES_EXTRA = ["config.js"];
+const OMO_EXTRA = ["configs.json"];
+
+// Inject the YesCaptcha key into a temp copy of the extension. 1.4.5 seeds the key
+// into chrome.storage from BOTH config.js (imported by the service worker) and
+// background.js's own defaults — whichever wins the race. Patch both, or the empty
+// default can clobber the injected key.
+function buildYesExtension(key) {
+  const dir = copyExtension(
+    YES_EXTENSION_SOURCE,
+    YES_BUNDLED,
+    "yescaptcha-",
+    YES_EXTRA,
+  );
+  patchClientKey(path.join(dir, "config.js"), key);
+  patchClientKey(path.join(dir, "background.js"), key);
+  patchTiming(path.join(dir, "config.js"));
+  patchTiming(path.join(dir, "background.js"));
   return dir;
 }
 
 // Inject the OmoCaptcha key into a temp copy of the extension (configs.json).
 // The extension background seeds chrome.storage from configs.json on a fresh profile.
 function buildOmoExtension(key) {
-  const dir = mkdtempSync(path.join(tmpdir(), "omocaptcha-"));
-  cpSync(OMO_EXTENSION_SOURCE, dir, { recursive: true });
+  const dir = copyExtension(
+    OMO_EXTENSION_SOURCE,
+    OMO_BUNDLED,
+    "omocaptcha-",
+    OMO_EXTRA,
+  );
   const configPath = path.join(dir, "configs.json");
   const cfg = JSON.parse(readFileSync(configPath, "utf8"));
   cfg.api_key = key;
@@ -117,42 +341,63 @@ function buildOmoExtension(key) {
   return dir;
 }
 
-const YES_EXTENSION_DIR = buildYesExtension(YESCAPTCHA_KEY);
-const OMO_EXTENSION_DIR = OMOCAPTCHA_KEY
-  ? buildOmoExtension(OMOCAPTCHA_KEY)
-  : null;
+// A provider clears one account and confirms it with our own join-game probe:
+// solve(ctx) resolves true only once the account actually comes back clean.
+//
+// A browser provider owns a built extension copy and hands out a launch-ready dir. The
+// copy is built once up front (fail-fast + reused while intact), but files can vanish
+// from %TEMP% mid-run — Storage Sense, antivirus, temp cleaners — and Chrome then refuses
+// to load it ("Could not load JavaScript/CSS '…' for script"). acquire() re-verifies
+// before each launch and, if the cached copy lost files, builds a throwaway copy just
+// for that launch (never mutating the shared dir — concurrent launches still use it).
+function makeBrowserProvider({ name, retries, extra, build }) {
+  const dir = build();
+  const intact = (d) =>
+    isExtensionComplete(d) && extra.every((f) => existsSync(path.join(d, f)));
+  const provider = {
+    name,
+    retries,
+    acquire() {
+      if (intact(dir)) return { dir, ephemeral: false };
+      WARN(
+        `${name} extension copy ${dir} lost files — rebuilding for this launch`,
+      );
+      return { dir: build(), ephemeral: true };
+    },
+    solve: (ctx) => solveViaChallengePage(ctx, provider),
+  };
+  return provider;
+}
 
-// Try OmoCaptcha first (when keyed), then fall back to the proven YesCaptcha
-const PROVIDERS = [
-  ...(OMO_EXTENSION_DIR
-    ? [{ name: "OmoCaptcha", dir: OMO_EXTENSION_DIR, retries: OMO_RETRIES }]
-    : []),
-  { name: "YesCaptcha", dir: YES_EXTENSION_DIR, retries: YES_RETRIES },
-];
+// Provider order via PROVIDER_ORDER (e.g. "yes,omo") — default NegTVN first (no
+// browser, so it costs no GPU and no proxy session), then the extension providers.
+// NegTVN and Omo are skipped when unkeyed.
+const PROVIDER_DEFS = {
+  neg: NEGTVN_KEY
+    ? { name: "NegTVN", retries: NEGTVN_RETRIES, solve: solveViaNegtvn }
+    : null,
+  omo: OMOCAPTCHA_KEY
+    ? makeBrowserProvider({
+        name: "OmoCaptcha",
+        retries: OMO_RETRIES,
+        extra: OMO_EXTRA,
+        build: () => buildOmoExtension(OMOCAPTCHA_KEY),
+      })
+    : null,
+  yes: makeBrowserProvider({
+    name: "YesCaptcha",
+    retries: YES_RETRIES,
+    extra: YES_EXTRA,
+    build: () => buildYesExtension(YESCAPTCHA_KEY),
+  }),
+};
+const PROVIDER_ORDER = (process.env.PROVIDER_ORDER || "neg,omo,yes")
+  .toLowerCase()
+  .split(",")
+  .map((s) => s.trim());
+const PROVIDERS = PROVIDER_ORDER.map((k) => PROVIDER_DEFS[k]).filter(Boolean);
 
 const prisma = new PrismaClient();
-
-// ─── logging ───────────────────────────────────────────────────────────────
-
-const pad = (s, w) => String(s).padEnd(w);
-const ts = () => {
-  const d = new Date();
-  return [d.getHours(), d.getMinutes(), d.getSeconds()]
-    .map((n) => String(n).padStart(2, "0"))
-    .join(":");
-};
-
-const SYS = (m) => console.log(`  ${ts()}   ${pad("SYS", 6)} ${m}`);
-const INFO = (m) => console.log(`  ${ts()}   ${pad("INFO", 6)} ${m}`);
-const OK = (m) => console.log(`  ${ts()}    ${pad("OK", 5)} ${m}`);
-const WARN = (m) => console.log(`  ${ts()}   ${pad("WARN", 6)} ${m}`);
-const ERR = (m) => console.log(`  ${ts()}   ${pad("ERR", 6)} ${m}`);
-const DIV = () =>
-  console.log(
-    `  ${ts()}   SYS    ──────────────────────────────────────────────────`,
-  );
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ─── discord ───────────────────────────────────────────────────────────────
 
@@ -161,20 +406,13 @@ const DISCORD_SUCCESS = 0x22c55e;
 const DISCORD_FAILED = 0xef4444;
 
 // Best-effort webhook alert — never throws, never blocks the solve loop
-function sendDiscordAlert(title, botName, color) {
+function sendDiscordAlert(title, color, fields) {
   if (!DISCORD_WEBHOOK_URL) return;
   undiciFetch(DISCORD_WEBHOOK_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      embeds: [
-        {
-          title,
-          color,
-          fields: [{ name: "Bot", value: String(botName), inline: true }],
-          timestamp: new Date().toISOString(),
-        },
-      ],
+      embeds: [{ title, color, fields, timestamp: new Date().toISOString() }],
     }),
   }).catch(() => {});
 }
@@ -211,18 +449,20 @@ function makeProxyAgent(proxy) {
   );
 }
 
-// Resolve the proxy exit IP's timezone via a lookup through the SAME proxy, so the
-// browser clock matches the IP. Best-effort — falls back to the country default.
-async function lookupTimezone(dispatcher) {
+// Resolve the proxy exit IP's timezone + lat/lon via a lookup through the SAME proxy,
+// so the browser clock and geolocation match the IP. Best-effort — falls back to the
+// country default timezone with no coordinates.
+async function lookupGeo(dispatcher) {
   try {
     const res = await undiciFetch(
-      "http://ip-api.com/json/?fields=status,timezone",
+      "http://ip-api.com/json/?fields=status,timezone,lat,lon",
       { dispatcher },
     );
     const j = await res.json();
-    if (j.status === "success" && j.timezone) return j.timezone;
+    if (j.status === "success" && j.timezone)
+      return { timezone: j.timezone, lat: j.lat, lon: j.lon };
   } catch {}
-  return FALLBACK_TZ;
+  return { timezone: FALLBACK_TZ, lat: null, lon: null };
 }
 
 function describeErr(e) {
@@ -307,6 +547,134 @@ function classify(result) {
   )
     return "captcha";
   return "failed";
+}
+
+// Redemption is async — a cleared account can still answer with the challenge for
+// a moment, so re-probe a few times before calling the solve a failure.
+async function confirmClear(slotId, acc, dispatcher) {
+  for (let probe = 1; probe <= POST_SOLVE_PROBES; probe++) {
+    const after = await probeJoin(acc.cookie, acc.placeId, dispatcher);
+    const kind = classify(after);
+    INFO(
+      `[S${slotId}] re-probe ${probe}/${POST_SOLVE_PROBES}: ${kind} (status=${after.status})`,
+    );
+    if (kind === "clean") return true;
+    if (probe < POST_SOLVE_PROBES) await sleep(POST_SOLVE_PROBE_DELAY);
+  }
+  return false;
+}
+
+// ─── negtvn solve (api) ────────────────────────────────────────────────────
+
+// Job statuses NegTVN never moves off — anything else is still in flight
+const NEGTVN_TERMINAL = new Set([
+  "success",
+  "success_no_captcha",
+  "no_captcha",
+  "failed",
+  "dead",
+  "cancelled",
+  "error",
+  "in_progress",
+  "already_queued",
+  "queue_blacklisted",
+  "captcha_failed",
+]);
+// ...of which only these mean the account should now be clear
+const NEGTVN_CLEARED = new Set(["success", "success_no_captcha", "no_captcha"]);
+
+// Read at startup so the low-balance alert can quote solves remaining — NegTVN
+// prices per account, so it isn't a constant.
+let negtvnPriceCP = 0;
+let negtvnLowBalanceAlerted = false;
+
+async function negtvnFetch(endpoint, init) {
+  const res = await undiciFetch(`${NEGTVN_BASE_URL}${endpoint}`, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${NEGTVN_KEY}`,
+      "Content-Type": "application/json",
+    },
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok)
+    throw new Error(
+      `NegTVN ${endpoint} ${res.status}: ${body.error?.message || body.error?.code || "unknown error"}`,
+    );
+  return body;
+}
+
+const formatPoints = (cp) => `${(cp / 100).toFixed(2)} points`;
+
+// Every /v1/captcha response carries the post-charge balance, so the check rides
+// along for free. Latched — alerts on the way down, re-arms once topped up.
+function trackBalance(balanceCP) {
+  if (balanceCP >= NEGTVN_LOW_BALANCE_CP) {
+    negtvnLowBalanceAlerted = false;
+    return;
+  }
+  const solves = negtvnPriceCP ? Math.floor(balanceCP / negtvnPriceCP) : null;
+  WARN(
+    `NegTVN balance low: ${formatPoints(balanceCP)}${solves === null ? "" : ` (~${solves} solves left)`}`,
+  );
+  if (negtvnLowBalanceAlerted) return;
+  negtvnLowBalanceAlerted = true;
+  sendDiscordAlert("💸 NegTVN balance low", DISCORD_FAILED, [
+    { name: "Balance", value: formatPoints(balanceCP), inline: true },
+    ...(solves === null
+      ? []
+      : [{ name: "Solves left", value: `~${solves}`, inline: true }]),
+  ]);
+}
+
+// Validate the key and arm the low-balance alert before the first captcha lands.
+async function initNegtvn() {
+  const { service_prices: prices } = await negtvnFetch("/v1/auth/me");
+  const solve = (prices || []).find((p) => p.service_key === "captcha_solve");
+  negtvnPriceCP = Number(solve?.price_cp ?? solve?.default_price_cp ?? 0);
+  const { balance_cp: balanceCP } = await negtvnFetch("/v1/balance");
+  SYS(
+    `NegTVN: ${formatPoints(balanceCP)} balance, ${formatPoints(negtvnPriceCP)}/solve`,
+  );
+  trackBalance(balanceCP);
+}
+
+// Hand the cookie to NegTVN, wait for the job to settle, then confirm with our own
+// join-game probe — the job saying "success" is their word, the probe is ours.
+async function solveViaNegtvn({ slotId, acc, dispatcher }) {
+  const {
+    job_id: jobId,
+    queued,
+    balance_cp: balanceCP,
+  } = await negtvnFetch("/v1/captcha", {
+    method: "POST",
+    body: JSON.stringify({ username: acc.id, cookie: acc.cookie }),
+  });
+  if (balanceCP != null) trackBalance(balanceCP);
+  if (!jobId)
+    throw new Error("NegTVN accepted the cookie but returned no job id");
+  INFO(
+    `[S${slotId}] NegTVN job ${jobId}${queued ? "" : " (not queued — refunded)"}`,
+  );
+
+  // No deadline of our own: NegTVN ends every job itself — failed, dead, cancelled and error are
+  // all in NEGTVN_TERMINAL — so a timer here only turns their eventual verdict into our error and
+  // abandons a solve we already paid for. negtvnFetch throws on a bad response, so an API that
+  // stops answering still breaks this loop.
+  while (true) {
+    await sleep(NEGTVN_POLL_INTERVAL);
+    const job = await negtvnFetch(`/v1/jobs/${jobId}`);
+    const status = String(job.status || "").toLowerCase();
+    if (!NEGTVN_TERMINAL.has(status)) continue;
+    if (!NEGTVN_CLEARED.has(status)) {
+      WARN(
+        `[S${slotId}] NegTVN job ${jobId}: ${status}${job.error_detail ? ` — ${job.error_detail}` : ""}`,
+      );
+      return false;
+    }
+    OK(`[S${slotId}] NegTVN job ${jobId}: ${status} — confirming clear...`);
+    return confirmClear(slotId, acc, dispatcher);
+  }
 }
 
 // ─── browser solve (NOVA-style) ────────────────────────────────────────────
@@ -541,11 +909,7 @@ function buildChallengeUrl(challengeId, challengeMetadataB64) {
 }
 
 async function solveViaChallengePage(
-  slotId,
-  acc,
-  challenge,
-  proxy,
-  dispatcher,
+  { slotId, acc, challenge, proxy, dispatcher },
   provider,
 ) {
   if (!proxy)
@@ -571,39 +935,86 @@ async function solveViaChallengePage(
     `[S${slotId}] challenge ${challengeId} type=${challengeType} action=${actionType}`,
   );
 
+  // Cascade windows per slot so concurrent solvers don't stack on top of each other
+  const posX = ((slotId - 1) * 60) % 720;
+  const posY = ((slotId - 1) * 60) % 400;
+
+  // Re-verify the extension copy right before launch — files can vanish from %TEMP%
+  // between launches, and Chrome refuses to load an extension missing a referenced file.
+  const ext = provider.acquire();
+
   const browserArgs = [
-    `--disable-extensions-except=${provider.dir}`,
-    `--load-extension=${provider.dir}`,
+    `--disable-extensions-except=${ext.dir}`,
+    `--load-extension=${ext.dir}`,
     "--no-sandbox",
     "--disable-setuid-sandbox",
+    // Hide the automation surface anti-bots probe for
+    "--disable-blink-features=AutomationControlled",
+    // Stop WebRTC leaking the host IP past the proxy (real IP != exit IP = instant flag)
+    "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
     `--window-size=${WINDOW_WIDTH},${WINDOW_HEIGHT}`,
-    "--window-position=0,0",
+    `--window-position=${posX},${posY}`,
     `--lang=${LOCALE}`,
     `--proxy-server=${proxy.scheme}://${proxy.proxy_address}:${proxy.port}`,
     "--ignore-certificate-errors",
   ];
 
-  const browser = await puppeteer.launch({
-    executablePath: CHROME_EXE,
-    headless: false,
-    args: browserArgs,
-    // null → CSS viewport follows the real window size, like a normal browser
-    // (a fixed defaultViewport is a puppeteer fingerprint tell)
-    defaultViewport: null,
-  });
-
+  // Launch inside the try so a launch rejection still runs the finally (ephemeral
+  // extension cleanup).
+  let browser;
   try {
+    browser = await puppeteer.launch({
+      executablePath: CHROME_EXE,
+      headless: false,
+      // Drop puppeteer's --enable-automation (sets navigator.webdriver + a detectable switch)
+      ignoreDefaultArgs: ["--enable-automation"],
+      args: browserArgs,
+      // null → CSS viewport follows the real window size, like a normal browser
+      // (a fixed defaultViewport is a puppeteer fingerprint tell)
+      defaultViewport: null,
+    });
+
     const page = await browser.newPage();
     await page.authenticate({
       username: proxy.username,
       password: proxy.password,
     });
 
-    // Align browser timezone + language with the proxy exit IP (Arkose checks this)
-    const tz = await lookupTimezone(dispatcher);
-    await page.emulateTimezone(tz).catch(() => {});
+    // Align browser timezone / language / geolocation / hardware with the proxy exit
+    // IP — every signal must agree with the residential IP (Arkose cross-checks these)
+    const geo = await lookupGeo(dispatcher);
+    await page.emulateTimezone(geo.timezone).catch(() => {});
     await page.setExtraHTTPHeaders({ "Accept-Language": ACCEPT_LANGUAGE });
-    INFO(`[S${slotId}] geo: tz=${tz} lang=${LOCALE}`);
+    const cdp = await page.createCDPSession();
+    await cdp
+      .send("Emulation.setLocaleOverride", { locale: LOCALE })
+      .catch(() => {});
+    if (geo.lat != null && geo.lon != null) {
+      await page
+        .browserContext()
+        .overridePermissions("https://www.roblox.com", ["geolocation"])
+        .catch(() => {});
+      await page
+        .setGeolocation({ latitude: geo.lat, longitude: geo.lon })
+        .catch(() => {});
+    }
+    await page.evaluateOnNewDocument(() => {
+      try {
+        Object.defineProperty(navigator, "hardwareConcurrency", {
+          get: () => 8,
+          configurable: true,
+        });
+      } catch {}
+      try {
+        Object.defineProperty(navigator, "deviceMemory", {
+          get: () => 8,
+          configurable: true,
+        });
+      } catch {}
+    });
+    INFO(
+      `[S${slotId}] geo: tz=${geo.timezone} lang=${LOCALE} loc=${geo.lat != null ? `${geo.lat},${geo.lon}` : "n/a"}`,
+    );
 
     await page.setCookie({
       name: ".ROBLOSECURITY",
@@ -650,28 +1061,26 @@ async function solveViaChallengePage(
         const tookS = ((Date.now() - start) / 1000).toFixed(1);
         OK(`[S${slotId}] Captcha solved (${tookS}s) — confirming clear...`);
         await sleep(state.completed ? 2_000 : 5_000);
-        // Redemption is async — probe a few times before declaring failure
-        for (let probe = 1; probe <= POST_SOLVE_PROBES; probe++) {
-          const after = await probeJoin(acc.cookie, acc.placeId, dispatcher);
-          const kind = classify(after);
-          INFO(
-            `[S${slotId}] re-probe ${probe}/${POST_SOLVE_PROBES}: ${kind} (status=${after.status})`,
-          );
-          if (kind === "clean") return true;
-          if (probe < POST_SOLVE_PROBES) await sleep(POST_SOLVE_PROBE_DELAY);
-        }
-        return false;
+        return confirmClear(slotId, acc, dispatcher);
       }
     }
 
     throw new Error("solve timeout");
   } finally {
-    await browser.close().catch(() => {});
+    if (browser) await browser.close().catch(() => {});
+    // Guard cleanup so a failed rmSync can't replace the solve/launch result
+    if (ext.ephemeral) {
+      try {
+        rmSync(ext.dir, { recursive: true, force: true });
+      } catch {}
+    }
   }
 }
 
 // ─── solve one account ─────────────────────────────────────────────────────
 
+// Returns the label of whatever cleared the account, or null once every provider
+// exhausted its retries — the caller reports it so an alert names the responsible solver.
 async function solveAccount(acc, slotId) {
   const lastProvider = PROVIDERS[PROVIDERS.length - 1];
 
@@ -702,7 +1111,7 @@ async function solveAccount(acc, slotId) {
       const kind = classify(fresh);
       if (kind === "clean") {
         OK(`[S${slotId}] Already clean`);
-        return true;
+        return "already clean";
       }
       if (kind !== "captcha") {
         WARN(`[S${slotId}] Unexpected status=${fresh.status}`);
@@ -711,19 +1120,18 @@ async function solveAccount(acc, slotId) {
       }
 
       try {
-        const ok = await solveViaChallengePage(
+        const ok = await provider.solve({
           slotId,
           acc,
-          fresh,
+          challenge: fresh,
           proxy,
           dispatcher,
-          provider,
-        );
+        });
         if (ok) {
           OK(
             `[S${slotId}] ${acc.id}: SOLVED via ${provider.name} — Captcha cleared!`,
           );
-          return true;
+          return provider.name;
         }
         WARN(
           `[S${slotId}] ${provider.name} solve failed (attempt ${attempt}/${provider.retries})`,
@@ -741,7 +1149,7 @@ async function solveAccount(acc, slotId) {
       );
   }
 
-  return false;
+  return null;
 }
 
 // ─── main loop ─────────────────────────────────────────────────────────────
@@ -763,14 +1171,24 @@ async function checkAccounts(accounts) {
 (async () => {
   SYS("Bloxswaps Captcha Poller");
   SYS(`Chrome: ${CHROME_EXE} (${WINDOW_WIDTH}x${WINDOW_HEIGHT})`);
+  SYS(`YesCaptcha ext: ${extLabel(YES_EXTENSION_SOURCE)}`);
+  SYS(`OmoCaptcha ext: ${extLabel(OMO_EXTENSION_SOURCE)}`);
   SYS(
     `Providers: ${PROVIDERS.map((p) => `${p.name}(${p.retries})`).join(" -> ")}`,
   );
-  if (!OMO_EXTENSION_DIR)
+  if (!OMOCAPTCHA_KEY)
     WARN("OMOCAPTCHA_KEY not set — OmoCaptcha disabled, using YesCaptcha only");
+  // Best-effort: a NegTVN outage at boot must not stop the browser providers from
+  // running — a keyed-but-unreachable NegTVN just fails its attempts and falls back.
+  if (NEGTVN_KEY)
+    await initNegtvn().catch((e) =>
+      WARN(`NegTVN startup check failed: ${e.message}`),
+    );
+  else WARN("NEGTVN_KEY not set — NegTVN disabled");
   SYS(
     `Proxy: ZenRows ${ZENROWS_HOST}:${ZENROWS_PORT} (${ZENROWS_COUNTRY}, fresh session/IP per try)`,
   );
+  SYS(`Concurrency: up to ${MAX_CONCURRENT} solver(s) in parallel`);
   SYS("");
 
   const pending = new Map();
@@ -800,7 +1218,9 @@ async function checkAccounts(accounts) {
         if (!pending.has(acc.id)) {
           WARN(`${acc.id}: CAPTCHA → waiting for slot`);
           pending.set(acc.id, { acc });
-          sendDiscordAlert("🧩 Captcha detected", acc.id, DISCORD_CAPTCHA);
+          sendDiscordAlert("🧩 Captcha detected", DISCORD_CAPTCHA, [
+            { name: "Bot", value: acc.id, inline: true },
+          ]);
         }
       } else {
         checkFailed++;
@@ -815,21 +1235,36 @@ async function checkAccounts(accounts) {
     const toSolve = [...pending.values()];
     let solved = 0;
     if (toSolve.length > 0) {
-      INFO(`Waiting for ${toSolve.length} solver(s)...`);
-      let i = 0;
-      for (const { acc } of toSolve) {
-        i++;
-        INFO(`[S${i}] Chrome -> ${acc.id}`);
-        const ok = await solveAccount(acc, i);
-        if (ok) {
-          solved++;
-          acc.status = "clean";
-          pending.delete(acc.id);
-          sendDiscordAlert("✅ Captcha solved", acc.id, DISCORD_SUCCESS);
-        } else {
-          sendDiscordAlert("❌ All attempts failed", acc.id, DISCORD_FAILED);
+      const slots = Math.min(MAX_CONCURRENT, toSolve.length);
+      INFO(
+        `Waiting for ${toSolve.length} solver(s) — up to ${slots} in parallel...`,
+      );
+      const queue = [...toSolve];
+      // Each slot is an independent worker owning its own Chrome + proxy session/IP.
+      // Workers pull from a shared queue until it drains, so N accounts solve at once.
+      const runSlot = async (slotId) => {
+        while (queue.length > 0) {
+          const { acc } = queue.shift();
+          INFO(`[S${slotId}] Solving -> ${acc.id}`);
+          const solver = await solveAccount(acc, slotId);
+          if (solver) {
+            solved++;
+            acc.status = "clean";
+            pending.delete(acc.id);
+            sendDiscordAlert("✅ Captcha cleared", DISCORD_SUCCESS, [
+              { name: "Bot", value: acc.id, inline: true },
+              { name: "Solver", value: solver, inline: true },
+            ]);
+          } else {
+            sendDiscordAlert("❌ All attempts failed", DISCORD_FAILED, [
+              { name: "Bot", value: acc.id, inline: true },
+            ]);
+          }
         }
-      }
+      };
+      await Promise.all(
+        Array.from({ length: slots }, (_, k) => runSlot(k + 1)),
+      );
     }
 
     OK(

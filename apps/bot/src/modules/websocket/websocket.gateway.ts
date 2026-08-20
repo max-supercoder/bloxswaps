@@ -1,3 +1,5 @@
+import { WS_HEARTBEAT_INTERVAL, WS_MAX_MISSED_PONGS } from "@bloxswaps/common";
+import type { Bot } from "@bloxswaps/database";
 import {
   Injectable,
   Logger,
@@ -8,13 +10,11 @@ import { HttpAdapterHost } from "@nestjs/core";
 import { WebSocket, WebSocketServer } from "ws";
 import type { BotWebSocket } from "../../common/types/connection.types";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
-import {
-  MAX_WS_PAYLOAD_BYTES,
-  WS_HEARTBEAT_INTERVAL,
-} from "../../constants/bot.constants";
+import { MAX_WS_PAYLOAD_BYTES } from "../../constants/bot.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
 import { BotService } from "../bot/bot.service";
 import { BotCommunicationManagerService } from "./bot-communication-manager.service";
+import { BotStatePublisherService } from "./bot-state-publisher.service";
 import { EventManagerService } from "./event-manager.service";
 import { GameSessionManagerService } from "./game-session-manager.service";
 import type { EventType, WebSocketMessage } from "./schemas";
@@ -43,6 +43,7 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     private readonly botCommunicationManager: BotCommunicationManagerService,
     private readonly gameSessionManager: GameSessionManagerService,
     private readonly botService: BotService,
+    private readonly botStatePublisher: BotStatePublisherService,
   ) {}
 
   onModuleInit(): void {
@@ -77,9 +78,10 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
 
   private initializeConnections(): void {
     this.wss.on("connection", (ws: BotWebSocket) => {
-      ws.isAlive = true;
+      ws.missedPongs = 0;
       ws.on("pong", () => {
-        ws.isAlive = true;
+        ws.missedPongs = 0;
+        ws.lastPongAt = Date.now();
       });
       ws.on("error", (error: Error) =>
         this.logger.error(
@@ -95,12 +97,15 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     this.heartbeatInterval = setInterval(() => {
       for (const client of this.wss.clients) {
         const ws = client as BotWebSocket;
-        if (ws.isAlive === false) {
+        if (ws.readyState !== WebSocket.OPEN) continue;
+        // Terminate only after several consecutive misses. A single slow pong — a busy or WAN-latent
+        // emulator — used to cull a live bot every 15s, mass-dropping a whole host's bots whenever it
+        // hitched. A pong resets the counter, so only a genuinely silent socket is reaped (~45s).
+        ws.missedPongs += 1;
+        if (ws.missedPongs >= WS_MAX_MISSED_PONGS) {
           ws.terminate();
           continue;
         }
-        if (ws.readyState !== WebSocket.OPEN) continue;
-        ws.isAlive = false;
         ws.ping();
       }
     }, WS_HEARTBEAT_INTERVAL);
@@ -110,6 +115,9 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     // Clean up expired operations every 30 seconds
     this.cleanupInterval = setInterval(() => {
       try {
+        // First, so the ops read model's TTL is refreshed even if the cleanup below throws.
+        this.botStatePublisher.publishAll();
+
         this.botCommunicationManager.cleanupExpiredOperations();
 
         const pendingCount =
@@ -128,7 +136,8 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
   }
 
   private handleCriticalValidationFailure(
-    botId: string,
+    botId: Bot["id"],
+    authenticatedBotId: Bot["id"] | undefined,
     messageType: string,
     error: string,
     rawMessage: Record<string, unknown>,
@@ -163,20 +172,25 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     } else if (
       messageType === "trade_accept_requested" &&
       messageBotTradeId == null &&
-      rawMessage.userId
+      typeof rawMessage.userId === "string"
     ) {
       // botTradeId missing but userId present — orphan accept. Ask Lua to
       // decline that specific user so the window closes even if Lua's own
       // closeOrphanTrade() didn't fire (e.g. very fast accept before timeout).
-      const rawUserId = rawMessage.userId as string;
-      this.gameSessionManager
-        .declineTrade(botId, rawUserId)
-        .catch((err) =>
-          this.logger.error(
-            `Failed to decline orphan trade for bot ${botId} userId ${rawUserId}`,
-            err,
-          ),
-        );
+      // botId here is from the unvalidated frame, and decline_trade is BOT-scoped, so only act on a
+      // socket authenticated as this bot and when its open window is this user's — else skip.
+      const rawUserId = rawMessage.userId;
+      const authed = authenticatedBotId === botId;
+      if (authed && (!tradeState || tradeState.robloxUserId === rawUserId)) {
+        this.gameSessionManager
+          .declineTrade(botId, rawUserId)
+          .catch((err) =>
+            this.logger.error(
+              `Failed to decline orphan trade for bot ${botId} userId ${rawUserId}`,
+              err,
+            ),
+          );
+      }
     }
 
     const lines = [
@@ -247,6 +261,7 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
             if (botId && criticalTradeEvents.includes(messageType)) {
               this.handleCriticalValidationFailure(
                 botId,
+                ws.id,
                 messageType,
                 validationResult.error ?? "Unknown validation error",
                 parsedMessage,
@@ -330,6 +345,7 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
         });
         this.wsManager.removeConnection(ws.id);
         this.botService.handleDisconnection(ws.id, ws);
+        this.botStatePublisher.publish(ws.id);
       } else {
         this.logger.log(`Connection closed with code ${code}: ${reason}`);
       }

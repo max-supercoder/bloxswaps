@@ -1,3 +1,4 @@
+import type { Server } from "node:http";
 import { SESSION_COOKIE_NAME } from "@bloxswaps/common";
 import { RedisService } from "@bloxswaps/nest";
 import { ClassSerializerInterceptor } from "@nestjs/common";
@@ -7,6 +8,10 @@ import { RedisStore } from "connect-redis";
 import session from "express-session";
 import "reflect-metadata";
 import { AppModule } from "./app.module";
+import {
+  SERVER_HEADERS_TIMEOUT_MS,
+  SERVER_KEEP_ALIVE_TIMEOUT_MS,
+} from "./constants/server.constants";
 import { SESSION_TTL } from "./modules/auth/auth.constants";
 
 async function bootstrap() {
@@ -56,6 +61,11 @@ async function bootstrap() {
       }),
     }),
   );
+
+  // Keep-alive must outlive the ALB idle timeout so the ALB closes connections, not Node — prevents 502s
+  const server: Server = app.getHttpServer();
+  server.keepAliveTimeout = SERVER_KEEP_ALIVE_TIMEOUT_MS;
+  server.headersTimeout = SERVER_HEADERS_TIMEOUT_MS;
 
   await app.listen(process.env.PORT || 3000);
 }

@@ -2,15 +2,13 @@
 
 import { Toast } from "@heroui/react";
 import { IconContext } from "@phosphor-icons/react";
-import {
-  hydrate,
-  QueryClient,
-  QueryClientProvider,
-} from "@tanstack/react-query";
+import { hydrate, QueryClientProvider } from "@tanstack/react-query";
+import AhrefsAnalytics from "@web/src/components/analytics/Ahrefs";
 import MicrosoftClarity from "@web/src/components/analytics/Clarity";
 import { ReactScanInit } from "@web/src/components/core/ReactScanInit";
 import CrispChat from "@web/src/components/layout/Crisp";
 import LocalizedToasts from "@web/src/components/layout/LocalizedToasts";
+import { getQueryClient } from "@web/src/lib/queryClient";
 import { initRealtime } from "@web/src/stores/realtime";
 import dynamic from "next/dynamic";
 import {
@@ -19,7 +17,7 @@ import {
   NextIntlClientProvider,
 } from "next-intl";
 import { GoogleAnalytics } from "nextjs-google-analytics";
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 
 const LoginModalNoSSR = dynamic(
   () => import("@web/src/components/ui/modals/LoginModal"),
@@ -39,18 +37,7 @@ export default function Providers({
   locale,
   messages,
 }: ProvidersProps) {
-  const queryClient = useMemo(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          queries: {
-            refetchOnWindowFocus: false,
-            retry: false,
-          },
-        },
-      }),
-    [],
-  );
+  const queryClient = getQueryClient();
 
   useEffect(() => {
     hydrate(queryClient, {});
@@ -67,6 +54,7 @@ export default function Providers({
       <CrispChat />
       <ReactScanInit />
       <MicrosoftClarity />
+      <AhrefsAnalytics />
       <GoogleAnalytics
         trackPageViews
         gaMeasurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}

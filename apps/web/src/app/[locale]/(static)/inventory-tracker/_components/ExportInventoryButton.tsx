@@ -4,7 +4,7 @@ import type { InventoryItemDetailsResponseDto } from "@bloxswaps/dto";
 import { Button } from "@heroui/react";
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
 import logo from "@web/public/images/logo.png";
-import ReadOnlyItemCard from "@web/src/app/[locale]/users/[username]/_components/ReadOnlyItemCard";
+import ReadOnlyItemCard from "@web/src/components/profile/ReadOnlyItemCard";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { Decimal } from "decimal.js";
 import { toPng } from "html-to-image";

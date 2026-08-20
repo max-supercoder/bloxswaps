@@ -6,7 +6,21 @@ import { promisify } from "node:util";
 import type { Bot, BotCookie } from "@bloxswaps/database";
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import {
+  ADB_COMMAND_TIMEOUT_MS,
+  EMULATOR_RESTART_WRAPPER_PATH,
+  EMULATOR_SSH_TIMEOUT_MS,
+} from "../../constants/bot.constants";
+import { SETTLEMENT_JOURNAL_DEVICE_DIR } from "../../constants/trade.constants";
+import type { SettlementCorruptMessage } from "../websocket/schemas";
 import { LuaConfigService } from "./lua-config.service";
+
+// Thrown when the emulator's MuMu adb-remote setting is off - a power-cycle can't restore adb, so
+// the caller alerts a human instead of looping restarts that can never confirm over adb.
+export class AdbRemoteDisabledError extends Error {}
+
+// The host's restart task is a singleton, so it refuses while another instance is mid power-cycle
+export class EmulatorRestartBusyError extends Error {}
 
 /**
  * Service for handling ADB operations to reconnect bots
@@ -16,6 +30,9 @@ export class AdbService {
   private readonly logger = new Logger(AdbService.name);
   private readonly adbPath: string;
   private readonly luaBasePath: string;
+  private readonly sshPath: string;
+  private readonly sshUser: string;
+  private readonly sshKeyPath: string;
   // Serialize all ADB ops per device so a manual restart and an auto-reconnect
   // can't interleave force-stop/launch/inject against the same emulator
   private readonly deviceLocks = new Map<string, Promise<unknown>>();
@@ -41,6 +58,15 @@ export class AdbService {
   ) {
     this.adbPath = this.configService.get<string>("ADB_PATH", "adb");
     this.luaBasePath = join(process.cwd(), "lua");
+    this.sshPath = this.configService.get<string>("SSH_PATH", "ssh");
+    this.sshUser = this.configService.get<string>(
+      "EMULATOR_SSH_USER",
+      "Administrator",
+    );
+    this.sshKeyPath = this.configService.get<string>(
+      "EMULATOR_SSH_KEY_PATH",
+      "",
+    );
   }
 
   /**
@@ -48,7 +74,10 @@ export class AdbService {
    * @param command The ADB command to execute
    * @returns The command output
    */
-  private async executeAdbCommand(command: string): Promise<string> {
+  private async executeAdbCommand(
+    command: string,
+    timeout?: number,
+  ): Promise<string> {
     try {
       const args =
         command
@@ -58,6 +87,7 @@ export class AdbService {
       const { stdout } = await promisify(execFile)(this.adbPath, args, {
         env: { ...process.env, MSYS_NO_PATHCONV: "1" },
         windowsHide: true,
+        timeout,
       });
 
       return stdout.trim();
@@ -69,34 +99,176 @@ export class AdbService {
   }
 
   /**
+   * Read a settlement journal file straight off the device.
+   *
+   * Pulling the raw bytes over ADB beats asking the Lua to ship them: a file torn badly enough to
+   * fail the executor's own readfile still reads fine here, and that is exactly the file a human
+   * needs to see.
+   */
+  async readSettlementJournalFile(
+    ip: Bot["ip"],
+    adbPort: NonNullable<Bot["adbPort"]>,
+    file: SettlementCorruptMessage["file"],
+  ): Promise<string> {
+    // The name comes off the device, so keep it to a bare filename — never let it walk the path.
+    // A dot-only name passes the character class but IS the path walk, so reject it explicitly.
+    if (!/^[\w.-]+$/.test(file) || file === "." || file === "..")
+      throw new Error(
+        `Refusing to read journal file with unsafe name: ${file}`,
+      );
+
+    // connectToDevice takes the device lock itself and the lock is not reentrant, so it has to run
+    // outside the lock this cat holds — wrapping both together deadlocks the chain.
+    await this.connectToDevice(ip, adbPort);
+
+    // Bounded because this one runs off an alert, not a bot lifecycle step: a wedged emulator must
+    // not hold the device lock and stall the reconnect that would fix it.
+    return this.withDeviceLock(ip, adbPort, () =>
+      this.executeAdbCommand(
+        `-s ${ip}:${adbPort} exec-out cat ${SETTLEMENT_JOURNAL_DEVICE_DIR}/${file}`,
+        ADB_COMMAND_TIMEOUT_MS,
+      ),
+    );
+  }
+
+  /**
    * Connect to a device using ADB, or verify connection if already connected.
    * @param ip The IP address of the device
    * @param adbPort The adb port to connect to
+   * @param timeout Optional per-command cap — only the operator-facing probe sets it, so bot
+   * lifecycle calls keep waiting out a slow cross-internet round trip (see ADB_COMMAND_TIMEOUT_MS)
    */
   async connectToDevice(
     ip: Bot["ip"],
     adbPort: NonNullable<Bot["adbPort"]>,
+    timeout?: number,
   ): Promise<void> {
     return this.withDeviceLock(ip, adbPort, async () => {
-      // Check if already connected
-      const devices = await this.executeAdbCommand("devices");
+      // Only the "device" state counts as reachable — an offline/unauthorized entry still lists
+      // ip:port, so a substring match would pass a wedged guest and skip the restart escalation.
+      const isOnline = (devices: string) =>
+        devices.split("\n").some((line) => {
+          const [endpoint, state] = line.trim().split(/\s+/);
+          return endpoint === `${ip}:${adbPort}` && state === "device";
+        });
 
-      const isConnected = devices
-        .split("\n")
-        .some(
-          (line) =>
-            line.startsWith(`${ip}:${adbPort}`) && line.includes("device"),
-        );
-      if (isConnected) return;
+      if (isOnline(await this.executeAdbCommand("devices", timeout))) return;
 
-      // Not connected, try to connect
-      await this.executeAdbCommand(`connect ${ip}:${adbPort}`);
+      await this.executeAdbCommand(`connect ${ip}:${adbPort}`, timeout);
 
-      // Verify connection was successful
-      const result = await this.executeAdbCommand("devices");
-      if (!result.includes(`${ip}:${adbPort}`))
+      if (!isOnline(await this.executeAdbCommand("devices", timeout)))
         throw new Error(`Failed to connect to ADB device ${ip}:${adbPort}`);
     });
+  }
+
+  /** Run a command on the emulator host over SSH. Shared with EmulatorService, which drives the
+   * host-side MuMu scripts the same way restartEmulator drives the restart wrapper. */
+  async executeSshCommand(
+    ip: Bot["ip"],
+    remoteArgs: string[],
+  ): Promise<string> {
+    if (!this.sshKeyPath)
+      throw new Error(
+        "EMULATOR_SSH_KEY_PATH not configured; cannot reach emulator host",
+      );
+
+    // ssh concatenates the remote args into one string for the host's shell, so any arg with a space
+    // (e.g. a wrapper path under "C:\Program Files\") must be quoted or the remote shell splits it.
+    const quotedRemoteArgs = remoteArgs.map((arg) =>
+      /\s/.test(arg) ? `"${arg}"` : arg,
+    );
+
+    const { stdout } = await promisify(execFile)(
+      this.sshPath,
+      [
+        "-i",
+        this.sshKeyPath,
+        "-o",
+        "BatchMode=yes",
+        // Strict host-key check — the emulator hosts' keys are pre-provisioned in the bot host's
+        // known_hosts (setup step), so a first-connect MITM can't be silently trusted.
+        "-o",
+        "StrictHostKeyChecking=yes",
+        "-o",
+        "ConnectTimeout=15",
+        `${this.sshUser}@${ip}`,
+        ...quotedRemoteArgs,
+      ],
+      { windowsHide: true, timeout: EMULATOR_SSH_TIMEOUT_MS },
+    );
+    return stdout.trim();
+  }
+
+  /**
+   * Power-cycle the emulator hosting this device via the host-side wrapper (SSH). The wrapper checks
+   * MuMu's adb-remote setting first: if it's off, a restart can't restore adb, so this throws
+   * AdbRemoteDisabledError for the caller to alert on rather than looping. Not an adb op, so it does
+   * not take the device lock — the caller (BotService) guards against racing restarts per device.
+   */
+  async restartEmulator(
+    ip: Bot["ip"],
+    adbPort: NonNullable<Bot["adbPort"]>,
+  ): Promise<void> {
+    const output = await this.executeSshCommand(ip, [
+      "powershell",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      EMULATOR_RESTART_WRAPPER_PATH,
+      "-AdbPort",
+      String(adbPort),
+    ]);
+    if (output.includes("ADB_REMOTE_DISABLED"))
+      throw new AdbRemoteDisabledError(
+        `ADB remote is disabled on emulator ${ip}:${adbPort}`,
+      );
+    // Nothing was restarted, so the caller must not charge this bot for a cold boot that never ran
+    if (output.includes("RESTART_TASK_BUSY"))
+      throw new EmulatorRestartBusyError(
+        `${ip} is already power-cycling another emulator, so ${adbPort} was not restarted`,
+      );
+    this.logger.warn(`Emulator power-cycle triggered for ${ip}:${adbPort}`);
+  }
+
+  /**
+   * Poll `adb connect` until the device is back online after a restart, or throw on timeout. Uses
+   * raw executeAdbCommand (not connectToDevice) so it doesn't re-take the non-reentrant device lock.
+   */
+  async waitForDeviceOnline(
+    ip: Bot["ip"],
+    adbPort: NonNullable<Bot["adbPort"]>,
+    timeoutMs: number,
+  ): Promise<void> {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+      // Cap the sleep and each adb call to the time left so the wait honours `timeoutMs` exactly
+      // (including sub-5s values) instead of overshooting by a whole poll interval.
+      await new Promise((resolve) =>
+        setTimeout(resolve, Math.min(5000, deadline - Date.now())),
+      );
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) break;
+      const cmdTimeout = Math.min(ADB_COMMAND_TIMEOUT_MS, remaining);
+      try {
+        await this.executeAdbCommand(`connect ${ip}:${adbPort}`, cmdTimeout);
+        const devices = await this.executeAdbCommand("devices", cmdTimeout);
+        if (
+          devices
+            .split("\n")
+            .some(
+              (line) =>
+                line.startsWith(`${ip}:${adbPort}`) && line.includes("device"),
+            )
+        )
+          return;
+      } catch {
+        // still rebooting — keep polling
+      }
+    }
+    throw new Error(
+      `Emulator ${ip}:${adbPort} did not come online within ${timeoutMs}ms`,
+    );
   }
 
   /**
@@ -256,6 +428,10 @@ export class AdbService {
         this.luaBasePath,
         "games/MM2/modules/debugHooks.luau",
       );
+      const settlementJournalModule = join(
+        this.luaBasePath,
+        "games/MM2/modules/settlementJournal.luau",
+      );
       const mainScript = join(this.luaBasePath, "games/MM2/index.luau");
 
       const DEST = "/storage/emulated/0/Delta/Autoexecute";
@@ -282,6 +458,9 @@ export class AdbService {
       );
       await this.executeAdbCommand(
         `-s ${ip}:${adbPort} push "${debugHooksModule}" ${DEST}/debugHooks.luau`,
+      );
+      await this.executeAdbCommand(
+        `-s ${ip}:${adbPort} push "${settlementJournalModule}" ${DEST}/settlementJournal.luau`,
       );
       await this.executeAdbCommand(
         `-s ${ip}:${adbPort} push "${mainScript}" ${DEST}/index.luau`,

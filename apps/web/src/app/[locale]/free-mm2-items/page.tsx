@@ -1,7 +1,13 @@
 import type { GiveawayResponseDto } from "@bloxswaps/dto";
-import env from "@web/env.mts";
-import { getActiveGiveawaysCached } from "@web/src/lib/api/giveaway";
-import generateSEO from "@web/src/utils/seo";
+import { routing } from "@web/src/i18n/routing";
+import {
+  getActiveGiveawaysCached,
+  getRecentWinnersCached,
+} from "@web/src/lib/api/giveaway";
+import generateSEO, {
+  generateCanonicalUrl,
+  generateHreflangAlternates,
+} from "@web/src/utils/seo";
 import { getTranslations } from "next-intl/server";
 import GiveawaySEOContent from "./_components/GiveawaySEOContent";
 import GiveawayPageClient from "./client";
@@ -11,14 +17,24 @@ export const generateMetadata = async ({
 }: PageProps<"/[locale]/free-mm2-items">) => {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "GIVEAWAY.META" });
-  const url = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === "en" ? "" : `${locale}/`}free-mm2-items`;
+  const canonical = generateCanonicalUrl(
+    "/free-mm2-items",
+    locale,
+    routing.defaultLocale,
+  );
+  const languages = generateHreflangAlternates(
+    "/free-mm2-items",
+    routing.locales,
+    routing.defaultLocale,
+  );
 
   return generateSEO({
     title: t("TITLE"),
     description: t("DESCRIPTION"),
     keywords: t("KEYWORDS"),
     alternates: {
-      canonical: url,
+      canonical,
+      languages,
     },
   });
 };
@@ -27,16 +43,20 @@ export default async function GiveawayPage({
   params,
 }: PageProps<"/[locale]/free-mm2-items">) {
   const { locale } = await params;
-  let initialGiveaways: GiveawayResponseDto[] | undefined;
-  try {
-    initialGiveaways = await getActiveGiveawaysCached(locale);
-  } catch (e) {
-    console.error(e);
-  }
+  const [giveaways, winners] = await Promise.all([
+    getActiveGiveawaysCached(locale).catch((e) => {
+      console.error(e);
+      return undefined;
+    }),
+    getRecentWinnersCached().catch((e) => {
+      console.error(e);
+      return [] as GiveawayResponseDto[];
+    }),
+  ]);
 
   return (
     <>
-      <GiveawayPageClient initialGiveaways={initialGiveaways} />
+      <GiveawayPageClient giveaways={giveaways} winners={winners} />
       <GiveawaySEOContent />
     </>
   );

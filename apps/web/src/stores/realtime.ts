@@ -2,6 +2,7 @@ import { REALTIME_EVENTS } from "@bloxswaps/common";
 import type { ItemQuantityMessageDto, RealtimeEvent } from "@bloxswaps/dto";
 import env from "@web/env.mts";
 import { useAuthStore } from "./auth";
+import { useBotLobbyStore } from "./botLobby";
 import { useInventoryStore } from "./inventory";
 import { useProductsStore } from "./products";
 import { useSseStore } from "./sse";
@@ -64,8 +65,13 @@ export function initRealtime() {
           useAuthStore
             .getState()
             .setSiteBalance(Number(payload.data.siteBalance));
+          return;
         }
+        if (payload.type === "bot-lobby")
+          useBotLobbyStore.getState().applyLobbyUpdate(payload.data);
       },
+      // Counts are replayed on (re)connect; clearing on close keeps stale ones from lingering.
+      onClose: () => useBotLobbyStore.getState().clear(),
     });
   };
   track(useAuthStore, (s) => s.isAuthenticated, syncSession);

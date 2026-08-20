@@ -69,7 +69,7 @@ export default function ItemHoldersSection({ holdersData }: Props) {
               <span className="hidden w-28 sm:block">{t("SHARE_COLUMN")}</span>
               <span className="w-16 text-right">{t("OWNED_COLUMN")}</span>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin [scrollbar-color:rgba(255,255,255,0.15)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/15 [&::-webkit-scrollbar-track]:bg-transparent">
+            <div className="min-h-0 flex-1 overflow-y-auto scrollbar-slim">
               {holders.map((holder, index) => {
                 const name =
                   holder.user.robloxDisplayName || holder.user.robloxUsername;
@@ -83,11 +83,12 @@ export default function ItemHoldersSection({ holdersData }: Props) {
                 const filled = Math.max(1, Math.round((share / 100) * 10));
                 return (
                   <Link
-                    key={holder.user.robloxUsername}
+                    key={holder.user.robloxUserId}
                     href={{
-                      pathname: "/users/[username]",
-                      params: { username: holder.user.robloxUsername },
+                      pathname: "/users/[robloxUserId]",
+                      params: { robloxUserId: holder.user.robloxUserId },
                     }}
+                    rel="nofollow"
                     className="group flex animate-slide-fade-in items-center gap-3 border-t border-separator px-3 py-2 transition-colors hover:bg-white/4"
                     style={{ animationDelay: `${0.03 * index}s` }}
                   >

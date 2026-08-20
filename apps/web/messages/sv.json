@@ -1,0 +1,2176 @@
+{
+  "COMMON": {
+    "MENU": "Meny",
+    "YES": "Ja",
+    "NO": "Nej",
+    "CONFIRM": "Bekräfta",
+    "CLOSE": "Stäng",
+    "COPIED": "Kopierat!",
+    "NAVIGATION": "Navigering",
+    "RETURN_TO_HOME": "Tillbaka till startsidan",
+    "SIGN_IN_VIA_ROBLOX": "Logga in via Roblox",
+    "ITEM": "{count, plural, =0 {Inga föremål} one {1 föremål} other {# föremål}}",
+    "KEEP": "Behåll",
+    "NEXT": "Nästa",
+    "RESET": "Återställ",
+    "REFRESH": "Uppdatera",
+    "CANCEL": "Avbryt",
+    "HOW_IT_WORKS": "Så fungerar det",
+    "CLICK": "Klicka",
+    "ENGLISH_ONLY_TOOLTIP": "Den här sidan är endast tillgänglig på engelska",
+    "LANGUAGE": "Språk",
+    "CHANGE": "Ändra",
+    "LOADING": "Läser in",
+    "SUCCESS": "Klart",
+    "ERROR": "Fel",
+    "FAILED": "Misslyckades",
+    "NO_ITEMS_SELECTED": "Inga föremål valda",
+    "ERROR_ENCOUNTERED": "Ett fel inträffade",
+    "UNKNOWN_ERROR": "Okänt fel",
+    "OOPS_SOMETHING_WENT_WRONG": "Hoppsan! Något gick fel",
+    "WE_ENCOUNTERED_UNEXPECTED_ERROR": "Ett oväntat fel inträffade när vi försökte behandla din begäran.",
+    "RECENT_TRADES_LOADED": "Senaste byten har lästs in",
+    "FAILED_TO_FETCH_RECENT_TRADES": "Det gick inte att hämta de senaste bytena",
+    "BOT_RESTART_INITIATED": "Omstart av boten har startats",
+    "FAILED_TO_RESTART_BOT": "Det gick inte att starta om boten",
+    "GIVEN_ITEMS": "Lämnade föremål",
+    "RECEIVED_ITEMS": "Mottagna föremål",
+    "TRADE": "Byte",
+    "TRADES": "Byten",
+    "USERS": "Användare",
+    "SYSTEM": "System",
+    "VIEW_TRADE": "Visa byte",
+    "JOIN_TRADE": "Anslut till byte",
+    "CANCEL_TRADE": "Avbryt byte",
+    "START_TRADE": "Starta byte",
+    "BREADCRUMBS": {
+      "HOME": "Start"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Rader per sida",
+      "ROWS_LABEL": "{count, number} rader",
+      "SHOWING_RANGE": "Visar {start, number}–{end, number} av {total, number} föremål",
+      "PREV_LABEL": "Föregående",
+      "NEXT_LABEL": "Nästa",
+      "GO_TO_PAGE": "Gå till sida {page, number}",
+      "PAGED_TITLE": "{title} – sida {page, number}"
+    },
+    "ARTICLE_COUNT": "{count, plural, one {# artikel} other {# artiklar}}",
+    "GOOGLE_PREFERRED_SOURCE": "Ange BloxSwaps som förstahandskälla"
+  },
+  "EARN_COINS_MODAL": {
+    "TITLE": "Tjäna mynt",
+    "SUBTITLE": "Sätt att få mynt på BloxSwaps",
+    "DISCORD": {
+      "TITLE": "Utdelningar på Discord",
+      "DESCRIPTION": "Gå med i vår Discord för regelbundna myntutdelningar och communityevenemang."
+    },
+    "CREATOR": {
+      "TITLE": "Partnerprogram",
+      "DESCRIPTION": "Använd en kreatörskod och gör byten för att nå milstolpar.",
+      "CREATE_CODE": "Eller skapa en egen kod och tjäna på andras byten."
+    },
+    "DEPOSIT": {
+      "TITLE": "Sätt in föremål",
+      "DESCRIPTION": "Sätt in MM2-föremål och få mynt utifrån deras värde."
+    }
+  },
+  "LOGIN_MODAL": {
+    "TITLE": "Logga in med Roblox",
+    "ENTER_USERNAME": "Ange ditt Roblox-användarnamn för att fortsätta",
+    "ROBLOX_USERNAME": "Roblox-användarnamn",
+    "USERNAME_PLACEHOLDER": "Ange ditt användarnamn",
+    "PRESS_ENTER_TO_CONTINUE": "Tryck på Enter för att fortsätta",
+    "IS_THIS_YOUR_ACCOUNT": "Är detta ditt Roblox-konto?",
+    "IMPERSONATION_WARNING": "Det här användarnamnet ser ut att tillhöra ett officiellt BloxSwaps-konto. Konton som utger sig för att vara BloxSwaps-personal eller botar kan inte användas för inloggning – logga in med ett annat Roblox-konto.",
+    "VIEW_ROBLOX_PROFILE": "Visa Roblox-profil",
+    "CONFIRM_ACCOUNT_MESSAGE": "Klicka på \"Ja, det är jag\" för att fortsätta eller \"Nej, försök igen\" för att ange ett annat användarnamn.",
+    "PRESS_ENTER_TO_CONFIRM": "Tryck på Enter för att bekräfta",
+    "METHOD_PROMPT": "Hur vill du bekräfta att detta konto tillhör dig?",
+    "METHOD_BIO_TITLE": "Lägg till en lösenfras i din biografi",
+    "METHOD_BIO_DETAIL": "Vi ger dig en fras som du ska klistra in i din Roblox-profil. Du måste ha en profil som andra kan se.",
+    "METHOD_FRIEND_TITLE": "Skicka vänförfrågningar",
+    "METHOD_FRIEND_DETAIL": "Lägg till några av våra konton som vänner. Det fungerar även om din profil är dold.",
+    "FRIEND_INSTRUCTIONS": "Skicka en vänförfrågan till vart och ett av kontona nedan och tryck sedan på ”verifiera”. Vi kommer att avbryta förfrågningarna så snart du har loggat in.",
+    "FRIEND_ADD": "Lägg till",
+    "FRIEND_STATUS_IDLE": "Väntar på din förfrågan",
+    "FRIEND_STATUS_RECEIVED": "Förfrågan mottagen",
+    "FRIEND_STATUS_MISSING": "Inga önskemål ännu",
+    "FRIEND_PROGRESS": "{received} av {total} mottaget",
+    "GET_NEW_BOTS": "Välj olika konton",
+    "FRIEND_CHALLENGE_ERROR": "Vi kunde inte välja några konton som du kan lägga till. Försök igen om en stund.",
+    "VERIFY_FAILED": "Vi kunde inte verifiera ditt konto. Försök igen.",
+    "VERIFICATION_INSTRUCTIONS": "Verifiera ditt konto genom att lägga till följande lösenfras i din Roblox-profil:",
+    "COPY_PASSPHRASE": "Kopiera lösenfras",
+    "GET_NEW_PASSPHRASE": "Hämta ny lösenfras",
+    "INSTRUCTIONS": "Instruktioner:",
+    "STEP_1": "Kopiera lösenfrasen ovan",
+    "STEP_2": "Gå till din Roblox-profil",
+    "STEP_3": "Klistra in den i avsnittet Om",
+    "STEP_4": "Klicka på Verifiera nedan när du är klar",
+    "OPEN_ROBLOX_PROFILE": "Öppna Roblox-profil",
+    "PRESS_ENTER_TO_VERIFY": "Tryck på Enter för att verifiera när du är klar",
+    "CONTINUE": "Fortsätt",
+    "YES_ITS_ME": "Ja, det är jag",
+    "NO_TRY_AGAIN": "Nej, försök igen",
+    "VERIFY": "Verifiera",
+    "BACK": "Tillbaka",
+    "INVALID_USERNAME_ERROR": "Ogiltigt Roblox-användarnamn eller så hittades inte användaren. Kontrollera uppgifterna och försök igen.",
+    "FETCH_PROFILE_ERROR": "Ett fel inträffade när din Roblox-profil hämtades. Försök igen.",
+    "FETCH_IDENTITY_ERROR": "Det gick inte att hämta Roblox-identiteten (fel {status}). Försök igen.",
+    "CONNECTION_ERROR": "Ett fel inträffade när Roblox-identiteten hämtades. Kontrollera anslutningen."
+  },
+  "NAV": {
+    "TRADE": "MM2-byte",
+    "FAQ": "Vanliga frågor",
+    "CREATOR_CODE": "Kreatörskod",
+    "VALUES": "Värden",
+    "TRADE_CHECKER": "MM2-byteskontroll",
+    "FREE_MM2_ITEMS": "Gratis MM2-föremål"
+  },
+  "PAGES": {
+    "SEO": {
+      "DEFAULT": {
+        "TITLE": "BloxSwaps – omedelbar MM2-bytesbot – byt föremål i Murder Mystery 2",
+        "DESC": "Byt MM2-vapen direkt med vår automatiserade bot som är igång dygnet runt. Snabb, säker och smidig handel i Murder Mystery 2.",
+        "KEYWORDS": "MM2-handel, Murder Mystery 2, föremålsbyte, BloxSwaps, MM2-föremål, bytesbot, MM2-vapen, Godly, Chroma, Ancient, Vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Huvudbild"
+      }
+    },
+    "TRADE": {
+      "SEO": {
+        "TITLE": "Byt MM2-föremål direkt – handel dygnet runt",
+        "DESC": "Bläddra bland tusentals MM2-föremål och byt direkt. Det automatiserade botsystemet slutför byten på under två minuter. Säker, snabb och bluffri handel."
+      },
+      "COMMON": {
+        "YOUR_OFFER": "Ditt erbjudande",
+        "YOU_RECEIVE": "Du får",
+        "YOU_PROVIDE": "Du lämnar",
+        "SEND": "Skicka",
+        "RECEIVE": "Ta emot",
+        "MY_SKINS": "Mina skins",
+        "ALL_SKINS": "Alla skins",
+        "RESET_FILTERS": "Återställ filter",
+        "REMOVE": "Ta bort",
+        "CART": "Varukorg",
+        "IMPORT_INVENTORY": "Importera<br></br> inventarie",
+        "OVERSTOCK": "Överlager",
+        "OUT_OF_STOCK": "Slut i lager",
+        "CLEAR_CART": "Töm varukorgen",
+        "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Föremålens nettovärde}}",
+        "IN_CART": "I varukorgen",
+        "JOIN_LOBBY": "Gå med i lobbyn"
+      },
+      "ERRORS": {
+        "TRADE_LOADING_ERROR": "Fel vid inläsning av byte",
+        "TRADE_LOADING_ERROR_MESSAGE": "Ett fel inträffade när bytessidan lästes in."
+      },
+      "CREATE": {
+        "SUCCESS": {
+          "TITLE": "Byte skapat",
+          "DESCRIPTION": "Ditt byte har skapats. Du kan nu visa det i byteshistoriken."
+        },
+        "ERROR": {
+          "TITLE": "Fel när byte skapades",
+          "GENERIC": {
+            "TITLE": "Fel när byte skapades",
+            "DESCRIPTION": "Ett fel inträffade när bytet skapades. Försök igen."
+          }
+        }
+      },
+      "LOADER": {
+        "LOADING_TEXT": "Läser in alla Godly-föremål"
+      },
+      "SEARCH_CARD": {
+        "PLACEHOLDER": "Sök bland dina föremål...",
+        "PIN_FILTERS": "Behåll filter efter omladdning",
+        "SORT": {
+          "PRICE_HIGH": "Pris: högst → lägst",
+          "PRICE_LOW": "Pris: lägst → högst",
+          "NAME_ASC": "Namn: A → Ö",
+          "NAME_DESC": "Namn: Ö → A",
+          "STOCK_HIGH": "Lager: högst → lägst",
+          "STOCK_LOW": "Lager: lägst → högst"
+        }
+      },
+      "CANCEL": {
+        "TITLE": "Avbryt byte",
+        "CONFIRM_CANCELLATION": {
+          "TITLE": "Bekräfta avbrott",
+          "DESCRIPTION": "Är du säker på att du vill avbryta ditt byte?",
+          "COOLDOWN_PREFIX": "Efter att du har avbrutit måste du vänta",
+          "COOLDOWN_SUFFIX": "innan du kan starta ett nytt byte."
+        },
+        "SUCCESS": {
+          "TITLE": "Byte avbrutet",
+          "DESCRIPTION": "Ditt byte har avbrutits. Du kan nu visa det i byteshistoriken."
+        },
+        "ERROR": {
+          "TITLE": "Fel när bytet avbröts",
+          "GENERIC": {
+            "TITLE": "Fel när bytet avbröts",
+            "DESCRIPTION": "Ett fel inträffade när bytet avbröts. Försök igen."
+          },
+          "JOINED": {
+            "TITLE": "Fel när bytet avbröts",
+            "DESCRIPTION": "Du kan inte avbryta ett byte efter att du har gått med i spelet. Lämna spelet för att avbryta det."
+          },
+          "LEG": {
+            "DESCRIPTION": "Det här bytet kan inte längre avbrytas. Det kan redan vara slutfört, eller så är du fortfarande kvar i spelet."
+          }
+        }
+      },
+      "CART_TOASTS": {
+        "MAX_ITEMS": {
+          "TITLE": "Maximalt antal föremål uppnått",
+          "DESCRIPTION": "Du har inga fler exemplar av det här föremålet i ditt inventarie"
+        },
+        "OVERSTOCK_LIMIT": {
+          "TITLE": "Gränsen för överlager har uppnåtts",
+          "DESCRIPTION": "Du kan bara ha {availableQuantity}x{displayName} i varukorgen"
+        },
+        "ALREADY_IN_OFFER": {
+          "TITLE": "Föremålet har redan lagts till",
+          "DESCRIPTION": "{displayName} finns redan i ditt erbjudande"
+        },
+        "ALREADY_IN_RECEIVE": {
+          "TITLE": "Föremålet har redan lagts till",
+          "DESCRIPTION": "{displayName} finns redan i listan över det du får"
+        },
+        "REMOVED_OUT_OF_STOCK": {
+          "TITLE": "Föremålet har tagits bort från varukorgen",
+          "DESCRIPTION": "{displayName} är nu slut i lager"
+        },
+        "QUANTITY_ADJUSTED": {
+          "TITLE": "Antalet i varukorgen har justerats",
+          "DESCRIPTION": "{displayName} har minskats till {availableQuantity} (begränsat lager)"
+        }
+      },
+      "COOLDOWN_BANNER": {
+        "TITLE": "Väntetid aktiv",
+        "DESCRIPTION": "Du kan starta ett nytt byte om {seconds} sekunder"
+      },
+      "TRADE_GRID": {
+        "ACTIVE_TRADE_IN_PROGRESS": "Ett aktivt byte pågår",
+        "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Slutför ditt nuvarande byte innan du startar ett nytt.",
+        "NO_ITEMS_FOUND": "Inga föremål hittades",
+        "TRY_ADJUSTING_FILTERS": "Prova att ändra filtren eller sökvillkoren.",
+        "FAILED_TO_LOAD": "Det gick inte att läsa in föremålen",
+        "TRY_AGAIN": "Försök igen"
+      },
+      "FILTERS": {
+        "FILTER_RECEIVE_ITEMS": "Filtrera föremål att ta emot",
+        "FILTER_SEND_ITEMS": "Filtrera föremål att lämna",
+        "TITLE": "Filtrera föremål",
+        "HIDE_OUT_OF_STOCK": "Dölj slutsålda",
+        "HIDE_OVERSTOCK": "Dölj överlager",
+        "RESET_ALL_WARNING": "Detta återställer filtren på båda sidor.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "Visning av föremål",
+          "SHOW_FAVORITES_ONLY": "Visa endast favoriter",
+          "FAVORITES_INFO": "Tryck på hjärtikonen på ett föremål för att lägga till det som favorit. Aktivera detta för att endast visa favoritmarkerade föremål.",
+          "FAVORITES_INFO_DESKTOP": "Klicka på hjärtikonen på ett föremål för att lägga till det som favorit. Aktivera detta för att endast visa favoritmarkerade föremål."
+        },
+        "PRICE_SELECTOR": {
+          "TITLE": "Prisintervall",
+          "DESCRIPTION": "Välj det prisintervall du vill handla inom."
+        }
+      },
+      "SEND_TRADE": {
+        "LOGIN_VIEW": {
+          "TITLE": "Byt dina MM2-vapen direkt",
+          "SUBTITLE": "Logga in för att visa ditt MM2-inventarie. Välj vapen som du vill byta mot dina önskade MM2-föremål. Välj bland tusentals föremål och få dem direkt från våra botars inventarie."
+        },
+        "TITLE": "Ditt erbjudande",
+        "SUBTITLE": "Lägg till föremålen från ditt inventarie som du vill byta.",
+        "BODY": "Bläddra bland dina föremål till vänster för att börja skapa ditt erbjudande.",
+        "MOBILE_EMPTY_STATE": "Lägg till föremål i ditt erbjudande för att börja byta!"
+      },
+      "RECEIVE_TRADE": {
+        "TITLE": "Du får",
+        "SUBTITLE": "Välj föremålen du vill få från vårt inventarie.",
+        "BODY": "Välj dina önskade MM2-föremål till höger för att slutföra bytet.",
+        "MOBILE_EMPTY_STATE": "Välj föremålen du vill få från oss!"
+      },
+      "TRADE_CALCULATIONS": {
+        "BALANCE_AFTER": "Saldo efteråt",
+        "DEPOSIT_NEEDED": "Insättning krävs",
+        "CURRENT_BALANCE": "Nuvarande saldo",
+        "AFTER_TRADE": "Efter bytet",
+        "ADDITIONAL_COINS_NEEDED": "Ytterligare mynt krävs",
+        "YOUR_OFFER": "Ditt erbjudande",
+        "YOU_RECEIVE": "Du får"
+      },
+      "CART_LIMIT_MODAL": {
+        "TITLE": "Gränsen för varukorgen har uppnåtts",
+        "DESCRIPTION": "Du kan bara ha fyra föremål i {sideLabel}. Välj ett att ersätta eller avbryt det nya valet.",
+        "INCOMING_ITEM_LABEL": "Nytt föremål",
+        "REPLACE_PROMPT": "Ersätt ett befintligt föremål",
+        "REPLACE_BUTTON": "Ersätt föremål"
+      },
+      "CART_MODAL": {
+        "NO_ITEMS_SELECTED_MESSAGE": "Lägg till föremål i ditt erbjudande för att börja byta!",
+        "CHOOSE_ITEMS_MESSAGE": "Välj föremålen du vill få från oss!"
+      },
+      "ADMIN": {
+        "GIVEN_ITEMS": "Lämnade föremål",
+        "RECEIVED_ITEMS": "Mottagna föremål"
+      },
+      "INVENTORY_REQUEST": {
+        "TITLE": "Inventariebegäran",
+        "STEP_1": {
+          "TITLE": "Steg 1: Hitta och anslut till vår bot",
+          "BODY": "Börja med att hitta och ansluta till vår bot i Murder Mystery 2. Det är den bot som skannar ditt inventarie och skickar de föremål du vill ha.",
+          "TRADING_BOT_NAME": "Bytesbot",
+          "TRADING_BOT_DESCRIPTION": "Lägg till boten som vän via dess profil och gå med i dess spel.",
+          "TRADING_BOT_LINK": "Gå med i privat lobby"
+        },
+        "STEP_2": {
+          "TITLE": "Steg 2: Automatisk skanning och återgång",
+          "BODY": "När du har gått med skannar boten automatiskt ditt inventarie och kopplar sedan bort dig (inget byte behövs). Gå tillbaka hit efteråt.",
+          "BODY_2": "Ditt inventarie bör läsas in automatiskt. Klicka annars på Uppdatera.",
+          "REFRESH_INVENTORY": "Uppdatera inventarie"
+        },
+        "STEP_3": {
+          "TITLE": "Steg 3: Ta emot dina föremål",
+          "BODY": "När boten har skannat ditt inventarie får du de föremål du vill ha."
+        }
+      },
+      "ADD_BOT_WARNING": {
+        "TITLE": "Verifiera innan du lägger till",
+        "DESCRIPTION": "Se upp för bedragare och imitatörer. Kontrollera alltid en extra gång att du lägger till rätt bot och handlar med rätt konto.",
+        "VERIFY_BOT": "Du är på väg att lägga till:",
+        "NEVER_SHOW_AGAIN": "Visa aldrig detta igen"
+      },
+      "JOIN_TRADE_LOBBY": {
+        "MOBILE_TRADE_BOTTOM_NAV": {
+          "CANCEL_TRADE_LOADING": "Avbryter..."
+        },
+        "TITLE": "Aktivt byte",
+        "DESCRIPTION": "Lägg till boten och acceptera bytesförfrågan i spelet.",
+        "YOU_PROVIDE": "DU LÄMNAR",
+        "YOU_RECEIVE": "DU FÅR",
+        "ADD_BOT": "Lägg till bot",
+        "JOIN_LOBBY": "Gå med i lobbyn",
+        "JOIN": "Gå med",
+        "DEPOSIT_TAB": "Insättning",
+        "WITHDRAW_TAB": "Uttag",
+        "PLAYERS_IN_LOBBY": "{count, number} av {max, number} spelare i lobbyn",
+        "WAIT_FOR_DEPOSIT": "Slutför insättningen först",
+        "VIEW_ITEMS": "Visa föremål",
+        "CANT_CANCEL_IN_GAME": "Du kan inte avbryta medan du är i spelet",
+        "CANCEL_LEG": {
+          "TITLE": "Avbryta det här uttaget?",
+          "DESCRIPTION": "Endast den här botens byte avbryts. Resten av ditt byte fortsätter."
+        },
+        "CANCEL_DEPOSIT": {
+          "TITLE": "Avbryta insättningen?",
+          "DESCRIPTION": "Om du avbryter insättningen avbryts hela bytet."
+        },
+        "COLUMNS": {
+          "BOT": "Bot",
+          "VALUE": "Värde",
+          "ITEMS": "Föremål",
+          "PLAYERS": "Spelare"
+        },
+        "NO_BOT_TRADES": "Inga botbyten hittades.",
+        "COMPLETED_LABEL": "slutfört",
+        "CANCELLED_LABEL": "avbrutet"
+      },
+      "VIEW_TRADE": {
+        "TITLE": "Bytesöversikt",
+        "NO_ITEMS_SELECTED": "Inga föremål valda",
+        "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Klicka på ett avsnitt för att visa alla föremål",
+        "QTY": "Antal",
+        "ITEM_ALT": "Föremål",
+        "UNNAMED_ITEM": "Namnlöst föremål"
+      },
+      "DEFAULT": {
+        "TITLE": "BloxSwaps – omedelbar MM2-bytesbot – byt föremål i Murder Mystery 2",
+        "DESC": "Byt MM2-vapen direkt med vår automatiserade bot som är igång dygnet runt. Snabb, säker och smidig handel i Murder Mystery 2.",
+        "KEYWORDS": "MM2-handel, Murder Mystery 2, föremålsbyte, BloxSwaps, MM2-föremål, bytesbot, MM2-vapen, Godly, Chroma, Ancient, Vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Huvudbild"
+      },
+      "TRADE_RESULT": {
+        "COMPLETED": {
+          "TITLE": "Byte slutfört",
+          "DESCRIPTION": "Dina föremål har bytts.",
+          "YOU_GAVE": "Du lämnade",
+          "YOU_RECEIVED": "Du fick",
+          "NET_VALUE": "Nettovärde",
+          "DONE": "Klar",
+          "NO_ITEMS": "Inga föremål",
+          "REVIEW_PROMPT": "Nöjd med ditt byte?",
+          "REVIEW_CTA": "Lämna ett omdöme på Trustpilot"
+        },
+        "CANCELLED": {
+          "TITLE": "Byte avbrutet",
+          "PARTIALLY_COMPLETED_TITLE": "Byte delvis slutfört",
+          "DESCRIPTION": "Ditt byte kunde inte slutföras.",
+          "PARTIALLY_COMPLETED_DESCRIPTION": "Vissa föremål byttes, men hela bytet kunde inte slutföras. Du har fått mynt för de delar som slutfördes.",
+          "GOT_IT": "Jag förstår",
+          "REASON_LABEL": "Orsak"
+        },
+        "CANCEL_REASONS": {
+          "UNKNOWN": {
+            "TITLE": "Något gick fel",
+            "DESCRIPTION": "Ditt byte avbröts oväntat. Försök starta ett nytt byte – kontakta oss på Discord om problemet fortsätter."
+          },
+          "USER_CANCELLED": {
+            "TITLE": "Du avbröt bytet",
+            "DESCRIPTION": "Du avbröt det här bytet från webbplatsen."
+          },
+          "DECLINED_IN_GAME": {
+            "TITLE": "Bytet avvisades i spelet",
+            "DESCRIPTION": "Bytet avvisades eller kunde inte slutföras i MM2:s bytesfönster. Skicka en bytesförfrågan till boten och slutför bytet."
+          },
+          "PLAYER_LEFT": {
+            "TITLE": "Du lämnade spelet",
+            "DESCRIPTION": "Du lämnade botens server innan bytet var klart. Stanna kvar i spelet tills boten har slutfört bytet med dig."
+          },
+          "PARENT_TRADE_INACTIVE": {
+            "TITLE": "Det föregående bytet avbröts",
+            "DESCRIPTION": "En tidigare del av ditt byte avbröts, så även de återstående delarna stoppades. Starta ett nytt byte och försök igen."
+          },
+          "FRAUD_DETECTED": {
+            "TITLE": "Markerat av säkerhetssystemet",
+            "DESCRIPTION": "Vårt system upptäckte en misstänkt saldoförändring under det här bytet. Kontakta oss på Discord om du tror att det är ett misstag."
+          },
+          "BOT_ITEMS_MISMATCHED": {
+            "TITLE": "Föremålen stämde inte",
+            "DESCRIPTION": "Boten lade till fel föremål i bytesfönstret. Detta upptäcktes automatiskt för att skydda ditt byte. Försök igen."
+          },
+          "USER_MISSING_ITEMS": {
+            "TITLE": "Du saknar föremål",
+            "DESCRIPTION": "Vissa föremål i ditt erbjudande hittades inte i ditt MM2-inventarie. Ditt inventarie synkroniseras automatiskt."
+          },
+          "BOT_MISSING_ITEMS": {
+            "TITLE": "Boten saknar föremål",
+            "DESCRIPTION": "Boten kunde inte hitta de nödvändiga föremålen i sitt inventarie. Det kan hända om ett annat byte slutfördes samtidigt. Försök igen."
+          },
+          "BOT_INVENTORY_UNAVAILABLE": {
+            "TITLE": "Boten kunde inte läsa in inventariet",
+            "DESCRIPTION": "Boten kunde inte läsa in sitt inventarie. Det är vanligtvis tillfälligt – försök igen om en stund."
+          },
+          "BOT_TIMEOUT": {
+            "TITLE": "Tidsgränsen för bytet löpte ut",
+            "DESCRIPTION": "Bytesfönstret var öppet för länge utan att bytet slutfördes. Se till att dina föremål är redo och bekräfta bytet snabbt."
+          },
+          "TRADE_EXPIRED": {
+            "TITLE": "Bytet har löpt ut",
+            "DESCRIPTION": "Bytet löpte ut innan det kunde slutföras. Starta ett nytt byte när du är redo."
+          },
+          "USER_BANNED": {
+            "TITLE": "Ditt konto har spärrats",
+            "DESCRIPTION": "Bytet avbröts eftersom ditt konto har spärrats. Kontakta oss på Discord om du tror att det är ett misstag."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "TITLE": "Byt MM2-föremål",
+        "PAGE_CONTENT": {
+          "INTRO": {
+            "PARAGRAPH_1": "MM2 har en av de mest aktiva handelsgemenskaperna på Roblox. Spelare byter <knives>knivar</knives>, <guns>vapen</guns> och <pets>husdjur</pets>, från vanliga fynd till några av spelets mest sällsynta föremål, däribland <godly>Godly</godly>, <chroma>Chroma</chroma> och <ancient>Ancient</ancient>.",
+            "PARAGRAPH_2": "Föremålens värden förändras beroende på efterfrågan, sällsynthet och speluppdateringar. Därför behöver alla seriösa MM2-spelare hålla koll på rättvisa byteskurser. Många byten går fel bara för att den ena parten inte känner till de aktuella värdena, vilket är frustrerande när du bara försöker bygga upp ditt inventarie.",
+            "PARAGRAPH_3": "BloxSwaps tar bort osäkerheten ur processen. Med automatiserade byten, säkra transaktioner och över 2,5 miljoner slutförda byten kan du handla med MM2-föremål utan att oroa dig för bedrägerier eller orättvisa erbjudanden."
+          },
+          "SECTION_1": {
+            "HEADING": "Vilka sällsynthetsgrader finns för MM2-föremål?",
+            "PARAGRAPH_1": "MM2-föremål delas in i åtta sällsynthetsnivåer som avgör hur svåra de är att hitta och vilket bytesvärde de har.",
+            "LIST_ITEMS": {
+              "1": "Common",
+              "2": "Uncommon",
+              "3": "Rare",
+              "4": "Legendary",
+              "5": "Godly",
+              "6": "Ancient",
+              "7": "Vintage",
+              "8": "Unique"
+            },
+            "PARAGRAPH_2": "Common-föremål är vanliga och har lågt värde. Godly och Ancient är de vanliga högsta sällsynthetsgraderna, medan Unique omfattar unika gåvor från utvecklare."
+          },
+          "SECTION_2": {
+            "HEADING": "Så byter du i MM2",
+            "PARAGRAPH_1": "Du måste nå nivå 10 innan bytesknappen låses upp. När du kan göra byten följer du dessa steg:",
+            "STEP_ITEMS": {
+              "1": "Starta Roblox och gå med på valfri MM2-server.",
+              "2": "Öppna spelarlistan uppe till höger och klicka på användaren du vill byta med.",
+              "3": "Välj ”Trade” och vänta på att användaren accepterar.",
+              "4": "Lägg till upp till fyra föremål i fönstret och granska erbjudandet.",
+              "5": "Klicka på ”Accept” efter nedräkningen om bytet verkar rättvist."
+            },
+            "PARAGRAPH_2": "MM2 begränsar byten till fyra föremål, så större byten kräver flera bytesfönster eller en automatiserad tjänst som BloxSwaps."
+          },
+          "SECTION_3": {
+            "HEADING": "Vilket är det mest sällsynta föremålet i MM2?",
+            "PARAGRAPH_1": "Det mest sällsynta föremålet i MM2 är Nik's Scythe, en kniv av sällsynthetsgraden Ancient som är reserverad för spelets skapare Nikilis och ett fåtal betrodda användare. Den har aldrig kunnat fås från lådor, evenemang eller crafting.",
+            "PARAGRAPH_2": "Det finns bara ett fåtal exemplar. Därför visas den på handelsplatser som BloxSwaps endast när en ägare väljer att byta bort den, vilket gör tillgängligheten oförutsägbar."
+          },
+          "SECTION_4": {
+            "HEADING": "Så får du Godly-föremål i Murder Mystery 2",
+            "PARAGRAPH_1": "Godly-föremål är sällsynta, så de flesta spelare kombinerar flera metoder för att få tag på dem:",
+            "LIST_ITEMS": {
+              "1": "Öppna särskilda vapenlådor, även om chansen är under 1 %.",
+              "2": "Använd craftingrecept som förbrukar återvinningsbara material.",
+              "3": "Delta i högtids- eller tidsbegränsade evenemang som ger exklusiva Godly-föremål.",
+              "4": "Byt med andra spelare för att få ett särskilt föremål du vill ha.",
+              "5": "Byt via BloxSwaps för att direkt uppgradera oönskade föremål till ett Godly-föremål."
+            },
+            "PARAGRAPH_2": "Att byta via BloxSwaps är oftast det snabbaste alternativet om du har ett särskilt Godly-föremål i åtanke."
+          },
+          "SECTION_5": {
+            "HEADING": "MM2-bedrägerier att se upp för vid byten",
+            "INTRO": "MM2-handel innebär verkliga risker, och bedragare är aktiva i communityn. Här är de vanligaste metoderna att se upp för.",
+            "PARAGRAPH_1": "Sharking är en av de vanligaste metoderna. Någon försöker då övertyga dig om att ditt föremål är värt mycket mindre än det faktiskt är genom att använda falska eller inaktuella <valuesLink>MM2-värden</valuesLink>. Kontrollera alltid priser hos en tillförlitlig källa innan du accepterar ett byte och använd en <checkerLink>byteskontroll</checkerLink> för att bekräfta att erbjudandet är rättvist.",
+            "PARAGRAPH_2": "Byte av föremål i sista sekund sker precis innan tiden för att acceptera går ut, då ett värdefullt föremål ersätts med ett betydligt billigare. Stressa aldrig igenom bekräftelseskärmen. Ta en extra sekund och kontrollera att allt på båda sidor stämmer med överenskommelsen.",
+            "PARAGRAPH_3": "Nätfiskelänkar och falska dupliceringsverktyg är också vanliga. De är utformade för att stjäla cookien för ditt Roblox-konto och ge bedragare full åtkomst till kontot. Inget legitimt verktyg kan duplicera föremål, så undvik allt som påstår motsatsen.",
+            "PARAGRAPH_4": "Dubbelkolla varje erbjudande innan du accepterar och använd betrodda plattformar för att hålla ditt inventarie säkert."
+          }
+        },
+        "FAQ_TITLE": "Vanliga frågor",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Är BloxSwaps legitimt?",
+            "PARAGRAPH_1": "Ja. BloxSwaps är en legitim handelsplattform för MM2 med över 2,5 miljoner slutförda byten. Alla byten hanteras av ett automatiserat system, vilket gör att du slipper handla direkt med enskilda spelare och de risker det medför. Plattformen erbjuder även support dygnet runt om något skulle inträffa under ett byte."
+          },
+          "ITEM_2": {
+            "QUESTION": "Hur fungerar automatiserad MM2-handel på BloxSwaps?",
+            "PARAGRAPH_1": "BloxSwaps använder ett botbaserat inventariesystem. Du bläddrar bland tillgängliga MM2-föremål på plattformen, väljer det du vill ha och lägger sedan till föremål från ditt eget inventarie som motsvarar det angivna priset. När båda sidor är fyllda bekräftar du, och bytet genomförs direkt."
+          },
+          "ITEM_3": {
+            "QUESTION": "Vilka MM2-föremål kan jag byta på BloxSwaps?",
+            "PARAGRAPH_1": "BloxSwaps stöder handel med ett brett urval av MM2-föremål, däribland Godly, Chroma, Ancient, Vintage och Legendary. Du kan bläddra i det tillgängliga inventariet på plattformen och se exakt vad som finns i lager innan du bekräftar ett byte."
+          },
+          "ITEM_4": {
+            "QUESTION": "Vad händer om mina föremål är värda mer än föremålet jag vill byta till mig?",
+            "PARAGRAPH_1": "Om föremålen du erbjuder är värda mer än det du tar från BloxSwaps inventarie omvandlas det återstående värdet till BloxSwaps-mynt. Mynten sparas på ditt konto och kan användas vid framtida byten på plattformen."
+          },
+          "ITEM_5": {
+            "QUESTION": "Hur lång tid tar ett MM2-byte på BloxSwaps?",
+            "PARAGRAPH_1": "De flesta byten slutförs på några sekunder via det automatiserade systemet. När du har bekräftat ditt erbjudande, gått med i botlobbyn och föremålen finns tillgängliga genomförs bytet utan väntetid."
+          },
+          "ITEM_6": {
+            "QUESTION": "Jag har problem med att göra ett byte på BloxSwaps. Vad ska jag göra?",
+            "PARAGRAPH_1": "Kontakta BloxSwaps supportteam direkt via Discord-servern om du stöter på problem. Teamet är tillgängligt dygnet runt och kan hjälpa till med bytesproblem, svara på frågor om särskilda föremål eller ge annan hjälp du behöver."
+          }
+        }
+      }
+    },
+    "FAQ": {
+      "TITLE": "Vanliga frågor",
+      "META_TITLE": "BloxSwaps – vanliga frågor",
+      "META_DESCRIPTION": "Hitta svar på alla dina frågor om BloxSwaps – den kompletta handelsplattformen för Murder Mystery 2",
+      "META_KEYWORDS": "MM2-handel, Murder Mystery 2-föremål, BloxSwaps vanliga frågor, MM2 Godly, MM2 Chroma, säker MM2-handel, omedelbara MM2-byten",
+      "QUESTIONS": {
+        "Q1": "Vad är BloxSwaps?",
+        "A1": "BloxSwaps är den kompletta handelsplattformen för <b>Murder Mystery 2 (MM2)</b>. Om du söker ett snabbt, säkert och smidigt sätt att byta dina MM2-föremål mot sådana du hellre vill ha är BloxSwaps lösningen. Byt enkelt bort oönskade knivar och vapen, uppgradera till ditt drömföremål av typen <b>Godly</b> och skydda dig mot bedrägerier. Här är vad som gör BloxSwaps till ett förstahandsval för <b>MM2</b>-communityn. <br></br> BloxSwaps är en plattform där spelare i <b>Murder Mystery 2</b> direkt kan byta sina föremål i spelet mot andra föremål de vill ha. Oavsett om du letar efter en Godly-kniv eller vill byta bort ett sällsynt vapen erbjuder BloxSwaps en smidig och säker lösning för dina byten. Plattformen är anpassad för <b>MM2</b> och ger snabba byten med full transparens och säkerhet.",
+        "Q2": "Så byter du i Murder Mystery 2",
+        "A2": "Handel i Murder Mystery 2 är ett av de viktigaste sätten att samla sällsynta och värdefulla föremål. Gör så här för att byta med andra spelare: <br></br><ol><li>Öppna MM2 i Roblox.</li><li>Hitta en spelare du vill byta med.</li><li>Klicka på spelarens profil och välj bytesalternativet.</li><li>Båda spelarna kan erbjuda föremål, och när ni är överens slutförs bytet.</li></ol><br></br>Det kan vara roligt att byta i MM2, men det är inte alltid enkelt att hitta pålitliga spelare och bra erbjudanden. Det är där <b>BloxSwaps</b> kommer in i bilden!",
+        "Q3": "Hur använder jag BloxSwaps?",
+        "A3": "Det är enkelt, snabbt och smidigt att använda BloxSwaps. Följ den här steg-för-steg-guiden för att komma igång: <ol><li><b>Logga in:</b> Börja med att logga in via Roblox.</li> <li><b>Välj dina föremål:</b> Välj de föremål från ditt inventarie som du vill byta i avsnittet \"Ditt erbjudande\".</li> <li><b>Bläddra i vårt inventarie:</b> Gå igenom avsnittet \"Du får\", där BloxSwaps stora inventarie visas. Med alla tillgängliga föremål finns det goda chanser att vi har det du söker.</li> <li><b>Byt direkt:</b> När du hittar det perfekta bytet bekräftar du det, lägger till boten som vän, går med i lobbyn och slutför bytet direkt.</li></ol><br></br>Så enkelt är det. Inget mer ändlöst väntande eller letande efter pålitliga bytespartner.",
+        "Q4": "Är BloxSwaps legitimt?",
+        "A4": "Ja, BloxSwaps är helt legitimt och betrott av tusentals MM2-spelare. Vårt säkra system ser till att varje byte är rättvist och att alla parter får sina föremål direkt. Vi prioriterar säkerheten för dina föremål och konton och ser till att alla byten genomförs utan onödiga risker. <br></br> På BloxSwaps använder vi även åtgärder mot bedrägerier för att säkerställa att varje transaktion är transparent. Med vår plattform kan du byta tryggt i vetskapen om att dina föremål är i säkra händer.",
+        "Q5": "Vilka föremål kan jag byta på BloxSwaps?",
+        "A5": "BloxSwaps är specialiserat på föremål från Murder Mystery 2 (MM2). Du kan byta ett stort urval av MM2-föremål, däribland Godly, Chroma, Ancient, Vintage och mycket mer. Plattformen har ett omfattande inventarie med sällsynta och eftertraktade föremål, så att du enkelt kan hitta exakt det du söker.",
+        "Q6": "Hur säkerställer BloxSwaps säkra byten?",
+        "A6": "BloxSwaps använder flera säkerhetslager för att garantera säkra byten. Systemet använder säkra autentiseringsmetoder, transparenta transaktionsprocesser och verifiering i realtid. Varje byte övervakas för att förebygga bedrägerier, och handelssystemet är utformat för att genomföra ett byte först när båda parter har uppfyllt sin del av överenskommelsen.",
+        "Q7": "Vad händer om ett byte misslyckas?",
+        "A7": "I det sällsynta fall att ett byte misslyckas på grund av tekniska problem ser BloxSwaps till att du inte förlorar dina föremål. Systemet återför automatiskt föremålen till deras ägare om ett byte inte kan slutföras. Vårt supportteam finns dessutom tillgängligt för att hjälpa till med bytesrelaterade problem och arbetar snabbt för att lösa dem.",
+        "Q8": "Hur värderas MM2-föremål på BloxSwaps?",
+        "A8": "BloxSwaps värderar MM2-föremål utifrån sällsynthet, efterfrågan och marknadstrender. Prissystemet uppdateras regelbundet för att återspegla aktuella marknadsvärden, så att du alltid får rättvisa erbjudanden. För särskilda föremål som Godly och Chroma tar vi även hänsyn till faktorer som ålder, begränsad tillgänglighet och samlarefterfrågan.",
+        "Q9": "Kan jag hitta MM2-föremål i begränsad upplaga på BloxSwaps?",
+        "A9": "Ja! BloxSwaps har ofta MM2-föremål i begränsad upplaga och evenemangsexklusiva föremål tillgängliga för byte. Det omfattar säsongsbetonade Godly-föremål från Halloween- och julevenemang samt andra sällsynta kampanjföremål. Inventariet uppdateras kontinuerligt när nya föremål blir tillgängliga eller när användare lägger till sina sällsynta fynd i handelspoolen.",
+        "Q10": "Hur fungerar BloxSwaps?",
+        "A10": "Med BloxSwaps kan du direkt byta dina befintliga MM2-föremål mot de föremål du drömmer om i vårt ENORMA inventarie på webbplatsen. Välj bara dina Murder Mystery 2-föremål, bläddra i vårt tillgängliga inventarie och starta ett byte. Processen är enkel, säker och omedelbar!",
+        "Q11": "Kostar det något att göra ett byte?",
+        "A11": "BloxSwaps fungerar som en vanlig MM2-handlare, vilket innebär att vi köper och säljer föremål. Avgifterna varierar mellan olika föremål och påverkas av utbud och efterfrågan. Priserna på BloxSwaps är slutgiltiga och bytena sker direkt, vilket sparar tid och ger en rättvis handelsupplevelse. De mindre avgifterna täcker driftskostnader och bidrar till att upprätthålla plattformens säkerhet och effektivitet.",
+        "Q12": "Vilka föremål kan jag byta på BloxSwaps?",
+        "A12": "På BloxSwaps kan du byta alla föremål i Murder Mystery 2, från Common ända upp till ditt favoritföremål av typen Godly. BloxSwaps har tusentals föremål i lager, så att alla kan hitta sitt drömföremål.",
+        "Q13": "Varför ligger mina föremål i överlager?",
+        "A13": "Även om BloxSwaps köper alla typer av MM2-föremål innebär det inte att vi köper obegränsade mängder. Gränsen för överlager förändras i takt med att webbplatsen växer och påverkas även av utbud och efterfrågan. När vi har nått en bestämd mängd av ett visst föremål köper vi inte fler förrän några har sålts från vårt inventarie. Det gör att vi kan hålla alla typer av föremål i lager utan att inventariet fylls med sådant ingen vill ha.",
+        "Q14": "Hur lång tid tar det att slutföra ett byte?",
+        "A14": "Byten slutförs direkt. Välj dina MM2-föremål på BloxSwaps eller importera ditt inventarie. Då visas dina föremål på webbplatsen och du slipper söka efter dem ett i taget. Välj sedan föremålen du vill byta bort och ditt drömföremål från webbplatsens inventarie. Bekräfta bytet, gå med i lobbyn och ta emot dina föremål.",
+        "Q15": "Är ditt inventarie säkert på BloxSwaps?",
+        "A15": "Ja, ditt inventarie är säkert på BloxSwaps eftersom vi aldrig förvarar dina föremål. Vi begär heller aldrig dina inloggningsuppgifter till Roblox. Om någon ber dig ändra beskrivningen i din Roblox-profil ska du INTE göra det.",
+        "Q16": "Varför kan jag inte gå med i lobbyn?",
+        "A16": "När du startar bytet visas två alternativ: länken för att gå med i lobbyn och möjligheten att lägga till boten som vän. Det första alternativet är klart enklast, eftersom ett enda klick tar dig till lobbyn. Du kan dock få felmeddelandet \"Du har inte behörighet att gå med\". Det betyder att kontot är registrerat för en användare under 13 år. Välj då det andra alternativet och skicka en vänförfrågan till boten. När boten har lagt till dig går du med i lobbyn via profilen och slutför bytet.",
+        "Q17": "Är BloxSwaps en bluff?",
+        "A17": "Nej. BloxSwaps är inte en bluff, och många innehållsskapare har rekommenderat tjänsten som ett säkert sätt att byta MM2-föremål. Vi kräver aldrig åtkomst till ditt Roblox-konto, utan är en ren handelsplattform. Alla priser visas dessutom tydligt på webbplatsen och det finns inga dolda avgifter.",
+        "Q18": "Kan jag få återbetalning för mitt byte?",
+        "A18": "Tyvärr går det inte att återkalla ett byte efter att det har slutförts. Så snart du lämnar ett föremål till oss läggs det ut på webbplatsen och blir tillgängligt för andra användare att byta till sig. Därför är det omöjligt att återställa byten. Kontrollera innan du slutför ett byte att du är nöjd med föremålen du kommer att få.",
+        "Q19": "Varför byter boten inte med mig?",
+        "A19": "Det kan finnas flera orsaker till att boten inte byter med dig. Kontrollera först om boten skriver i chatten. Om den kommunicerar med andra spelare fungerar den. Den kanske inte byter med dig eftersom andra spelare står före i byteskön, så ha tålamod. Prova att lämna lobbyn och gå med igen. Du kan även avbryta bytet på webbplatsen och försöka på nytt. Om boten står inaktiv i lobbyn och inte skriver i chatten är det ett problem med boten. Meddela då \"Support\" på Discord-servern så att problemet kan åtgärdas så snart som möjligt.",
+        "Q20": "Varför finns boten inte i lobbyn?",
+        "A20": "Om boten inte finns i lobbyn kan den hålla på att startas om. Kontakta \"Support\" på Discord om den fortfarande inte har anslutit efter några minuter, så att vi kan åtgärda problemet så snart som möjligt.",
+        "Q21": "Varför finns vissa föremål inte i lager?",
+        "A21": "På BloxSwaps försöker vi hålla alla föremål i lager. Om ett föremål ofta är otillgängligt kan vi dock behöva justera priset. Vi arbetar för att få dina favoritföremål tillbaka i lager.",
+        "Q22": "Varför lägger boten inte till mig?",
+        "A22": "Du kan behöva uppdatera sidan för att se att boten har lagt till dig. Det bör ske direkt. Om det inte gör det ligger problemet på vår sida och du kan behöva försöka igen senare. När vi växer kan vi behöva uppgradera våra tjänster för att stödja den växande användarbasen, vilket kommer att lösa sådana problem.",
+        "Q23": "Varför blockerar boten mig?",
+        "A23": "När du slutför ett byte eller ett byte löper ut blockeras du tillfälligt. Blockeringen gör att vi kan koppla bort dig från servern och frigöra plats för andra användare. Du behöver inte oroa dig, eftersom blockeringen hävs omedelbart och du kan fortsätta använda webbplatsen.",
+        "Q24": "Jag fick inte mitt saldo på webbplatsen",
+        "A24": "Uppdatera webbplatsen och vänta några minuter om saldot inte har kommit in. Kontakta \"Support\" på Discord om det fortfarande inte visas efter en stund.",
+        "Q25": "Hur kontrollerar jag lagergränsen för ett visst föremål?",
+        "A25": "För att kontrollera hur många exemplar du kan sälja till oss går du till \"Alla skins\" och söker efter föremålet. Då visas föremålets gräns för överlager. När gränsen har nåtts kan du inte lägga till fler exemplar av samma föremål."
+      },
+      "HERO_SUBTITLE": "Hitta svar på alla dina frågor om BloxSwaps – den kompletta handelsplattformen för Murder Mystery 2",
+      "SEARCH_PLACEHOLDER": "Sök bland frågor...",
+      "CLEAR_SEARCH_BUTTON_TEXT": "Rensa sökning",
+      "CHIP_TEXT": "Vanliga frågor",
+      "CATEGORY_GENERAL": "Allmänt",
+      "CATEGORY_TRADING": "Handel",
+      "CATEGORY_SECURITY": "Säkerhet",
+      "CATEGORY_ITEMS": "MM2-föremål",
+      "CATEGORY_BOT": "Bot",
+      "ALL_QUESTIONS_TITLE": "Alla frågor",
+      "BROWSE_BY_CATEGORY": "Bläddra bland alla vanliga frågor efter kategori",
+      "SEARCH_RESULTS_TITLE": "Sökresultat",
+      "SEARCH_RESULTS_COUNT": "Hittade {count, plural, one {# resultat} other {# resultat}} för \"{searchTerm}\".",
+      "NO_RESULTS_FOUND": "Inga frågor matchade din sökning.",
+      "DISCORD_SUPPORT_TITLE": "Har du fler frågor? Gå med i vår community!",
+      "DISCORD_SUPPORT_PROMPT": "Få hjälp av vår vänliga community och supportpersonal på Discord.",
+      "DISCORD_SUPPORT_BUTTON": "Gå med i vår Discord",
+      "POPULAR_QUESTIONS_TITLE": "Populära frågor",
+      "POPULAR_QUESTIONS_SUBTITLE": "Hitta snabba svar på de vanligaste frågorna om BloxSwaps"
+    },
+    "NOT_FOUND": {
+      "TITLE": "Sidan hittades inte",
+      "ERROR_CODE": "404-fel",
+      "MESSAGE": "Vi kunde inte hitta sidan du sökte. Den kan ha flyttats eller tagits bort.",
+      "RETURN_TO_HOME": "Tillbaka till startsidan",
+      "MASCOT_ALT": "404-maskot"
+    },
+    "ERROR": {
+      "UNEXPECTED_ERROR_MESSAGE": "Ett oväntat fel inträffade. Vårt team har meddelats.",
+      "TRY_AGAIN": "Försök igen",
+      "SOMETHING_WENT_WRONG": "Något gick fel"
+    },
+    "PRIVACY_POLICY": {
+      "META_TITLE": "BloxSwaps – integritetspolicy",
+      "META_DESCRIPTION": "Läs om hur vi skyddar och använder dina uppgifter när du använder vår MM2-bytesbot. Din integritet och säkerhet är vår prioritet. Läs hela policyn här.",
+      "TITLE": "Integritetspolicy",
+      "EFFECTIVE_DATE": "Gäller från: 1 maj 2025",
+      "INTRO": "På BloxSwaps är din integritet viktig för oss. Den här integritetspolicyn beskriver hur vi samlar in, använder och skyddar dina uppgifter.",
+      "SECTION_COLLECT_TITLE": "1. Uppgifter vi samlar in",
+      "SECTION_COLLECT_BODY_1": "Vi kan samla in följande uppgifter:",
+      "SECTION_COLLECT_ITEM_1": "Ditt Roblox-användarnamn",
+      "SECTION_COLLECT_ITEM_2": "Din IP-adress",
+      "SECTION_COLLECT_ITEM_3": "Användningsdata (besökta sidor, utförda åtgärder med mera)",
+      "SECTION_COLLECT_ITEM_4": "Cookies för att förbättra din upplevelse",
+      "SECTION_COLLECT_BODY_2": "Vi samlar inte in:",
+      "SECTION_COLLECT_NOT_ITEM_1": "Ditt Roblox-lösenord",
+      "SECTION_COLLECT_NOT_ITEM_2": "Känsliga personuppgifter eller ekonomiska uppgifter",
+      "SECTION_USE_TITLE": "2. Så använder vi dina uppgifter",
+      "SECTION_USE_BODY_1": "Vi använder dina uppgifter för att:",
+      "SECTION_USE_ITEM_1": "Driva och förbättra plattformen",
+      "SECTION_USE_ITEM_2": "Förebygga missbruk och upprätthålla säkerheten",
+      "SECTION_USE_ITEM_3": "Spåra och verifiera byten",
+      "SECTION_USE_BODY_2": "Vi säljer eller delar inte dina personuppgifter med tredje part.",
+      "SECTION_COOKIES_TITLE": "3. Cookies",
+      "SECTION_COOKIES_BODY_1": "BloxSwaps kan använda cookies för att:",
+      "SECTION_COOKIES_ITEM_1": "Spara sessionsinformation",
+      "SECTION_COOKIES_ITEM_2": "Följa användningen av webbplatsen för att kunna förbättra den",
+      "SECTION_COOKIES_BODY_2": "Du kan inaktivera cookies i webbläsaren, men vissa funktioner kanske då inte fungerar korrekt.",
+      "SECTION_DATA_PROTECTION_TITLE": "4. Dataskydd",
+      "SECTION_DATA_PROTECTION_BODY": "Vi vidtar rimliga åtgärder för att skydda dina uppgifter med säkerhetsrutiner enligt branschstandard. Ingen överföringsmetod på internet är dock helt säker.",
+      "SECTION_THIRD_PARTY_TITLE": "5. Länkar till tredje part",
+      "SECTION_THIRD_PARTY_BODY": "Vår tjänst kan innehålla länkar till externa webbplatser. Vi ansvarar inte för innehållet eller integritetsrutinerna på dessa webbplatser.",
+      "SECTION_CHILDREN_TITLE": "6. Barns integritet",
+      "SECTION_CHILDREN_BODY": "Vi samlar inte medvetet in uppgifter från barn under 13 år. Om vi får kännedom om att sådana uppgifter har samlats in raderar vi dem.",
+      "SECTION_CHANGES_TITLE": "7. Ändringar i policyn",
+      "SECTION_CHANGES_BODY": "Vi kan uppdatera policyn med jämna mellanrum. Fortsatt användning av tjänsten innebär att du godkänner den uppdaterade policyn.",
+      "SECTION_CONTACT_TITLE": "8. Kontakta oss",
+      "SECTION_CONTACT_BODY": "Vid frågor om den här policyn kan du kontakta oss via e-post:"
+    },
+    "REFUND_POLICY": {
+      "META_TITLE": "BloxSwaps – återbetalningspolicy",
+      "META_DESCRIPTION": "Läs vår återbetalningspolicy för byten med MM2-boten. Se vilka villkor som gäller och hur du begär återbetalning i berättigade fall.",
+      "TITLE": "Återbetalningspolicy",
+      "HEADLINE": "Inga återbetalningar eller återkallelser av byten beviljas.",
+      "PARAGRAPH_1": "BloxSwaps är en handelsplattform där användare direkt kan köpa och sälja sina favoritföremål i MM2. Så snart du slutför ett byte listas dina föremål på webbplatsen och blir tillgängliga för andra användare att byta till sig.",
+      "PARAGRAPH_2": "Därför är det omöjligt att återkalla bytet, eftersom dina föremål redan kan ha sålts.",
+      "NOTICE": "Undersök värdena och kontrollera att du är nöjd innan du slutför ett byte.",
+      "CONTACT_TITLE": "Kontakta oss",
+      "CONTACT_TEXT": "Kontakta oss på följande adress om du har frågor om vår återbetalningspolicy:"
+    },
+    "TERMS_OF_SERVICE": {
+      "META_TITLE": "BloxSwaps – användarvillkor",
+      "META_DESCRIPTION": "Läs våra användarvillkor innan du använder MM2-boten. Ta del av dina rättigheter och skyldigheter samt hur vi hanterar tvister och missbruk.",
+      "TITLE": "Användarvillkor",
+      "EFFECTIVE_DATE": "Gäller från: 1 maj 2025",
+      "INTRO": "Välkommen till BloxSwaps. Genom att besöka eller använda vår webbplats godkänner du att följa och vara bunden av följande användarvillkor. Använd inte webbplatsen om du inte godkänner villkoren.",
+      "SECTION_OVERVIEW_TITLE": "1. Översikt",
+      "SECTION_OVERVIEW_BODY_1": "BloxSwaps är en oberoende automatiserad handelsplattform för spelare i Roblox-spelet Murder Mystery 2 (MM2). Vår tjänst underlättar föremålsbyten i en strukturerad och användarvänlig miljö.",
+      "SECTION_OVERVIEW_BODY_2": "Viktigt: BloxSwaps är inte knutet till, godkänt av eller drivet av Roblox Corporation, Murder Mystery 2 eller tillhörande utvecklare.",
+      "SECTION_ELIGIBILITY_TITLE": "2. Behörighet",
+      "SECTION_ELIGIBILITY_BODY": "Murder Mystery 2 kräver att du är minst 13 år, om du inte har en förälders tillstånd. Samma sak gäller för BloxSwaps. Om du är under 18 år måste du ha tillstånd från en förälder eller vårdnadshavare.",
+      "SECTION_ACCOUNT_TITLE": "3. Konto och användning",
+      "SECTION_ACCOUNT_BODY_1": "Du ansvarar för ditt Roblox-konto och all aktivitet som utförs via BloxSwaps. Du är införstådd med att BloxSwaps INTE har åtkomst till ditt Roblox-konto och att du själv ansvarar för kontots säkerhet.",
+      "SECTION_ACCOUNT_AGREE_INTRO": "Du förbinder dig att inte:",
+      "SECTION_ACCOUNT_ITEM_1": "Försöka utnyttja, hacka eller bakåtkompilera plattformen.",
+      "SECTION_ACCOUNT_ITEM_2": "Använda automatiserade verktyg (botar/skript) som stör tjänsten.",
+      "SECTION_ACCOUNT_ITEM_3": "Bedra, vilseleda eller trakassera andra användare.",
+      "SECTION_TRADING_TITLE": "4. Ansvarsfriskrivning för handel",
+      "SECTION_TRADING_BODY": "BloxSwaps underlättar byten via spelets funktioner men kan inte garantera tillgänglighet, värde eller beständighet för föremål i spelet.",
+      "SECTION_TRADING_ITEM_1": "Alla byten är slutgiltiga när de har behandlats.",
+      "SECTION_TRADING_ITEM_2": "Vi ansvarar inte för ändringar i spelet eller avstängningar som rör Roblox eller MM2:s policyer.",
+      "SECTION_AFFILIATION_TITLE": "5. Ingen anknytning",
+      "SECTION_AFFILIATION_BODY": "BloxSwaps är en oberoende tjänst. Vi är inte knutna till:",
+      "SECTION_AFFILIATION_ITEM_1": "Roblox Corporation",
+      "SECTION_AFFILIATION_ITEM_2": "Murder Mystery 2",
+      "SECTION_AFFILIATION_ITEM_3": "Utvecklare eller studior med anknytning till dessa aktörer",
+      "SECTION_MODIFICATIONS_TITLE": "6. Ändringar",
+      "SECTION_MODIFICATIONS_BODY": "Vi förbehåller oss rätten att när som helst uppdatera eller ändra dessa villkor. Fortsatt användning av tjänsten innebär att du godkänner de reviderade villkoren.",
+      "SECTION_LIABILITY_TITLE": "7. Ansvarsbegränsning",
+      "SECTION_LIABILITY_BODY": "I den utsträckning lagen tillåter ansvarar BloxSwaps inte för:",
+      "SECTION_LIABILITY_ITEM_1": "Förlorade virtuella föremål",
+      "SECTION_LIABILITY_ITEM_2": "Avstängda eller spärrade konton",
+      "SECTION_LIABILITY_ITEM_3": "Driftstopp eller fel i tjänsten",
+      "SECTION_CONTACT_TITLE": "8. Kontakt",
+      "SECTION_CONTACT_BODY": "Kontakta oss på följande adress vid frågor eller synpunkter:"
+    },
+    "BLOG_POST": {
+      "METADATA": {
+        "POST_NOT_FOUND_TITLE": "Inlägget hittades inte",
+        "POST_NOT_FOUND_DESCRIPTION": "Blogginlägget du söker kunde inte hittas.",
+        "DEFAULT_POST_TITLE": "Blogginlägg",
+        "DEFAULT_POST_DESCRIPTION": "Läs det här intressanta blogginlägget."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Start",
+        "BLOG": "Blogg",
+        "UNTITLED_CATEGORY": "Namnlös kategori",
+        "UNTITLED_POST": "Namnlöst inlägg"
+      },
+      "TABLE_OF_CONTENTS": {
+        "TITLE": "Innehåll",
+        "ON_THIS_PAGE": "På denna sida",
+        "SECTION_NUMBER": "Avsnitt {number}",
+        "PERCENT_READ": "<value>{percent, number}%</value> läs",
+        "PROGRESS_LABEL": "Läsförlopp",
+        "SHOW_MORE": "Visa {count, number} mer",
+        "SHOW_LESS": "Visa mindre"
+      },
+      "ALSO_READ": {
+        "TITLE": "Läs även",
+        "VIEW_MORE": "Visa mer",
+        "PREVIOUS": "Föregående artikel",
+        "NEXT": "Nästa artikel"
+      },
+      "CONTENT": {
+        "SUMMARY_LABEL": "Sammanfattning av artikeln",
+        "PUBLISHED": "Publicerad",
+        "UPDATED": "Uppdaterad",
+        "DEFAULT_COVER_IMAGE_ALT": "Omslagsbild för blogginlägg",
+        "FAQ_TITLE": "Vanliga <accent>frågor</accent>",
+        "AUTHOR_BIO_LABEL": "Skrivet av",
+        "CATEGORIES_LABEL": "Bläddra bland kategorier"
+      },
+      "PREVIEW_MODE": {
+        "TITLE": "Förhandsgranskning är aktiv",
+        "DESCRIPTION": "Du visar ett utkast."
+      },
+      "FEEDBACK": {
+        "QUESTION": "Var den här artikeln till hjälp?",
+        "YES": "Ja",
+        "NO": "Nej",
+        "THANKS_POSITIVE": "Tack, kul att det hjälpte.",
+        "THANKS_NEGATIVE": "Tack, vi ska jobba vidare med det här."
+      }
+    },
+    "BLOG_INDEX": {
+      "METADATA": {
+        "DEFAULT_TITLE": "BloxSwaps blogg – Roblox-guider, nyheter och tips",
+        "DESCRIPTION": "Utforska de senaste insikterna, uppdateringarna och berättelserna från BloxSwaps-teamet. Upptäck handelstips, plattformsuppdateringar och höjdpunkter från communityn.",
+        "DESCRIPTION_PREFIX": "Utforska våra senaste insikter, uppdateringar och berättelser. Hitta artiklar om",
+        "DESCRIPTION_SUFFIX": "och mycket mer.",
+        "OG_IMAGE_ALT": "Bloggens huvudbild"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Start",
+        "BLOG": "Blogg"
+      },
+      "HEADINGS": {
+        "MAIN_TITLE_PART_1": "Roblox",
+        "MAIN_TITLE_PART_2": "guider och nyheter",
+        "MAIN_SUBTITLE": "Upptäck de senaste insikterna, uppdateringarna och berättelserna från vårt team",
+        "FEATURED_TITLE_PART_1": "Utvalda",
+        "FEATURED_TITLE_PART_2": "artiklar",
+        "BROWSE_TITLE_PART_1": "Bläddra efter",
+        "BROWSE_TITLE_PART_2": "spel",
+        "LATEST_TITLE_PART_1": "Senaste",
+        "LATEST_TITLE_PART_2": "blogginläggen"
+      },
+      "CAROUSEL": {
+        "PREVIOUS": "Föregående artiklar",
+        "NEXT": "Nästa artiklar"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Sök bland guider, värden, koder...",
+        "CLEAR": "Rensa sökning",
+        "BROWSE_TAGS": "Bläddra bland taggar",
+        "SEE_ALL_RESULTS": "Visa alla resultat för \"{query}\"",
+        "NO_SUGGESTIONS": "Inga matchande artiklar",
+        "RESULTS_TITLE_PART_1": "Sök",
+        "RESULTS_TITLE_PART_2": "resultat",
+        "NO_RESULTS": "Inga artiklar hittades för \"{query}\"."
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Det finns inga blogginlägg just nu.",
+        "CHECK_BACK": "Kom tillbaka snart för nytt innehåll!"
+      },
+      "POST_CARD": {
+        "BY_AUTHOR_PREFIX": "Av "
+      }
+    },
+    "BLOG_CATEGORY": {
+      "METADATA": {
+        "CATEGORY_NOT_FOUND_TITLE": "Kategorin hittades inte",
+        "CATEGORY_NOT_FOUND_DESCRIPTION": "Kategorin du söker kunde inte hittas.",
+        "TITLE_SUFFIX": "Bloggkategori",
+        "DESCRIPTION_PREFIX": "Bläddra bland alla inlägg i"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Start",
+        "BLOG": "Blogg",
+        "DEFAULT_CATEGORY_TITLE": "Kategori"
+      },
+      "HERO": {
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Kategoribild",
+        "DEFAULT_DESCRIPTION": "Den här kategorin samlar guider för {game}, handelstips och resurser som hjälper spelare på alla nivåer att förstå spelet bättre. Nytt innehåll läggs till regelbundet för att följa uppdateringar och förändringar när de sker."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Inlägg i",
+        "DEFAULT_POST_IMAGE_ALT": "Inläggsbild",
+        "UNKNOWN_DATE": "Okänt datum"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Inga inlägg hittades i den här kategorin.",
+        "BACK_TO_BLOG_LINK": "Tillbaka till bloggen"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Föregående",
+        "NEXT": "Nästa"
+      }
+    },
+    "BLOG_TAG": {
+      "METADATA": {
+        "TAG_NOT_FOUND_TITLE": "Taggen hittades inte",
+        "TAG_NOT_FOUND_DESCRIPTION": "Den tagg du söker kunde inte hittas.",
+        "TITLE": "{tag} – Roblox-guider och nyheter",
+        "DESCRIPTION": "Bläddra bland alla BloxSwaps-artiklar taggade med {tag}. Hitta guider, tips och uppdateringar relaterade till {tag}."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Start",
+        "BLOG": "Blogg"
+      },
+      "HERO": {
+        "TITLE": "<accent>{tag}</accent>-artiklar",
+        "DEFAULT_TAG_IMAGE_ALT": "Taggbanner",
+        "DEFAULT_DESCRIPTION": "Alla artiklar taggade med {tag}, med de senaste först. Taggar grupperar inlägg efter ämne över olika spel och kategorier, så att relaterade guider hålls samlade oavsett var de publicerats."
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Inlägg taggade med",
+        "DEFAULT_POST_IMAGE_ALT": "Inläggsbild"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Inga inlägg hittades med denna tagg.",
+        "BACK_TO_BLOG_LINK": "Tillbaka till bloggen"
+      }
+    },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "Författaren hittades inte",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "Författaren du söker kunde inte hittas.",
+        "TITLE": "Läs de senaste Roblox-nyheterna och guiderna av {name}",
+        "TITLE_PREFIX": "Artiklar av",
+        "DESCRIPTION_PREFIX": "Läs alla artiklar skrivna av",
+        "DESCRIPTION": "Bläddra bland alla BloxSwaps-artiklar av {name}. Läs Roblox-nyheter, MM2-guider, handelstips och genomgångar av värden för MM2-föremål."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Start",
+        "BLOG": "Blogg"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Författarens profilbild",
+        "ARTICLE_SINGULAR": "artikel",
+        "ARTICLE_PLURAL": "artiklar"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Artiklar av",
+        "DEFAULT_POST_IMAGE_ALT": "Inläggsbild"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Inga artiklar hittades för den här författaren.",
+        "BACK_TO_BLOG_LINK": "Tillbaka till bloggen"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Föregående",
+        "NEXT": "Nästa"
+      }
+    },
+    "VALUE_SHEET": {
+      "TITLE": "MM2-värden",
+      "SUBTITLE": "Korrekta MM2-bytesvärden som speglar verklig efterfrågan och tillgång.",
+      "SEO": {
+        "TITLE": "MM2-värden – aktuella bytesvärden för föremål",
+        "DESC": "Kontrollera aktuella värden för alla MM2-föremål. Uppdaterade priser för knivar, vapen och husdjur. Använd korrekta värden för rättvisa byten och bygg ut din samling."
+      },
+      "FILTERS": {
+        "TRIGGER": "Filter",
+        "EXPAND": "Visa filter",
+        "COLLAPSE": "Dölj filter",
+        "TRENDING": "Trendande",
+        "SEARCH_PLACEHOLDER": "Sök efter namn...",
+        "RARITY": "Sällsynthet",
+        "TYPE": "Typ",
+        "PRICE": "Pris",
+        "SORT": "Sortera",
+        "RESET": "Rensa filter",
+        "BROWSE_ALL": "Alla",
+        "SCROLL_PREV": "Rulla bakåt",
+        "SCROLL_NEXT": "Rulla framåt"
+      },
+      "SORT": {
+        "MARKET_DESC": "Marknadsvärde: högst → lägst",
+        "MARKET_ASC": "Marknadsvärde: lägst → högst",
+        "DEMAND_DESC": "Efterfrågan: högst → lägst",
+        "DEMAND_ASC": "Efterfrågan: lägst → högst",
+        "NAME_ASC": "Namn: A → Ö",
+        "NAME_DESC": "Namn: Ö → A"
+      },
+      "TOTALS": {
+        "UNIQUE_ITEMS": "Unika föremål som följs",
+        "TOTAL_COPIES": "Totalt antal exemplar som följs"
+      },
+      "TABLE": {
+        "COL_ITEM": "Föremål",
+        "COL_NAME": "Namn",
+        "COL_TYPE": "Typ",
+        "COL_RARITY": "Sällsynthet",
+        "COL_DEMAND": "Efterfrågan",
+        "COL_MARKET": "Värde",
+        "COL_CHANGE": "Förändring 24 h",
+        "COL_CHANGE_SHORT": "24 h",
+        "CHANGE_NEW": "Ny",
+        "COL_SUPPLY": "Tillgång",
+        "COL_HOLDERS": "Ägare",
+        "EMPTY": "Inga föremål att visa.",
+        "EMPTY_FILTERED": "Inga föremål matchar de här filtren.",
+        "CHROMA": "CHROMA"
+      },
+      "DETAILS": {
+        "TITLE": "Föremålsinformation",
+        "ALL": "Alla",
+        "DEMAND": "Efterfrågan",
+        "EMPTY": "Ingen prishistorik ännu.",
+        "EMPTY_VOLUME": "Inga byten ännu.",
+        "LOWEST_VALUE": "Lägsta värde",
+        "HIGHEST_VALUE": "Högsta värde",
+        "CURRENT_VALUE": "Aktuellt värde",
+        "PRICE": "Pris",
+        "VALUE": "Värde",
+        "VOLUME": "Volym",
+        "BUY_VOLUME": "Köpvolym",
+        "SELL_VALUE": "Säljvärde",
+        "SELL_VOLUME": "Säljvolym",
+        "CHROMA": "Chroma",
+        "CHROMA_NAME": "Chroma {name}",
+        "VIEW_MORE": "Visa mer",
+        "DELTA_FLAT": "Ingen förändring",
+        "DELTA_UNAVAILABLE": "Ny listning",
+        "CUSTOM_RANGE": "Anpassat intervall",
+        "CHOOSE_DATES": "Välj datum",
+        "CLEAR_RANGE": "Rensa intervall",
+        "FORECAST": "Prognos",
+        "FORECAST_RISING": "Stigande",
+        "FORECAST_STABLE": "Stabil",
+        "FORECAST_DROPPING": "Fallande",
+        "FORECAST_RISING_REASON": "Köparna är fler än säljarna",
+        "FORECAST_STABLE_REASON": "Balans mellan köp och försäljning",
+        "FORECAST_DROPPING_REASON": "Säljarna är fler än köparna"
+      },
+      "RARITY_PAGE": {
+        "SUBTITLE": "Alla föremål med sällsynthetsgraden {rarity}, med aktuella MM2-värden, efterfrågan och historik.",
+        "BY_SLUG": {
+          "unique": {
+            "H1": "MM2-värden för Unique",
+            "SEO_TITLE": "Lista över MM2-värden för Unique",
+            "SEO_DESC": "Bläddra i hela listan över MM2-värden för Unique med aktuella priser, efterfrågan och tillgång som uppdateras regelbundet. Se vad varje föremål är värt och byt på BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Vad är sällsynthetsgraden Unique i MM2?",
+                "PARAGRAPH": "Unique är den högsta sällsynthetsgraden i MM2 och ligger över Ancient. De flesta Unique-föremål erhölls genom placeringar på topplistor under evenemang, vilket gör dem extremt svåra att få tag på. De allra flesta Unique-föremål går inte att byta, vilket är anledningen till att så få visas i värdelistor. Corrupt är det enda Unique-vapnet som kan bytas och gavs ursprungligen till spelare som drabbades av Data Loss Glitch 2014."
+              },
+              "SECTION_2": {
+                "HEADING": "MM2-värden för Unique",
+                "PARAGRAPH": "Eftersom nästan alla Unique-föremål inte kan bytas återspeglar värdena på den här sidan endast de föremål som faktiskt kan byta ägare. Priserna styrs helt av hur sällan ägarna är villiga att byta bort dem, vilket ger litet utrymme för normala marknadsrörelser."
+              },
+              "SECTION_3": {
+                "HEADING": "Så byter du Unique-föremål i MM2",
+                "PARAGRAPH": "Byten för ett Unique-föremål är ovanliga och kräver vanligtvis ett starkt erbjudande med föremål på hög nivå. Använd MM2-byteskontrollen för att säkerställa att ditt erbjudande motsvarar föremålets värde innan du bekräftar. Bläddra bland tillgängliga Unique-föremål på BloxSwaps för att se vad som finns i lager."
+              }
+            }
+          },
+          "chroma": {
+            "H1": "MM2-värden för Chroma",
+            "SEO_TITLE": "Lista över MM2-värden för Chroma",
+            "SEO_DESC": "Bläddra i hela listan över MM2-värden för Chroma med aktuella priser, efterfrågan och tillgång som uppdateras regelbundet. Se vad varje Chroma-föremål är värt och byt på BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Vad är sällsynthetsgraden Chroma i MM2?",
+                "PARAGRAPH": "Chroma-föremål hör till de mest eftertraktade vapnen i MM2. De har animerade färgskiftningseffekter som visuellt skiljer dem från alla andra sällsynthetsgrader. Chroma-vapen kan fås genom att öppna särskilda lådor, men sannolikheten är mycket låg. Därför är handel det mest praktiska sättet för de flesta spelare."
+              },
+              "SECTION_2": {
+                "HEADING": "MM2-värden för Chroma",
+                "PARAGRAPH": "Chroma-föremål ligger nära toppen av MM2-marknaden. Värdena drivs av hög efterfrågan och begränsad tillgång och förändras regelbundet beroende på hur aktivt enskilda föremål handlas. Listan på den här sidan visar aktuella marknadsvärden som uppdateras utifrån verklig handelsaktivitet."
+              },
+              "SECTION_3": {
+                "HEADING": "Så byter du Chroma-föremål i MM2",
+                "PARAGRAPH": "Chroma-föremål behåller sitt värde väl tack vare jämn efterfrågan och är därför pålitliga tillgångar vid byten. De flesta byten med Chroma-vapen kräver att du erbjuder flera värdefulla Godly-föremål eller andra Chroma-vapen i utbyte. Använd MM2-byteskontrollen för att jämföra värden innan du accepterar ett erbjudande och bläddra bland tillgängliga Chroma-föremål på BloxSwaps för att byta direkt."
+              }
+            }
+          },
+          "vintage": {
+            "H1": "MM2-värden för Vintage",
+            "SEO_TITLE": "Lista över MM2-värden för Vintage",
+            "SEO_DESC": "Kontrollera listan över MM2-värden för Vintage med aktuella priser, efterfrågan och tillgång som uppdateras regelbundet. Se vad varje Vintage-föremål är värt och byt på BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Vad är sällsynthetsgraden Vintage i MM2?",
+                "PARAGRAPH": "Vintage-föremål är vapen från tidigare perioder i MM2 som inte längre går att få genom vanligt spelande. De kan inte öppnas ur lådor eller skapas, vilket innebär att handel är det enda sättet att få dem. Den fasta tillgången och föremålens historiska betydelse driver deras värde på dagens marknad."
+              },
+              "SECTION_2": {
+                "HEADING": "MM2-värden för Vintage",
+                "PARAGRAPH": "Eftersom Vintage-föremål inte längre kan erhållas på något aktivt sätt bestäms deras värden helt av efterfrågan och hur ofta ägare är villiga att skiljas från dem. Värdena på den här sidan uppdateras regelbundet för att återspegla den aktuella marknadsaktiviteten."
+              },
+              "SECTION_3": {
+                "HEADING": "Så byter du Vintage-föremål i MM2",
+                "PARAGRAPH": "Vintage-föremål byts mer sällan än Godly- eller Chroma-vapen, så tålamod är viktigt när du söker ett erbjudande. Kontrollera aktuella värden med MM2-byteskontrollen innan du lämnar ett erbjudande och se tillgängliga Vintage-föremål på BloxSwaps för att hitta alternativ utan att förhandla direkt med andra spelare."
+              }
+            }
+          },
+          "ancient": {
+            "H1": "MM2-värden för Ancient",
+            "SEO_TITLE": "Lista över MM2-värden för Ancient",
+            "SEO_DESC": "Kontrollera listan över MM2-värden för Ancient med aktuella priser, efterfrågan och tillgång som uppdateras regelbundet. Se vad varje Ancient-föremål är värt och byt på BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Vad är sällsynthetsgraden Ancient i MM2?",
+                "PARAGRAPH": "Ancient-föremål är vapen på hög nivå som inte längre kan erhållas genom vanligt spelande. De ligger under Chroma i prestige och värde, och eftersom de inte kan öppnas ur lådor eller skapas är handel det enda sättet att få dem. Den begränsade tillgången håller priserna höga, även om värdena kan förändras med efterfrågan och nya föremålssläpp."
+              },
+              "SECTION_2": {
+                "HEADING": "MM2-värden för Ancient",
+                "PARAGRAPH": "Ancient-föremål hör till de högst värderade vapnen i MM2. Priserna tenderar att vara mer volatila än för Godly eftersom tillgången verkligen är fast och förändringar i efterfrågan kan få större effekt. Värdena på den här sidan återspeglar aktuella marknadsdata baserade på aktiva handelsregister."
+              },
+              "SECTION_3": {
+                "HEADING": "Så byter du Ancient-föremål i MM2",
+                "PARAGRAPH": "För att byta till dig ett Ancient-föremål behöver du vanligtvis erbjuda en stark kombination av Godly- eller Chroma-vapen. Kontrollera alltid att bytet är rättvist med MM2-byteskontrollen innan du accepterar ett erbjudande. Du kan också bläddra bland tillgängliga Ancient-föremål på BloxSwaps och slutföra bytet direkt utan långa förhandlingar."
+              }
+            }
+          },
+          "godly": {
+            "H1": "MM2-värden för Godly",
+            "SEO_TITLE": "Lista över MM2-värden för Godly",
+            "SEO_DESC": "Kontrollera den aktuella listan över MM2-värden för Godly med priser, efterfrågan och tillgång som uppdateras regelbundet. Se vad varje Godly-föremål är värt och byt på BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Vad är sällsynthetsgraden Godly i MM2?",
+                "PARAGRAPH": "Godly-föremål är kärnan i MM2-handeln. De är spelets mest aktivt handlade vapen med högt värde och kan fås genom att öppna lådor, crafting, tidsbegränsade evenemang och handel mellan spelare. De flesta byten på hög nivå bygger på Godly-vapen, vilket gör dem till standardvalutan för seriösa handlare."
+              },
+              "SECTION_2": {
+                "HEADING": "MM2-värden för Godly",
+                "PARAGRAPH": "Godly-värden varierar kraftigt beroende på föremål, efterfrågan och hur föremålet erhölls. Evenemangsexklusiva Godly-föremål har ofta högre värden än sådana som kan skapas, eftersom tillgången är begränsad. Listan på den här sidan omfattar alla aktuella Godly-föremål med värden som uppdateras regelbundet utifrån verklig handelsaktivitet."
+              },
+              "SECTION_3": {
+                "HEADING": "Så byter du Godly-föremål i MM2",
+                "PARAGRAPH": "Godly-föremål är de mest likvida tillgångarna i MM2-handeln, vilket innebär att de är enklare att byta än sällsyntare nivåer. De används ofta för att byta upp sig till Chroma- eller Ancient-föremål eller för att byta ned sig och få flera föremål på lägre nivå. Använd MM2-byteskontrollen för att bedöma erbjudanden innan du accepterar och besök BloxSwaps för att byta Godly-föremål direkt."
+              }
+            }
+          },
+          "legendary": {
+            "H1": "MM2-värden för Legendary",
+            "SEO_TITLE": "Lista över MM2-värden för Legendary",
+            "SEO_DESC": "Bläddra i hela listan över MM2-värden för Legendary med aktuella priser, efterfrågan och tillgång som uppdateras regelbundet. Se vad varje föremål är värt och byt på BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Vad är sällsynthetsgraden Legendary i MM2?",
+                "PARAGRAPH": "Legendary-föremål ligger en nivå under Godly i MM2. De har 5 % chans att öppnas ur lådor och kan även skapas med tolv Rare-skärvor eller erhållas genom evenemang. Det finns för närvarande över 50 Legendary-vapen i spelet, fördelade på knivar och skjutvapen, vilket gör detta till en av de större sällsynthetsgraderna."
+              },
+              "SECTION_2": {
+                "HEADING": "MM2-värden för Legendary",
+                "PARAGRAPH": "Legendary-värden är stabilare än värdena för högre nivåer eftersom tillgången är jämnare. Efterfrågan spelar fortfarande roll, och vissa Legendary-föremål har märkbart högre värden än andra beroende på utseende och hur de ursprungligen erhölls. Värdena på den här sidan återspeglar aktuella marknadsdata."
+              },
+              "SECTION_3": {
+                "HEADING": "Så byter du Legendary-föremål i MM2",
+                "PARAGRAPH": "Legendary-föremål används ofta i byten med flera föremål för att motsvara värdet av ett enda vapen på högre nivå. Kontrollera före bytet med MM2-byteskontrollen att totalsumman är rättvis på båda sidor. Du kan även hitta och byta Legendary-föremål direkt på BloxSwaps."
+              }
+            }
+          },
+          "rare": {
+            "H1": "MM2-värden för Rare",
+            "SEO_TITLE": "Lista över MM2-värden för Rare",
+            "SEO_DESC": "Bläddra i hela listan över MM2-värden för Rare med aktuella priser, efterfrågan och tillgång som uppdateras regelbundet. Se vad varje föremål är värt och byt på BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Vad är sällsynthetsgraden Rare i MM2?",
+                "PARAGRAPH": "Rare-föremål är vapen på mellannivå i MM2. De ligger över Uncommon och Common men klart under Legendary och Godly. De kan erhållas från lådor och genom handel och är tillräckligt vanliga för att vara enkla att hitta. De flesta Rare-föremål har måttliga värden och används främst som utfyllnad i byten eller av spelare som just har börjat bygga sitt inventarie."
+              },
+              "SECTION_2": {
+                "HEADING": "MM2-värden för Rare",
+                "PARAGRAPH": "Rare-föremål har i regel låga värden, och bara ett fåtal utmärkande föremål har ett betydande bytesvärde. Värdena på den här sidan hålls uppdaterade utifrån aktuell marknadsaktivitet, men stora prisrörelser är ovanliga på den här nivån."
+              },
+              "SECTION_3": {
+                "HEADING": "Så byter du Rare-föremål i MM2",
+                "PARAGRAPH": "Rare-föremål är främst användbara när flera kombineras för att motsvara värdet av ett enda föremål på högre nivå. Använd MM2-byteskontrollen för att kontrollera att ditt erbjudande är rättvist innan du bekräftar. Med BloxSwaps kan du snabbt byta Rare-föremål mot vapen med högre värde."
+              }
+            }
+          },
+          "uncommon": {
+            "H1": "MM2-värden för Uncommon",
+            "SEO_TITLE": "Lista över MM2-värden för Uncommon",
+            "SEO_DESC": "Bläddra i hela listan över MM2-värden för Uncommon med aktuella priser, efterfrågan och tillgång som uppdateras regelbundet. Se vad varje föremål är värt och byt på BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Vad är sällsynthetsgraden Uncommon i MM2?",
+                "PARAGRAPH": "Uncommon-föremål är vapen på låg nivå i MM2 och är enkla att få från lådor och vanligt spelande. De har minimalt bytesvärde på egen hand och står sällan i centrum för seriösa byten. De flesta spelare stöter ofta på Uncommon-föremål när de öppnar lådor och använder dem som mindre tillägg i större erbjudanden."
+              },
+              "SECTION_2": {
+                "HEADING": "MM2-värden för Uncommon",
+                "PARAGRAPH": "Uncommon-föremål har några av de lägsta värdena i MM2 och fluktuerar inte särskilt mycket. Värdena på den här sidan bygger på aktuella marknadsdata, men priserna på den här nivån är ofta stabila över tid."
+              },
+              "SECTION_3": {
+                "HEADING": "Så byter du Uncommon-föremål i MM2",
+                "PARAGRAPH": "Uncommon-föremål är sällan värda att byta individuellt. De är mest användbara när de kombineras i större erbjudanden för att motsvara värdet av ett föremål på mellannivå. Kontrollera erbjudandet med MM2-byteskontrollen innan du lägger till dem och bläddra på BloxSwaps om du vill byta dem mot något bättre."
+              }
+            }
+          },
+          "common": {
+            "H1": "MM2-värden för Common",
+            "SEO_TITLE": "Lista över MM2-värden för Common",
+            "SEO_DESC": "Bläddra i hela listan över MM2-värden för Common med aktuella priser, efterfrågan och tillgång som uppdateras regelbundet. Se vad varje föremål är värt och byt på BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Vad är sällsynthetsgraden Common i MM2?",
+                "PARAGRAPH": "Common-föremål är de vapen som erhålls oftast i MM2. De förekommer regelbundet i lådor och är tillgängliga för nästan alla spelare, vilket håller deras bytesvärde på en mycket låg nivå. Common-föremål används sällan i seriösa byten men kan fungera som mindre tillägg för att jämna ut ett erbjudande."
+              },
+              "SECTION_2": {
+                "HEADING": "MM2-värden för Common",
+                "PARAGRAPH": "Common-föremål har spelets lägsta värden. Tillgången är hög och efterfrågan låg, så priserna förblir stabila med liten rörelse. Värdena på den här sidan uppdateras regelbundet, även om förändringar på den här nivån är ovanliga."
+              },
+              "SECTION_3": {
+                "HEADING": "Så byter du Common-föremål i MM2",
+                "PARAGRAPH": "Common-föremål har begränsad användning i handel på egen hand. De läggs ibland till i större erbjudanden för att få totalvärdet närmare ett rättvist byte. Använd MM2-byteskontrollen för att se hur de påverkar ett erbjudande och besök BloxSwaps om du vill byta dem mot föremål med högre värde."
+              }
+            }
+          },
+          "christmas": {
+            "H1": "MM2-värden för jullådor och nycklar",
+            "SEO_TITLE": "Lista över MM2-värden för jullådor och nycklar",
+            "SEO_DESC": "Kontrollera aktuella MM2-värden för jullådor och nycklar, inklusive paketpapperslådor och säsongsnycklar. Aktuella priser, efterfrågan och tillgång på BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Vad är övriga julföremål i MM2?",
+                "PARAGRAPH": "Övriga julföremål är säsongsbetonade samlarföremål från MM2:s julevenemang, däribland nycklar och presentföremål. De var endast tillgängliga under evenemangsperioden och kategoriseras som Misc. När evenemanget är slut är handel det enda sättet att få dem."
+              },
+              "SECTION_2": {
+                "HEADING": "MM2-värden för julföremål",
+                "PARAGRAPH": "De flesta övriga julföremål har låga individuella värden. Äldre evenemangsföremål som Snowflake Key 2018 är värda något mer på grund av lägre tillgång. Värdena på den här sidan uppdateras regelbundet utifrån aktuell handelsaktivitet."
+              }
+            }
+          },
+          "halloween": {
+            "H1": "MM2-värden för Halloween-lådor och nycklar",
+            "SEO_TITLE": "Lista över MM2-värden för Halloween-lådor och nycklar",
+            "SEO_DESC": "Kontrollera aktuella MM2-värden för Halloween-lådor och nycklar, inklusive skelettnycklar och godis. Aktuella priser, efterfrågan och tillgång uppdateras varje timme på BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "Vad är övriga Halloween-föremål i MM2?",
+                "PARAGRAPH": "Övriga Halloween-föremål är säsongsbetonade samlarföremål från MM2:s Halloween-evenemang, däribland nycklar och godisföremål. De kategoriseras som Misc och kunde endast erhållas under evenemangsperioden. Nu är handel det enda sättet att få dem."
+              },
+              "SECTION_2": {
+                "HEADING": "MM2-värden för Halloween-föremål",
+                "PARAGRAPH": "Övriga Halloween-föremål har i regel låga värden, även om evenemangsnycklar som Skeleton Key 2018 har något högre efterfrågan än andra föremål i kategorin. Värdena på den här sidan återspeglar aktuella marknadsdata och uppdateras regelbundet."
+              }
+            }
+          }
+        }
+      },
+      "TYPE_PAGE": {
+        "SUBTITLE": "Alla MM2-föremål av typen {type}, med aktuella värden, efterfrågan och prishistorik.",
+        "BY_SLUG": {
+          "gun": {
+            "H1": "MM2-värden för skjutvapen",
+            "SEO_TITLE": "Lista över MM2-värden för skjutvapen",
+            "SEO_DESC": "Bläddra i hela listan över MM2-värden för skjutvapen med aktuella priser, efterfrågan och tillgång som uppdateras regelbundet. Se vad varje föremål är värt och byt på BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2-värden för skjutvapen",
+                "PARAGRAPH": "Skjutvapen är distansvapen i MM2 och en av de tre huvudsakliga föremålskategorierna tillsammans med knivar och husdjur. De finns i alla sällsynthetsgrader, från Common-fynd till några av spelets mest värdefulla Chroma- och Ancient-föremål. Värdena på den här sidan omfattar alla skjutvapen i MM2 och uppdateras regelbundet utifrån aktuell marknadsaktivitet."
+              },
+              "SECTION_2": {
+                "HEADING": "Så får du skjutvapen i MM2",
+                "PARAGRAPH": "MM2-skjutvapen kan erhållas genom att öppna lådor, crafting, tidsbegränsade evenemang och handel. Vapen med hög sällsynthet, som Chroma, har mycket låg sannolikhet att öppnas ur lådor. Därför är handel det mest tillförlitliga sättet att få ett visst vapen. Du kan bläddra bland tillgängliga skjutvapen och byta till dig dem direkt på BloxSwaps."
+              }
+            }
+          },
+          "knife": {
+            "H1": "MM2-värden för knivar",
+            "SEO_TITLE": "Lista över MM2-värden för knivar",
+            "SEO_DESC": "Bläddra i hela listan över MM2-värden för knivar med aktuella priser, efterfrågan och tillgång som uppdateras regelbundet. Se vad varje föremål är värt och byt på BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2-värden för knivar",
+                "PARAGRAPH": "Knivar är det primära vapnet i MM2 och den mest handlade föremålskategorin i spelet. De finns i alla sällsynthetsgrader och utgör merparten av MM2-marknaden. Värdena på den här sidan omfattar hela listan över MM2-knivar och uppdateras regelbundet för att återspegla aktuella marknadspriser."
+              },
+              "SECTION_2": {
+                "HEADING": "Så får du knivar i MM2",
+                "PARAGRAPH": "Knivar kan erhållas från lådor, genom crafting, evenemang och handel. Sällsynta och eftertraktade knivar går sällan att få utanför handel, vilket gör detta till det mest praktiska sättet att bygga en stark samling. Bläddra bland tillgängliga knivar och byt till dig dem direkt på BloxSwaps."
+              }
+            }
+          },
+          "pet": {
+            "H1": "MM2-värden för husdjur",
+            "SEO_TITLE": "Lista över MM2-värden för husdjur",
+            "SEO_DESC": "Bläddra i hela listan över MM2-värden för husdjur med aktuella priser, efterfrågan och tillgång som uppdateras regelbundet. Se vad varje föremål är värt just nu och byt på BloxSwaps.",
+            "PAGE_CONTENT": {
+              "SECTION_1": {
+                "HEADING": "MM2-värden för husdjur",
+                "PARAGRAPH": "Husdjur är kosmetiska följeslagare i MM2 som följer din karaktär under spelet. De påverkar inte spelmekaniken men samlas och handlas aktivt, och sällsyntare husdjur kan ha betydande värde. Precis som vapen finns husdjur i flera sällsynthetsgrader. Deras värden visas på den här sidan och uppdateras regelbundet utifrån marknadsaktiviteten."
+              },
+              "SECTION_2": {
+                "HEADING": "Så får du husdjur i MM2",
+                "PARAGRAPH": "Husdjur kan erhållas genom att öppna särskilda lådor och genom handel. Husdjur med högre sällsynthet är svåra att få enbart genom lådor på grund av den låga sannolikheten, så handel är den effektivaste metoden för att få ett särskilt husdjur. Du kan bläddra bland tillgängliga husdjur och slutföra bytet direkt på BloxSwaps."
+              }
+            }
+          }
+        }
+      },
+      "DETAIL_PAGE": {
+        "BREADCRUMBS": {
+          "HOME": "Start",
+          "VALUES": "MM2-värden"
+        },
+        "BACK": "Tillbaka till värden",
+        "SEARCH_PLACEHOLDER": "Sök föremål...",
+        "SEARCH_EMPTY": "Inga föremål matchar din sökning",
+        "MARKET_VALUE": "Marknadsvärde",
+        "TRADE_FOR": "Byt till dig {name}",
+        "COPY_LINK": "Kopiera länk",
+        "LINK_COPIED": "Länken har kopierats!",
+        "CATEGORY": "Kategori",
+        "RARITY": "Sällsynthet",
+        "DEMAND": "Efterfrågan",
+        "DEMAND_LEVELS": {
+          "NONE": "—",
+          "LOW": "Låg",
+          "MEDIUM": "Medel",
+          "HIGH": "Hög",
+          "VERY_HIGH": "Mycket hög"
+        },
+        "VALUE_HISTORY": "Värdehistorik",
+        "SIMILAR_ITEMS": "Liknande föremål",
+        "SIMILAR_ITEMS_EMPTY": "Inga liknande föremål",
+        "NOT_FOUND_TITLE": "Föremålet hittades inte",
+        "SEO_TITLE": "Värdet på {name} i Murder Mystery 2",
+        "SEO_DESC": "Kontrollera det aktuella värdet på {name} i MM2 och avgör om det är värt att byta på BloxSwaps med säkra, automatiserade transaktioner och snabb leverans.",
+        "FAQ_TITLE": "Vanliga frågor",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Hur mycket är {name} värt i MM2?",
+            "ANSWER": "{name} är för närvarande värt {value} i MM2. Värdet bygger på aktiv handel och uppdateras regelbundet för att återspegla den aktuella marknaden."
+          },
+          "ITEM_2": {
+            "QUESTION": "Vilken sällsynthetsgrad har {name} i MM2?",
+            "ANSWER": "{name} är ett föremål med sällsynthetsgraden {rarity} i MM2."
+          },
+          "ITEM_3": {
+            "QUESTION": "Är {name} ett bra föremål att byta i MM2?",
+            "ANSWER_VERY_HIGH": "{name} har mycket hög efterfrågan, vilket gör det till ett av de enklare värdefulla föremålen att byta bort.",
+            "ANSWER_HIGH": "{name} har hög efterfrågan, så det bör inte vara svårt att hitta en bytespartner.",
+            "ANSWER_MEDIUM": "{name} har måttlig efterfrågan. Det går att byta, men det kan ta längre tid att hitta rätt erbjudande.",
+            "ANSWER_LOW": "{name} har låg efterfrågan, vilket innebär att byten kan vara svårare att slutföra och att värdet kan variera.",
+            "ANSWER_NONE": "{name} har ännu ingen registrerad efterfrågenivå, så handelsaktiviteten beror på spelarnas aktuella intresse."
+          },
+          "ITEM_4": {
+            "QUESTION": "Hur ofta förändras värdena på MM2-föremål?",
+            "ANSWER": "Värdena på MM2-föremål förändras utifrån efterfrågan, tillgång och speluppdateringar. BloxSwaps uppdaterar värdena regelbundet efter verklig handelsaktivitet, så priserna du ser följer den aktuella marknaden."
+          },
+          "ITEM_5": {
+            "QUESTION": "Var kan jag byta {name} i MM2?",
+            "ANSWER": "Du kan byta {name} direkt på BloxSwaps. Bläddra i det tillgängliga inventariet, lägg till föremål från ditt konto som motsvarar det angivna priset och slutför bytet direkt via det automatiserade systemet."
+          }
+        }
+      },
+      "SEO_CONTENT": {
+        "PAGE_CONTENT": {
+          "SECTION_1": {
+            "HEADING": "MM2-bytesvärden",
+            "PARAGRAPH_1": "MM2-värden är numeriska poäng som tilldelas alla föremål i spelet som kan bytas, däribland knivar, skjutvapen och husdjur. Siffrorna visar vad varje föremål är värt på spelarmarknaden just nu. Båda parter använder dem för att avgöra om ett byte är rättvist, ensidigt eller inte värt att genomföra.",
+            "PARAGRAPH_2": "Varje föremål har ett eget värde som förändras över tid. Ett Godly-föremål som var värt en viss mängd förra månaden kan vara värt mer eller mindre i dag beroende på efterfrågan och marknadsaktivitet."
+          },
+          "SECTION_2": {
+            "HEADING": "Sällsynthetsgrader för MM2-föremål",
+            "INTRO": "MM2-föremål delas in i sällsynthetsgrader. Nivån påverkar värdet mycket, men efterfrågan och tillgänglighet är lika viktiga.",
+            "LIST_ITEMS": {
+              "1": "<unique>Unique</unique> (t.ex. Corrupt): den högsta sällsynthetsgraden, men de flesta delas ut och kan inte bytas, så de förekommer sällan i handel.",
+              "2": "<ancient>Ancient</ancient> (t.ex. Elderwood Scythe): extremt sällsynta, med mycket få föremål på nivån, vilket ger dem några av spelets högsta värden.",
+              "3": "<chroma>Chroma</chroma> (t.ex. Chroma Luger): färgskiftande varianter av Godly-föremål som är sällsyntare än vanliga Godly och värderas betydligt högre.",
+              "4": "<godly>Godly</godly> (t.ex. Luger): de mest aktivt handlade föremålen på hög nivå. De flesta erfarna handlare äger flera, och de utgör merparten av byten med högt värde.",
+              "5": "<vintage>Vintage</vintage> (t.ex. Ghost): vapen som förts över från det ursprungliga Murder Mystery-spelet och inte längre kan erhållas på något annat sätt. Värdet kommer enbart från knappheten.",
+              "6": "<legendary>Legendary</legendary> (t.ex. Cotton Candy): ligger under Godly och används främst som mellansteg, där spelare kombinerar flera för att byta till sig ett enda Godly-föremål.",
+              "7": "<rare>Rare</rare>, <uncommon>Uncommon</uncommon> och <common>Common</common>: de lägsta nivåerna med låga värden, som främst används i tidiga byten eller kombineras för att få föremål på högre nivå.",
+              "8": "<pet>Husdjur</pet> (t.ex. Mr. Reindeer): följer sina egna sällsynthetsgrader. De är helt kosmetiska och påverkar inte spelet, men kan bytas och deras värden styrs av sällsynthet och efterfrågan."
+            }
+          },
+          "SECTION_3": {
+            "HEADING": "Så använder du listan över MM2-värden",
+            "PARAGRAPH_1": "BloxSwaps lista över MM2-värden omfattar alla föremål i spelet som kan bytas och uppdateras automatiskt utifrån verkliga handelstrender. Öppna listan och sök efter namnet för att kontrollera ett föremål. Varje post visar det aktuella värdet tillsammans med sällsynthetsgrad och efterfrågenivå.",
+            "PARAGRAPH_2": "Kontrollera värdet på alla föremål på båda sidor och jämför totalsummorna innan du går in i ett byte. Om din sida har högre värde förlorar du värde. Om sidorna ligger nära varandra är bytet rättvist. Om den andra spelaren erbjuder mer är bytet till din fördel. För ett snabbare alternativ kan du använda vår <link>MM2-byteskontroll</link>, ange föremålen på båda sidor och direkt få resultatet Vinst, Rättvist eller Förlust."
+          },
+          "SECTION_4": {
+            "HEADING": "Hur bestäms värdena?",
+            "PARAGRAPH_1": "MM2 har inget officiellt prissystem i spelet. Alla värden skapas av communityn och bygger på verklig handelsaktivitet, inte på något som utvecklarna har fastställt.",
+            "PARAGRAPH_2": "Flera faktorer påverkar ett föremåls värde. Sällsyntheten spelar störst roll eftersom föremål som är svårare att få naturligt får högre värden. Efterfrågan är lika viktig, eftersom ett föremål kan vara sällsynt men ändå ha lågt värde om få spelare vill ha det. Hur föremålet erhålls påverkar också, och föremål som endast kan fås genom handel värderas vanligtvis högre än sådana som fortfarande kan öppnas ur lådor. Säsongsbetonade och tidsbegränsade föremål varierar ofta mer än vanliga föremål eftersom tillgången upphör när evenemanget eller den begränsade perioden tar slut.",
+            "PARAGRAPH_3": "Marknaden förändras regelbundet och inget värde är permanent. Föremål stiger och faller beroende på nya släpp, förändrat intresse i communityn och hur spelare handlar aktivt."
+          }
+        },
+        "FAQ_TITLE": "Vanliga frågor",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Vad är MM2-värden?",
+            "ANSWER": "MM2-värden är priser som bestäms av communityn och visar hur mycket ett föremål är värt vid handel i Murder Mystery 2. De fastställs inte av spelets utvecklare utan förändras beroende på hur aktivt ett föremål handlas, hur sällsynt det är och hur många spelare som vill ha det."
+          },
+          "ITEM_2": {
+            "QUESTION": "Vilket är det mest värdefulla föremålet i MM2?",
+            "ANSWER": "Nik's Scythe är det mest värdefulla föremålet i MM2 och är för närvarande listat till 1 100 000. Det är en kniv av sällsynthetsgraden Ancient som aldrig har varit tillgänglig genom lådor, evenemang eller crafting och endast gavs till spelets skapare Nikilis och ett litet antal betrodda spelare."
+          },
+          "ITEM_3": {
+            "QUESTION": "Hur ofta uppdateras MM2-värdena på BloxSwaps?",
+            "ANSWER": "Värdena på BloxSwaps uppdateras regelbundet utifrån aktuell handelsaktivitet. Priserna speglar vad föremålen faktiskt byts för vid varje tidpunkt, så du arbetar alltid med korrekta marknadsdata i stället för inaktuella uppskattningar."
+          },
+          "ITEM_4": {
+            "QUESTION": "Vad är skillnaden mellan efterfrågan och värde i MM2?",
+            "ANSWER": "Värdet är priset ett föremål har i ett byte. Efterfrågan visar hur aktivt spelare söker efter föremålet. Ett värdefullt föremål kan ha låg efterfrågan om få spelare aktivt vill byta till sig det, medan ett föremål med lägre värde kan ha hög efterfrågan om många söker det. Båda faktorerna är viktiga när du avgör om ett byte är värt att genomföra."
+          }
+        }
+      },
+      "HOLDERS": {
+        "CIRCULATING_SUPPLY": "Cirkulerande tillgång",
+        "HOLDERS": "Ägare",
+        "AVG_PER_OWNER": "Genomsnitt per ägare",
+        "TOP_HOLDERS": "Största ägare",
+        "PUBLIC_ONLY_NOTE": "Tillgången räknar alla bekräftade exemplar. Endast ägare med offentlig profil visas.",
+        "NO_HOLDERS": "Det finns ännu inga offentliga ägare av det här föremålet.",
+        "HOLDER_COLUMN": "Ägare",
+        "SHARE_COLUMN": "Andel",
+        "OWNED_COLUMN": "Ägda"
+      }
+    },
+    "TRADE_CHECKER": {
+      "SEO": {
+        "TITLE": "MM2-byteskontroll | WFL-kalkylator",
+        "DESC": "Kontrollera om ditt MM2-byte är en vinst, rättvist eller en förlust innan du genomför det. BloxSwaps MM2-byteskontroll analyserar föremålsvärden direkt med korrekta data."
+      },
+      "TITLE": "MM2-byteskontroll",
+      "SUBTITLE": "Kontrollera om ditt MM2-byte är en vinst, rättvist eller en förlust",
+      "YOUR_OFFER": "Ditt erbjudande",
+      "THEIR_OFFER": "Deras erbjudande",
+      "ADD_ITEM": "Lägg till föremål",
+      "CLEAR_ALL": "Rensa",
+      "TOTAL_VALUE": "Värde",
+      "RESULT": {
+        "WIN": "Vinst",
+        "FAIR": "Rättvist",
+        "LOSS": "Förlust",
+        "EMPTY": "Lägg till föremål på båda sidor för att kontrollera"
+      },
+      "SEARCH_MODAL": {
+        "TITLE": "Sök föremål",
+        "PLACEHOLDER": "Sök efter namn...",
+        "NO_RESULTS": "Inga föremål hittades",
+        "ALREADY_ADDED": "Redan tillagt"
+      },
+      "EDIT_MODAL": {
+        "TITLE": "Redigera föremål",
+        "QUANTITY": "Antal",
+        "REMOVE": "Ta bort föremål"
+      },
+      "SEO_CONTENT": {
+        "HEADING_1": "MM2-byteskalkylator",
+        "PARAGRAPH_1": "Med en byteskontroll kan du se om ett byte är värt att genomföra innan du accepterar det. Den jämför det totala värdet på föremålen du erbjuder med värdet på den andra spelarens föremål och visar om bytet är en vinst, rättvist eller en förlust.",
+        "PARAGRAPH_1B": "BloxSwaps byteskontroll använder de mest korrekta värdena utifrån aktuell marknadsaktivitet. Du arbetar därför med realtidsdata som visar vad föremål faktiskt är värda i aktiv handel. Du kan testa olika kombinationer tills du hittar ett erbjudande som är till din fördel, vilket gör det enklare att förhandla smart och undvika att förlora värdefulla föremål genom dåliga beslut.",
+        "HEADING_2": "Så använder du MM2-byteskontrollen",
+        "PARAGRAPH_2_INTRO": "Det är enkelt att använda BloxSwaps byteskontroll. Gör så här:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Gå till vår MM2-byteskontroll",
+          "2": "Ange föremålen du erbjuder i avsnittet \"Ditt erbjudande\"",
+          "3": "Ange föremålen den andra handlaren erbjuder i avsnittet \"Deras erbjudande\"",
+          "4": "Det totala värdet visas överst i varje avsnitt"
+        },
+        "PARAGRAPH_2_OUTRO": "När båda värdena visas jämför du dem för att avgöra om bytet är värt att genomföra. Om din sida har lägre värde än den andra sidan vinner du på bytet. Om värdena är lika eller mycket nära varandra är det ett rättvist byte. Om din sida har högre värde förlorar du och bör tänka om eller förhandla om bättre föremål. Använd informationen innan du accepterar ett byte, så att du inte lämnar ifrån dig värdefulla föremål för mindre än de är värda.",
+        "HEADING_3": "Vad betyder WFL i MM2?",
+        "PARAGRAPH_3": "WFL står för Win, Fair eller Loss. Det är ett uttryck som handlare i Murder Mystery 2 använder för att beskriva resultatet av ett byte innan det sker. När du erbjuder dina föremål mot någon annans visar WFL-resultatet om du vinner värde, byter jämnt eller lämnar ifrån dig mer än du får.",
+        "PARAGRAPH_3B": "Vinst innebär att föremålen du får är värda mer än dem du lämnar. Ett rättvist byte innebär att båda sidor har ungefär samma värde. Förlust innebär att du lämnar mer värde än du får.",
+        "PARAGRAPH_3C": "De flesta MM2-handlare kontrollerar WFL-statusen innan de godkänner ett byte för att undvika bedrägerier eller undervärdering. Eftersom föremålsvärden förändras med efterfrågan och sällsynthet kan ett byte som var rättvist förra veckan vara en förlust i dag. Därför är det viktigt att kontrollera aktuella värden varje gång du handlar, inte bara när du är ny i spelet.",
+        "PARAGRAPH_3D": "Vår MM2-byteskontroll beräknar WFL-resultat direkt genom att hämta aktuella <valuesLink>MM2-värden</valuesLink>, så att du alltid vet hur bytet ligger till innan du bekräftar.",
+        "FAQ_TITLE": "Vanliga frågor",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Vad är ett rättvist MM2-byte?",
+            "PARAGRAPH_1": "Ett rättvist MM2-byte är ett byte där det totala värdet på föremålen på båda sidor är lika eller mycket nära. Använd BloxSwaps byteskontroll för att jämföra båda sidor innan du accepterar något."
+          },
+          "ITEM_2": {
+            "QUESTION": "Hur korrekta är värdena i BloxSwaps byteskontroll?",
+            "PARAGRAPH_1": "BloxSwaps byteskontroll använder värden som bygger på aktuell marknadsaktivitet, så de återspeglar vad föremål faktiskt byts för vid varje tidpunkt. Värdena uppdateras regelbundet för att följa förändringar i efterfrågan och nya föremålssläpp."
+          },
+          "ITEM_3": {
+            "QUESTION": "Kan jag använda byteskontrollen utan ett konto?",
+            "PARAGRAPH_1": "Ja, BloxSwaps byteskontroll är gratis att använda och kräver inget konto. Lägg bara till föremålen på båda sidor, så sköter kalkylatorn resten."
+          },
+          "ITEM_4": {
+            "QUESTION": "Varför förändras värdena på MM2-föremål?",
+            "PARAGRAPH_1": "Värdena förändras utifrån tillgång, efterfrågan och speluppdateringar. Ett nytt evenemang kan öka efterfrågan på vissa föremål, medan ett föremål som blir enklare att få vanligtvis minskar i värde. Kontrollera värdena före varje byte för att hålla dig uppdaterad."
+          },
+          "ITEM_5": {
+            "QUESTION": "Vad är skillnaden mellan en byteskontroll och en värdelista?",
+            "PARAGRAPH_1": "En värdelista visar hur mycket enskilda föremål är värda. En byteskontroll använder dessa värden och jämför totalsumman på båda sidor av ett byte, så att du tydligt ser om erbjudandet är rättvist, en vinst eller en förlust."
+          }
+        }
+      }
+    },
+    "TRADING_SERVERS": {
+      "SEO": {
+        "TITLE": "Alla aktiva MM2-handelsservrar",
+        "DESC": "Hitta alla aktiva MM2-handelsservrar på ett ställe. Anslut till rätt handelsgemenskaper och genomför säkra, automatiserade byten på BloxSwaps."
+      },
+      "HERO": {
+        "EYEBROW": "BloxSwaps · MM2-servrar",
+        "TITLE": "MM2-<accent>handelsservrar</accent>",
+        "SUBTITLE": "Det kan vara svårt att hitta spelare som faktiskt vill byta. Vi har samlat alla aktiva MM2-handelsservrar så att du kan gå direkt till en server full av handlare.",
+        "TAG_DEVICES": "Fungerar på mobil, surfplatta och dator",
+        "TAG_ACTIVE": "Aktiva handlare",
+        "TAG_FREE": "Gratis att gå med"
+      },
+      "FEATURED": {
+        "BADGE": "BloxSwaps officiella server",
+        "NAME": "BloxSwaps handelsserver",
+        "DESCRIPTION": "Vår egen modererade MM2-server. Gå med och handla säkert med BloxSwaps-communityn, utformad för snabba och rättvisa byten.",
+        "STAT_MODERATED": "Modererad"
+      },
+      "SERVERS_HEADING": "Communitydrivna MM2-handelsservrar",
+      "SERVERS_SUBHEADING": "Välj valfri server nedan. Prova en annan om den är full.",
+      "SERVER_NAME": "Handelsserver {number}",
+      "JOIN": "Gå med på servern",
+      "COPY": "Kopiera",
+      "COPIED": "Kopierat",
+      "SEO_CONTENT": {
+        "INTRO_HEADING": "Handelsservrar i MM2",
+        "INTRO_PARAGRAPH_1": "Murder Mystery 2 har ett inbyggt handelssystem, men vanliga servrar är inte alltid den bästa platsen för att hitta aktiva handlare. De flesta spelare på standardservrar är där för att spela matcher, inte för att bläddra i inventarier, vilket gör det svårt att hitta någon som vill stanna och förhandla om ett byte.",
+        "INTRO_PARAGRAPH_2": "Handelsservrar finns särskilt för att lösa det problemet. De ger spelare en särskild plats där alla är där för att byta: en lobby full av spelare som vill komma överens om erbjudanden för knivar, skjutvapen och andra föremål.",
+        "INTRO_PARAGRAPH_3": "Servrarna nås via direktlänkar och det finns dussintals tillgängliga, men kvaliteten varierar kraftigt. Vissa är inaktiva, andra har inaktuella länkar och det är inte alltid enkelt att hitta ett rättvist byte bland främlingar. Länkar slutar fungera och servrar blir inaktiva hela tiden. Alla servrar på den här sidan är verifierade och hålls uppdaterade, så att du alltid har en fungerande länk redo.",
+        "HEADING_1": "Vad är MM2-handelsservrar?",
+        "PARAGRAPH_1": "MM2-handelsservrar är privata servrar som helt fokuserar på föremålshandel. De ser likadana ut som vanliga MM2-servrar men kan endast nås via en direktlänk i stället för den vanliga serverlistan.",
+        "PARAGRAPH_1B": "Miljön ser bekant ut, men dessa servrar fungerar annorlunda än vanliga servrar. Inga mynt skapas, du får ingen XP och spellägen som hardcore och assassin är inte tillgängliga. Hela fokus ligger på handel, vilket gör allt enkelt och hindrar spelare från att behandla dem som vanliga spelservrar.",
+        "PARAGRAPH_1C": "Eftersom alla spelare i lobbyn aktivt vill byta får du tillgång till betydligt fler erbjudanden än på en vanlig server. Spelare kommer dit för att hitta särskilda Godly-knivar, sällsynta föremål eller bara en rättvis uppgradering, vilket gör detta till den mest aktiva handelsmiljön i MM2.",
+        "HEADING_2": "Så går du med på MM2-handelsservrar",
+        "PARAGRAPH_2_INTRO": "Det tar bara några sekunder att gå med på en handelsserver. Gör så här:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Öppna Roblox-inställningarna och ställ in \"Vem kan bjuda in mig till privata servrar?\" på \"Alla\". Annars fungerar inte serverlänkarna.",
+          "2": "Kontrollera att ditt MM2-konto är på nivå 10 eller högre. Handel är låst tills du når den nivån. Om kontot är registrerat för en användare under 13 år kan du inte ansluta via länkar till handelsservrar på grund av Roblox integritetsbegränsningar.",
+          "3": "Välj valfri server i listan ovan och klicka på länken för att gå med direkt via Roblox.",
+          "4": "När du är i lobbyn klickar du på en spelares namn och väljer \"Trade\" för att skicka en bytesförfrågan.",
+          "5": "Om en server är full går du tillbaka och provar en annan i listan."
+        },
+        "HEADING_3": "Tips för handel på MM2-handelsservrar",
+        "TIPS_INTRO": "På handelsservrar hamnar du i en lobby full av aktiva handlare, vilket är praktiskt, men ett dåligt byte är värre än inget byte alls. Det gör stor skillnad att veta vad du ska se upp för innan du börjar.",
+        "TIPS_VALUES": "Det vanligaste misstaget bland nya spelare är att inte kontrollera vad deras föremål är värda före ett byte. Ett föremål som ser imponerande ut kan ha lågt värde, medan ett enkelt föremål kan vara värt betydligt mer. Kontrollera alltid en uppdaterad sida med <valuesLink>MM2-värden</valuesLink> innan du accepterar ett erbjudande.",
+        "TIPS_DEMAND": "Efterfrågan är lika viktig som det angivna värdet. Ett föremål kan ha högt värde på papperet men vara svårt att byta bort på grund av låg efterfrågan. Föremål med hög efterfrågan är enklare att omsätta och tenderar att behålla sitt värde bättre.",
+        "TIPS_CHECKER": "När ett byte innehåller flera föremål på båda sidor är det svårt att räkna värdena i huvudet. Använd alltid <checkerLink>MM2-byteskontrollen</checkerLink> för att snabbt se om erbjudandet är rättvist innan du bekräftar.",
+        "TIPS_SCAMS": "Du måste också se upp för bedrägerier. En vanlig metod är ett byte i sista sekund, där en handlare tar bort ett värdefullt föremål precis innan du bekräftar. Dubbelkolla alltid båda sidor innan du accepterar och genomför aldrig ett tillitsbyte, oavsett hur övertygande en spelare verkar. För en säkrare handelsupplevelse kan du i stället <tradeLink>byta MM2-föremål</tradeLink> via vårt automatiserade system.",
+        "FAQ_TITLE": "Vanliga frågor",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Måste jag ha en viss nivå för att kunna byta i MM2?",
+            "PARAGRAPH_1": "Ja, du måste vara minst på nivå 10 i MM2 innan du kan göra byten. När du når nivån låses handeln upp automatiskt utan några ytterligare steg."
+          },
+          "ITEM_2": {
+            "QUESTION": "Varför kan jag inte gå med på en MM2-handelsserver?",
+            "PARAGRAPH_1": "Den vanligaste orsaken är Roblox integritetsinställningar. Kontrollera att \"Vem kan bjuda in mig till privata servrar?\" är inställt på \"Alla\" i dina Roblox-kontoinställningar. Om kontot är registrerat för en användare under 13 år kan du inte ansluta via länkar till handelsservrar på grund av Roblox integritetsbegränsningar."
+          },
+          "ITEM_3": {
+            "QUESTION": "Hur vet jag om ett byte är rättvist i MM2?",
+            "PARAGRAPH_1": "Kontrollera värdet på alla föremål som ingår innan du accepterar något. Du kan använda BloxSwaps lista över MM2-värden för att slå upp enskilda föremål eller MM2-byteskontrollen om bytet innehåller flera föremål på varje sida."
+          },
+          "ITEM_4": {
+            "QUESTION": "Kan jag bli lurad på MM2-handelsservrar?",
+            "PARAGRAPH_1": "Bedrägerier förekommer. De vanligaste är byten i sista sekund, där en handlare tar bort ett värdefullt föremål precis innan du bekräftar, och sharking, där en erfaren handlare medvetet ger ett mycket lågt erbjudande till en nyare spelare som inte känner till föremålens värde. Kontrollera alltid värdena, granska båda sidor noggrant innan du accepterar och genomför aldrig tillitsbyten."
+          },
+          "ITEM_5": {
+            "QUESTION": "Vilka föremål kan jag byta i MM2?",
+            "PARAGRAPH_1": "Du kan byta de flesta föremål, däribland knivar, skjutvapen och husdjur. Vissa föremål kan inte bytas, till exempel vissa evenemangsbelöningar och standardföremål. Om ett föremål inte visas i bytesfönstret kan det inte bytas."
+          }
+        }
+      }
+    },
+    "HOME_PAGE": {
+      "SEO": {
+        "TITLE": "BloxSwaps – webbplats för omedelbara MM2-byten",
+        "DESC": "Byt MM2-föremål direkt med BloxSwaps. Automatiserat botsystem dygnet runt, tusentals föremål och byten som slutförs på under två minuter. Säkert och tryggt."
+      },
+      "HERO_SECTION": {
+        "HEADING": "<accent>SÄKRA OCH DIREKTA</accent> BYTEN MED MM2-FÖREMÅL!",
+        "SUBTITLE": "Få MM2-föremålen du vill ha <accent>utan bedrägerier, snabbt och enkelt.</accent>",
+        "DESCRIPTION": "Gå med bland tusentals handlare på den mest avancerade webbplatsen för MM2-handel. Byt direkt med vårt botsystem som är igång dygnet runt, få tillgång till sällsynta vapen och slutför säkra byten på under två minuter.",
+        "CTA_BUTTON": "Börja handla",
+        "STATS": {
+          "TRADES_COMPLETED": "Slutförda byten",
+          "REGISTERED_USERS": "Registrerade användare",
+          "MM2_ITEMS_AVAILABLE": "Tillgängliga MM2-föremål",
+          "LIVE_SUPPORT": "Livesupport"
+        }
+      },
+      "CREATORS_SECTION": {
+        "HEADING": "BETROTT AV DINA <accent>FAVORITKREATÖRER</accent>"
+      },
+      "MOST_TRADED_SECTION": {
+        "HEADING": "VÅRA <accent>MEST HANDLADE MM2</accent>-FÖREMÅL"
+      },
+      "HOW_IT_WORKS_SECTION": {
+        "HEADING": "BÖRJA HANDLA I <accent>3 ENKLA STEG!</accent>",
+        "VIDEO_PROGRESS_ARIA": "Videoförlopp",
+        "STEPS": {
+          "STEP_1": {
+            "HEADING": "Anslut ditt konto",
+            "DESCRIPTION": "Logga in med ditt Roblox-användarnamn för att komma igång. Det är helt säkert – vi frågar aldrig efter ditt lösenord – och ditt inventarie skannas direkt."
+          },
+          "STEP_2": {
+            "HEADING": "Välj ditt byte",
+            "DESCRIPTION": "Välj de gamla föremål du vill byta bort och välj sedan de nya drömföremål du vill få från vår stora butik."
+          },
+          "STEP_3": {
+            "HEADING": "Byt direkt",
+            "DESCRIPTION": "Klicka på Bekräfta och lägg till vår bot som vän på Roblox eller gå direkt med på spelservern, så byter boten omedelbart dina nya föremål till dig."
+          }
+        },
+        "CARDS": {
+          "CARD_1": {
+            "TITLE": "INGA FLER\nBEDRAGARE",
+            "DESCRIPTION": "Det kan kännas osäkert att handla med främlingar. Våra handelsbotar är programmerade för att vara rättvisa varje gång. Här behöver du aldrig oroa dig för att bli lurad."
+          },
+          "CARD_2": {
+            "TITLE": "ENORMT\nINVENTARIE",
+            "DESCRIPTION": "Vi har tusentals föremål och miljontals i värde i lager just nu. Nämn ett föremål, så har vi förmodligen precis det du söker."
+          },
+          "CARD_3": {
+            "TITLE": "BLIXT-\nSNABBT",
+            "DESCRIPTION": "Slösa inte tid på att leta efter personer att byta med. Vårt system fungerar automatiskt dygnet runt. Du får dina nya föremål så snart du trycker på knappen."
+          }
+        }
+      },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "SENASTE FRÅN VÅR <accent>BLOGG</accent>",
+        "SUBTITLE": "Tips, guider och uppdateringar som hjälper dig att handla smartare.",
+        "VIEW_ALL": "Visa alla artiklar"
+      },
+      "CTA_SECTION": {
+        "HEADING_LINE_1": "BÖRJA UPPGRADERA",
+        "HEADING_LINE_2": "DITT INVENTARIE",
+        "DESCRIPTION": "Sluta slösa tid på att vänta i lobbyer. Använd vår bot och få dina drömföremål direkt.",
+        "CTA_BUTTON": "Börja handla",
+        "IMAGES": {
+          "GINGERSCOPE_BEHIND_CHARACTER_ALT": "Gingerscope bakom karaktären",
+          "CHARACTER_ALT": "CTA-karaktär",
+          "GINGERSCOPE_BACKGROUND_ALT": "Gingerscope i bakgrunden"
+        }
+      },
+      "EXPANDED_FAQS_SEO_SECTION": {
+        "WHAT_IS_BLOXSWAPS": {
+          "TITLE": "Vad är BloxSwaps?",
+          "PARAGRAPH_1": "BloxSwaps är den första helt automatiserade webbplatsen för MM2-handel. Plattformen ger dig omedelbar tillgång till tusentals verifierade knivar, skjutvapen och andra MM2-vapen via ett automatiserat botsystem som är igång dygnet runt.",
+          "PARAGRAPH_2": "BloxSwaps hjälper dagligen tusentals MM2-spelare som vill ha snabba och säkra byten utan bedragare eller timtal av sökande och förhandlingar med enskilda handlare. Plattformen erbjuder transparenta priser utifrån verkliga marknadsvärden, så att du vet exakt vad du byter utan låga bud eller orättvisa erbjudanden."
+        },
+        "HOW_CAN_I_USE_BLOXSWAPS": {
+          "TITLE": "Hur använder jag BloxSwaps?",
+          "INTRO": "Det är enkelt att använda BloxSwaps. Plattformen sköter allt tekniskt medan du fokuserar på att välja de föremål du vill ha. Gör så här:",
+          "STEPS": {
+            "1": "Gå till sidan för <tradePageLink>MM2-handel</tradePageLink>.",
+            "2": "Klicka på \"Börja handla\".",
+            "3": "Ange ditt Roblox-användarnamn och klicka på \"Fortsätt\".",
+            "4": "Välj \"Ja, det är jag\" om användarnamnet är rätt. Försök annars igen med rätt användarnamn.",
+            "5": "Verifiera kontot genom att kopiera de visade nyckelorden till avsnittet Om på ditt Roblox-konto.",
+            "6": "Klicka på \"Verifiera\".",
+            "7": "Välj föremålen du vill ha från vår samling (Du får) och föremålen du ska byta (Ditt erbjudande). Klicka sedan på \"Starta byte\".",
+            "8": "Gå med i botens lobby för att slutföra bytet."
+          },
+          "OUTRO": "Kontrollera att bytet är jämnt. Om du betalar för mycket omvandlas resten till mynt på webbplatsen som du kan använda i framtida byten. De flesta byten slutförs på under två minuter från verifiering till att du får föremålen, vilket eliminerar timmarna som annars går åt till att hitta handlare och förhandla på andra plattformar."
+        },
+        "HOW_CAN_I_USE_MY_BLOXSWAPS_COINS": {
+          "TITLE": "Hur använder jag mina BloxSwaps-mynt?",
+          "PARAGRAPH_1": "Ibland är ett byte inte helt jämnt. Värdet på föremålen du lämnar kanske inte motsvarar värdet på föremålen du får. BloxSwaps hanterar detta automatiskt genom att omvandla skillnaden till mynt som du kan använda i framtida byten.",
+          "INTRO": "Det är enkelt att använda mynten:",
+          "STEPS": {
+            "1": "Välj föremålen du vill ha från vårt inventarie.",
+            "2": "Kontrollera att \"Föremålens nettovärde\" är positivt eller lika med noll.",
+            "3": "Klicka på \"Starta byte\".",
+            "4": "Gå med i botens lobby för att slutföra bytet."
+          },
+          "OUTRO": "När bytet är slutfört dras mynten från ditt saldo. Eventuella återstående mynt finns kvar på kontot och kan användas i framtida byten. Systemet ser till att du aldrig förlorar värde när du byter föremål med olika priser och ger dig flexibiliteten att få exakt de föremål du vill ha utan att behöva matcha värdena perfekt varje gång."
+        },
+        "IS_BLOXSWAPS_SAFE": {
+          "TITLE": "Är BloxSwaps säkert att använda?",
+          "PARAGRAPH_1": "BloxSwaps följer Roblox användarvillkor fullt ut. Traditionell handel mellan spelare utsätter dig för bedragare, duplicerade föremål och orättvisa erbjudanden. BloxSwaps tar bort dessa risker genom automatisering och verifiering. Boten hanterar alla byten direkt med transparenta priser baserade på verkliga marknadsvärden, så att du vet exakt vad du får innan du bekräftar en transaktion."
+        },
+        "TRADE_HELP": {
+          "TITLE": "Jag behöver hjälp med mitt byte. Vad ska jag göra?",
+          "PARAGRAPH_1": "När du behöver hjälp kan du alltid <discordLink>kontakta oss via Discord</discordLink>. Gå med på vår server och skicka ett meddelande som beskriver problemet, så svarar vi så snart som möjligt."
+        },
+        "VALUE_LIST": {
+          "TITLE": "Den mest korrekta listan över MM2-värden",
+          "PARAGRAPH_1": "BloxSwaps underhåller en aktuell sida med <valuesLink>MM2-värden</valuesLink> som bygger på tillförlitliga marknadsdata och verklig tillgång och efterfrågan. Värdena granskas och justeras regelbundet för att spegla vad föremålen faktiskt byts för, inte inaktuella uppskattningar.",
+          "PARAGRAPH_2": "Före ett byte kan du slå upp det aktuella värdet på vilket föremål som helst i samlingen, från vanliga knivar och skjutvapen till sällsynta Godly- och Ancient-föremål. Det tar bort gissningarna och hjälper dig att se om ett erbjudande är rättvist innan du bekräftar.",
+          "PARAGRAPH_3": "Om du är ny inom MM2-handel är värdelistan en bra utgångspunkt för att lära dig marknaden. Om du är erfaren ger den dig en snabb referens för att bekräfta värden utan att förlita dig på externa källor."
+        }
+      },
+      "HOME_FAQ_SECTION": {
+        "HEADING": "Vanliga <accent>frågor</accent>",
+        "QUESTIONS": {
+          "Q1": "Måste jag skapa ett konto för att handla på BloxSwaps?",
+          "A1": "Du behöver inte skapa något konto. Du verifierar din identitet med ditt Roblox-användarnamn direkt via avsnittet Om i din Roblox-profil. BloxSwaps ber aldrig om ditt Roblox-lösenord.",
+          "Q2": "Kan jag byta vilket MM2-föremål som helst på BloxSwaps?",
+          "A2": "BloxSwaps har tusentals MM2-föremål, däribland knivar, skjutvapen och andra vapen. Tillgängligheten beror på aktuellt lager, så utbudet kan variera. Du kan bläddra i hela inventariet på handelssidan för att se vad som finns tillgängligt just nu.",
+          "Q3": "Vad är BloxSwaps-mynt och upphör de att gälla?",
+          "A3": "BloxSwaps-mynt skapas automatiskt när värdet på föremålen du erbjuder överstiger värdet på föremålen du får. Skillnaden sparas som mynt på ditt konto. Överblivna mynt finns kvar utan tidsgräns och kan användas för framtida byten.",
+          "Q4": "Kommer BloxSwaps att stödja andra spel i framtiden?",
+          "A4": "BloxSwaps arbetar aktivt med att utöka tjänsten bortom MM2 för att stödja fler spel och skapa nya handelsmöjligheter för spelare. Mer information kommer att meddelas när nya spel läggs till på plattformen.",
+          "Q5": "Kan jag använda BloxSwaps på mobilen?",
+          "A5": "Ja. BloxSwaps är helt mobilanpassat och fungerar på alla enheter, däribland dator, surfplatta och mobil. Du kan bläddra i inventariet, verifiera kontot och slutföra byten från valfri enhet utan problem."
+        }
+      }
+    }
+  },
+  "REFERRAL": {
+    "CODE_REDEMPTION": {
+      "TITLE": "Gratis Godly-föremål",
+      "DESCRIPTION": "Ange koden från din favoritkreatör nedan och börja byta dina föremål.",
+      "INPUT_PLACEHOLDER": "Ange kod",
+      "CLAIM_BUTTON": "Lös in"
+    },
+    "SUCCESS": {
+      "TITLE": "Koden har lösts in",
+      "DESCRIPTION": "Din kreatörskod har tillämpats. Du kan nu börja handla och tjäna belöningar."
+    },
+    "ERROR": {
+      "TITLE": "Det gick inte att lösa in koden",
+      "DESCRIPTION": "Kreatörskoden kunde inte lösas in. Kontrollera koden och försök igen."
+    },
+    "PROGRESS": {
+      "HEADER": {
+        "DEFAULT_TITLE": "Förlopp för kreatörskod",
+        "DEFAULT_SUBTITLE": "Följ dina handelsmilstolpar"
+      },
+      "TRADING_GOALS": "Handelsmål",
+      "UNITS": {
+        "COINS": "mynt",
+        "BONUS_COINS": "bonusmynt"
+      },
+      "STATUS": {
+        "COMPLETE": "Slutfört",
+        "PERCENT_COMPLETE": "% slutfört",
+        "TO_GO": "kvar",
+        "MAX": "Max!",
+        "REWARD": "Belöning:"
+      },
+      "SUMMARY": {
+        "TOTAL_REWARDS_EARNED": "Totalt intjänade belöningar"
+      },
+      "ARIA_LABELS": {
+        "CREATOR_CODE_PROGRESS": "Förlopp för kreatörskod",
+        "CURRENT_MILESTONE_PROGRESS": "Förlopp för aktuell milstolpe",
+        "PROGRESS_TO_AMOUNT": "Förlopp mot {amount} mynt"
+      }
+    }
+  },
+  "HEADER": {
+    "VIEW_ROBLOX_PROFILE": "Profil",
+    "LOGOUT": "Logga ut",
+    "START_TRADING": "Börja handla",
+    "BALANCE": "Saldo"
+  },
+  "FOOTER": {
+    "COMPANY_DESCRIPTION": "BloxSwaps är en betrodd plattform för alla dina handelsbehov, med säkra transaktioner och förstklassig kundsupport.",
+    "LEGAL_LINKS": {
+      "TERMS_OF_USER": "Användarvillkor",
+      "PRIVACY_POLICY": "Integritetspolicy",
+      "REFUND_POLICY": "Återbetalningspolicy"
+    },
+    "MM2": "MM2",
+    "RESOURCES": "Resurser",
+    "SUPPORT": "Support",
+    "ROUTES": {
+      "FAQ": "Vanliga frågor",
+      "BLOG": "Blogg",
+      "MM2_VALUES": "MM2-värden",
+      "TRADE": "MM2-byte",
+      "AFFILIATE": "Partnerprogram",
+      "TRADE_CHECKER": "MM2-byteskontroll",
+      "FREE_MM2_ITEMS": "Gratis MM2-föremål",
+      "TRADING_SERVERS": "MM2-handelsservrar"
+    },
+    "SOCIALS": {
+      "TITLE": "Sociala medier",
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TWITTER": "X/Twitter",
+      "DISCORD": "Discord",
+      "YOUTUBE": "YouTube"
+    }
+  },
+  "AFFILIATE": {
+    "META": {
+      "TITLE": "BloxSwaps partnerprogram – tjäna 10 % provision på MM2-hänvisningar",
+      "DESCRIPTION": "Gå med i BloxSwaps partnerprogram och tjäna 10 % provision på varje MM2-byte som dina hänvisade användare gör. Skapa en egen hänvisningskod och börja tjäna passiva inkomster från Murder Mystery 2-handel i dag.",
+      "KEYWORDS": "BloxSwaps partnerprogram, MM2-hänvisningsprogram, Murder Mystery 2-provision, tjäna pengar MM2, partnermarknadsföring, hänvisningsbelöningar, passiv inkomst handel, MM2-partnerprogram"
+    },
+    "PAGE": {
+      "TITLE": "Partnerprogram",
+      "SUBTITLE": "Tjäna belöningar genom att dela BloxSwaps med ditt nätverk"
+    },
+    "STATS": {
+      "TOTAL_TRADES": "Totalt antal byten",
+      "TOTAL_PROFIT": "Total vinst",
+      "UNCLAIMED_PROFIT": "Ej uttagen vinst",
+      "CLAIM_BUTTON": "Hämta"
+    },
+    "REFERRAL_LINK": {
+      "TITLE_EXISTING": "Din hänvisningslänk",
+      "TITLE_CREATE": "Skapa hänvisningslänk",
+      "GUIDELINES": {
+        "TITLE": "Riktlinjer för hänvisningskod",
+        "MAX_LENGTH": "Högst 25 tecken",
+        "ALPHANUMERIC_ONLY": "Endast bokstäver och siffror",
+        "NO_SPECIAL_CHARS": "Inga specialtecken eller blanksteg",
+        "CANNOT_EDIT_WARNING": "Kan inte redigeras efter att den har skapats!"
+      },
+      "INPUT": {
+        "ARIA_LABEL": "Inmatning av hänvisningskod",
+        "PLACEHOLDER": "DinEgenKod123",
+        "DESCRIPTION_LOCKED": "Din partnerkod är låst och kan inte ändras. Dela länken för att tjäna provision.",
+        "DESCRIPTION_EDITING": "Klicka på bockmarkeringen för att spara koden.",
+        "DESCRIPTION_CREATE": "Skapa en egen partnerkod och börja tjäna 10 % provision på byten från hänvisade användare"
+      },
+      "VALIDATION": {
+        "EMPTY_ERROR": "Hänvisningskoden får inte vara tom",
+        "LENGTH_ERROR": "Koden får innehålla högst 25 tecken",
+        "INVALID_CHARS_ERROR": "Endast bokstäver och siffror är tillåtna"
+      },
+      "COPY": {
+        "TOOLTIP": "Kopiera hänvisningslänk",
+        "COPIED_TOOLTIP": "Kopierat!",
+        "COPIED_ARIA": "Länken har kopierats",
+        "COPY_ARIA": "Kopiera hänvisningslänk"
+      },
+      "EDIT": {
+        "CREATE_TOOLTIP": "Skapa hänvisningskod",
+        "SAVE_TOOLTIP": "Spara ändringar",
+        "CANCEL_TOOLTIP": "Avbryt redigering",
+        "SAVE_CANCEL_ARIA": "Spara eller avbryt ändringar",
+        "CREATE_ARIA": "Skapa hänvisningskod"
+      },
+      "STATUS": {
+        "UNSAVED_CHANGES": "Osparade ändringar"
+      }
+    },
+    "CONFIRMATION_MODAL": {
+      "TITLE": "Bekräfta partnerkod",
+      "SUBTITLE": "Är du redo att skapa din permanenta kod?",
+      "REFERRAL_CODE_SECTION": "Din hänvisningskod",
+      "NOTICE_SECTION": "Viktigt meddelande",
+      "NOTICE_TEXT": "Partnerkoden kan inte ändras eller tas bort efter att den har skapats. Den blir din permanenta hänvisningsidentifierare för att tjäna 10 % provision på byten.",
+      "CANCEL_BUTTON": "Avbryt",
+      "CREATE_BUTTON": "Skapa kod"
+    },
+    "CODE_LOCKED_NOTICE": {
+      "TITLE": "Koden är låst",
+      "DESCRIPTION": "Din partnerkod är aktiv och kan inte ändras. Du kan kopiera länken och dela den med andra."
+    },
+    "APPLIED_CODE": {
+      "TITLE": "Tillämpad partnerkod",
+      "DESCRIPTION_EMPTY": "Ange en annan användares partnerkod för att ge användaren tillgodoräkning för dina byten.",
+      "DESCRIPTION_APPLIED": "Dina byten tillgodoräknas den här partnern. Redigera och tillämpa koden igen för att ändra den.",
+      "PLACEHOLDER": "VännensKod123",
+      "APPLY_BUTTON": "Tillämpa",
+      "APPLY_TOOLTIP": "Tillämpa den här partnerkoden",
+      "EMPTY_LABEL": "Ingen kod tillämpad"
+    },
+    "TOASTS": {
+      "CANNOT_EDIT": {
+        "TITLE": "Koden kan inte redigeras",
+        "DESCRIPTION": "Partnerkoder kan inte redigeras efter att de har skapats. Du kan endast kopiera din befintliga kod."
+      },
+      "CREATE_SUCCESS": {
+        "TITLE": "Klart",
+        "DESCRIPTION": "Din partnerkod har skapats!"
+      },
+      "CREATE_ERROR": {
+        "TITLE": "Fel",
+        "DESCRIPTION": "Det gick inte att skapa partnerkoden"
+      },
+      "APPLY_SUCCESS": {
+        "TITLE": "Koden har tillämpats",
+        "DESCRIPTION": "Dina byten tillgodoräknas nu den här partnern."
+      },
+      "APPLY_ERROR": {
+        "TITLE": "Koden kunde inte tillämpas",
+        "DESCRIPTION": "Det gick inte att tillämpa partnerkoden"
+      },
+      "CLAIM_SUCCESS": {
+        "TITLE": "Klart",
+        "DESCRIPTION": "Partnerintäkterna har hämtats!"
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Fel",
+        "DESCRIPTION": "Det gick inte att hämta partnerintäkterna"
+      }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Profilavsnitt",
+    "SIDEBAR": {
+      "OPEN_NAV": "Öppna profilnavigering",
+      "NAV_ARIA": "Profilavsnitt"
+    },
+    "TABS": {
+      "OVERVIEW": "Översikt",
+      "TRANSACTIONS": "Transaktioner",
+      "TRADE_HISTORY": "Byteshistorik",
+      "AFFILIATE": "Partnerprogram",
+      "SETTINGS": "Inställningar"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar",
+      "TITLE_FALLBACK": "Profil",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Öppna Roblox-profil",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Visa Roblox-profil",
+      "APPLIED_CODE_LABEL": "Tillämpad kod:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Tillämpad partnerkod",
+      "NO_CODE_APPLIED": "Ingen kod tillämpad",
+      "TOTAL_INVENTORY_VALUE": "Inventariets totala värde",
+      "NO_TRADES": "Inga byten ännu. Börja handla för att se din statistik här.",
+      "TOTAL_TRADES": "Totalt antal byten",
+      "COMPLETION_RATE": "Slutförandegrad",
+      "TOTAL_VALUE_TRADED": "Totalt handlat värde",
+      "TRADE_STATUS_BREAKDOWN": "Fördelning av bytesstatus",
+      "TRADES_LABEL": "byten",
+      "STATUS": {
+        "COMPLETED": "Slutförda",
+        "CANCELLED": "Avbrutna",
+        "PARTIALLY_COMPLETED": "Delvisa",
+        "IN_PROGRESS": "Pågår"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Inga transaktioner ännu.",
+      "NO_MATCHES": "Inga transaktioner matchar de valda filtren.",
+      "FOUND_COUNT": "{count, plural, =0 {Inga transaktioner hittades} one {1 transaktion hittades} other {# transaktioner hittades}}",
+      "TABLE_ARIA": "Transaktionstabell",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Datum",
+        "AMOUNT": "Belopp",
+        "REASON": "Orsak",
+        "TYPE": "Typ",
+        "STARTING": "Ingående",
+        "ENDING": "Utgående",
+        "RELATED": "Relaterat"
+      },
+      "FILTER_BY_REASON": "Filtrera efter typ",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Klistra in fullständigt eller delvis bytes-ID",
+      "SEARCH_TRADE_ID_TITLE": "Sök efter bytes-ID",
+      "RELATED_BOT": "Bot #{id}",
+      "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# relaterad} other {# relaterade}}",
+      "HIDE_RELATED": "Dölj relaterade",
+      "OTHER_COUNT": "{count, plural, one {# annan} other {# andra}}",
+      "SHOW_DETAILS": "Visa information",
+      "HIDE_DETAILS": "Dölj information",
+      "MODAL_TITLE": "Transaktionsinformation",
+      "MODAL_TRADE_DETAILS": "Länkat byte",
+      "COPY_SUCCESS_TITLE": "Kopierat!",
+      "COPY_SUCCESS_DESC": "Bytes-ID har kopierats till urklipp.",
+      "COPY_FAILED_TITLE": "Kopieringen misslyckades",
+      "COPY_FAILED_DESC": "Det gick inte att kopiera bytes-ID.",
+      "SHOWING_RANGE": "Visar {start, number}–{end, number} av {total, number}",
+      "SHOWING_TOTAL": "({total, number} totalt)",
+      "ROWS_PER_PAGE_ARIA": "Rader per sida",
+      "ROWS_LABEL": "{count, number} rader",
+      "PREVIOUS": "Föregående",
+      "NEXT": "Nästa"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Läser in bytesinformation...",
+      "FAILED": "Det gick inte att läsa in bytet: {message}",
+      "UNKNOWN_ERROR": "Okänt fel",
+      "NOT_FOUND": "Bytet hittades inte"
+    },
+    "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Tabell över byteshistorik",
+      "COLUMNS": {
+        "TRADE_ID": "Bytes-ID",
+        "STATUS": "Status",
+        "REASON": "Orsak",
+        "UPDATED": "Uppdaterat",
+        "USER": "Användare",
+        "USER_ITEMS_VALUE": "Värde på användarens föremål",
+        "APP_ITEMS_VALUE": "Värde på appens föremål",
+        "BOT_TRADES": "Botbyten"
+      },
+      "FILTER_BY_STATUS": "Filtrera efter status",
+      "STATUSES": {
+        "COMPLETED": "Slutfört",
+        "CANCELLED": "Avbrutet",
+        "PARTIALLY_COMPLETED": "Delvis slutfört",
+        "IN_PROGRESS": "Pågår"
+      },
+      "COPY_SUCCESS_TITLE": "Kopierat!",
+      "COPY_SUCCESS_DESC": "Bytes-ID har kopierats till urklipp.",
+      "COPY_FAILED_TITLE": "Kopieringen misslyckades",
+      "COPY_FAILED_DESC": "Det gick inte att kopiera bytes-ID.",
+      "EMPTY_VALUE": "-",
+      "NO_MATCHES": "Inga byten matchar de aktuella filtren",
+      "SEARCH_TRADE_ID_PLACEHOLDER": "Sök efter bytes-ID, föremål, sällsynthet...",
+      "SEARCH_TRADE_ID_TITLE": "Sök byten",
+      "SHOW_DETAILS": "Visa information",
+      "HIDE_DETAILS": "Dölj information",
+      "SHOWING_RANGE": "Visar {start, number}–{end, number} av {total, number}",
+      "SHOWING_TOTAL": "({total, number} totalt)",
+      "ROWS_PER_PAGE_ARIA": "Rader per sida",
+      "ROWS_LABEL": "{count, number} rader",
+      "PREVIOUS": "Föregående",
+      "NEXT": "Nästa",
+      "BOT_TRADE": {
+        "USER_GAVE": "Användaren lämnade",
+        "USER_RECEIVED": "Användaren fick",
+        "NO_ITEMS": "Inga föremål",
+        "THIS_TRANSACTION": "Den här transaktionen",
+        "HIDE_OTHER_TRADES": "Dölj andra botbyten",
+        "SHOW_OTHER_TRADES_ONE": "Visa {count, number} annat botbyte",
+        "SHOW_OTHER_TRADES_MANY": "Visa {count, number} andra botbyten"
+      }
+    },
+    "SETTINGS": {
+      "PUBLIC_PROFILE": "Offentlig profil",
+      "PUBLIC_PROFILE_DESCRIPTION": "Låt andra se din profil, ditt inventarie och din bytesstatistik.",
+      "SHARE_LINK": "Dela länk",
+      "COPY_LINK": "Kopiera länk",
+      "LINK_COPIED": "Länken har kopierats!"
+    }
+  },
+  "PUBLIC_PROFILE": {
+    "PRIVATE_TITLE": "Privat profil",
+    "PRIVATE_DESCRIPTION": "Den här användaren har valt att hålla sin profil privat.",
+    "USER_NOT_FOUND": "Användaren hittades inte",
+    "USER_NOT_FOUND_DESCRIPTION": "Vi kunde inte hitta någon användare med det användarnamnet.",
+    "INVENTORY": "Inventarie",
+    "NO_INVENTORY": "Inga föremål i inventariet",
+    "BREADCRUMBS": {
+      "HOME": "Start"
+    },
+    "SEARCH_PLACEHOLDER": "Sök föremål...",
+    "SEARCH_ARIA": "Sök föremål",
+    "CLEAR_SEARCH": "Rensa sökning",
+    "SEARCH_EMPTY": "Inga föremål matchar din sökning",
+    "SORT_ARIA": "Sortera inventarie",
+    "SORT": {
+      "PRICE_HIGH": "Pris: högst → lägst",
+      "PRICE_LOW": "Pris: lägst → högst",
+      "NAME_ASC": "Namn: A → Ö",
+      "NAME_DESC": "Namn: Ö → A",
+      "QTY_HIGH": "Antal: högst → lägst"
+    },
+    "STATS": {
+      "TOTAL_INVENTORY_VALUE": "Inventariets totala värde",
+      "COMPLETED_TRADES": "Slutförda byten",
+      "TOTAL_VALUE_TRADED": "Totalt handlat värde"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar för {name}",
+      "OPEN_ROBLOX_PROFILE": "Visa Roblox-profil"
+    },
+    "SEO": {
+      "TITLE": "Profil för {username} – BloxSwaps",
+      "DESCRIPTION": "Visa {username}s MM2-inventarie, bytesstatistik och profil på BloxSwaps."
+    }
+  },
+  "GIVEAWAY": {
+    "META": {
+      "TITLE": "Gratis MM2 Godly-föremål | BloxSwaps-utdelningar",
+      "DESCRIPTION": "Slutför uppgifter, tjäna lotter och delta i dagliga MM2-utdelningar för chansen att vinna gratis Godly-föremål. Ju fler lotter du har, desto bättre är dina chanser.",
+      "KEYWORDS": "MM2-utdelning, gratis Godly, Murder Mystery 2-utdelning, vinn MM2-föremål, gratis MM2-föremål, BloxSwaps-utdelning, Roblox-utdelning"
+    },
+    "HERO": {
+      "TITLE": "Gratis MM2 Godly-föremål",
+      "SUBTITLE": "Slutför uppgifterna och delta för att vinna gratis MM2-föremål, utan förbehåll.",
+      "BADGE_DAILY": "Dagliga utdelningar",
+      "BADGE_FREE": "Gratis att delta",
+      "BADGE_INSTANT": "Vinn gratis mynt"
+    },
+    "LEADERBOARD": {
+      "BADGE": "Liveplaceringar",
+      "WINNERS": "Vinnare",
+      "ENTRIES_AVAILABLE": "Tillgängliga lotter",
+      "ACTIVE": "Aktiv",
+      "TOP_PRIZES": "Toppvinster",
+      "RANKED_BY_VALUE": "rangordnade efter värde",
+      "TITLE": "Topplista",
+      "COUNT": "{count, plural, one {# aktiv utdelning} other {# aktiva utdelningar}}",
+      "COL_PRIZE": "Vinst",
+      "COL_VALUE": "Värde",
+      "COL_ENTRIES": "Lotter",
+      "COL_WINNERS": "Vinnare",
+      "COL_ENDS": "Slutar om",
+      "ENTER": "Delta",
+      "MAX_ENTRIES": "Upp till {count}"
+    },
+    "RECENT_WINNERS": {
+      "TITLE": "Senaste vinnarna",
+      "WON": "vann {prize}",
+      "EMPTY": "Inga vinnare ännu. Bli den första att delta."
+    },
+    "HOW_IT_WORKS": {
+      "TITLE": "Så fungerar det",
+      "STEP": "Steg {number}",
+      "STEP_1": {
+        "TITLE": "Välj en utdelning",
+        "DESCRIPTION": "Bläddra bland de aktiva utdelningarna och öppna vinsten du vill ha."
+      },
+      "STEP_2": {
+        "TITLE": "Slutför uppgifterna",
+        "DESCRIPTION": "Varje utdelning har några snabba uppgifter. Slutför dem alla för att delta."
+      },
+      "STEP_3": {
+        "TITLE": "Vinn gratis",
+        "DESCRIPTION": "När tiden går ut dras vinnarna slumpmässigt och mynten sätts in på ditt saldo."
+      }
+    },
+    "EMPTY": {
+      "TITLE": "Inga aktiva utdelningar just nu",
+      "DESCRIPTION": "Kom tillbaka snart. Nya utdelningar publiceras regelbundet."
+    },
+    "ERROR": {
+      "TITLE": "Utdelningarna kunde inte läsas in",
+      "DESCRIPTION": "Något gick fel. Försök igen om en stund."
+    },
+    "DETAIL": {
+      "BACK": "Tillbaka till utdelningar",
+      "YOUR_ENTRIES": "Dina lotter",
+      "TIME_LEFT": "Tid kvar",
+      "WINNERS": "Vinnare",
+      "TASKS_TITLE": "Tjäna lotter",
+      "ENDED": "Avslutad",
+      "ENDED_NOTICE": "Den här utdelningen har avslutats. Vinnarna har dragits.",
+      "WINNERS_TITLE": "Vinnare",
+      "WINNERS_PENDING": "Vinnarna dras...",
+      "NO_WINNERS": "Inga vinnare. Utdelningen fick inga deltaganden.",
+      "VALUE": "Värde",
+      "STARTS_IN": "Startar om"
+    },
+    "COUNTDOWN": {
+      "DAYS": "d",
+      "HOURS": "h",
+      "MINUTES": "min",
+      "SECONDS": "s"
+    },
+    "TASK": {
+      "ENTRIES": "{count, plural, one {+# lott} other {+# lotter}}",
+      "COMPLETE": "Slutför",
+      "CLAIM": "Hämta",
+      "CLAIMING": "Hämtar...",
+      "COMPLETED": "Klar",
+      "LOGIN_REQUIRED": "Logga in för att tjäna",
+      "VERIFYING": "Verifierar..."
+    },
+    "TOASTS": {
+      "CLAIM_SUCCESS": {
+        "TITLE": "Lotter intjänade!",
+        "DESCRIPTION": "Dina lotter har lagts till i utdelningen."
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Lotterna kunde inte läggas till",
+        "DESCRIPTION": "Försök med uppgiften igen om en stund."
+      }
+    },
+    "SEO_CONTENT": {
+      "PAGE_CONTENT": {
+        "SECTION_1": {
+          "HEADING": "Så får du gratis Godly-föremål i MM2",
+          "PARAGRAPH_1": "BloxSwaps har alltid tre utdelningar samtidigt: en daglig, en veckovis och en månadsvis. Varje utdelning har en bestämd vinst. För att delta slutför du enkla uppgifter som ger dig lotter. Ju fler uppgifter du slutför, desto fler lotter samlar du och desto större chans har du att vinna. Det fungerar som ett lotteri: en vinnare dras per utdelning och varje lott förbättrar dina odds."
+        },
+        "SECTION_2": {
+          "HEADING": "Det här kan du vinna",
+          "PARAGRAPH_1": "Utdelningarna omfattar flera typer av MM2-föremål, med Godly-vapen som huvudsaklig vinstnivå. Godly-föremål hör till de mest sällsynta och eftertraktade föremålen i MM2, och BloxSwaps ger dig en legitim chans att vinna dem gratis. Vinsterna varierar mellan utdelningarna, så det finns alltid olika föremål att vinna."
+        },
+        "SECTION_3": {
+          "HEADING": "Så deltar du i en utdelning",
+          "INTRO": "Det är enkelt att delta i en utdelning på BloxSwaps. Varje aktiv utdelning har en uppsättning uppgifter som du kan slutföra för att tjäna lotter. Så här fungerar det:",
+          "LIST_ITEMS": {
+            "1": "Bläddra bland de aktiva utdelningarna på den här sidan.",
+            "2": "Välj en utdelning du vill delta i.",
+            "3": "Slutför de tillgängliga uppgifterna för att tjäna lotter.",
+            "4": "Vänta på dragningen. Vinnarna väljs slumpmässigt bland alla lotter."
+          },
+          "OUTRO": "Ju fler uppgifter du slutför, desto fler lotter tjänar du och desto större chans har du att vinna."
+        },
+        "SECTION_4": {
+          "HEADING": "Gratis MM2 Godly-föremål",
+          "PARAGRAPH_1": "Godly-föremål är vapnen med högst värde i MM2 och är mycket svåra att få genom vanligt spelande. BloxSwaps utdelningar innehåller regelbundet Godly-knivar och skjutvapen, vilket ger spelare en kostnadsfri chans att få föremål som Corrupt, Elderwood Scythe, Batwing och fler. Nya vinster läggs till i dagliga, veckovisa och månatliga utdelningar, så det finns alltid något värt att delta för."
+        }
+      },
+      "FAQ_TITLE": "Vanliga frågor",
+      "FAQ_ITEMS": {
+        "ITEM_1": {
+          "QUESTION": "Hur väljs vinnarna?",
+          "ANSWER": "Vinnarna väljs slumpmässigt bland alla lotter i utdelningen. Det fungerar som ett lotteri, så ju fler lotter du tjänar, desto större chans har du att vinna."
+        },
+        "ITEM_2": {
+          "QUESTION": "Hur många utdelningar pågår samtidigt?",
+          "ANSWER": "Minst tre utdelningar pågår alltid samtidigt: en daglig, en veckovis och en månadsvis. Varje utdelning har en egen vinst och en egen lottpool, så du kan delta i alla tre samtidigt. Ytterligare utdelningar kan också förekomma ibland."
+        },
+        "ITEM_3": {
+          "QUESTION": "Hur många lotter kan jag tjäna?",
+          "ANSWER": "Antalet lotter du kan tjäna beror på hur många uppgifter som finns för varje utdelning. Fler slutförda uppgifter ger fler lotter."
+        },
+        "ITEM_4": {
+          "QUESTION": "Kan jag delta i flera utdelningar?",
+          "ANSWER": "Ja, du kan delta i flera utdelningar samtidigt så länge de är aktiva."
+        },
+        "ITEM_5": {
+          "QUESTION": "När återställs utdelningarna?",
+          "ANSWER": "Varje typ av utdelning återställs enligt sin egen cykel. Den dagliga återställs var 24:e timme, den veckovisa var sjunde dag och den månatliga i början av varje månad."
+        }
+      }
+    },
+    "MORE": {
+      "TITLE": "Fler utdelningar"
+    },
+    "FEATURED": {
+      "BADGE": "Utvald utdelning",
+      "WORTH": "Värde"
+    },
+    "ENTRY": {
+      "TITLE": "Slutför uppgifter för att delta",
+      "PROGRESS": "{done, number}/{total, number} klara",
+      "ENTERED": "Du deltar – lycka till"
+    },
+    "PRIZES_MORE": "{names} och mer!",
+    "CARD": {
+      "JOIN": "Delta",
+      "STARTS_SOON": "Startar snart",
+      "JOINED": "Deltar"
+    }
+  }
+}

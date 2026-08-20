@@ -34,12 +34,6 @@ variable "public_subnets" {
   default     = ["10.1.128.0/18", "10.1.192.0/18"]
 }
 
-variable "certificate_arn" {
-  description = "SSL wildcard certificate ARN"
-  type        = string
-  default     = "arn:aws:acm:us-east-2:225135750159:certificate/51835260-579e-4e89-8a77-17cbf04a1ffb"
-}
-
 variable "ssh_key_name" {
   description = "The name of the AWS Key Pair to use for SSH access"
   type        = string

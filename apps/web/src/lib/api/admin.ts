@@ -21,16 +21,18 @@ import type {
   UpdateGiveawayRequestDto,
   UpdateItemGroupRequestDto,
   UserBalanceResponseDto,
+  UserProfileResponseDto,
 } from "@bloxswaps/dto";
+import { MAX_PAGE_SIZE } from "../constants";
 import { api, handleError } from "./instance";
 
 const incrementUserBalance = async (
-  robloxUsername: User["robloxUsername"],
+  robloxUserId: User["robloxUserId"],
   siteBalanceIncrement: IncrementUserBalanceRequestDto["siteBalanceIncrement"],
 ) => {
   try {
     const { data } = await api.patch<ApiResponse<UserBalanceResponseDto>>(
-      `/admin/users/${robloxUsername}/increment-balance`,
+      `/admin/users/${robloxUserId}/increment-balance`,
       {
         siteBalanceIncrement,
       },
@@ -41,10 +43,21 @@ const incrementUserBalance = async (
   }
 };
 
-const getUserBalance = async (robloxUsername: User["robloxUsername"]) => {
+const fetchUserProfile = async (robloxUserId: User["robloxUserId"]) => {
+  try {
+    const { data } = await api.get<ApiResponse<UserProfileResponseDto>>(
+      `/admin/users/${robloxUserId}/profile`,
+    );
+    return data.data;
+  } catch (error) {
+    throw handleError(error, "Failed to fetch user profile");
+  }
+};
+
+const getUserBalance = async (robloxUserId: User["robloxUserId"]) => {
   try {
     const { data } = await api.get<ApiResponse<UserBalanceResponseDto>>(
-      `/admin/users/${robloxUsername}/balance`,
+      `/admin/users/${robloxUserId}/balance`,
     );
     return data.data;
   } catch (error) {
@@ -52,11 +65,11 @@ const getUserBalance = async (robloxUsername: User["robloxUsername"]) => {
   }
 };
 const banUser = async (
-  robloxUsername: User["robloxUsername"],
+  robloxUserId: User["robloxUserId"],
   reason?: BanUserRequestDto["reason"],
 ) => {
   try {
-    await api.post(`/admin/users/${robloxUsername}/ban`, {
+    await api.post(`/admin/users/${robloxUserId}/ban`, {
       reason,
     });
   } catch (error) {
@@ -64,9 +77,9 @@ const banUser = async (
   }
 };
 
-const unbanUser = async (robloxUsername: User["robloxUsername"]) => {
+const unbanUser = async (robloxUserId: User["robloxUserId"]) => {
   try {
-    await api.post(`/admin/users/${robloxUsername}/unban`);
+    await api.post(`/admin/users/${robloxUserId}/unban`);
   } catch (error) {
     throw handleError(error, "Failed to unban user");
   }
@@ -81,25 +94,41 @@ const rescrapePrices = async () => {
 };
 
 const fetchUserTrades = async (
-  robloxUsername: User["robloxUsername"],
+  robloxUserId: User["robloxUserId"],
   { page, pageSize }: OffsetPaginationQueryDto,
 ) => {
   try {
     const { data } = await api.get<
       ApiResponse<OffsetPaginatedTradesResponseDto>
-    >(`/admin/trades/user/${robloxUsername}`, { params: { page, pageSize } });
+    >(`/admin/trades/user/${robloxUserId}`, { params: { page, pageSize } });
     return data.data;
   } catch (error) {
     throw handleError(error, "Failed to fetch user trades");
   }
 };
 
-const fetchUserTransactions = async (
-  robloxUsername: User["robloxUsername"],
-) => {
+// Fetch every trade for a user across pages — page 1 first, then the rest in parallel
+const fetchAllUserTrades = async (
+  robloxUserId: User["robloxUserId"],
+): Promise<TradeResponseDto[]> => {
+  const first = await fetchUserTrades(robloxUserId, {
+    page: 1,
+    pageSize: MAX_PAGE_SIZE,
+  });
+  if (first.meta.totalPages <= 1) return first.items;
+
+  const rest = await Promise.all(
+    Array.from({ length: first.meta.totalPages - 1 }, (_, i) =>
+      fetchUserTrades(robloxUserId, { page: i + 2, pageSize: MAX_PAGE_SIZE }),
+    ),
+  );
+  return [first, ...rest].flatMap((page) => page.items);
+};
+
+const fetchUserTransactions = async (robloxUserId: User["robloxUserId"]) => {
   try {
     const { data } = await api.get<ApiResponse<TransactionResponseDto[]>>(
-      `/admin/transactions/user/${robloxUsername}`,
+      `/admin/transactions/user/${robloxUserId}`,
     );
     return data.data;
   } catch (error) {
@@ -265,7 +294,9 @@ export const admin = {
   unbanUser,
   rescrapePrices,
   fetchUserTrades,
+  fetchAllUserTrades,
   fetchUserTransactions,
+  fetchUserProfile,
   getUserBalance,
   fetchTradeById,
   getSettings,

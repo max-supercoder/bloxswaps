@@ -1,6 +1,15 @@
-import { PROGRESS_GOALS } from "@bloxswaps/common";
+import {
+  depositCancelCascades,
+  isDepositLeg,
+  PROGRESS_GOALS,
+  TRADE_CLEANUP_QUEUE_NAME,
+  TRADE_VALIDITY_TIMEOUT_MS,
+  TradeCleanupJobData,
+  tradeCleanupJobId,
+} from "@bloxswaps/common";
 import {
   type Bot,
+  type BotTrade,
   BotTradeStatus,
   Prisma,
   SiteBalanceTransactionReason,
@@ -8,6 +17,7 @@ import {
   TradeCancelReason,
   TradeRole,
   TradeStatus,
+  type User,
 } from "@bloxswaps/database";
 import {
   PrismaService,
@@ -16,12 +26,13 @@ import {
   TradeCancellationService,
 } from "@bloxswaps/nest";
 import { InjectQueue } from "@nestjs/bullmq";
-import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
+import { ConflictException, Injectable, Logger } from "@nestjs/common";
 import { Queue } from "bullmq";
 import { Decimal } from "decimal.js";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
 import {
   AFFILIATE_COMMISSION_RATE,
+  PLAYER_LEFT_CANCEL_GRACE_MS,
   TRADE_COMPLETION_RETRY_DELAYS_MS,
   TRADE_COMPLETION_TX_MAX_WAIT_MS,
   TRADE_COMPLETION_TX_TIMEOUT_MS,
@@ -65,14 +76,10 @@ function isTransientPrismaError(error: unknown): boolean {
 }
 
 @Injectable()
-export class TradeService implements OnModuleInit {
+export class TradeService {
   private readonly logger = new Logger(TradeService.name);
 
-  private readonly tradeStatusLocks = new Map<string, Promise<void>>();
-
-  // Users known to have crossed the highest PROGRESS_GOALS threshold.
-  // Members skip the per-trade aggregate + goal check — no more bonuses possible.
-  private readonly maxedAffiliateUserIds = new Set<string>();
+  private readonly tradeStatusLocks = new Map<Trade["id"], Promise<void>>();
 
   private readonly tradeInclude = {
     botTrades: {
@@ -120,26 +127,54 @@ export class TradeService implements OnModuleInit {
       void,
       "settle"
     >,
+    @InjectQueue(TRADE_CLEANUP_QUEUE_NAME)
+    private readonly tradeCleanupQueue: Queue<
+      TradeCleanupJobData,
+      void,
+      "cleanup"
+    >,
   ) {}
 
-  async markTradeJoined(tradeId: Trade["id"]) {
-    await this.redis.markTradeJoined(tradeId, TRADE_JOINED_TTL_MS);
+  async markBotTradeJoined(
+    trade: Pick<Trade, "id" | "userId">,
+    botTradeId: BotTrade["id"],
+  ) {
+    await this.redis.markBotTradeJoined(botTradeId, TRADE_JOINED_TTL_MS);
+    this.publishTradeStatus(trade);
   }
 
-  async onModuleInit() {
-    const maxGoal = PROGRESS_GOALS[PROGRESS_GOALS.length - 1].amount;
-    const rows = await this.prisma.$queryRaw<{ user_id: string }[]>`
-      SELECT user_id FROM affiliate_trade
-      GROUP BY user_id
-      HAVING SUM(trade_give_value) >= ${maxGoal}
-    `;
-    for (const { user_id } of rows) this.maxedAffiliateUserIds.add(user_id);
-    this.logger.log(
-      `Loaded ${this.maxedAffiliateUserIds.size} maxed affiliate users into cache`,
+  async clearBotTradeJoined(
+    trade: Pick<Trade, "id" | "userId">,
+    botTradeId: BotTrade["id"],
+  ) {
+    await this.redis.clearBotTradeJoined(botTradeId);
+    this.publishTradeStatus(trade);
+  }
+
+  // Push a fresh snapshot so the web sees per-leg joined flags flip.
+  private publishTradeStatus(trade: Pick<Trade, "id" | "userId">) {
+    this.pubSub
+      .publish("trade:status", { tradeId: trade.id, userId: trade.userId })
+      .catch((error) =>
+        this.logger.error("Failed to publish trade:status", error),
+      );
+  }
+
+  // A completed leg proves the trade is live, so extend its cleanup to the end of the validity window.
+  // changeDelay is absolute from now, so this can only push the reap later, never past validity.
+  private async bumpTradeCleanup(trade: Pick<Trade, "id" | "createdAt">) {
+    const job = await this.tradeCleanupQueue.getJob(
+      tradeCleanupJobId(trade.id),
     );
+    if (!job) return;
+    if ((await job.getState()) !== "delayed") return;
+    const remainingValidity =
+      trade.createdAt.getTime() + TRADE_VALIDITY_TIMEOUT_MS - Date.now();
+    if (remainingValidity <= 0) return;
+    await job.changeDelay(remainingValidity);
   }
 
-  private async acquireTradeLock(tradeId: string): Promise<() => void> {
+  private async acquireTradeLock(tradeId: Trade["id"]): Promise<() => void> {
     let release: (() => void) | undefined;
     const prev = this.tradeStatusLocks.get(tradeId) || Promise.resolve();
     const lock = new Promise<void>((resolve) => {
@@ -207,7 +242,7 @@ export class TradeService implements OnModuleInit {
   /**
    * Mark current bot's trade as completed; if all botTrades completed, complete parent trade
    */
-  async completeBotTrade(botTradeId: number, botId: Bot["id"]) {
+  async completeBotTrade(botTradeId: BotTrade["id"], botId: Bot["id"]) {
     // Read outside the txn — stable data, no need to hold a connection for it.
     const botTrade = await this.prisma.botTrade.findFirst({
       where: { id: botTradeId, botId },
@@ -239,17 +274,29 @@ export class TradeService implements OnModuleInit {
     // makes this idempotent — a duplicate event/retry returns null and the
     // post-commit work below is skipped. Returns the new balance so it can be
     // published after the commit.
-    const endingSiteBalance = await this.withIdempotentTxnRetry(() =>
+    const settlement = await this.withIdempotentTxnRetry(() =>
       this.prisma.$transaction(
         async (tx) => {
-          const updated = await tx.botTrade.updateMany({
-            where: {
-              id: botTrade.id,
-              status: { not: BotTradeStatus.COMPLETED },
-            },
+          // The pre-transaction read cannot decide `deallocate`: a cancel committing between it and
+          // this update releases the reservation itself, and a stale `true` would release it twice.
+          // Under READ COMMITTED the IN_PROGRESS update blocks on that cancel's row lock and then
+          // re-evaluates its WHERE, so exactly one of these two branches can ever match.
+          const fromInProgress = await tx.botTrade.updateMany({
+            where: { id: botTrade.id, status: BotTradeStatus.IN_PROGRESS },
             data: { status: BotTradeStatus.COMPLETED },
           });
-          if (updated.count === 0) return null;
+          const fromCancelled =
+            fromInProgress.count === 0
+              ? await tx.botTrade.updateMany({
+                  where: { id: botTrade.id, status: BotTradeStatus.CANCELLED },
+                  data: {
+                    status: BotTradeStatus.COMPLETED,
+                    cancelReason: null,
+                  },
+                })
+              : { count: 0 };
+          if (fromInProgress.count === 0 && fromCancelled.count === 0)
+            return null;
 
           // Denormalize the completion onto this trade's items so volume queries
           // can filter on trade_item.completed without joining bot_trade.
@@ -281,7 +328,7 @@ export class TradeService implements OnModuleInit {
             },
           });
 
-          return endingSiteBalance;
+          return { endingSiteBalance, deallocate: fromInProgress.count > 0 };
         },
         {
           maxWait: TRADE_COMPLETION_TX_MAX_WAIT_MS,
@@ -291,7 +338,8 @@ export class TradeService implements OnModuleInit {
     );
 
     // Skip side-effects on duplicate events — settleTradeItemQuantitiesOnComplete is not idempotent.
-    if (!endingSiteBalance) return { success: true };
+    if (!settlement) return { success: true };
+    const { endingSiteBalance, deallocate } = settlement;
 
     // Publish post-commit so a rolled-back balance is never announced. Best-effort:
     // a publish failure must never abort the settle-job enqueue below.
@@ -304,26 +352,24 @@ export class TradeService implements OnModuleInit {
         this.logger.error("Failed to publish balance:update", error),
       );
 
-    // Compute parent-completion intent post-commit; consumers below are the only readers.
-    const incompleteBotTradesCount = await this.prisma.botTrade.count({
-      where: { tradeId: parent.id, status: { not: BotTradeStatus.COMPLETED } },
-    });
+    // Retried so a transient Prisma failure (advisory-lock contention) can't leave the leg settled
+    // but the parent stranded IN_PROGRESS. The claim is idempotent — a re-run either claims or no-ops.
+    const claim = await this.withIdempotentTxnRetry(() =>
+      this.claimParentFinalize(parent.id),
+    );
 
-    if (incompleteBotTradesCount === 0) {
+    if (claim?.status === TradeStatus.COMPLETED) {
+      // updateTradeStatus publishes trade:status and applies the affiliate settlement.
       await this.updateTradeStatus({
         id: parent.id,
         status: TradeStatus.COMPLETED,
       });
-      await this.redis.releaseUserTradeLock(parent.userId);
     } else {
-      // Recovery (CANCELLED parent + late completion): promote only if still
-      // CANCELLED so we never demote a parent that's already COMPLETED or PARTIALLY_COMPLETED.
-      await this.prisma.trade.updateMany({
-        where: { id: parent.id, status: TradeStatus.CANCELLED },
-        data: { status: TradeStatus.PARTIALLY_COMPLETED },
-      });
-      // This leg's bot_trade flipped to COMPLETED — announce per-leg progress so
-      // multi-leg clients refresh and can advance to the next bot.
+      // A leg finished but the trade isn't done — push its cleanup out so the remaining legs have time.
+      await this.bumpTradeCleanup(parent).catch((error) =>
+        this.logger.error("Failed to bump trade cleanup", error),
+      );
+      // Announce per-leg progress so multi-leg clients refresh and advance to the next bot.
       this.pubSub
         .publish("trade:status", {
           tradeId: parent.id,
@@ -333,6 +379,14 @@ export class TradeService implements OnModuleInit {
           this.logger.error("Failed to publish trade:status", error),
         );
     }
+
+    // Only the caller that moved the parent out of IN_PROGRESS still owns the user's trade lock. A
+    // parent an earlier cancel finalized already released it, and releaseUserTradeLock is an
+    // unconditional del — releasing again would wipe the lock of a NEW trade the user has started.
+    if (claim?.ownsUserLock)
+      await this.redis.releaseUserTradeLock(parent.userId);
+
+    // No item:quantity publish here (unlike cancel): settlement is net-zero on availableQuantity, nothing new to announce.
 
     // Decoupled from the event queue so a slow redis can't stall the handler,
     // but enqueued (not fire-and-forget) so a process crash between commit and
@@ -346,10 +400,74 @@ export class TradeService implements OnModuleInit {
         quantity: i.quantity,
         tradeRole: i.tradeRole,
       })),
-      deallocate: botTrade.status === BotTradeStatus.IN_PROGRESS,
+      deallocate,
     });
 
     return { success: true };
+  }
+
+  /**
+   * Claim the right to drive the parent terminal, serialized on the parent id.
+   *
+   * completeBotTrade and TradeCancellationService.cancelTradeFromLeg both decide "am I the last
+   * leg?". Without the advisory lock they each see the other's leg as still IN_PROGRESS, both skip,
+   * and the parent is stranded IN_PROGRESS with terminal legs. The status-guarded updateMany makes
+   * the claim atomic, so exactly one caller runs the settlement side effects.
+   *
+   * Returns the terminal status this call claimed, or null if legs remain or another call claimed it.
+   * ownsUserLock is true only when this call moved the parent OUT of IN_PROGRESS — a parent an earlier
+   * cancel already finalized had its user trade lock released there.
+   */
+  private async claimParentFinalize(
+    tradeId: Trade["id"],
+  ): Promise<{ status: TradeStatus; ownsUserLock: boolean } | null> {
+    return this.prisma.$transaction(
+      async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${tradeId}))`;
+
+        const inProgressLegs = await tx.botTrade.count({
+          where: { tradeId, status: BotTradeStatus.IN_PROGRESS },
+        });
+        if (inProgressLegs > 0) return null;
+
+        const cancelledLegs = await tx.botTrade.count({
+          where: { tradeId, status: BotTradeStatus.CANCELLED },
+        });
+        const status =
+          cancelledLegs > 0
+            ? TradeStatus.PARTIALLY_COMPLETED
+            : TradeStatus.COMPLETED;
+
+        const claimed = await tx.trade.updateMany({
+          where: { id: tradeId, status: TradeStatus.IN_PROGRESS },
+          data: { status },
+        });
+        if (claimed.count > 0) return { status, ownsUserLock: true };
+
+        // Late completion promoting a parent an earlier cancel already finalized (and unlocked):
+        // CANCELLED climbs to PARTIALLY_COMPLETED/COMPLETED, PARTIALLY_COMPLETED to COMPLETED.
+        // A fully completed parent has nothing cancelled left, so its cancelReason is cleared.
+        const promoted = await tx.trade.updateMany({
+          where: {
+            id: tradeId,
+            status: {
+              in: [TradeStatus.CANCELLED, TradeStatus.PARTIALLY_COMPLETED],
+              not: status,
+            },
+          },
+          data: {
+            status,
+            ...(status === TradeStatus.COMPLETED && { cancelReason: null }),
+          },
+        });
+        return promoted.count > 0 ? { status, ownsUserLock: false } : null;
+      },
+      {
+        // The advisory lock blocks; Prisma's default 5s window is too tight under DB contention.
+        maxWait: TRADE_COMPLETION_TX_MAX_WAIT_MS,
+        timeout: TRADE_COMPLETION_TX_TIMEOUT_MS,
+      },
+    );
   }
 
   /**
@@ -389,7 +507,10 @@ export class TradeService implements OnModuleInit {
    * Delegates to the shared TradeCancellationService — it handles the postgres
    * status updates, redis deallocation, and quantity publish in one step.
    */
-  async cancelEntireTrade(tradeId: string, cancelReason?: TradeCancelReason) {
+  async cancelEntireTrade(
+    tradeId: Trade["id"],
+    cancelReason?: TradeCancelReason,
+  ) {
     const trade = await this.prisma.trade.findUnique({
       where: { id: tradeId },
       include: {
@@ -421,13 +542,150 @@ export class TradeService implements OnModuleInit {
     return { success: true, cancelledCount: inProgressCount };
   }
 
+  // Player left the deposit lobby: defer the whole-trade cancel so a completion already in flight lands first.
+  scheduleTradeCancellation(
+    botTradeId: BotTrade["id"],
+    cancelReason: TradeCancelReason,
+  ): void {
+    setTimeout(() => {
+      this.cancelTradeFromLeg(botTradeId, cancelReason).catch((error) =>
+        this.logger.error(
+          `Failed deferred cancel for bot trade ${botTradeId}:`,
+          error,
+        ),
+      );
+    }, PLAYER_LEFT_CANCEL_GRACE_MS);
+  }
+
+  // Player left a withdraw lobby: defer cancelling only that leg (withdraws are independent),
+  // so a completion already in flight for it still lands first.
+  scheduleLegCancellation(
+    botTradeId: BotTrade["id"],
+    cancelReason: TradeCancelReason,
+  ): void {
+    setTimeout(() => {
+      this.cancelLeg(botTradeId, cancelReason).catch((error) =>
+        this.logger.error(
+          `Failed deferred leg cancel for bot trade ${botTradeId}:`,
+          error,
+        ),
+      );
+    }, PLAYER_LEFT_CANCEL_GRACE_MS);
+  }
+
+  // Cancel the WHOLE trade via a triggering leg (that leg + every other in-progress leg); no-ops if it already settled.
+  async cancelTradeFromLeg(
+    botTradeId: BotTrade["id"],
+    cancelReason: TradeCancelReason,
+  ): Promise<boolean> {
+    const botTrade = await this.prisma.botTrade.findUnique({
+      where: { id: botTradeId },
+      include: {
+        trade: {
+          include: {
+            botTrades: {
+              include: { items: { include: { itemDetails: true } } },
+            },
+          },
+        },
+      },
+    });
+    if (!botTrade) return false;
+
+    return this.tradeCancellationService.cancelTradeFromLeg(
+      botTrade.trade,
+      botTradeId,
+      cancelReason,
+    );
+  }
+
+  // Cancel a single leg; the parent finalizes only when no in-progress legs remain. A ConflictException
+  // means a completion won the grace race for this leg, so it is a silent no-op, not a failure.
+  async cancelLeg(
+    botTradeId: BotTrade["id"],
+    cancelReason: TradeCancelReason,
+  ): Promise<void> {
+    const botTrade = await this.prisma.botTrade.findUnique({
+      where: { id: botTradeId },
+      include: {
+        trade: {
+          include: {
+            botTrades: {
+              include: { items: { include: { itemDetails: true } } },
+            },
+          },
+        },
+      },
+    });
+    if (!botTrade) return;
+
+    try {
+      await this.tradeCancellationService.cancelLeg(
+        botTrade.trade,
+        botTradeId,
+        cancelReason,
+      );
+    } catch (error) {
+      if (error instanceof ConflictException) return;
+      throw error;
+    }
+  }
+
+  // Timeout cancel for a leg: cascade to the whole trade only when it's the deposit whose credit funds
+  // the withdrawals; otherwise just this leg. Returns whether anything was cancelled.
+  async cancelTimedOutLeg(
+    botTradeId: BotTrade["id"],
+    cancelReason: TradeCancelReason,
+  ): Promise<boolean> {
+    const botTrade = await this.prisma.botTrade.findUnique({
+      where: { id: botTradeId },
+      include: {
+        items: { include: { itemDetails: true } },
+        trade: {
+          include: {
+            user: true,
+            botTrades: {
+              include: { items: { include: { itemDetails: true } } },
+            },
+          },
+        },
+      },
+    });
+    if (!botTrade) return false;
+
+    if (
+      isDepositLeg(botTrade) &&
+      depositCancelCascades(
+        botTrade.trade.user.siteBalance,
+        botTrade.trade.appItemsValue,
+      )
+    )
+      return this.tradeCancellationService.cancelTradeFromLeg(
+        botTrade.trade,
+        botTradeId,
+        cancelReason,
+      );
+
+    try {
+      await this.tradeCancellationService.cancelLeg(
+        botTrade.trade,
+        botTradeId,
+        cancelReason,
+      );
+      return true;
+    } catch (error) {
+      if (error instanceof ConflictException) return false;
+      throw error;
+    }
+  }
+
   /**
    * Get a parent trade by id
    * @param tradeId Trade ID
    * @param inProgressOnly Only return if status is IN_PROGRESS
    */
   async getTradeById(
-    tradeId: string,
+    tradeId: Trade["id"],
     inProgressOnly = false,
   ): Promise<TradeWithAllRelations | null> {
     if (inProgressOnly) {
@@ -450,7 +708,7 @@ export class TradeService implements OnModuleInit {
    * @param inProgressOnly Only return if status is IN_PROGRESS
    */
   async getBotTradeById(
-    botTradeId: number,
+    botTradeId: BotTrade["id"],
     inProgressOnly = false,
   ): Promise<BotTradeWithAllRelations | null> {
     if (inProgressOnly) {
@@ -473,8 +731,8 @@ export class TradeService implements OnModuleInit {
    * can decide whether identity is unambiguous before recovering.
    */
   async getBotTradesByUser(
-    botId: string,
-    robloxUserId: string,
+    botId: Bot["id"],
+    robloxUserId: User["robloxUserId"],
   ): Promise<BotTradeWithAllRelations[]> {
     return this.prisma.botTrade.findMany({
       where: {
@@ -490,7 +748,8 @@ export class TradeService implements OnModuleInit {
   /**
    * Get roblox user IDs that have active (IN_PROGRESS) bot trades for a specific bot
    */
-  async getActiveTradeUserIds(botId: string): Promise<Set<number>> {
+  // Set<number>, not Set<User["robloxUserId"]>: it is tested against the numeric ids the Roblox API returns.
+  async getActiveTradeUserIds(botId: Bot["id"]): Promise<Set<number>> {
     const botTrades = await this.prisma.botTrade.findMany({
       where: {
         botId,
@@ -509,7 +768,7 @@ export class TradeService implements OnModuleInit {
    * (uncompleted) inventory request. Used to gate friend request acceptance.
    */
   async hasActiveTradeOrInventoryRequest(
-    robloxUserId: string,
+    robloxUserId: User["robloxUserId"],
   ): Promise<boolean> {
     const [trade, inventoryRequest] = await Promise.all([
       this.prisma.trade.findFirst({
@@ -532,33 +791,43 @@ export class TradeService implements OnModuleInit {
 
   /**
    * Get trade details for a specific user
-   * @param robloxUsername - The Roblox username of the user to get the trade for
-   * @returns The trade with all relations if found, otherwise null
+   * @param userId - The database id of the user to get the trade for
+   * @returns The user's IN_PROGRESS trade with all relations, or null if they have none
    */
+  // Seeks @@index([userId, status, createdAt]) directly. Use this when the caller already holds the
+  // user; use getUserTradeByRobloxUserId when it only has the roblox id.
+  // No createdAt bound — a settling trade legitimately outlives TRADE_VALIDITY_TIMEOUT_MS, which is
+  // an API admission check, not the lifecycle ceiling (see api trade.constants TRADE_CLEANUP_MAX_LIFESPAN_MS).
+  // Let a query failure throw: swallowing it into null makes a broken database look exactly like a
+  // user with no trade, and every caller reads null as "they have none".
   async getUserTrade(
-    robloxUsername: string,
+    userId: User["id"],
   ): Promise<TradeWithAllRelations | null> {
-    try {
-      const trade = await this.prisma.trade.findFirst({
-        where: {
-          user: {
-            robloxUsername: {
-              equals: robloxUsername,
-            },
-          },
-          status: TradeStatus.IN_PROGRESS,
-        },
-        include: this.tradeInclude,
-      });
+    return this.prisma.trade.findFirst({
+      where: { userId, status: TradeStatus.IN_PROGRESS },
+      // A user can hold more than one IN_PROGRESS trade; without this the unordered findFirst can
+      // pin the oldest one forever. Free on the composite index.
+      orderBy: { createdAt: "desc" },
+      include: this.tradeInclude,
+    });
+  }
 
-      return trade;
-    } catch (error) {
-      this.logger.error(
-        `Failed to get trade for user ${robloxUsername}:`,
-        error,
-      );
-      return null;
-    }
+  /**
+   * Get trade details for a specific user by their Roblox id
+   * @param robloxUserId - The Roblox id of the user to get the trade for
+   * @returns The user's IN_PROGRESS trade with all relations, or null if they have none
+   */
+  // Resolved by roblox id rather than username because usernames are mutable
+  // (syncUserIdentityIfStale rewrites them), so a renamed user's trade used to become invisible
+  // mid-session. One query: unique seek on roblox_user_id, then the trade composite index.
+  async getUserTradeByRobloxUserId(
+    robloxUserId: User["robloxUserId"],
+  ): Promise<TradeWithAllRelations | null> {
+    return this.prisma.trade.findFirst({
+      where: { user: { robloxUserId }, status: TradeStatus.IN_PROGRESS },
+      orderBy: { createdAt: "desc" },
+      include: this.tradeInclude,
+    });
   }
 
   /**
@@ -572,15 +841,8 @@ export class TradeService implements OnModuleInit {
       // Get the trade with its items
       const trade = await this.getTradeById(id);
 
-      if (!trade) {
-        throw new Error(`Trade not found: ${id}`);
-      }
+      if (!trade) throw new Error(`Trade not found: ${id}`);
 
-      // Separate items by role (flatten across bot trades)
-      const flatItems = trade.botTrades.flatMap((bt) => bt.items);
-      const userItems = flatItems.filter(
-        (item) => item.tradeRole === TradeRole.USER,
-      );
       const resolvedReason = this.resolveTradeStatusReason(
         trade.cancelReason,
         status,
@@ -601,105 +863,13 @@ export class TradeService implements OnModuleInit {
         );
 
       if (trade.user.appliedAffiliateCode && status === TradeStatus.COMPLETED) {
-        const user = trade.user;
-
-        const totalProfit =
-          userItems?.reduce((total, item) => {
-            const buyPrice = new Decimal(item.price.buyPrice);
-            const sellPrice = new Decimal(item.price.sellPrice);
-            const marketPrice = new Decimal(item.price.marketPrice);
-            let profit = marketPrice.minus(buyPrice).times(item.quantity);
-            if (profit.isNegative()) {
-              const averagePrice = buyPrice.plus(sellPrice).div(2);
-              profit = averagePrice.minus(buyPrice).times(item.quantity);
-            }
-            return total.plus(profit);
-          }, new Decimal(0)) || new Decimal(0);
-
-        const givenItemsValue =
-          userItems?.reduce((total, item) => {
-            const itemValue = new Decimal(item.price.buyPrice).times(
-              item.quantity,
-            );
-            return total.plus(itemValue);
-          }, new Decimal(0)) || new Decimal(0);
-
-        let nowMaxed = false;
-
-        const bonusEndingBalance = await this.prisma.$transaction(
-          async (tx) => {
-            let bonusBalance: Decimal | null = null;
-
-            if (!this.maxedAffiliateUserIds.has(user.id)) {
-              const previousTotalTradeValue =
-                (
-                  await tx.affiliateTrade.aggregate({
-                    _sum: { tradeGiveValue: true },
-                    where: { userId: user.id },
-                  })
-                )._sum.tradeGiveValue || new Decimal(0);
-
-              const newTotalTradeValue =
-                previousTotalTradeValue.plus(givenItemsValue);
-
-              for (const goal of PROGRESS_GOALS) {
-                if (
-                  previousTotalTradeValue.lessThan(goal.amount) &&
-                  newTotalTradeValue.greaterThanOrEqualTo(goal.amount)
-                ) {
-                  const { siteBalance: endingSiteBalance } =
-                    await tx.user.update({
-                      where: { id: user.id },
-                      data: { siteBalance: { increment: goal.reward } },
-                    });
-
-                  await tx.siteBalanceTransaction.create({
-                    data: {
-                      userId: user.id,
-                      amount: goal.reward,
-                      startingSiteBalance: endingSiteBalance.minus(goal.reward),
-                      endingSiteBalance,
-                      tradeId: trade.id,
-                      reason: SiteBalanceTransactionReason.BONUS,
-                    },
-                  });
-
-                  bonusBalance = endingSiteBalance;
-
-                  this.logger.log(
-                    `User ${user.id} reached milestone of ${goal.amount} and earned a bonus of ${goal.reward}`,
-                  );
-                }
-              }
-
-              const maxGoal = PROGRESS_GOALS[PROGRESS_GOALS.length - 1];
-              if (newTotalTradeValue.greaterThanOrEqualTo(maxGoal.amount))
-                nowMaxed = true;
-            }
-
-            await this.handleAffiliateCalculations(
-              tx,
-              trade,
-              totalProfit,
-              givenItemsValue,
-            );
-
-            await tx.trade.update({
-              where: { id },
-              data: { status, cancelReason: resolvedReason },
-            });
-
-            return bonusBalance;
-          },
-        );
-
-        if (nowMaxed) this.maxedAffiliateUserIds.add(user.id);
+        const bonusEndingBalance = await this.applyAffiliateSettlement(trade);
 
         // Publish post-commit; the bonus stacks on top of the trade settlement.
         if (bonusEndingBalance)
           this.pubSub
             .publish("balance:update", {
-              userId: user.id,
+              userId: trade.userId,
               siteBalance: bonusEndingBalance.toString(),
             })
             .catch((error) =>
@@ -730,7 +900,115 @@ export class TradeService implements OnModuleInit {
   }
 
   /**
-   * Handle affiliate calculations when a trade is completed
+   * Settle affiliate rewards for a completed trade: bump the user's running
+   * trade total, pay out any newly-crossed milestone bonuses, and record the
+   * affiliate trade — all atomically. Returns the ending site balance when a
+   * bonus was awarded (to publish post-commit), otherwise null.
+   */
+  private async applyAffiliateSettlement(
+    trade: TradeWithAllRelations,
+  ): Promise<Decimal | null> {
+    const userItems = trade.botTrades
+      .flatMap((bt) => bt.items)
+      .filter((item) => item.tradeRole === TradeRole.USER);
+
+    const totalProfit = userItems.reduce((total, item) => {
+      const buyPrice = new Decimal(item.price.buyPrice);
+      const sellPrice = new Decimal(item.price.sellPrice);
+      const marketPrice = new Decimal(item.price.marketPrice);
+      let profit = marketPrice.minus(buyPrice).times(item.quantity);
+      if (profit.isNegative()) {
+        const averagePrice = buyPrice.plus(sellPrice).div(2);
+        profit = averagePrice.minus(buyPrice).times(item.quantity);
+      }
+      return total.plus(profit);
+    }, new Decimal(0));
+
+    const givenItemsValue = userItems.reduce(
+      (total, item) =>
+        total.plus(new Decimal(item.price.buyPrice).times(item.quantity)),
+      new Decimal(0),
+    );
+
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        let bonusBalance: Decimal | null = null;
+
+        // Atomic increment returns the new running total; the row lock serializes
+        // concurrent same-user completions so milestone crossings are detected
+        // exactly once without re-aggregating trade history.
+        const { affiliateTradeTotal: newTotalTradeValue } =
+          await tx.user.update({
+            where: { id: trade.userId },
+            data: { affiliateTradeTotal: { increment: givenItemsValue } },
+            select: { affiliateTradeTotal: true },
+          });
+        const previousTotalTradeValue =
+          newTotalTradeValue.minus(givenItemsValue);
+
+        const topGoal = PROGRESS_GOALS[PROGRESS_GOALS.length - 1];
+        // Once past the top milestone there's nothing left to cross — skip the scan.
+        if (previousTotalTradeValue.lessThan(topGoal.amount)) {
+          for (const goal of PROGRESS_GOALS) {
+            if (
+              previousTotalTradeValue.lessThan(goal.amount) &&
+              newTotalTradeValue.greaterThanOrEqualTo(goal.amount)
+            ) {
+              const { siteBalance: endingSiteBalance } = await tx.user.update({
+                where: { id: trade.userId },
+                data: { siteBalance: { increment: goal.reward } },
+              });
+
+              await tx.siteBalanceTransaction.create({
+                data: {
+                  userId: trade.userId,
+                  amount: goal.reward,
+                  startingSiteBalance: endingSiteBalance.minus(goal.reward),
+                  endingSiteBalance,
+                  tradeId: trade.id,
+                  reason: SiteBalanceTransactionReason.BONUS,
+                },
+              });
+
+              bonusBalance = endingSiteBalance;
+
+              this.logger.log(
+                `User ${trade.userId} reached milestone of ${goal.amount} and earned a bonus of ${goal.reward}`,
+              );
+            }
+          }
+        }
+
+        await this.handleAffiliateCalculations(
+          tx,
+          trade,
+          totalProfit,
+          givenItemsValue,
+        );
+
+        return bonusBalance;
+      });
+    } catch (error) {
+      // Duplicate completion of an already-settled trade: the affiliate_trade
+      // row's unique tradeId (the only unique write in this tx) aborts the whole
+      // settlement. Idempotent no-op — don't re-increment or re-award.
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        this.logger.warn(
+          `Affiliate settlement skipped for trade ${trade.id}: already settled`,
+        );
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Record the affiliate trade for a completed trade. Its unique tradeId is the
+   * settlement's idempotency point — a duplicate completion throws P2002 here,
+   * aborting the whole transaction rather than double-crediting.
    */
   async handleAffiliateCalculations(
     tx: Prisma.TransactionClient,
@@ -738,47 +1016,20 @@ export class TradeService implements OnModuleInit {
     totalProfit: Decimal,
     givenItemsValue: Decimal,
   ) {
-    this.logger.log(
-      `[handleAffiliateCalculations] Starting affiliate calculations for trade ${trade.id}`,
-    );
+    if (!trade.user.appliedAffiliateCode) return;
 
-    try {
-      // Only calculate affiliates if user has an affiliate code and given value > 0
-      if (!trade.user.appliedAffiliateCode) {
-        this.logger.log(
-          `[handleAffiliateCalculations] Skipping affiliate calculations for trade ${trade.id}: No affiliate code applied`,
-        );
-        return;
-      }
+    const affiliateProfit = totalProfit
+      .times(AFFILIATE_COMMISSION_RATE)
+      .toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
 
-      // Calculate affiliate profit as percentage of total profit from given items
-      const affiliateProfit = totalProfit
-        .times(AFFILIATE_COMMISSION_RATE)
-        .toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
-
-      this.logger.log(
-        `[handleAffiliateCalculations] Calculated affiliate values for trade ${trade.id}: affiliateProfit=${affiliateProfit.toString()}`,
-      );
-
-      const affiliateTradeResult = await tx.affiliateTrade.create({
-        data: {
-          affiliateCodeId: trade.user.appliedAffiliateCode.id,
-          tradeId: trade.id,
-          userId: trade.userId,
-          tradeGiveValue: givenItemsValue,
-          affiliateProfit: affiliateProfit,
-        },
-      });
-
-      this.logger.log(
-        `[handleAffiliateCalculations] Successfully created affiliate trade ${affiliateTradeResult.id} for trade ${trade.id}`,
-      );
-    } catch (error: unknown) {
-      this.logger.error(
-        `[handleAffiliateCalculations] Error handling affiliate calculations for trade ${trade.id}:`,
-        error instanceof Error ? error.message : error,
-      );
-      // Don't throw error to prevent trade completion from failing
-    }
+    await tx.affiliateTrade.create({
+      data: {
+        affiliateCodeId: trade.user.appliedAffiliateCode.id,
+        tradeId: trade.id,
+        userId: trade.userId,
+        tradeGiveValue: givenItemsValue,
+        affiliateProfit,
+      },
+    });
   }
 }

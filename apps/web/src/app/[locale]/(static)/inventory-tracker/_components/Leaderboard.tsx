@@ -61,8 +61,8 @@ export default function Leaderboard({
               <Link
                 className="flex items-center gap-3 rounded-xl border border-white/6 bg-white/[0.02] px-4 py-3 transition-colors hover:bg-white/[0.05]"
                 href={{
-                  pathname: "/users/[username]",
-                  params: { username: entry.robloxUsername },
+                  pathname: "/users/[robloxUserId]",
+                  params: { robloxUserId: entry.robloxUserId },
                 }}
                 key={entry.robloxUserId}
               >

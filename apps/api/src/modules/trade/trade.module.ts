@@ -1,3 +1,4 @@
+import { TRADE_CLEANUP_QUEUE_NAME } from "@bloxswaps/common";
 import {
   ItemQuantityService,
   TradeCancellationService,
@@ -29,7 +30,7 @@ import { TradeCooldownService } from "./trade-cooldown.service";
 @Module({
   imports: [
     BullModule.registerQueue({
-      name: "trade",
+      name: TRADE_CLEANUP_QUEUE_NAME,
     }),
     UserModule,
     ItemModule,

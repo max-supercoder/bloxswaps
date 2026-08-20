@@ -1,13 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import {
-  type Bot,
-  type BotTrade,
-  type ItemDetails,
-  type Trade,
-  type TradeItem,
-  TradeRole,
-} from "@bloxswaps/database";
+import type { BotStateSnapshot } from "@bloxswaps/common";
+import type { Bot, BotTrade, ItemDetails } from "@bloxswaps/database";
 import { type CommandParser, createClient, defineScript } from "redis";
 import { redisAllocationResultSchema } from "./schemas";
 import type {
@@ -33,9 +27,18 @@ export class RedisClient {
   );
 
   private readonly client: ReturnType<typeof this.makeClient>;
+  /**
+   * Dedicated socket for the inventory fan-out. node-redis returns replies in
+   * request order on a single socket, so a multi-megabyte snapshot sharing the
+   * main client would stall every session read and allocateTrade queued behind it.
+   */
+  private readonly readClient: ReturnType<typeof this.makeClient>;
 
   constructor(url: string) {
     this.client = this.makeClient(url);
+    this.readClient = this.client.duplicate();
+    // node-redis throws on an unhandled "error" — failures surface at the call site.
+    this.readClient.on("error", () => undefined);
   }
 
   private makeClient(url: string) {
@@ -83,11 +86,11 @@ export class RedisClient {
   }
 
   async connect(): Promise<void> {
-    await this.client.connect();
+    await Promise.all([this.client.connect(), this.readClient.connect()]);
   }
 
   async disconnect(): Promise<void> {
-    await this.client.quit();
+    await Promise.all([this.client.quit(), this.readClient.quit()]);
   }
 
   /**
@@ -110,14 +113,28 @@ export class RedisClient {
     await this.client.del(`user:${userId}:trade_lock`);
   }
 
-  // The user has joined a bot's game for this trade — blocks user-initiated
-  // cancellation until the key expires or the trade terminates.
-  async markTradeJoined(tradeId: Trade["id"], ttlMs: number): Promise<void> {
-    await this.client.set(`trade:${tradeId}:joined`, "1", { PX: ttlMs });
+  // The user is in this leg's bot lobby — blocks user-initiated cancellation of
+  // the leg until they leave, the key expires, or the leg terminates.
+  async markBotTradeJoined(
+    botTradeId: BotTrade["id"],
+    ttlMs: number,
+  ): Promise<void> {
+    await this.client.set(`bot_trade:${botTradeId}:joined`, "1", { PX: ttlMs });
   }
 
-  async isTradeJoined(tradeId: Trade["id"]): Promise<boolean> {
-    return (await this.client.exists(`trade:${tradeId}:joined`)) === 1;
+  async clearBotTradeJoined(botTradeId: BotTrade["id"]): Promise<void> {
+    await this.client.del(`bot_trade:${botTradeId}:joined`);
+  }
+
+  /** The subset of the given legs whose bot lobby the user is currently in. */
+  async joinedBotTrades(
+    botTradeIds: BotTrade["id"][],
+  ): Promise<Set<BotTrade["id"]>> {
+    if (botTradeIds.length === 0) return new Set();
+    const flags = await this.client.mGet(
+      botTradeIds.map((botTradeId) => `bot_trade:${botTradeId}:joined`),
+    );
+    return new Set(botTradeIds.filter((_, i) => flags[i] !== null));
   }
 
   /**
@@ -154,21 +171,6 @@ export class RedisClient {
     return { applied };
   }
 
-  /** Apply the inventory changes from a completed bot trade. */
-  async settleBotTradeInventory(
-    botTrade: BotTrade & { items: TradeItem[] },
-  ): Promise<void> {
-    const { botId } = botTrade;
-    const multi = this.client.multi();
-    const inventoryKey = `bot:${botId}:inventory`;
-    for (const item of botTrade.items) {
-      const delta =
-        item.tradeRole === TradeRole.APP ? -item.quantity : item.quantity;
-      multi.hIncrBy(inventoryKey, item.itemDetailsId, delta);
-    }
-    await multi.exec();
-  }
-
   /**
    * Replace the bot's inventory hash with the given snapshot via diff-and-apply
    * inside a single multi/exec, so the hash is never temporarily empty —
@@ -180,10 +182,13 @@ export class RedisClient {
   ): Promise<void> {
     const key = `bot:${botId}:inventory`;
     const existingFields = await this.client.hKeys(key);
-    const newFields = new Set(Object.keys(items));
-    const fieldsToDelete = existingFields.filter((f) => !newFields.has(f));
+    // Zero-quantity entries are stored as an absent field, not a 0 — a retained
+    // zero is a permanent tombstone that every fan-out read then pays for. Only
+    // exact zeroes; a negative is an anomaly and stays visible (as in apply_settlement).
+    const entries = Object.entries(items).filter(([, qty]) => qty !== 0);
+    const keptFields = new Set(entries.map(([field]) => field));
+    const fieldsToDelete = existingFields.filter((f) => !keptFields.has(f));
 
-    const entries = Object.entries(items);
     if (entries.length === 0 && fieldsToDelete.length === 0) return;
 
     const multi = this.client.multi();
@@ -212,6 +217,70 @@ export class RedisClient {
   }
 
   /**
+   * Lobby occupancy dead-man switch: refreshed by the bot's lobby reconcile
+   * loop; expires on its own if the bot dies without cleaning up.
+   */
+  async setBotLobbyCount(
+    botId: Bot["id"],
+    playerCount: number,
+    ttlSeconds: number,
+  ): Promise<void> {
+    // Guards the wire contract (bot:lobby demands a non-negative integer) at the storage boundary.
+    if (!Number.isInteger(playerCount) || playerCount < 0)
+      throw new Error(`Invalid lobby player count: ${playerCount}`);
+    await this.client.set(`bot:${botId}:lobby`, playerCount.toString(), {
+      EX: ttlSeconds,
+    });
+  }
+
+  async clearBotLobbyCount(botId: Bot["id"]): Promise<void> {
+    await this.client.del(`bot:${botId}:lobby`);
+  }
+
+  /** Snapshot live bots' lobby occupancy — expired, missing, or malformed counts are skipped. */
+  async fetchBotLobbyCounts(): Promise<Record<Bot["id"], number>> {
+    const liveBots = await this.client.sMembers("bots:live");
+    if (liveBots.length === 0) return {};
+
+    const counts = await this.client.mGet(
+      liveBots.map((botId) => `bot:${botId}:lobby`),
+    );
+    const snapshot: Record<Bot["id"], number> = {};
+    for (const [i, botId] of liveBots.entries()) {
+      const raw = counts[i];
+      if (raw === null) continue;
+      const count = Number(raw);
+      if (Number.isInteger(count) && count >= 0) snapshot[botId] = count;
+    }
+    return snapshot;
+  }
+
+  /**
+   * The ops console's per-bot read model — the runtime half only; identity stays on the `bot` row.
+   * Dead-man switch like bots:live: a dead bot service expires the console's fleet instead of
+   * leaving it stale on screen.
+   */
+  async setBotState(
+    botId: Bot["id"],
+    state: BotStateSnapshot,
+    ttlSeconds: number,
+  ): Promise<void> {
+    const fields: Record<string, string> = {};
+    for (const [field, value] of Object.entries(state)) {
+      // The reader JSON.parses every field and undefined is not JSON — no reading means null
+      if (value === undefined)
+        throw new Error(`Bot state field "${field}" is undefined, not null`);
+      fields[field] = JSON.stringify(value);
+    }
+
+    const key = `bot:state:${botId}`;
+    const multi = this.client.multi();
+    multi.hSet(key, fields);
+    multi.expire(key, ttlSeconds);
+    await multi.exec();
+  }
+
+  /**
    * Snapshot every registered bot's inventory and in-progress reservations,
    * along with whether each bot is currently live.
    *
@@ -220,16 +289,16 @@ export class RedisClient {
    */
   async fetchBotInventories(): Promise<BotInventoriesSnapshot> {
     const [registeredBots, liveBots] = await Promise.all([
-      this.client.sMembers("bots:registered"),
-      this.client.sMembers("bots:live"),
+      this.readClient.sMembers("bots:registered"),
+      this.readClient.sMembers("bots:live"),
     ]);
     const liveBotsSet = new Set(liveBots);
 
     const promises: Promise<Record<string, string>>[] = [];
     for (const botId of registeredBots) {
-      promises.push(this.client.hGetAll(`bot:${botId}:inventory`));
-      promises.push(this.client.hGetAll(`bot:${botId}:in_progress_app`));
-      promises.push(this.client.hGetAll(`bot:${botId}:in_progress_user`));
+      promises.push(this.readClient.hGetAll(`bot:${botId}:inventory`));
+      promises.push(this.readClient.hGetAll(`bot:${botId}:in_progress_app`));
+      promises.push(this.readClient.hGetAll(`bot:${botId}:in_progress_user`));
     }
     const results = await Promise.all(promises);
 

@@ -86,7 +86,7 @@ export async function GET(
     }
 
     const results: AdminSearchResultRobloxUser[] = data.map((user) => ({
-      id: user.id.toString(),
+      robloxUserId: user.id.toString(),
       username: user.name,
       displayName: user.displayName || user.name,
       avatarUrl: avatarsById.get(user.id) ?? "",

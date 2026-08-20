@@ -3,6 +3,7 @@ import { env } from "@web/env.mts";
 import ValueSheetSEOContent from "@web/src/app/[locale]/(static)/mm2-values/_components/ValueSheetSEOContent";
 import Client from "@web/src/app/[locale]/(static)/mm2-values/client";
 import JsonLd from "@web/src/components/JsonLd";
+import { itemSeoName } from "@web/src/components/value-sheet/utils";
 import { routing } from "@web/src/i18n/routing";
 import { getValueSheetItemsCached } from "@web/src/lib/api/itemDatabase";
 import { getTrendingItemsCached } from "@web/src/lib/api/stats";
@@ -10,6 +11,7 @@ import generateSEO, {
   generateCanonicalUrl,
   generateHreflangAlternates,
 } from "@web/src/utils/seo";
+import Decimal from "decimal.js";
 import { getTranslations } from "next-intl/server";
 
 export const revalidate = 3600;
@@ -21,28 +23,32 @@ export const generateMetadata = async ({
   const { locale } = await params;
   const { page } = await searchParams;
   const currentPage = parseInitialPage(page);
-  const tValueSheet = await getTranslations({
-    locale,
-    namespace: "PAGES.VALUE_SHEET",
-  });
-  const title = tValueSheet.has("SEO.TITLE")
+  const [tValueSheet, tPagination] = await Promise.all([
+    getTranslations({ locale, namespace: "PAGES.VALUE_SHEET" }),
+    getTranslations({ locale, namespace: "COMMON.PAGINATION" }),
+  ]);
+  const baseTitle = tValueSheet.has("SEO.TITLE")
     ? tValueSheet("SEO.TITLE")
     : tValueSheet("TITLE");
+  const title =
+    currentPage > 1
+      ? tPagination("PAGED_TITLE", { title: baseTitle, page: currentPage })
+      : baseTitle;
   const description = tValueSheet.has("SEO.DESC")
     ? tValueSheet("SEO.DESC")
     : tValueSheet("SUBTITLE");
 
-  // Self-referencing canonical per locale + hreflang for every locale with an
-  // x-default pointing at the English URL.
   const canonical = generateCanonicalUrl(
     "/mm2-values",
     locale,
     routing.defaultLocale,
+    currentPage,
   );
   const languages = generateHreflangAlternates(
     "/mm2-values",
     routing.locales,
     routing.defaultLocale,
+    currentPage,
   );
 
   return generateSEO({
@@ -52,10 +58,7 @@ export const generateMetadata = async ({
       canonical,
       languages,
     },
-    robots:
-      currentPage > 1
-        ? { index: false, follow: true }
-        : { index: true, follow: true },
+    robots: { index: true, follow: true },
     openGraph: {
       title,
       description,
@@ -73,9 +76,14 @@ function parseInitialPage(raw: string | string[] | undefined) {
   return Number.isFinite(n) && n > 0 ? n : 1;
 }
 
+// Mirrors the client's default page size so the schema lists exactly the rows rendered
+const PAGE_SIZE = 10;
+
 export default async function ValueSheetPage({
+  params,
   searchParams,
 }: PageProps<"/[locale]/mm2-values">) {
+  const { locale } = await params;
   const { page } = await searchParams;
   const initialPage = parseInitialPage(page);
 
@@ -94,22 +102,46 @@ export default async function ValueSheetPage({
     items = [];
   }
 
-  // Add compact ItemList structured data for SEO (limit to reduce HTML size)
-  const list = items.slice(0, 25).map((i, idx) => ({
-    "@type": "ListItem",
-    position: idx + 1,
-    name: i.displayName,
-    offers: {
-      "@type": "Offer",
-      price: `${i.currentPrices?.marketPrice ?? ""}`,
-      url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/mm2-values`,
-    },
-  }));
+  const tValueSheet = await getTranslations({
+    locale,
+    namespace: "PAGES.VALUE_SHEET",
+  });
+
+  const marketValue = (i: ValueSheetItemResponseDto) =>
+    new Decimal(i.currentPrices?.marketPrice ?? 0);
+  const start = (initialPage - 1) * PAGE_SIZE;
+  const pagedItems = [...items]
+    .sort((a, b) => marketValue(b).comparedTo(marketValue(a)))
+    .slice(start, start + PAGE_SIZE);
+
+  const basePath = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
+    locale === routing.defaultLocale ? "" : `${locale}/`
+  }mm2-values`;
+  const pageUrl =
+    initialPage > 1 ? `${basePath}?page=${initialPage}` : basePath;
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "ItemList",
-    itemListElement: list,
+    "@type": "CollectionPage",
+    name: tValueSheet.has("SEO.TITLE")
+      ? tValueSheet("SEO.TITLE")
+      : tValueSheet("TITLE"),
+    url: pageUrl,
+    description: tValueSheet.has("SEO.DESC")
+      ? tValueSheet("SEO.DESC")
+      : tValueSheet("SUBTITLE"),
+    inLanguage: locale,
+    mainEntity: {
+      "@type": "ItemList",
+      itemListOrder: "https://schema.org/ItemListOrderAscending",
+      numberOfItems: pagedItems.length,
+      itemListElement: pagedItems.map((item, idx) => ({
+        "@type": "ListItem",
+        position: start + idx + 1,
+        name: itemSeoName(item),
+        url: `${basePath}/${item.slug}`,
+      })),
+    },
   };
 
   return (
@@ -120,7 +152,9 @@ export default async function ValueSheetPage({
         initialPage={initialPage}
         trendingIds={trendingIds}
       />
-      <ValueSheetSEOContent />
+      {/* Page copy + FAQ (and its FAQPage schema) belong to page 1 only —
+          paginated variants are just the item list and its pagination. */}
+      {initialPage === 1 && <ValueSheetSEOContent />}
     </>
   );
 }

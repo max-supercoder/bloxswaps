@@ -1,0 +1,370 @@
+@import 'tailwindcss';
+@import '@heroui/styles';
+
+@custom-variant dark (&:is(.dark &));
+
+/* ── Semantic colour tokens live in cascade land, NOT in @theme.
+   HeroUI's shared/theme.css is an `@theme inline` block mapping
+   --color-background → var(--background), which is what makes bg-background /
+   border-border / text-muted resolve *at the element*. Declaring the raw tokens
+   here is therefore the only thing that lets [data-contrast] re-skin the whole
+   app — HeroUI components included — at runtime.
+   Ladder copied from apps/web/src/styles/globals.css. */
+.dark,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Brand */
+  --accent: oklch(61.94% 0.2122 20.10);
+  --accent-foreground: oklch(99.11% 0 0);
+  --accent-soft: oklch(32.00% 0.1000 20.10);
+  --accent-soft-foreground: oklch(99.11% 0 0);
+
+  /* Base — hue 263 cool blue, chroma 0.013-0.018, anchored on the legacy hex
+     palette (#06080d, #0c0f18, #151824, #23283a, #323a51). */
+  --background: oklch(13.40% 0.013 263);
+  --foreground: oklch(99.11% 0.003 263);
+
+  --overlay: oklch(16.80% 0.014 263);
+  --overlay-foreground: var(--foreground);
+
+  --surface: oklch(20.70% 0.014 263);
+  --surface-foreground: var(--foreground);
+  --surface-secondary: oklch(23.50% 0.015 263);
+  --surface-secondary-foreground: var(--foreground);
+  --surface-tertiary: oklch(26.00% 0.017 263);
+  --surface-tertiary-foreground: var(--foreground);
+
+  --default: oklch(27.00% 0.018 263);
+  --default-foreground: var(--foreground);
+
+  /* Form fields sit at --surface so inputs read elevated against --overlay panels */
+  --field-background: var(--surface);
+  --field-foreground: var(--foreground);
+  --field-placeholder: var(--muted);
+  --field-border: transparent;
+
+  /* Status — hues chosen so success/warning/danger don't visually echo the brand */
+  --success: oklch(73.29% 0.1972 150.81);
+  --success-foreground: oklch(20.70% 0.014 263);
+  --warning: oklch(82.03% 0.1414 76.34);
+  --warning-foreground: oklch(20.70% 0.014 263);
+  --danger: oklch(59.40% 0.1967 24.63);
+  --danger-foreground: oklch(99.11% 0 0);
+
+  --segment: oklch(35.80% 0.020 263);
+  --segment-foreground: var(--foreground);
+
+  --muted: oklch(70.50% 0.014 263);
+  --scrollbar: oklch(70.50% 0.014 263);
+  --border: oklch(21.00% 0.014 263);
+  --separator: oklch(23.50% 0.015 263);
+  --focus: var(--accent);
+  --link: var(--foreground);
+  --backdrop: rgba(0, 0, 0, 0.6);
+
+  --surface-shadow: 0 0 0 0 transparent inset;
+  --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+  --field-shadow: 0 0 0 0 transparent inset;
+
+  /* HeroUI derives its whole --radius-* scale from this one knob
+     (xs ×0.25 … 4xl ×4), so shifting it moves panels, fields and popovers
+     together. 0.75rem lands --radius-lg on the handoff's 12px. */
+  --radius: 0.75rem;
+
+  /* Fields opt out of that scale: --radius-field defaults to --radius × 1.5 = 18px, which on a
+     36px-tall input is exactly half the height, i.e. a pill. Match the 7px button radius instead. */
+  --field-radius: 7px;
+}
+
+/* ── Density. The prototype ships only the two overrides and no default block,
+   so an unset data-density leaves --rh/--fz/--pp/--gp undefined and every row
+   collapses. data-density is only stamped post-hydration, so this block mirrors
+   `compact` — the store default — to keep the first frame from reflowing.
+   `cozy` still wins once stamped: same specificity, later in the file. */
+:root {
+  --rh: 30px;
+  --fz: 12.5px;
+  --pp: 12px;
+  --gp: 8px;
+}
+
+[data-density='compact'] {
+  --rh: 30px;
+  --fz: 12.5px;
+  --pp: 12px;
+  --gp: 8px;
+}
+
+[data-density='cozy'] {
+  --rh: 42px;
+  --fz: 13.5px;
+  --pp: 16px;
+  --gp: 12px;
+}
+
+/* Re-points the same token names HeroUI already forwards, so every bg-overlay /
+   border-border / text-muted follows for free. Re-expressed on the hue-263
+   ladder; the prototype's raw hexes sit off it. */
+[data-contrast='high'] {
+  --overlay: oklch(11.50% 0.013 263);
+  --surface: oklch(24.50% 0.018 263);
+  --surface-secondary: oklch(28.50% 0.020 263);
+  --border: oklch(48.00% 0.028 263);
+  --separator: oklch(40.00% 0.024 263);
+  --muted: oklch(85.00% 0.016 263);
+}
+
+/* ── App tokens. Tailwind namespaces only, so every one generates a utility. */
+@theme {
+  --font-sans: var(--font-rubik),
+    ui-sans-serif,
+    system-ui,
+    sans-serif,
+    'Apple Color Emoji',
+    'Segoe UI Emoji',
+    'Segoe UI Symbol',
+    'Noto Color Emoji';
+
+  /* The fifth status hue — "socket up, no game session" and the audit-log
+     action colour. Hue 250 is deliberately bluer than the 263 greys so it reads
+     as a colour rather than a neutral. */
+  --color-info: oklch(72% 0.10 250);
+  --color-info-foreground: oklch(20.70% 0.014 263);
+
+  /* --ease-brand, not --ease-out: Tailwind already owns --ease-out, and
+     redefining it silently retargets every `ease-out` utility in the app. */
+  --ease-brand: cubic-bezier(0.25, 1, 0.5, 1);
+
+  /* Tailwind's duration-* utility reads the --transition-duration-* namespace;
+     a --duration-* token would generate no utility at all. */
+  --transition-duration-fast: 150ms;
+  --transition-duration-base: 200ms;
+  --transition-duration-slow: 400ms;
+}
+
+/* Density vars must be aliased with `@theme inline`. A plain @theme emits
+   `--spacing-pane: var(--pp)` into :root, where var(--pp) resolves once at the
+   root before any [data-density] scope applies — the utility would freeze at
+   the default. `inline` substitutes var(--pp) into the utility declaration
+   itself, so it resolves at the element and follows the density scope. */
+@theme inline {
+  --spacing-row: var(--rh);
+  --spacing-pane: var(--pp);
+  --spacing-grid: var(--gp);
+  --text-row: var(--fz);
+}
+
+@layer base {
+  html {
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--scrollbar) 22%, transparent);
+    border-radius: 99px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--scrollbar) 38%, transparent);
+  }
+
+  /* Scoped rather than `*:focus-visible` — HeroUI draws its own ring on every
+     control and the two would stack. These are the raw interactive elements
+     the dashboard builds by hand. */
+  [data-row]:focus-visible,
+  [data-nav]:focus-visible,
+  [data-btn]:focus-visible,
+  [data-chip]:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* HeroUI hard-codes rounded-3xl on .button — tighten to the handoff's 7px
+     button radius so HeroUI buttons match the hand-rolled ones beside them. */
+  .button {
+    @apply rounded-[7px];
+  }
+
+  /* Modals: prod separates header/body/footer with full-width hairlines. v3's
+     default p-6 dialog padding inset the dividers, so padding moves onto each
+     section, hairlines are drawn on the section edges, and v3's sibling
+     top-margins are zeroed out. */
+  .modal__dialog {
+    @apply overflow-visible p-0 max-h-full;
+  }
+
+  .modal__header {
+    @apply border-b border-border px-6 py-5;
+  }
+
+  .modal__heading {
+    @apply text-sm font-semibold text-white/90;
+  }
+
+  .modal__body {
+    @apply px-6 py-4;
+  }
+
+  .modal__footer {
+    @apply border-t border-border px-6 py-4;
+  }
+
+  .modal__header+.modal__body,
+  .modal__body+.modal__footer,
+  .modal__header+.modal__footer {
+    @apply mt-0;
+  }
+
+  .modal__close-trigger {
+    @apply -top-4 -right-4 z-20 size-9 rounded-lg;
+  }
+
+  .modal__dialog--full .modal__close-trigger {
+    @apply top-4 right-4;
+  }
+
+  /* ── Status markers. Shape carries the status and colour only reinforces it,
+     so these are an accessibility affordance, not decoration. Eight shapes,
+     one per BotStatus. */
+  [data-st] {
+    display: inline-block;
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  [data-st='live'] {
+    background: var(--success);
+  }
+
+  [data-st='idle'] {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--color-info);
+  }
+
+  [data-st='drift'] {
+    background: var(--warning);
+    border-radius: 1px;
+    transform: rotate(45deg);
+  }
+
+
+
+  [data-st='down'] {
+    background: var(--danger);
+    border-radius: 1px;
+  }
+
+
+  /* No signal. A broken outline, deliberately unlike the solid `down` square and the
+     continuous `idle` ring — the gaps read as "nobody told us", not "we know it is off". */
+  [data-st='unknown'] {
+    background: transparent;
+    border: 1px dashed var(--muted);
+    border-radius: 1px;
+  }
+
+  /* Glyph or text, never both, never colour alone. */
+  [data-mode='glyph'] [data-stlabel] {
+    display: none;
+  }
+
+  [data-mode='text'] [data-st] {
+    display: none;
+  }
+}
+
+/* ── Animation utilities ── */
+@utility animate-bo-in {
+  animation: bo-in var(--transition-duration-base) var(--ease-brand) both;
+}
+
+@utility animate-bo-pop {
+  animation: bo-pop var(--transition-duration-base) var(--ease-brand) both;
+}
+
+@utility animate-bo-pulse {
+  animation: bo-pulse 2.4s var(--ease-brand) infinite;
+}
+
+@utility animate-bo-spin {
+  animation: bo-spin 900ms linear infinite;
+}
+
+@keyframes bo-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bo-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bo-pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes bo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  :root {
+    transition: none !important;
+  }
+}

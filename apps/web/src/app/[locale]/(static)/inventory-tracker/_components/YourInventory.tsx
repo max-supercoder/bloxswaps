@@ -7,8 +7,8 @@ import {
   TrendUpIcon,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import InventoryGrid from "@web/src/app/[locale]/users/[username]/_components/InventoryGrid";
-import StatCard from "@web/src/app/[locale]/users/[username]/_components/StatCard";
+import InventoryGrid from "@web/src/components/profile/InventoryGrid";
+import StatCard from "@web/src/components/profile/StatCard";
 import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { user } from "@web/src/lib/api/user";
