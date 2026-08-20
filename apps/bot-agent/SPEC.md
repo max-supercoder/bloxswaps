@@ -19,26 +19,28 @@ The Windows path is a **separate program** (`apps/bot-agent`) that:
 3. **Moves the real mouse** and clicks
 4. Speaks the **same JSON messages** the old Lua bots already spoke to the server (`/bot` WebSocket)
 
-The website server (Nest, `apps/bot`) is still the **brain**. This program is only **eyes and hands**.
+The website server (Nest, `apps/bot`) is still the **brain**. This program is Perception + Decision + Action + Verification against one HWND — not a place that invents offers.
 
 C# here just means “a Windows desktop program.” It is not a Node app. Nest is still Node.
 
 **One sentence:** Nest decides the swap; the Windows program watches one Roblox window and clicks like a person — using text to know the screen, and pictures / colors / percentages to know where the buttons are — and it cannot start the trade, only accept the one the other player sends.
 
+**Target architecture (locked):** every tick is **Perception → Decision → Action → Verification**. Vision MUST NOT click. Design detail: [docs/superpowers/specs/2026-08-21-perception-decision-action-verification-design.md](../../docs/superpowers/specs/2026-08-21-perception-decision-action-verification-design.md). Today’s code still mixes some of these in `VisionLoop`; implementers MUST migrate toward the split below, not deepen the mix.
+
 ---
 
-## Three jobs (brain, eyes, hands)
-
-Think of a human trader:
+## Jobs and the tick arc
 
 | Job | Who | What it decides |
 |---|---|---|
 | **Brain** | Nest `/bot` + Postgres | Which site trade is live, which items to add, when to accept / decline / cancel, how to settle |
-| **Eyes** | This agent’s vision loop | What is on screen (lobby, trade request, trade window, disconnect) and whether slot icons match item names |
-| **Hands** | This agent’s clicker | Move the cursor and click (later: typing into search) |
-| **Login** | This agent’s ticket + launcher | Authenticated Player process for this bot |
+| **Perception** | Agent (WGC + OCR/CV/hash) | What is on screen: scene + widgets (bounding boxes). No click points. No SendInput. |
+| **Decision** | Agent Action Planner | Whether / what to do from UI state + Nest intent. Emits verbs (`Click` center of widget, `TypeText`, `Wait`, …). Nest outbound JSON lives here. |
+| **Action** | Agent `IInputController` | Execute verbs as OS input (`SendInput` today). Swappable backend. |
+| **Verification** | Next tick’s Perception vs last `ExpectedUi` | Did the GUI change? Not `SendInput` return value. |
+| **Login** | Agent ticket + launcher | Authenticated Player process for this bot |
 
-The agent MUST NOT compute offers, values, or “who should I trade.” Those live in `Trade` / `BotTrade` / `TradeItem`. Changing the DB offer does **not** require a Player relaunch; Nest reads it on `trade_started`.
+The agent MUST NOT compute offers, values, or “who should I trade.” Those live in `Trade` / `BotTrade` / `TradeItem`. Changing the DB offer does **not** require a Player relaunch; Nest reads it on `trade_started`. Nest `/bot` protocol MUST NOT change for this split.
 
 ```
 Postgres (cookie, VIP, Trade)
@@ -47,12 +49,25 @@ Postgres (cookie, VIP, Trade)
 Nest  — HTTP bootstrap + WebSocket /bot
         │
         ▼
-Vision agent ── one-time login ticket ──► Roblox Player (one window)
-              ◄── screenshots ──
-              ── mouse clicks ──►
+Agent ── login ticket ──► Roblox Player (one window)
+     WGC → Perception → UiState → Decision → Action → IInputController
+                              ▲________________| (next tick = Verification)
 ```
 
-Code names, if you later open the repo: eyes = `VisionLoop`, hands = `SendInputClicker`, login = `AuthTicketClient` + `RobloxLauncher`. HWND = the one game window this process owns.
+Code names (target): Perception (today partly `VisionLoop`), Decision (`ActionPlanner`), Action (`IInputController` / `SendInputClicker`), login = `AuthTicketClient` + `RobloxLauncher`. HWND = the one game window this process owns.
+
+### Scenes in scope
+
+**Loading**, **Lobby**, **Trading** (phases: Request sidebar | Window), **Disconnect**.
+
+Inventory as a product scene is out for now (trade-window left-panel search/slots for `add_items_to_trade` stay). Nest `bot_action` names and response shapes stay unchanged.
+
+### Layer rules (MUST)
+
+- Perception emits widgets `{ id, box, source, color? }` — pill vs fat card stays here. No `Click`, no debounce, no Nest intent.
+- Decision clicks **center** of a widget box (or emits `Wait` / `TypeText`). Debounce / retry / lobby-once / Nest gate live here.
+- Action maps center → client → screen → virtual-desktop. Foreground + precheck + `SendInput` live here. Diagnose click miss here — not by rewriting vision. Anti-aliasing is OCR-only.
+- Verification = next `UiState` vs `ExpectedUi` (scene change, widget gone, color flip). Input ack is not success.
 
 ---
 
@@ -130,46 +145,48 @@ Never log the ticket. HTTP 415 on the ticket POST means a missing `Content-Type:
 
 ---
 
-## Eyes (screen reader)
+## Perception (screen reader)
 
-Each vision tick (~250ms):
+Each host tick (~250ms): Capture → **Perception** → Decision → Action → sleep. Next Perception is Verification.
 
 1. Capture the HWND with Windows.Graphics.Capture. If WGC throws or cannot produce a frame, HALT with `Capture Failed` (include the exception). Never PrintWindow.
 2. For each OCR read: **crop** the captured frame to the `ui-layout.json` rect (lobby HUD, request sidebar, trade panel, disconnect modal, `usernameRegion`, slot name bands, Accept crop for ARE YOU SURE? only). Convert the crop to grayscale, then a strict **binary threshold** (black text on white). Pass that bitmap to Windows OCR (`Windows.Media.Ocr`). Do **not** add Tesseract, Paddle, or cloud OCR. Do not OCR the full 1280×720 client for username / slots / confirm.
-3. Classify scene (`SceneKind`): Loading, Lobby, DeviceSelect, TradeRequest, TradeWindow, Inventory, Disconnect, Unknown. Layout regions are normalized 0–1 in `fixtures/ui-layout.json` (calibrated at 1280×720). There is no device-select screen on Windows Player; DeviceSelect auto-click is unused unless that scene actually appears.
+3. Classify scene and emit **UiState** (widgets with boxes, not click points). Product scenes: **Loading**, **Lobby**, **Trading** (Request | Window; may still be `TradeRequest` / `TradeWindow` enum values), **Disconnect**. Inventory as a scene is out; DeviceSelect unused. Layout regions are normalized 0–1 in `fixtures/ui-layout.json` (calibrated at 1280×720).
 
-   OCR matching is **fuzzy** (~80% similar / `OcrButtonLocator.Score` aliases such as `acce`). Never require `ocrText == "Accept"`. Priority (after optional debug color bars used only in tests): **Disconnect** (`error 277` / `reconnect` / `disconnected`) → **TradeRequest** → **TradeWindow** (`Offer` + `Accept` + `Decline`) → Inventory → Loading → **Lobby** (`Server` + `Modes`, or `Trade Requests` + `Click on a player`, or `WAITING FOR YOUR TURN`) → **Unknown**. Do not default a dark/empty capture to Lobby or Disconnect.
+   OCR matching is **fuzzy** (~80% similar / `OcrButtonLocator.Score` aliases such as `acce`). Never require `ocrText == "Accept"`. Priority (after optional debug color bars used only in tests): **Disconnect** (`error 277` / `reconnect` / `disconnected`) → **TradeRequest** → **TradeWindow** (`Offer` + `Accept` + `Decline`) → Loading → **Lobby** (`Server` + `Modes`, or `Trade Requests` + `Click on a player`, or `WAITING FOR YOUR TURN`) → treat junk as Loading / idle. Do not default a dark/empty capture to Lobby or Disconnect.
 
    **TradeRequest OCR:** `new trade request` / `trade request from` / `sent you a trade` / `wants to trade`, or Accept+Decline **without** Offer. Do **not** treat the lobby setting `Trade Requests: ON` as a request (bare `"trade request"` was removed because it false-hit that HUD). TradeWindow still requires Accept+Decline+**Offer**.
 
-   The agent logs `[vision] scene=...` when the classified scene changes, and a **~2s heartbeat** (`[vision] state=... autoClick=... lobbyMode=... tradeStarted=... ocr=...`). Lab overlay: the same ~2s heartbeat (and each real click) writes `debug/frames/live-overlay.png` with scene, layout outlines, OCR Accept box, matched template rect, and the click crosshair — writing the overlay MUST NOT move the cursor. Magenta = actual click this tick; green/red pluses = static layout anchors (those can disagree with a live cluster).
+   The agent logs `[vision] scene=...` when the classified scene changes, and a **~2s heartbeat**. Lab overlay: heartbeat (and each real Action) writes `debug/frames/live-overlay.png` with scene, layout outlines, OCR Accept box, matched template rect, and the click crosshair — writing the overlay MUST NOT move the cursor. Magenta = actual click this tick; green/red pluses = static layout anchors.
 
-4. Scene-driven auto-clicks (no Nest): DeviceSelect PC; TradeRequest accept; Disconnect Reconnect — **once per scene visit**, not every vision tick. Reset when leaving that scene so a later visit clicks again. TradeRequest Accept retries every 2s while the scene stays TradeRequest (no max; idle ticks still do not move the cursor). **Startup (once per agent lifetime):** when the scene first becomes Lobby, click bottom-left **Server**, wait ~450ms, then click **Lobby** in Modes. Other idle ticks (later Lobby / TradeWindow / Inventory / Loading / Unknown) MUST NOT click or move the cursor.
+4. Perception MUST NOT queue clicks. Decision owns scene policy: TradeRequest accept; Disconnect Reconnect — **once per scene visit**, retry every 2s while the scene stays. **Startup (once per agent lifetime):** Lobby → click **Server**, wait ~450ms, click **Lobby** in Modes. Idle ticks MUST NOT move the cursor.
 
 5. Lobby join OCR is **not** used. Do not emit `player_joined` from `{username} joined you` / `joined the experience`. ObservedPlayers is filled when `trade_started` resolves the trade-window username.
 
-6. TradeWindow: crop OCR `usernameRegion` → resolve Roblox user id → `trade_started` once. Per slot: perceptual hash vs catalog `ItemDetails.image` **and** fuzzy OCR name. **Both MUST agree** to emit a named `trade_updated`. Catalog: bootstrap `catalog` and/or `BOT_CATALOG_PATH`. Empty catalog ⇒ slots cannot agree ⇒ no named `trade_updated` ⇒ Nest MAY never send `accept_trade`.
+6. Trade window: crop OCR `usernameRegion` → resolve Roblox user id → Decision emits `trade_started` once. Per slot: perceptual hash vs catalog `ItemDetails.image` **and** fuzzy OCR name. **Both MUST agree** to emit a named `trade_updated`. Catalog: bootstrap `catalog` and/or `BOT_CATALOG_PATH`. Empty catalog ⇒ slots cannot agree ⇒ no named `trade_updated` ⇒ Nest MAY never send `accept_trade`.
 
-7. When the scene leaves TradeWindow for Lobby/Inventory/Unknown, emit the close/cancel path that replaces Lua’s settlement journal.
+7. When the scene leaves TradeWindow for Lobby / Loading, emit the close/cancel path that replaces Lua’s settlement journal.
 
 Do **not** invent Disconnect from a dark/black frame (average-color → 277 was removed). Classify Disconnect from the real Error 277 modal (Leave / Reconnect). Nest MUST NOT `restartBot` on WINDOWS disconnect (that terminated `/bot`).
 
 ---
 
-## Hands (window interaction)
+## Decision + Action (window interaction)
 
-`SendInputClicker`:
+**Decision** emits `InputAction` verbs (`Click` target widget id, `TypeText`, `Wait`; types may include `DoubleClick` / `Move` / `MouseDown` / `MouseUp` / `PressKey` for later). `Click` = center of that widget’s box. Nest `bot_action` is an intent into the same planner — Nest protocol unchanged.
+
+**Action** is `IInputController` (today `SendInputClicker`):
 
 1. If the Player is not already foreground: `AttachThreadInput` this thread to the current foreground thread and to the Player thread (skip a thread equal to self), `ShowWindow(SW_RESTORE)` only if `IsIconic`, `BringWindowToTop` + `SetForegroundWindow`, sleep 40 ms, verify `GetForegroundWindow`. Detach in `finally`. On mismatch log `[click] foreground retry` and try once more; if still mismatched log `[click] foreground unverified` (actual HWND) and continue. Failed attach logs `[click] attach failed lastError=` and still continues.
-2. Map a normalized point (0–1) through the client rect → screen pixels (`GetClientRect` + `ClientToScreen`). No extra DPI scale.
+2. Map the click point (0–1, from widget center) through the client rect → screen pixels (`GetClientRect` + `ClientToScreen`). No extra DPI scale.
 3. Map screen pixels → virtual-desktop 0–65535 (`VirtualDesktopAbsolute` + `GetSystemMetrics(SM_*VIRTUALSCREEN)`).
 4. Three separate `SendInput` calls: MOVE|ABSOLUTE|VIRTUALDESK, dwell 60 ms, LEFTDOWN 30 ms, LEFTUP, then 50 ms before return.
 
-This is the **real OS cursor**, not a Roblox remote. `SendInput` MUST run only when this tick actually has a click (vision auto-click or a Nest `bot_action` burst). Empty vision ticks must leave the mouse alone so a human can still move it between the ~250ms ticks. Overlay writes (`live-overlay.png`) MUST NOT call the clicker. Magenta crosshair and `[click]` log lines are intent, not proof the GUI received the click.
+This is the **real OS cursor**, not a Roblox remote. `SendInput` MUST run only when Decision emitted an Action this tick. Empty ticks must leave the mouse alone. Overlay writes MUST NOT call the input controller. Magenta crosshair and `[click]` log lines are intent, not proof the GUI received the click. **Verification** is the next tick’s UiState vs Decision’s `ExpectedUi` — not `SendInput`’s return value.
 
 No memory write, no Lua, no executor.
 
-Nest `bot_action` maps to clicks via `TradeActionMapper`:
+Nest `bot_action` maps through Decision (today partly `TradeActionMapper`; target is one Action Planner):
 
 | Action | Behavior |
 |---|---|
@@ -204,16 +221,18 @@ Full-frame OCR already runs every ~250ms, but the first adapter kept only the co
 
 Button PNGs under `debug/layout-measure/` (and Desktop lobby crops) were first used **offline** to measure JSON points. They help at runtime **if they are matched every tick**. Live templates: `fixtures/templates/` (`trade-request-accept.png`, `trade-request-decline.png`, `lobby-mode.png`, `server.png`).
 
-### Live aim (TradeRequest Accept)
+### Live aim (TradeRequest Accept) — Perception boxes
 
-1. **OCR word boxes** (0–1 of the frame). Fuzzy word (accept / acce / decline / lobby / server) and its centroid. Trade-request Accept prefers the right strip (`x > 0.75`) so lobby `Trade Requests: ON` is not clicked.
+Perception picks the **button box** (not a click point):
+
+1. **OCR word boxes** (0–1 of the frame). Fuzzy word (accept / acce / decline / lobby / server). Trade-request Accept prefers the right strip (`x > 0.75`) so lobby `Trade Requests: ON` is not clicked. Prefer a compact pill box over a tall sidebar card.
 2. **Template match** (normalized cross-correlation) against `fixtures/templates/`.
 3. **Green/red cluster** (`TradeRequestButtons.TryLocate`) for the inbound sidebar only.
-4. **`ui-layout.json`** as the last fallback.
+4. **`ui-layout.json`** as the last fallback (layout-sourced widget box).
 
-Current code order: OCR word box → template → cluster → layout. If miss-rate stays high, prefer **cluster → template → OCR → layout** (color of the green button is more stable than OCR spelling). Overlay draws the OCR Accept box and the matched template rect on `live-overlay.png`.
+Decision then emits `Click` at the **center** of that box. Overlay may draw the OCR Accept box and the matched template rect on `live-overlay.png`.
 
-Lobby **Server** / **Lobby** skip clustering: OCR → template → layout.
+Lobby **Server** / **Lobby** skip clustering: OCR → template → layout. Disconnect **Reconnect**: OCR (`reconnect` / `reconn`) → layout.
 
 ---
 
