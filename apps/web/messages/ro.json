@@ -1382,8 +1382,7 @@
         "SITEMAP": "Harta site-ului"
       },
       "EMPTY": "Indexul de articole nu este disponibil în acest moment. Vă rugăm să încercați din nou peste câteva momente.",
-      "TITLE_LEAD": "Fiecare element MM2,",
-      "TITLE_TAIL": "O singură pagină.",
+      "TITLE": "Harta site-ului",
       "BROWSE_BY_TIER": "Răsfoiți după nivel",
       "SEARCH_LABEL": "Filtrează elementele după nume",
       "SEARCH_PLACEHOLDER": "Filtrează elementele, încearcă „Seer”",

@@ -1382,8 +1382,7 @@
         "SITEMAP": "Mapa del sitio"
       },
       "EMPTY": "El índice de artículos no está disponible en este momento. Inténtalo de nuevo dentro de un momento.",
-      "TITLE_LEAD": "Cada elemento de MM2,",
-      "TITLE_TAIL": "Una página.",
+      "TITLE": "Mapa del sitio",
       "BROWSE_BY_TIER": "Explorar por nivel",
       "SEARCH_LABEL": "Filtrar elementos por nombre",
       "SEARCH_PLACEHOLDER": "Filtrar elementos, prueba con «Seer»",

@@ -1382,8 +1382,7 @@
         "SITEMAP": "Mapa do site"
       },
       "EMPTY": "O índice de itens não está disponível neste momento. Por favor, tente novamente daqui a pouco.",
-      "TITLE_LEAD": "Cada item do MM2,",
-      "TITLE_TAIL": "Uma página.",
+      "TITLE": "Mapa do site",
       "BROWSE_BY_TIER": "Navegar por nível",
       "SEARCH_LABEL": "Filtrar itens por nome",
       "SEARCH_PLACEHOLDER": "Filtrar itens, experimente «Seer»",

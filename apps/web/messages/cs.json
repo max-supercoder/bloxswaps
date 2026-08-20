@@ -1382,8 +1382,7 @@
         "SITEMAP": "Mapa stránek"
       },
       "EMPTY": "Seznam položek není momentálně k dispozici. Zkuste to prosím za chvíli znovu.",
-      "TITLE_LEAD": "Každá položka MM2,",
-      "TITLE_TAIL": "jedna stránka.",
+      "TITLE": "Mapa stránek",
       "BROWSE_BY_TIER": "Procházet podle úrovně",
       "SEARCH_LABEL": "Filtrovat položky podle názvu",
       "SEARCH_PLACEHOLDER": "Položky filtru, zkuste „Seer“",

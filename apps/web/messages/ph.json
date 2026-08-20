@@ -1382,8 +1382,7 @@
         "SITEMAP": "Mapa ng site"
       },
       "EMPTY": "Hindi kasalukuyang magagamit ang index ng mga item. Mangyaring subukan muli sandali.",
-      "TITLE_LEAD": "Bawat item ng MM2,",
-      "TITLE_TAIL": "isang pahina.",
+      "TITLE": "Mapa ng site",
       "BROWSE_BY_TIER": "Mag-browse ayon sa antas",
       "SEARCH_LABEL": "Salain ang mga item ayon sa pangalan",
       "SEARCH_PLACEHOLDER": "Salain ang mga item, subukan ang \"Seer\"",

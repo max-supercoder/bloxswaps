@@ -1382,8 +1382,7 @@
         "SITEMAP": "Sitemap"
       },
       "EMPTY": "De itemindex is momenteel niet beschikbaar. Probeer het straks nog eens.",
-      "TITLE_LEAD": "Elk MM2-item,",
-      "TITLE_TAIL": "één pagina.",
+      "TITLE": "Sitemap",
       "BROWSE_BY_TIER": "Bladeren per niveau",
       "SEARCH_LABEL": "Items filteren op naam",
       "SEARCH_PLACEHOLDER": "Filteritems, probeer “Seer”",

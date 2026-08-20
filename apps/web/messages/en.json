@@ -1382,8 +1382,7 @@
         "SITEMAP": "Sitemap"
       },
       "EMPTY": "The item index is unavailable right now. Please try again in a moment.",
-      "TITLE_LEAD": "Every MM2 item,",
-      "TITLE_TAIL": "one page.",
+      "TITLE": "Sitemap",
       "BROWSE_BY_TIER": "Browse by tier",
       "SEARCH_LABEL": "Filter items by name",
       "SEARCH_PLACEHOLDER": "Filter items, try “Seer”",

@@ -1382,8 +1382,7 @@
         "SITEMAP": "Mappa del sito"
       },
       "EMPTY": "L'indice degli articoli non è disponibile al momento. Riprovare tra qualche istante.",
-      "TITLE_LEAD": "Ogni elemento MM2,",
-      "TITLE_TAIL": "Una pagina.",
+      "TITLE": "Mappa del sito",
       "BROWSE_BY_TIER": "Sfoglia per livello",
       "SEARCH_LABEL": "Filtra gli elementi per nome",
       "SEARCH_PLACEHOLDER": "Filtra gli elementi, prova \"Seer\"",

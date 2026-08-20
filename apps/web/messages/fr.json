@@ -1382,8 +1382,7 @@
         "SITEMAP": "Plan du site"
       },
       "EMPTY": "L'index des articles n'est pas disponible pour le moment. Veuillez réessayer dans quelques instants.",
-      "TITLE_LEAD": "Chaque élément MM2,",
-      "TITLE_TAIL": "Une page.",
+      "TITLE": "Plan du site",
       "BROWSE_BY_TIER": "Parcourir par niveau",
       "SEARCH_LABEL": "Filtrer les éléments par nom",
       "SEARCH_PLACEHOLDER": "Filtrer les éléments, essayer « Seer »",

@@ -1382,8 +1382,7 @@
         "SITEMAP": "Sitemap"
       },
       "EMPTY": "Produktindexet är inte tillgängligt just nu. Försök igen om en stund.",
-      "TITLE_LEAD": "Varje MM2-objekt,",
-      "TITLE_TAIL": "En sida.",
+      "TITLE": "Sitemap",
       "BROWSE_BY_TIER": "Bläddra efter nivå",
       "SEARCH_LABEL": "Filtrera objekt efter namn",
       "SEARCH_PLACEHOLDER": "Filtrera objekt, prova ”Seer”",

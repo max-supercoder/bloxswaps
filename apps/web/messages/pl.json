@@ -1382,8 +1382,7 @@
         "SITEMAP": "Mapa strony"
       },
       "EMPTY": "Indeks pozycji jest obecnie niedostępny. Proszę spróbować ponownie za chwilę.",
-      "TITLE_LEAD": "Każda pozycja MM2,",
-      "TITLE_TAIL": "Jedna strona.",
+      "TITLE": "Mapa strony",
       "BROWSE_BY_TIER": "Przeglądaj według poziomu",
       "SEARCH_LABEL": "Filtruj pozycje według nazwy",
       "SEARCH_PLACEHOLDER": "Filtruj pozycje, spróbuj „Seer”",

@@ -1382,8 +1382,7 @@
         "SITEMAP": "사이트맵"
       },
       "EMPTY": "현재 해당 항목 목록을 확인할 수 없습니다. 잠시 후 다시 시도해 주십시오.",
-      "TITLE_LEAD": "모든 MM2 항목은,",
-      "TITLE_TAIL": "1페이지.",
+      "TITLE": "사이트맵",
       "BROWSE_BY_TIER": "등급별 둘러보기",
       "SEARCH_LABEL": "이름별로 항목 필터링",
       "SEARCH_PLACEHOLDER": "항목 필터링: “Seer”를 사용해 보세요.",

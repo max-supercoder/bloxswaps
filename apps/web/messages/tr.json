@@ -1382,8 +1382,7 @@
         "SITEMAP": "Site Haritası"
       },
       "EMPTY": "Öğe dizini şu anda kullanılamıyor. Lütfen biraz sonra tekrar deneyin.",
-      "TITLE_LEAD": "Her MM2 öğesi,",
-      "TITLE_TAIL": "Bir sayfa.",
+      "TITLE": "Site Haritası",
       "BROWSE_BY_TIER": "Seviyeye göre göz at",
       "SEARCH_LABEL": "Öğeleri isme göre filtrele",
       "SEARCH_PLACEHOLDER": "Öğeleri filtreleyin, “Seer” seçeneğini deneyin",

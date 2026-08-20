@@ -1382,8 +1382,7 @@
         "SITEMAP": "Sitemap"
       },
       "EMPTY": "Der Artikelindex ist derzeit nicht verfügbar. Bitte versuchen Sie es in Kürze erneut.",
-      "TITLE_LEAD": "Jedes MM2-Element,",
-      "TITLE_TAIL": "Eine Seite.",
+      "TITLE": "Sitemap",
       "BROWSE_BY_TIER": "Nach Stufe durchsuchen",
       "SEARCH_LABEL": "Elemente nach Namen filtern",
       "SEARCH_PLACEHOLDER": "Filterelemente, versuchen Sie es mit „Seer“",
