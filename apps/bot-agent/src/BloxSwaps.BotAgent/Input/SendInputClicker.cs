@@ -90,9 +90,47 @@ internal sealed class SendInputClicker : IClicker
 
     private static bool TrySetForeground(IntPtr hwnd)
     {
-        SetForegroundWindow(hwnd);
-        Thread.Sleep(40);
-        return GetForegroundWindow() == hwnd;
+        if (GetForegroundWindow() == hwnd)
+            return true;
+
+        var fg = GetForegroundWindow();
+        var self = GetCurrentThreadId();
+        var fgThread = fg != IntPtr.Zero ? GetWindowThreadProcessId(fg, out _) : 0u;
+        var targetThread = GetWindowThreadProcessId(hwnd, out _);
+
+        var attachedFg = false;
+        var attachedTarget = false;
+        try
+        {
+            if (fgThread != 0 && fgThread != self)
+            {
+                attachedFg = AttachThreadInput(self, fgThread, true);
+                if (!attachedFg)
+                    Console.WriteLine("[click] attach failed lastError=" + Marshal.GetLastWin32Error());
+            }
+
+            if (targetThread != 0 && targetThread != self && targetThread != fgThread)
+            {
+                attachedTarget = AttachThreadInput(self, targetThread, true);
+                if (!attachedTarget)
+                    Console.WriteLine("[click] attach failed lastError=" + Marshal.GetLastWin32Error());
+            }
+
+            if (IsIconic(hwnd))
+                ShowWindow(hwnd, SW_RESTORE);
+
+            BringWindowToTop(hwnd);
+            SetForegroundWindow(hwnd);
+            Thread.Sleep(40);
+            return GetForegroundWindow() == hwnd;
+        }
+        finally
+        {
+            if (attachedTarget)
+                AttachThreadInput(self, targetThread, false);
+            if (attachedFg)
+                AttachThreadInput(self, fgThread, false);
+        }
     }
 
     private static void SendMouse(int dx, int dy, uint flags)
@@ -126,6 +164,7 @@ internal sealed class SendInputClicker : IClicker
     private const int SM_YVIRTUALSCREEN = 77;
     private const int SM_CXVIRTUALSCREEN = 78;
     private const int SM_CYVIRTUALSCREEN = 79;
+    private const int SW_RESTORE = 9;
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern uint SendInput(uint nInputs, INPUT[] pInputs, int cbSize);
@@ -138,6 +177,24 @@ internal sealed class SendInputClicker : IClicker
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+    [DllImport("kernel32.dll")]
+    private static extern uint GetCurrentThreadId();
+
+    [DllImport("user32.dll")]
+    private static extern bool BringWindowToTop(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsIconic(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
     [DllImport("user32.dll")]
     private static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);

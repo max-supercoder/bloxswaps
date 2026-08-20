@@ -160,7 +160,7 @@ Do **not** invent Disconnect from a dark/black frame (average-color → 277 was 
 
 `SendInputClicker`:
 
-1. `SetForegroundWindow` on the HWND, sleep 40 ms, verify `GetForegroundWindow`; on mismatch log `[click] foreground retry` and try once more; if still mismatched log `[click] foreground unverified` (actual HWND) and continue
+1. If the Player is not already foreground: `AttachThreadInput` this thread to the current foreground thread and to the Player thread (skip a thread equal to self), `ShowWindow(SW_RESTORE)` only if `IsIconic`, `BringWindowToTop` + `SetForegroundWindow`, sleep 40 ms, verify `GetForegroundWindow`. Detach in `finally`. On mismatch log `[click] foreground retry` and try once more; if still mismatched log `[click] foreground unverified` (actual HWND) and continue. Failed attach logs `[click] attach failed lastError=` and still continues.
 2. Map a normalized point (0–1) through the client rect → screen pixels (`GetClientRect` + `ClientToScreen`). No extra DPI scale.
 3. Map screen pixels → virtual-desktop 0–65535 (`VirtualDesktopAbsolute` + `GetSystemMetrics(SM_*VIRTUALSCREEN)`).
 4. Three separate `SendInput` calls: MOVE|ABSOLUTE|VIRTUALDESK, dwell 60 ms, LEFTDOWN 30 ms, LEFTUP, then 50 ms before return.
