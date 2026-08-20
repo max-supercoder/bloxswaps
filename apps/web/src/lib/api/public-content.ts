@@ -45,7 +45,7 @@ async function getContent<T>(
   { tags, revalidate = CONTENT_REVALIDATE_SECONDS }: ContentFetchOptions = {},
 ): Promise<T | null> {
   const response = await fetch(
-    `${env.NEXT_PUBLIC_API_BASE_URI}/content${path}`,
+    `${env.CONTENT_API_BASE_URI}/content${path}`,
     // `revalidate: 0` is Next's "don't cache this"; pairing it with force-cache is a
     // contradiction, so the uncached case opts out of the cache directive entirely.
     revalidate === 0

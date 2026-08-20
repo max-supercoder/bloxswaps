@@ -4,6 +4,11 @@ import { z } from "zod";
 
 export const env = createEnv({
   server: {
+    // Where the public site reads published content from. Server-only: every /content read is a
+    // Server Component fetch, so this never needs to reach the browser. Separate from
+    // NEXT_PUBLIC_API_BASE_URI because the CMS is moving to its own app — when it does, this is
+    // the only value that changes.
+    CONTENT_API_BASE_URI: z.string().url(),
     // Shared with the API, which calls /api/revalidate/content when published content changes.
     REVALIDATE_SECRET: z.string(),
     ROBLOX_PROXY_URL: z.string(),
@@ -38,6 +43,10 @@ export const env = createEnv({
     NEXT_PUBLIC_SITE_TIKTOK: process.env.NEXT_PUBLIC_SITE_TIKTOK,
     NEXT_PUBLIC_API_BASE_URI: process.env.NEXT_PUBLIC_API_BASE_URI,
     NEXT_PUBLIC_GA_MEASUREMENT_ID: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
+    // Falls back to the API while content is still served from apps/api, so nothing needs a new
+    // env var until the CMS actually moves.
+    CONTENT_API_BASE_URI:
+      process.env.CONTENT_API_BASE_URI ?? process.env.NEXT_PUBLIC_API_BASE_URI,
     REVALIDATE_SECRET: process.env.REVALIDATE_SECRET,
     ROBLOX_PROXY_URL: process.env.ROBLOX_PROXY_URL,
     ROBLOX_PROXY_KEY: process.env.ROBLOX_PROXY_KEY,
