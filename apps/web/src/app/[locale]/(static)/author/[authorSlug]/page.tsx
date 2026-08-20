@@ -15,16 +15,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { hasLocale, type Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import {
-  FaGithub,
-  FaInstagram,
-  FaLinkedin,
-  FaTiktok,
-  FaXTwitter,
-  FaYoutube,
-} from "react-icons/fa6";
-import { FiGlobe } from "react-icons/fi";
-import { SiRoblox } from "react-icons/si";
+import { AuthorSocialLinks } from "../../blog/_components/AuthorSocialLinks";
 import BlogPagination from "../../blog/_components/BlogPagination";
 import BlogPostCard from "../../blog/_components/BlogPostCard";
 import NoPostsEmptyState from "../../blog/_components/NoPostsEmptyState";
@@ -282,61 +273,7 @@ export default async function AuthorPage({
                   </div>
                 )}
 
-                {author.socialLinks && author.socialLinks.length > 0 && (
-                  <div className="flex gap-2">
-                    {author.socialLinks.filter(Boolean).map((url) => {
-                      if (!url) return null;
-                      let hostname = "";
-                      try {
-                        hostname = new URL(url).hostname.replace(/^www\./, "");
-                      } catch {
-                        hostname = "";
-                      }
-
-                      const platformMap: Record<
-                        string,
-                        {
-                          label: string;
-                          Icon: React.ComponentType<{ className?: string }>;
-                        }
-                      > = {
-                        "linkedin.com": { label: "LinkedIn", Icon: FaLinkedin },
-                        "twitter.com": {
-                          label: "X (Twitter)",
-                          Icon: FaXTwitter,
-                        },
-                        "x.com": { label: "X (Twitter)", Icon: FaXTwitter },
-                        "instagram.com": {
-                          label: "Instagram",
-                          Icon: FaInstagram,
-                        },
-                        "github.com": { label: "GitHub", Icon: FaGithub },
-                        "youtube.com": { label: "YouTube", Icon: FaYoutube },
-                        "tiktok.com": { label: "TikTok", Icon: FaTiktok },
-                        "roblox.com": { label: "Roblox", Icon: SiRoblox },
-                      };
-
-                      const platform = platformMap[hostname] ?? {
-                        label: "Website",
-                        Icon: FiGlobe,
-                      };
-                      const { label, Icon } = platform;
-
-                      return (
-                        <a
-                          key={url}
-                          href={url}
-                          rel="noopener noreferrer"
-                          target="_blank"
-                          aria-label={label}
-                          className="text-white/40 hover:text-accent-hover transition-colors duration-200"
-                        >
-                          <Icon className="w-5 h-5" />
-                        </a>
-                      );
-                    })}
-                  </div>
-                )}
+                <AuthorSocialLinks links={author.socialLinks} />
               </div>
 
               {/* Name + jobTitle + bio */}

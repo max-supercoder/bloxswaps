@@ -761,9 +761,12 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Ringkasan Artikel",
+        "PUBLISHED": "Diterbitkan",
+        "UPDATED": "Diperbarui",
         "DEFAULT_COVER_IMAGE_ALT": "Gambar sampul post blog",
         "FAQ_TITLE": "<accent>Pertanyaan</accent> yang Sering Diajukan",
-        "TAGS_LABEL": "Ditandai dengan"
+        "AUTHOR_BIO_LABEL": "Ditulis oleh",
+        "CATEGORIES_LABEL": "Jelajahi kategori"
       },
       "PREVIEW_MODE": {
         "TITLE": "Mode Pratinjau Aktif",

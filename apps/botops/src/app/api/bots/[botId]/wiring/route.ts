@@ -27,11 +27,14 @@ export const DELETE = (
   request: Request,
   { params }: { params: Promise<{ botId: Bot["id"] }> },
 ) =>
-  respond(request, async (operator): Promise<Pick<Bot, "id" | "ip">> => {
-    assertAdmin(operator, "Unwiring a bot from its emulator");
+  respond(
+    request,
+    async (operator): Promise<Pick<Bot, "id" | "ip" | "adbPort">> => {
+      assertAdmin(operator, "Unwiring a bot from its emulator");
 
-    const { botId } = await params;
-    console.info("botops bot unwire", { actorEmail: operator.email, botId });
+      const { botId } = await params;
+      console.info("botops bot unwire", { actorEmail: operator.email, botId });
 
-    return clearBotWiring(botId);
-  });
+      return clearBotWiring(botId);
+    },
+  );

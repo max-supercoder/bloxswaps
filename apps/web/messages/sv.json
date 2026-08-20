@@ -761,9 +761,12 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Sammanfattning av artikeln",
+        "PUBLISHED": "Publicerad",
+        "UPDATED": "Uppdaterad",
         "DEFAULT_COVER_IMAGE_ALT": "Omslagsbild för blogginlägg",
         "FAQ_TITLE": "Vanliga <accent>frågor</accent>",
-        "TAGS_LABEL": "Taggad med"
+        "AUTHOR_BIO_LABEL": "Skrivet av",
+        "CATEGORIES_LABEL": "Bläddra bland kategorier"
       },
       "PREVIEW_MODE": {
         "TITLE": "Förhandsgranskning är aktiv",

@@ -5,7 +5,8 @@ import { cn } from "@heroui/react";
 
 interface FilterChipProps {
   label: string;
-  count: number;
+  // Omitted by chips that pick a mode rather than a subset - those have nothing to count
+  count?: number;
   active: boolean;
   onSelect: () => void;
   // Fleet chips carry the status glyph; the event severity chips have none
@@ -41,14 +42,15 @@ export function FilterChip({
       {/* Decorative here — the chip's own label already names the filter */}
       {status && <span aria-hidden data-st={status} />}
       {label}
-      {unmeasurable ? (
+      {unmeasurable && (
         <>
           <span aria-hidden className="text-muted">
             —
           </span>
           <span className="sr-only">not measured</span>
         </>
-      ) : (
+      )}
+      {!unmeasurable && count !== undefined && (
         <span className="text-muted tabular-nums">{count}</span>
       )}
     </button>

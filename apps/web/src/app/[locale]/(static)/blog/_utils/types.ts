@@ -62,6 +62,13 @@ export type ResolvedPostTag = BlogPostTag & {
   slug: NonNullable<BlogPostTag["slug"]>;
 };
 
+type BlogPostAuthor = NonNullable<NonNullable<BlogPageItem>["author"]>;
+
+// The byline and the bio block both need a name — it links the author page.
+export type ResolvedPostAuthor = BlogPostAuthor & {
+  name: NonNullable<BlogPostAuthor["name"]>;
+};
+
 type BlogFaqItem = NonNullable<
   NonNullable<NonNullable<BlogPageItem>["faqCollection"]>["items"][number]
 >;

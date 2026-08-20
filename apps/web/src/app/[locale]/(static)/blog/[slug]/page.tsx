@@ -7,6 +7,7 @@ import GooglePreferredSourceButton from "@web/src/components/GooglePreferredSour
 import JsonLd from "@web/src/components/JsonLd";
 import { redirect } from "@web/src/i18n/navigation";
 import { routing } from "@web/src/i18n/routing";
+import type { Locale } from "@web/src/i18n/utils";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import {
   generateBreadcrumbListSchema,
@@ -24,15 +25,20 @@ import { ArticleFeedback } from "../_components/ArticleFeedback";
 import { ArticleSidebar } from "../_components/ArticleSidebar";
 import { ArticleSummary } from "../_components/ArticleSummary";
 import { ArticleToc } from "../_components/ArticleToc";
+import { AuthorAvatar } from "../_components/AuthorAvatar";
+import { AuthorBio } from "../_components/AuthorBio";
 import BlogAlternatesSetter from "../_components/BlogAlternatesSetter";
 import { BlogFAQ, FAQ_HEADING_ID } from "../_components/BlogFAQ";
-import { PublishedDate } from "../_components/PublishedDate";
+import CategoryDropdown from "../_components/CategoryDropdown";
+import { formatPostDate } from "../_components/PublishedDate";
 import {
   authorNameToSlug,
   getAllBlogPosts,
+  getAllCategories,
   getArticleCta,
   getBlogPost,
   getFaqItems,
+  getPostAuthor,
   getPostTags,
   getRelatedPosts,
 } from "../_utils";
@@ -41,7 +47,6 @@ import {
   documentToPlainText,
   extractHeadings,
 } from "../_utils/blog-renderer";
-import type { ResolvedPostTag } from "../_utils/types";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -49,64 +54,37 @@ export const dynamicParams = true;
 const SUMMARY_HEADING_ID = "quick-summary";
 const ARTICLE_BODY_ID = "article-body";
 
-function ArticleTags({
-  tags,
-  localePrefix,
-  label,
+function ArticleDates({
+  publishedAt,
+  updatedAt,
+  locale,
+  publishedLabel,
+  updatedLabel,
 }: {
-  tags: ResolvedPostTag[];
-  localePrefix: string;
-  label: string;
+  publishedAt?: string | null;
+  updatedAt?: string | null;
+  locale: Locale;
+  publishedLabel: string;
+  updatedLabel: string;
 }) {
-  return (
-    <nav aria-label={label}>
-      <ul className="flex flex-wrap gap-2">
-        {tags.map((tag) => (
-          <li key={tag.sys.id}>
-            <Link
-              className="inline-flex items-center gap-0.5 rounded-full bg-panel px-3.5 py-1.5 text-sm font-medium text-foreground/70 transition-colors duration-200 hover:bg-surface-secondary hover:text-foreground"
-              href={`/${localePrefix}blog/tag/${tag.slug}` as Route}
-            >
-              <span className="text-foreground/30">#</span>
-              {tag.title}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
+  if (!publishedAt) return null;
 
-function AuthorAvatar({
-  name,
-  imageUrl,
-}: {
-  name: string;
-  imageUrl?: string | null;
-}) {
-  if (imageUrl) {
-    return (
-      <Image
-        alt={name}
-        className="size-10 shrink-0 rounded-full object-cover"
-        height={40}
-        src={imageUrl}
-        width={40}
-      />
-    );
-  }
+  const publishedOn = formatPostDate(publishedAt, locale, "long");
+  // Contentful bumps publishedAt on every republish, so compare the rendered
+  // day — a same-day fix shouldn't add a second date
+  const updatedOn = updatedAt
+    ? formatPostDate(updatedAt, locale, "long")
+    : null;
 
   return (
-    <span
-      aria-hidden
-      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent-soft-foreground"
-    >
-      {name
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part.charAt(0))
-        .join("")
-        .toUpperCase()}
+    <span className="block text-muted">
+      {publishedLabel} <time dateTime={publishedAt}>{publishedOn}</time>
+      {updatedAt && updatedOn && updatedOn !== publishedOn && (
+        <>
+          {`, ${updatedLabel} `}
+          <time dateTime={updatedAt}>{updatedOn}</time>
+        </>
+      )}
     </span>
   );
 }
@@ -240,8 +218,8 @@ export default async function BlogPostPage({
   }
 
   const localePrefix = locale === routing.defaultLocale ? "" : `${locale}/`;
-  const { title, sys, image, body, author, category, description, summary } =
-    post;
+  const { title, sys, image, body, category, description, summary } = post;
+  const author = getPostAuthor(post);
   const categorySlug = category && "slug" in category ? category.slug : null;
   // Cover art has text baked in — the box follows the asset's ratio so object-cover never crops it
   const coverAspectRatio =
@@ -249,9 +227,29 @@ export default async function BlogPostPage({
       ? `${image.width} / ${image.height}`
       : "16 / 9";
 
-  const relatedPosts = categorySlug
-    ? await getRelatedPosts(categorySlug, slug, locale, false)
-    : [];
+  const authorHref = author
+    ? (`/${localePrefix}author/${authorNameToSlug(author.name)}` as Route)
+    : null;
+
+  const [relatedPosts, allCategories] = await Promise.all([
+    categorySlug ? getRelatedPosts(categorySlug, slug, locale, false) : [],
+    getAllCategories(locale),
+  ]);
+
+  const categoryOptions = allCategories
+    .flatMap((item) =>
+      item.slug
+        ? [
+            {
+              slug: item.slug,
+              title: item.title ?? item.slug,
+              href: `/${localePrefix}blog/category/${item.slug}`,
+              iconUrl: item.featureIcon?.url,
+            },
+          ]
+        : [],
+    )
+    .sort((a, b) => a.title.localeCompare(b.title, locale));
 
   const tContent = await getTranslations({
     locale,
@@ -351,6 +349,14 @@ export default async function BlogPostPage({
           "@type": "Person",
           name: author.name,
           image: author.profileImage?.url,
+          ...(authorHref && {
+            url: `${env.NEXT_PUBLIC_SITE_DOMAIN}${authorHref}`,
+          }),
+          ...(author.jobTitle && { jobTitle: author.jobTitle }),
+          ...(author.bio && { description: author.bio }),
+          ...(author.socialLinks?.length && {
+            sameAs: author.socialLinks.filter(Boolean),
+          }),
         }
       : undefined,
     publisher: {
@@ -436,14 +442,15 @@ export default async function BlogPostPage({
 
             <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
               {category && "title" in category && category.slug && (
-                <Link
-                  className="rounded-md bg-accent-soft/20 px-3 py-1.5 font-semibold text-coral transition-colors duration-200 hover:bg-accent-soft/50"
-                  href={
-                    `/${localePrefix}blog/category/${category.slug}` as Route
+                <CategoryDropdown
+                  activeHref={`/${localePrefix}blog/category/${category.slug}`}
+                  activeSlug={category.slug}
+                  activeTitle={
+                    category.title || tBreadcrumbs("UNTITLED_CATEGORY")
                   }
-                >
-                  {category.title}
-                </Link>
+                  categories={categoryOptions}
+                  label={tContent("CATEGORIES_LABEL")}
+                />
               )}
               {postTags.map((tag) => (
                 <Link
@@ -461,34 +468,38 @@ export default async function BlogPostPage({
             </h1>
 
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
-              {author?.name ? (
+              {author && authorHref ? (
                 <Link
                   className="group flex items-center gap-3"
-                  href={`/${localePrefix}author/${authorNameToSlug(author.name)}`}
+                  href={authorHref}
                 >
                   <AuthorAvatar
+                    className="size-10 text-sm"
                     imageUrl={author.profileImage?.url}
                     name={author.name}
+                    size={40}
                   />
                   <span className="text-sm">
                     <span className="block font-semibold text-foreground transition-colors duration-200 group-hover:text-accent-hover">
                       {author.name}
                     </span>
-                    <PublishedDate
-                      className="block text-muted"
-                      date={sys.firstPublishedAt}
+                    <ArticleDates
                       locale={locale}
-                      month="long"
+                      publishedAt={sys.firstPublishedAt}
+                      publishedLabel={tContent("PUBLISHED")}
+                      updatedAt={sys.publishedAt}
+                      updatedLabel={tContent("UPDATED")}
                     />
                   </span>
                 </Link>
               ) : (
                 <span className="text-sm">
-                  <PublishedDate
-                    className="block text-muted"
-                    date={sys.firstPublishedAt}
+                  <ArticleDates
                     locale={locale}
-                    month="long"
+                    publishedAt={sys.firstPublishedAt}
+                    publishedLabel={tContent("PUBLISHED")}
+                    updatedAt={sys.publishedAt}
+                    updatedLabel={tContent("UPDATED")}
                   />
                 </span>
               )}
@@ -540,14 +551,15 @@ export default async function BlogPostPage({
               />
             )}
 
-            <footer className="mt-14 space-y-7 border-t border-separator pt-9">
-              {postTags.length > 0 && (
-                <ArticleTags
-                  label={tContent("TAGS_LABEL")}
-                  localePrefix={localePrefix}
-                  tags={postTags}
-                />
-              )}
+            {author && authorHref && (
+              <AuthorBio
+                author={author}
+                href={authorHref}
+                label={tContent("AUTHOR_BIO_LABEL")}
+              />
+            )}
+
+            <footer className="mt-14 border-t border-separator pt-9">
               <ArticleFeedback slug={slug} />
             </footer>
           </article>
