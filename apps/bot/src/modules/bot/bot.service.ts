@@ -316,16 +316,10 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       .catch((err) => this.logger.error("Failed to sync bots:live:", err));
   }
 
-  // Seed bots:load with the bot's IN_PROGRESS count on connect. NX so we never
-  // clobber the live score the API mutates via ZINCRBY on allocate/settle.
   private initRedisBotLoad(botId: Bot["id"]): void {
     this.prisma.botTrade
       .count({ where: { botId, status: BotTradeStatus.IN_PROGRESS } })
-      .then((load) =>
-        this.redis
-          .getClient()
-          .zAdd("bots:load", { score: load, value: botId }, { NX: true }),
-      )
+      .then((load) => this.redis.seedBotLoad(botId, load))
       .catch((err) =>
         this.logger.error(`Failed to seed initial load for ${botId}:`, err),
       );
@@ -468,15 +462,10 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  // Registered set is permanent — counts disabled bots' inventories toward
-  // stock-limit checks, so we SADD every bot id (no enabled filter).
   private async refreshRedisBotPresence(): Promise<void> {
     this.syncRedisLiveSet();
     const rows = await this.prisma.bot.findMany({ select: { id: true } });
-    await this.redis.getClient().sAdd(
-      "bots:registered",
-      rows.map((r) => r.id),
-    );
+    await this.redis.registerBots(rows.map((r) => r.id));
   }
 
   /**

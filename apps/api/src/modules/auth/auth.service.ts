@@ -1,15 +1,21 @@
+import { createHash, randomBytes } from "node:crypto";
 import {
+  ACCESS_TOKEN_EXPIRES,
   CHALLENGE_BOT_SELECT,
   FRIEND_CHALLENGE_BOT_COUNT,
   FRIEND_CHALLENGE_TTL,
   PASSPHRASE_LENGTH,
   PASSPHRASE_TTL,
   PASSPHRASE_WORDS,
+  REFRESH_TOKEN_EXPIRES_DAYS,
 } from "@api/src/modules/auth/auth.constants";
-import type { ChallengeBot } from "@api/src/modules/auth/auth.types";
+import type {
+  ChallengeBot,
+  JwtPayload,
+} from "@api/src/modules/auth/auth.types";
 import { checkImpersonation, DAY_MS, LoginMethod } from "@bloxswaps/common";
 import type { User } from "@bloxswaps/database";
-import { PrismaService } from "@bloxswaps/nest";
+import { PrismaService, RedisService } from "@bloxswaps/nest";
 import { RobloxClient } from "@bloxswaps/roblox";
 import {
   ForbiddenException,
@@ -18,7 +24,9 @@ import {
   Logger,
   UnauthorizedException,
 } from "@nestjs/common";
-import { addMilliseconds } from "date-fns";
+import { ConfigService } from "@nestjs/config";
+import { JwtService } from "@nestjs/jwt";
+import { addDays, addMilliseconds } from "date-fns";
 import { UserService } from "../user/user.service";
 
 @Injectable()
@@ -26,6 +34,9 @@ export class AuthService {
   private readonly logger = new Logger(AuthService.name);
 
   constructor(
+    private configService: ConfigService,
+    private jwtService: JwtService,
+    private redis: RedisService,
     private prisma: PrismaService,
     private userService: UserService,
     private roblox: RobloxClient,
@@ -309,5 +320,44 @@ export class AuthService {
     }
 
     return shuffled.slice(0, count).join(" ");
+  }
+
+  /**
+   * Generate an access token for a user
+   * @param userId User's id
+   * @param email User's email
+   * @returns Access token
+   */
+  private async getAccessToken(userId: string, email: string) {
+    const payload: Partial<JwtPayload> = { sub: userId, email };
+
+    const accessToken = await this.jwtService.signAsync(payload, {
+      secret: this.configService.get("JWT_ACCESS_SECRET"),
+      expiresIn: ACCESS_TOKEN_EXPIRES,
+    });
+
+    return accessToken;
+  }
+
+  /**
+   * Generate a refresh token for a user, add it to db
+   * @param userId User's id
+   * @returns Refresh token
+   */
+  private async getRefreshToken(userId: string) {
+    const refreshToken = randomBytes(64).toString("hex");
+    const tokenHash = this.hashRefreshToken(refreshToken);
+    const expiresAt = addDays(new Date(), REFRESH_TOKEN_EXPIRES_DAYS);
+
+    return refreshToken;
+  }
+
+  /**
+   * Hash a refresh token for storage or comparison with a stored refresh token
+   * @param refreshToken Refresh token
+   * @returns Hashed refresh token
+   */
+  private hashRefreshToken(refreshToken: string) {
+    return createHash("sha256").update(refreshToken).digest("hex");
   }
 }

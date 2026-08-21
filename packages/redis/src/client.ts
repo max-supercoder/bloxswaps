@@ -93,15 +93,6 @@ export class RedisClient {
     await Promise.all([this.client.quit(), this.readClient.quit()]);
   }
 
-  /**
-   * Escape hatch for third-party libraries that need a raw node-redis client
-   * (e.g. connect-redis session stores). Prefer the high-level methods on this
-   * class for application code.
-   */
-  getClient(): ReturnType<typeof this.makeClient> {
-    return this.client;
-  }
-
   async allocateTrade(
     input: RedisAllocationInput,
   ): Promise<RedisAllocationResult> {
@@ -202,6 +193,21 @@ export class RedisClient {
   }
 
   /**
+   * The item ids currently in a bot's inventory hash. Read before a sync to catch
+   * the items the incoming snapshot drops — they still need a quantity republish.
+   */
+  async getBotInventoryItemIds(botId: Bot["id"]): Promise<ItemDetails["id"][]> {
+    return this.client.hKeys(`bot:${botId}:inventory`);
+  }
+
+  /** A single bot's inventory quantities. The per-bot read of fetchBotInventories. */
+  async getBotInventory(
+    botId: Bot["id"],
+  ): Promise<Record<ItemDetails["id"], number>> {
+    return this.parseHash(await this.client.hGetAll(`bot:${botId}:inventory`));
+  }
+
+  /**
    * Dead-man switch: replace bots:live with the given set and refresh its TTL
    * in a single multi/exec. Caller refreshes on a shorter cadence than ttlSeconds;
    * if the caller crashes the set expires and live inventory drops to zero.
@@ -209,11 +215,46 @@ export class RedisClient {
   async setBotsLive(botIds: Bot["id"][], ttlSeconds: number): Promise<void> {
     const multi = this.client.multi();
     multi.del("bots:live");
-    if (botIds.length > 0) {
+    if (botIds.length) {
       multi.sAdd("bots:live", botIds);
       multi.expire("bots:live", ttlSeconds);
     }
     await multi.exec();
+  }
+
+  /**
+   * Registered set is permanent — disabled bots' inventories still count toward
+   * stock-limit checks, so every bot id goes in (no enabled filter).
+   */
+  async registerBots(botIds: Bot["id"][]): Promise<void> {
+    if (!botIds.length) return;
+    await this.client.sAdd("bots:registered", botIds);
+  }
+
+  /**
+   * Seed a bot's load score on connect. NX so it never clobbers the live score the
+   * API mutates via ZINCRBY on allocate/settle.
+   */
+  async seedBotLoad(botId: Bot["id"], load: number): Promise<void> {
+    await this.client.zAdd(
+      "bots:load",
+      { score: load, value: botId },
+      { NX: true },
+    );
+  }
+
+  /**
+   * Live bots ordered by least in-progress load — the same bots:load / bots:live
+   * source trade allocation uses. Offline bots are dropped: a user joining one
+   * would sit in an empty server.
+   */
+  async getLiveBotsByLoad(): Promise<Bot["id"][]> {
+    const [byLoad, liveBotIds] = await Promise.all([
+      this.client.zRange("bots:load", 0, -1),
+      this.client.sMembers("bots:live"),
+    ]);
+    const live = new Set<Bot["id"]>(liveBotIds);
+    return byLoad.filter((botId) => live.has(botId));
   }
 
   /**
@@ -313,6 +354,31 @@ export class RedisClient {
       };
     }
     return snapshot;
+  }
+
+  /** Each item's last *recorded* stock state, so change detection never reads Postgres. */
+  async getStockLastState(): Promise<Record<ItemDetails["id"], string>> {
+    return this.client.hGetAll("item-stock:last");
+  }
+
+  /** Advance the change-detection baseline for the items recorded this tick. */
+  async setStockLastState(
+    states: Record<ItemDetails["id"], string>,
+  ): Promise<void> {
+    await this.client.hSet("item-stock:last", states);
+  }
+
+  /**
+   * Single-writer guard for the item stock recorder — its cron fires on every API
+   * instance. Self-expiring and never released: releasing a lock that already expired
+   * mid-run would hand a second instance a lock this one still believes it holds.
+   */
+  async acquireStockTickLock(ttlMs: number): Promise<boolean> {
+    const acquired = await this.client.set("item-stock:recorder-lock", "1", {
+      NX: true,
+      PX: ttlMs,
+    });
+    return acquired === "OK";
   }
 
   private parseHash(hash: Record<string, string>): Record<string, number> {
