@@ -26,13 +26,14 @@ import type {
 import { z } from "zod";
 import {
   adbPortSchema,
-  androidIdSchema,
+  botIdSchema,
   emulatorNameSchema,
   hostIpSchema,
   instanceIndexSchema,
   jobIdSchema,
   sendCommand,
 } from "./bot-gateway";
+import { readProvisionIdentities } from "./bot-identity";
 import { RouteError } from "./errors";
 
 // A scalar body (the ip on a query string) has no path, and "  Expected string" reads as a bug
@@ -57,13 +58,22 @@ const parseRequest = <T>(
 
 const provisionRequestSchema = z.object({
   ip: hostIpSchema,
-  names: z
-    .array(emulatorNameSchema)
+  instances: z
+    .array(z.object({ botId: botIdSchema, name: emulatorNameSchema }))
     .min(1)
     .max(MAX_PROVISION_NAMES)
     // Two clones under one name is a batch the operator can no longer tell apart afterwards
-    .refine((names) => new Set(names).size === names.length, "must be unique"),
-  androidId: androidIdSchema.optional(),
+    .refine(
+      (instances) =>
+        new Set(instances.map(({ name }) => name)).size === instances.length,
+      "must each have their own name",
+    )
+    // And two clones for one account is that account's device worn by two emulators at once
+    .refine(
+      (instances) =>
+        new Set(instances.map(({ botId }) => botId)).size === instances.length,
+      "must each be for a different bot",
+    ),
   template: instanceIndexSchema.optional(),
 });
 
@@ -121,7 +131,8 @@ const instanceWireSchema = z.object({
   adbMode: z.string().nullish(),
   livePort: z.number().int().nullish(),
   fingerprint: fingerprintWireSchema.nullish(),
-  fingerprintMatchesTemplate: z.boolean(),
+  // Null on an index no account has claimed — a parked clone has nothing to be wrong against
+  fingerprintOk: z.boolean().nullish(),
 });
 
 const inventoryWireSchema = z.object({
@@ -172,7 +183,7 @@ const resultWireSchema = z.object({
   stablePort: z.number().int(),
   fingerprint: fingerprintWireSchema.nullish(),
   runtimeFingerprint: runtimeFingerprintWireSchema.nullish(),
-  fingerprintMatchesTemplate: z.boolean().nullish(),
+  fingerprintOk: z.boolean().nullish(),
   androidId: z.string().nullish(),
   adbOk: z.boolean().nullish(),
   error: z.string().nullish(),
@@ -235,7 +246,7 @@ const readResult = (
         miit: wire.runtimeFingerprint.miit ?? null,
       }
     : null,
-  fingerprintMatchesTemplate: wire.fingerprintMatchesTemplate ?? null,
+  fingerprintOk: wire.fingerprintOk ?? null,
   androidId: wire.androidId ?? null,
   adbOk: wire.adbOk ?? null,
   error: wire.error ?? null,
@@ -258,7 +269,7 @@ const readInventory = (
     adbMode: matchMember(EMULATOR_ADB_MODES, instance.adbMode) ?? "unknown",
     livePort: instance.livePort ?? null,
     fingerprint: readFingerprint(instance.fingerprint),
-    fingerprintMatchesTemplate: instance.fingerprintMatchesTemplate,
+    fingerprintOk: instance.fingerprintOk ?? null,
   })),
 });
 
@@ -341,15 +352,20 @@ export const readProvisionJob = async (
 
 export const provisionEmulators = async ({
   ip,
-  names,
-  androidId,
+  instances,
   template,
 }: ProvisionRequest): Promise<ProvisionJobHandle> => {
+  // Resolved here rather than taken from the browser: the account is what an operator picks, and
+  // the device it wears is whatever its row says — there is no way to send a made-up one
+  const identities = await readProvisionIdentities(
+    instances.map(({ botId }) => botId),
+  );
+
   const ack = await sendCommand({
     name: "provisionEmulator",
     ip,
-    names,
-    androidId,
+    names: instances.map(({ name }) => name),
+    identities,
     template,
   });
   return readData("provisionEmulator", jobHandleSchema, ack);

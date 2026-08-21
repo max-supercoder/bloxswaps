@@ -1,4 +1,4 @@
-import type { Bot } from "@bloxswaps/database";
+import type { Bot, BotIdentity } from "@bloxswaps/database";
 import type {
   EMULATOR_ADB_MODES,
   PROVISION_ACTIONS,
@@ -7,8 +7,9 @@ import type {
 } from "@botops/src/constants/emulators";
 
 /**
- * MuMu randomises a clone's device identity, and the executor keys off it: every emulator on a host
- * has to carry that host's own Template fingerprint, which is why this is never a fleet constant.
+ * MuMu randomises a clone's device identity, and the executor keys off it. A provisioned clone is
+ * stamped with the fingerprint of the account that will live on it — the host's Template is only
+ * what a clone is cut from, and what an inventory read still measures an untouched instance against.
  */
 export interface EmulatorFingerprint {
   // Null where MuMu holds no value for the key — a blank must never read as a match
@@ -46,7 +47,10 @@ export interface EmulatorInstance {
   // Null while the instance is not running — there is no listener to report a port
   livePort: NonNullable<Bot["adbPort"]> | null;
   fingerprint: EmulatorFingerprint;
-  fingerprintMatchesTemplate: boolean;
+  // The host's verdict against the device of the account occupying this index: true is wearing it,
+  // false is drifted off it. Null where no account has claimed the index — a parked clone or the
+  // Template wears whatever MuMu randomised for it, which is idle rather than wrong.
+  fingerprintOk: boolean | null;
 }
 
 export interface EmulatorInventory {
@@ -107,14 +111,13 @@ export interface ProvisionResult {
   index: EmulatorInstance["index"];
   name: EmulatorInstance["name"];
   stablePort: EmulatorInstance["stablePort"];
-  // The config MuMu holds. On a mismatch it still reads as the Template — that is what was written
-  // into it — so only runtimeFingerprint can say what the emulator actually came up as.
+  // The config MuMu holds — the account's own device, as written into this clone. On a mismatch it
+  // still reads that way, so only runtimeFingerprint can say what the emulator actually came up as.
   fingerprint: EmulatorFingerprint;
   runtimeFingerprint: EmulatorRuntimeFingerprint | null;
   // Null on a rename, which never boots the guest: nothing below was ever checked
-
-  fingerprintMatchesTemplate: boolean | null;
-  androidId: string | null;
+  fingerprintOk: boolean | null;
+  androidId: BotIdentity["androidId"] | null;
   adbOk: boolean | null;
   // Why this one instance failed, while the rest of the batch carried on
   error: string | null;
@@ -141,11 +144,31 @@ export interface ProvisionJobHandle {
   jobId: ProvisionJob["jobId"];
 }
 
+/**
+ * The device identity of the account that will live on one clone. It belongs to the account, not to
+ * the host: two accounts wearing one device is what this whole scheme exists to prevent, so it is
+ * read from the account's bot_identity row and never typed in.
+ */
+export type ProvisionIdentity = Pick<
+  BotIdentity,
+  | "botId"
+  | "androidId"
+  | "phoneBrand"
+  | "phoneModel"
+  | "phoneMiit"
+  | "phoneImei"
+>;
+
+// One clone: the account it is cut for, and the name its instance takes on the host
+export interface ProvisionInstance {
+  botId: ProvisionIdentity["botId"];
+  name: EmulatorInstance["name"];
+}
+
 export interface ProvisionRequest {
   ip: Bot["ip"];
-  names: EmulatorInstance["name"][];
-  // Read off a booted instance on that host when omitted — it is per host, and a wrong one is fatal
-  androidId?: NonNullable<ProvisionResult["androidId"]>;
+  // Each one's identity is read from bot_identity on the way through — the browser sends the account
+  instances: ProvisionInstance[];
   // The instance to clone from. The Template is index 1 on all three hosts.
   template?: EmulatorInstance["index"];
 }

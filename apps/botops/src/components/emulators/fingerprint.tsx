@@ -3,7 +3,7 @@ import type { EmulatorFingerprint } from "@botops/src/types/emulator";
 import { cn } from "@heroui/react";
 import { Fragment } from "react";
 
-// MuMu randomises these four per clone, and the whole fleet on a host must wear the Template's
+// MuMu randomises these four per clone, so a provisioned one is stamped with its account's instead
 const FIELDS = [
   "brand",
   "model",
@@ -26,14 +26,11 @@ const matches = (
 
 interface FingerprintLineProps {
   fingerprint: EmulatorFingerprint;
-  // The Template's own fingerprint. Given, every field that differs from it is inked as wrong.
-  expected?: EmulatorFingerprint;
   className?: string;
 }
 
 export function FingerprintLine({
   fingerprint,
-  expected,
   className,
 }: FingerprintLineProps) {
   return (
@@ -50,15 +47,7 @@ export function FingerprintLine({
               ·
             </span>
           )}
-          <span
-            className={cn(
-              "truncate",
-              expected && !matches(expected[field], fingerprint[field])
-                ? "font-bold text-danger"
-                : "text-muted",
-            )}
-            title={FIELD_LABELS[field]}
-          >
+          <span className="truncate text-muted" title={FIELD_LABELS[field]}>
             {fingerprint[field] ?? NOT_REPORTED}
           </span>
         </Fragment>
@@ -85,10 +74,10 @@ export function FingerprintDiff({
         Field
       </span>
       <span className="font-semibold text-muted uppercase tracking-[0.06em]">
-        Template
+        Written
       </span>
       <span className="font-semibold text-muted uppercase tracking-[0.06em]">
-        This emulator
+        Reported
       </span>
 
       {fields.map((field) => (

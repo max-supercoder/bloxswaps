@@ -1,7 +1,10 @@
 "use client";
 
 import type { Bot } from "@bloxswaps/database";
-import { FingerprintDiff } from "@botops/src/components/emulators/fingerprint";
+import {
+  FingerprintDiff,
+  FingerprintLine,
+} from "@botops/src/components/emulators/fingerprint";
 import { Panel } from "@botops/src/components/ui/panel";
 import {
   PROVISION_STEPS,
@@ -10,7 +13,6 @@ import {
 import { NOT_REPORTED } from "@botops/src/constants/read-model";
 import { useProvisionJob } from "@botops/src/hooks/emulators/useEmulatorQueries";
 import type {
-  EmulatorFingerprint,
   ProvisionAction,
   ProvisionJob,
   ProvisionJobState,
@@ -112,13 +114,11 @@ const jobMeta = (job: ProvisionJob) =>
     : `${job.jobId} · started ${new Date(job.startedAt).toLocaleTimeString("en-GB")}`;
 
 // null is a rename, which never boots the guest — it did not fail the check, it never ran one
-const fingerprintLabel = (
-  matches: ProvisionResult["fingerprintMatchesTemplate"],
-) => {
-  if (matches === null) return "Fingerprint not checked";
-  return matches
-    ? "Fingerprint matches the Template"
-    : "Fingerprint does not match the Template";
+const fingerprintLabel = (ok: ProvisionResult["fingerprintOk"]) => {
+  if (ok === null) return "Fingerprint not checked";
+  return ok
+    ? "Wearing the account's device"
+    : "Not wearing the account's device";
 };
 
 // The host sets adbOk from whether the instance got through boot, adb and android_id at all, so a
@@ -133,13 +133,7 @@ const checkClass = (value: ProvisionResult["adbOk"]) => {
   return value ? "text-success" : "text-danger";
 };
 
-function JobResult({
-  result,
-  template,
-}: {
-  result: ProvisionResult;
-  template: EmulatorFingerprint | null;
-}) {
+function JobResult({ result }: { result: ProvisionResult }) {
   return (
     <div className="flex flex-col gap-1.5 border-separator border-b px-pane py-2.5 last:border-b-0">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
@@ -150,10 +144,10 @@ function JobResult({
         <span
           className={cn(
             "ms-auto font-semibold text-[10.5px]",
-            checkClass(result.fingerprintMatchesTemplate),
+            checkClass(result.fingerprintOk),
           )}
         >
-          {fingerprintLabel(result.fingerprintMatchesTemplate)}
+          {fingerprintLabel(result.fingerprintOk)}
         </span>
       </div>
 
@@ -169,28 +163,32 @@ function JobResult({
         </span>
       </div>
 
+      {/* The device this one clone was stamped with — no two in a batch share it. A rename or a
+          delete never wrote one, and those are exactly the results with no check on them. */}
+      {result.fingerprintOk !== null && (
+        <FingerprintLine fingerprint={result.fingerprint} />
+      )}
+
       {result.error && (
         <p className="rounded-md border border-danger/45 bg-danger/10 px-2.5 py-2 text-[11px] text-danger leading-[1.45]">
           {result.error}
         </p>
       )}
 
-      {result.fingerprintMatchesTemplate === false &&
-        template &&
-        result.runtimeFingerprint && (
-          <div className="mt-1 rounded-md border border-danger/45 bg-danger/10 p-2.5">
-            <p className="mb-2 text-[11px] text-danger leading-[1.45]">
-              Left shut down — do not wire a bot to it. Below is what Android
-              reported, not what MuMu's config holds: the config took the
-              Template's values and the guest did not.
-            </p>
-            <FingerprintDiff
-              actual={result.runtimeFingerprint}
-              expected={template}
-              fields={RUNTIME_FINGERPRINT_FIELDS}
-            />
-          </div>
-        )}
+      {result.fingerprintOk === false && result.runtimeFingerprint && (
+        <div className="mt-1 rounded-md border border-danger/45 bg-danger/10 p-2.5">
+          <p className="mb-2 text-[11px] text-danger leading-[1.45]">
+            Left shut down — do not wire a bot to it. Below is what Android
+            reported, not what MuMu's config holds: the config took the
+            account's device and the guest did not.
+          </p>
+          <FingerprintDiff
+            actual={result.runtimeFingerprint}
+            expected={result.fingerprint}
+            fields={RUNTIME_FINGERPRINT_FIELDS}
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -272,7 +270,7 @@ export function JobPanel({ ip, jobId, onClose }: JobPanelProps) {
           />
           <div>
             <h3 className="font-bold text-[12.5px] text-danger">
-              The clone does not wear this host's Template fingerprint
+              The clone does not wear its account's device fingerprint
             </h3>
             <p className="mt-1 max-w-[78ch] text-[11.5px] text-muted leading-[1.5]">
               The host re-applied it with the instance shut down and verified a
@@ -296,11 +294,7 @@ export function JobPanel({ ip, jobId, onClose }: JobPanelProps) {
       {job.results.length > 0 && (
         <div className="border-separator border-t">
           {job.results.map((result) => (
-            <JobResult
-              key={result.index}
-              result={result}
-              template={job.template}
-            />
+            <JobResult key={result.index} result={result} />
           ))}
         </div>
       )}

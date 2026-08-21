@@ -56,7 +56,11 @@ export function HostSummary({
     (instance) => instance.running,
   ).length;
   const drifted = inventory.instances.filter(
-    (instance) => !instance.fingerprintMatchesTemplate,
+    (instance) => instance.fingerprintOk === false,
+  ).length;
+  // No account has claimed these, so there is nothing for them to be wrong against yet
+  const unclaimed = inventory.instances.filter(
+    (instance) => instance.fingerprintOk === null,
   ).length;
 
   return (
@@ -76,11 +80,17 @@ export function HostSummary({
           label="Fingerprint drift"
           note={
             drifted === 0
-              ? "Every instance wears the Template's"
+              ? "Every claimed index wears its account's device"
               : "Delta reads the fingerprint — a drifted clone is not usable"
           }
           tone={drifted === 0 ? "ok" : "danger"}
           value={drifted}
+        />
+        <Fact
+          label="Unclaimed"
+          note="Parked clones and the Template — no account on them to drift from"
+          tone="unknown"
+          value={unclaimed}
         />
         <Fact
           label="Next free index"
@@ -99,14 +109,16 @@ export function HostSummary({
             index {inventory.template.index}
           </span>
           <span className="ml-auto text-[10.5px] text-muted">
-            {pluralize(inventory.instances.length, "instance")} on this host
-            share it deliberately
+            what every one of the{" "}
+            {pluralize(inventory.instances.length, "instance")} here was cut
+            from
           </span>
         </div>
         <FingerprintLine fingerprint={inventory.template} />
         <p className="text-[10.5px] text-muted leading-[1.45]">
-          Every host has its own Template. Matching always means matching this
-          one — there is no fleet-wide fingerprint.
+          Every host has its own Template, and it is only what a clone is cut
+          from. An index an account has claimed is stamped with that account's
+          device and is meant to differ from this.
         </p>
       </div>
 

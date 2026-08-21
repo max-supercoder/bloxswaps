@@ -14,7 +14,7 @@ export const POST = (request: Request) =>
     console.info("botops emulator provision", {
       actorEmail: operator.email,
       ip: provision.ip,
-      names: provision.names,
+      instances: provision.instances,
       template: provision.template ?? null,
     });
 

@@ -2,6 +2,7 @@ import type { Bot, BotTrade, User } from "@bloxswaps/database";
 import type { OperatorMessageType } from "../constants/lobby";
 import type {
   EmulatorInstance,
+  ProvisionIdentity,
   ProvisionJob,
   ProvisionRequest,
 } from "./emulator";
@@ -60,8 +61,9 @@ export type BotCommand =
   | {
       name: "provisionEmulator";
       ip: Bot["ip"];
-      names: ProvisionRequest["names"];
-      androidId?: ProvisionRequest["androidId"];
+      names: EmulatorInstance["name"][];
+      // One per name and in the same order — the host cuts names[i] for identities[i]
+      identities: ProvisionIdentity[];
       template?: ProvisionRequest["template"];
     }
   | { name: "getProvisionStatus"; ip: Bot["ip"]; jobId: ProvisionJob["jobId"] }

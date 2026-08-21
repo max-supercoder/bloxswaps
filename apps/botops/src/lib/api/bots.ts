@@ -4,6 +4,7 @@ import type {
   CreateBotResult,
 } from "@botops/src/types/bot-creation";
 import type { CookiePreview } from "@botops/src/types/cookie-check";
+import type { ProvisionIdentity } from "@botops/src/types/emulator";
 import { api, handleError } from "./instance";
 
 // Resolving the account, reading its VIP server and probing adb are all network round trips, so the
@@ -20,6 +21,17 @@ export const bots = {
       return data.data;
     } catch (error) {
       throw handleError(error, "Failed to check the cookie");
+    }
+  },
+
+  // Every account that has a device on file. A bot missing from this list has no identity yet.
+  identities: async () => {
+    try {
+      const { data } =
+        await api.get<ApiResponse<ProvisionIdentity[]>>("/bots/identities");
+      return data.data;
+    } catch (error) {
+      throw handleError(error, "Failed to read the fleet's device identities");
     }
   },
 

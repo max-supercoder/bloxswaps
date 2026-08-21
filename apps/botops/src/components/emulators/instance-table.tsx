@@ -56,6 +56,33 @@ const ADB_MODE_NOTE: Record<EmulatorAdbMode, string> = {
   unknown: "This instance's config carries no adb setting at all",
 };
 
+// Three states, not two: null is an index no account has claimed — a parked clone or the Template,
+// which wears whatever MuMu randomised for it and has nothing yet to be wrong against
+const fingerprintVerdict = (ok: EmulatorInstance["fingerprintOk"]) => {
+  if (ok === null) return { label: "No account on it", tone: "text-muted" };
+  return ok
+    ? { label: "Wearing its account's device", tone: "text-success" }
+    : { label: "Drifted from its account's device", tone: "text-danger" };
+};
+
+function FingerprintCell({ instance }: { instance: EmulatorInstance }) {
+  const { label, tone } = fingerprintVerdict(instance.fingerprintOk);
+
+  return (
+    <span className="flex min-w-0 flex-col gap-0.5">
+      <span
+        className={cn(
+          "font-semibold text-[10px] uppercase tracking-[0.06em]",
+          tone,
+        )}
+      >
+        {label}
+      </span>
+      <FingerprintLine fingerprint={instance.fingerprint} />
+    </span>
+  );
+}
+
 // Same hand-rolled control as the fleet table's row actions — a HeroUI button breaks the row height
 function RowAction({
   label,
@@ -249,24 +276,7 @@ export function InstanceTable({
               {ADB_MODE_LABELS[instance.adbMode]}
             </span>
 
-            <span className="flex min-w-0 flex-col gap-0.5">
-              <span
-                className={cn(
-                  "font-semibold text-[10px] uppercase tracking-[0.06em]",
-                  instance.fingerprintMatchesTemplate
-                    ? "text-success"
-                    : "text-danger",
-                )}
-              >
-                {instance.fingerprintMatchesTemplate
-                  ? "Matches template"
-                  : "Does not match template"}
-              </span>
-              <FingerprintLine
-                expected={inventory.template}
-                fingerprint={instance.fingerprint}
-              />
-            </span>
+            <FingerprintCell instance={instance} />
 
             <div className="flex justify-self-end gap-1">
               <RowAction

@@ -44,7 +44,7 @@ export const HOST_METRICS_HISTORY_LENGTH = 60;
 
 // The name reaches PowerShell down an ssh command line, so nothing a shell would read is allowed
 export const EMULATOR_NAME_PATTERN = /^[A-Za-z0-9_-]{1,32}$/;
-// android_id is 16 hex digits, shared by every emulator on a host
+// android_id is 16 hex digits, one per account — never shared by two emulators
 export const ANDROID_ID_PATTERN = /^[0-9a-f]{16}$/;
 // The host mints it with [guid]::NewGuid(), but it is only ever echoed back down an ssh argument,
 // so what has to hold is that it carries nothing a shell would read — not that it is a guid

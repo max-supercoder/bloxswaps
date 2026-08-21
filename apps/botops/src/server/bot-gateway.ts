@@ -16,6 +16,7 @@ import type {
   BotCommandAck,
   BotCommandName,
 } from "@botops/src/types/bot-command";
+import type { ProvisionIdentity } from "@botops/src/types/emulator";
 import { io } from "socket.io-client";
 import { z } from "zod";
 import { RouteError } from "./errors";
@@ -29,7 +30,7 @@ const CALLBACK_FIRST_COMMANDS: BotCommandName[] = [
   "updateItemImages",
 ];
 
-const botIdSchema = z.string().min(1);
+export const botIdSchema = z.string().min(1);
 
 // The emulator fields, exported because the emulator routes take the same values in their own
 // bodies and neither surface may be the looser of the two — every one of them ends up in an ssh
@@ -53,6 +54,17 @@ export const jobIdSchema = z
   .string()
   .regex(JOB_ID_PATTERN, "must be letters, digits or dashes");
 export const adbPortSchema = z.number().int().min(1024).max(65535);
+
+// Every field is written into the guest, so a blank one is a clone wearing whoever held the index
+// before it. The console only ever fills this from a bot_identity row.
+const provisionIdentitySchema = z.object({
+  botId: botIdSchema,
+  androidId: androidIdSchema,
+  phoneBrand: z.string().min(1),
+  phoneModel: z.string().min(1),
+  phoneMiit: z.string().min(1),
+  phoneImei: z.string().min(1),
+}) satisfies z.ZodType<ProvisionIdentity>;
 
 const withBotId = <T extends BotCommandName>(name: T) =>
   z.object({ name: z.literal(name), botId: botIdSchema });
@@ -125,7 +137,10 @@ const commandSchema = z.discriminatedUnion("name", [
     name: z.literal("provisionEmulator"),
     ip: hostIpSchema,
     names: z.array(emulatorNameSchema).min(1).max(MAX_PROVISION_NAMES),
-    androidId: androidIdSchema.optional(),
+    identities: z
+      .array(provisionIdentitySchema)
+      .min(1)
+      .max(MAX_PROVISION_NAMES),
     template: instanceIndexSchema.optional(),
   }),
   z.object({

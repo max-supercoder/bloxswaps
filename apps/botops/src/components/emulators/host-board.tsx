@@ -176,6 +176,7 @@ export function HostBoard({ host, bots, jobId, onJob }: HostBoardProps) {
 
       {provisioning && data && (
         <ProvisionDialog
+          bots={bots}
           host={host}
           inventory={data}
           onClose={() => setProvisioning(false)}
