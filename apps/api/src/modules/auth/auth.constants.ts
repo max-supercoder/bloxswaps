@@ -7,7 +7,8 @@ export const REFRESH_TOKEN_COOKIE_KEY = "linterview.rt";
 
 // Token expiry times
 export const ACCESS_TOKEN_EXPIRES = "15m";
-export const REFRESH_TOKEN_EXPIRES_DAYS = 7;
+// 7 days in ms
+export const REFRESH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 100;
 
 // Session length in ms - set to 400 days as this is the max cookie length in chrome
 export const SESSION_TTL = 400 * 24 * 60 * 60 * 1000;
