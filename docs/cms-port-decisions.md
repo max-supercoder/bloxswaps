@@ -70,3 +70,15 @@ A vertical slice — one post, one locale, author to rendered page — goes up a
 rest is built. PR #748 is not a merge candidate; it is the source material. Its API-convention
 feedback still applies to the ported code and is worth collecting separately from the placement
 review, which is already settled.
+
+---
+
+## One deliberate deviation from the frozen contract
+
+A post card's nested `category` used to ship `postCount: 0`. That zero was an artifact, not data:
+`CategoryResponseDto` derives the field from `_count`, the public post query never loads `_count`,
+and the transform falls back to zero. The ported endpoints omit the field on post cards and report
+it only where it is real — `/content/categories` and `/content/categories/:slug`.
+
+Nothing on the public site read it; the only consumers are the admin's `ManageCategories` and
+`ManageTags` screens, which call the counted endpoints.

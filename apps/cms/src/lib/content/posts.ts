@@ -1,6 +1,5 @@
 import type {
   Author,
-  Banner,
   Category,
   Post,
   PostTranslation,
@@ -12,6 +11,7 @@ import {
   TranslationStatus,
 } from "../../../generated/client";
 import { prisma } from "../db";
+import { toAuthor, toBanner, toCategorySummary, toTagSummary } from "./mappers";
 
 // Translations safe to serve publicly — machine output must be approved first.
 const PUBLIC_TRANSLATION_STATUS = TranslationStatus.APPROVED;
@@ -59,37 +59,6 @@ const pick = <T extends { locale: string }>(rows: T[], locale: string) =>
   rows.find((row) => row.locale === locale) ??
   rows.find((row) => row.locale === DEFAULT_LOCALE);
 
-// The nested shapes below are hand-listed because this app has no serializer stripping columns for
-// it. Adding a column to a model must not silently widen the public contract.
-const toAuthor = (author: Author) => ({
-  id: author.id,
-  slug: author.slug,
-  name: author.name,
-  title: author.title,
-  bio: author.bio,
-  avatarUrl: author.avatarUrl,
-  socialLinks: author.socialLinks,
-});
-
-const toCategory = (category: Category) => ({
-  id: category.id,
-  slug: category.slug,
-  game: category.game,
-  featuredImageUrl: category.featuredImageUrl,
-  iconUrl: category.iconUrl,
-});
-
-const toTag = (tag: Tag) => ({ id: tag.id, slug: tag.slug, name: tag.name });
-
-const toBanner = (banner: Banner) => ({
-  id: banner.id,
-  anchorText: banner.anchorText,
-  linkUrl: banner.linkUrl,
-  imageUrl: banner.imageUrl,
-  heading: banner.heading,
-  body: banner.body,
-});
-
 type CardTranslation = Pick<
   PostTranslation,
   "locale" | "slug" | "title" | "excerpt"
@@ -119,7 +88,7 @@ const cardFields = (
   isFeatured: post.isFeatured,
   publishedAt: post.publishedAt,
   authors: post.authors.map(toAuthor),
-  category: toCategory(post.category),
+  category: toCategorySummary(post.category),
 });
 
 /// Flattens a post onto one locale for a blog card. Null when it has no copy in that locale.
@@ -224,7 +193,7 @@ export async function getPublishedPost(
     body: translation.body,
     metaTitle: translation.metaTitle,
     metaDescription: translation.metaDescription,
-    tags: flattened.tags.map(toTag),
+    tags: flattened.tags.map(toTagSummary),
     banners: flattened.banners.map(toBanner),
     alternates,
   };
