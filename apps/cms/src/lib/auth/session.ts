@@ -20,15 +20,24 @@ export interface CmsSession {
   role: CmsRole;
 }
 
+/// The subset of `SessionResponseDto` this seam reads. Narrowed by hand because the whole point of
+/// the split is that the CMS does not depend on `@bloxswaps/dto`.
 interface BloxswapsSession {
-  id: string;
-  robloxDisplayName: string | null;
-  robloxUsername: string;
-  role: string;
+  user?: {
+    id?: string;
+    robloxUsername?: string;
+    robloxDisplayName?: string | null;
+    roles?: string[];
+  };
 }
 
-/// Returns null when there is no usable session — not signed in, expired, or signed in without
-/// content access. Callers redirect; a missing session is an ordinary outcome, not a failure.
+/**
+ * Returns null when there is no usable session — not signed in, expired, or signed in without
+ * content access. Callers redirect; a missing session is an ordinary outcome.
+ *
+ * A provider that is *unreachable* is not that, and throws: rendering an admin tool as
+ * "signed out" when the thing that answers the question is down hides the actual failure.
+ */
 export async function getSession(): Promise<CmsSession | null> {
   const cookieStore = await cookies();
   const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME);
@@ -38,17 +47,21 @@ export async function getSession(): Promise<CmsSession | null> {
     headers: { cookie: `${SESSION_COOKIE_NAME}=${sessionCookie.value}` },
     cache: "no-store",
   });
-  if (!response.ok) return null;
+  if (response.status === 401 || response.status === 403) return null;
+  if (!response.ok)
+    throw new Error(`Session lookup failed with ${response.status}`);
 
-  const { data } = (await response.json()) as { data: BloxswapsSession };
+  const { data } = (await response.json()) as { data?: BloxswapsSession };
+  const user = data?.user;
+  if (!user?.id) return null;
 
   // Until Cognito carries its own groups, only a BloxSwaps ADMIN gets in. EDITOR exists in the
   // type because the app grants on it; nothing issues it yet.
-  if (data.role !== "ADMIN") return null;
+  if (!user.roles?.includes("ADMIN")) return null;
 
   return {
-    userId: data.id,
-    name: data.robloxDisplayName ?? data.robloxUsername,
+    userId: user.id,
+    name: user.robloxDisplayName ?? user.robloxUsername ?? "Unknown",
     role: "ADMIN",
   };
 }

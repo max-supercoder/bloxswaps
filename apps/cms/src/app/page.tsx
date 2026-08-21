@@ -1,11 +1,16 @@
+import { redirect } from "next/navigation";
 import { getSession } from "../lib/auth/session";
 import { prisma } from "../lib/db";
 
 // Scaffold landing page: proves the two seams the rest of the port sits on — its own database and
 // one session function. Replaced by the dashboard.
 export default async function HomePage() {
-  const [session, posts, pages] = await Promise.all([
-    getSession(),
+  // Before any query: content counts are not public, and the read endpoints are the only
+  // anonymous surface this app has.
+  const session = await getSession();
+  if (!session) redirect("/signed-out");
+
+  const [posts, pages] = await Promise.all([
     prisma.post.count(),
     prisma.page.count(),
   ]);
@@ -20,9 +25,7 @@ export default async function HomePage() {
       </dl>
 
       <p className="text-sm text-white/60">
-        {session
-          ? `Signed in as ${session.name} (${session.role})`
-          : "Not signed in"}
+        Signed in as {session.name} ({session.role})
       </p>
     </main>
   );

@@ -162,9 +162,12 @@ await checkStatus("redirect without path", "/content/redirects", 400);
 const { status, body } = await get("/content/redirects?path=/probe");
 if (status === 200) {
   check("redirect", keysOf(body.data), SHAPES.redirect);
-} else {
+} else if (status === 404) {
   skipped++;
   console.log("  skip redirect payload — no Redirect rows to serve");
+} else {
+  failures++;
+  console.log(`  FAIL redirect probe returned ${status}`);
 }
 
 console.log(

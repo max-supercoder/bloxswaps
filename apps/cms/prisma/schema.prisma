@@ -68,6 +68,9 @@ model PostAuthor {
 
   @@id([postId, authorId])
   @@index([postId, position])
+  // The public blog filters by author slug, which is a semi-join keyed by author_id alone —
+  // neither the primary key nor the byline index leads with it.
+  @@index([authorId])
   @@map("post_author")
 }
 

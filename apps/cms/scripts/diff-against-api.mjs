@@ -20,7 +20,15 @@ if (!OLD) {
   process.exit(2);
 }
 
+/**
+ * The one intended difference, recorded in docs/cms-port-decisions.md: the old API shipped
+ * postCount on a post card, derived from a _count the post query never loaded, so it was always 0.
+ * Ignored by path suffix so a real difference anywhere else still fails the run.
+ */
+const isExpectedDeviation = (path) => path.endsWith(".category.postCount");
+
 let differences = 0;
+let expected = 0;
 
 const get = async (base, path) => {
   const response = await fetch(`${base}${path}`);
@@ -57,6 +65,11 @@ function compare(path, a, b) {
   }
 
   for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const childPath = `${path}.${key}`;
+    if (isExpectedDeviation(childPath) && !(key in b)) {
+      expected++;
+      continue;
+    }
     if (!(key in a)) {
       differences++;
       console.log(
@@ -112,7 +125,10 @@ await diff(
   "/content/posts/en/no-such-post-anywhere",
 );
 
-console.log(
-  `\n${differences ? `${differences} difference(s) — check each against docs/cms-port-decisions.md` : "no differences"}`,
-);
+const summary = differences
+  ? `${differences} unexpected difference(s)`
+  : "no unexpected differences";
+const ignored = expected ? `, ${expected} documented deviation(s) ignored` : "";
+
+console.log(`\n${summary}${ignored}`);
 process.exit(differences ? 1 : 0);
