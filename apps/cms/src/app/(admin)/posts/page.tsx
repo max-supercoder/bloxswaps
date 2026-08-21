@@ -1,4 +1,3 @@
-import { Chip, Table } from "@heroui/react";
 import type { Route } from "next";
 import Link from "next/link";
 import { ADMIN_PAGE_SIZE } from "../../../constants/content";
@@ -8,13 +7,7 @@ import {
   listPosts,
 } from "../../../lib/admin/posts";
 import { PostFilters } from "./_components/PostFilters";
-
-const STATUS_COLOR = {
-  DRAFT: undefined,
-  IN_REVIEW: "warning",
-  SCHEDULED: "accent",
-  PUBLISHED: "success",
-} as const;
+import { type PostRow, PostTable } from "./_components/PostTable";
 
 const DEFAULT_LOCALE = "en";
 
@@ -25,14 +18,28 @@ const formatDate = (value: Date) =>
     year: "numeric",
   }).format(value);
 
-/// The English source is what an editor recognises a post by; a post with no English row is an
+/// The English source is what an editor recognises a post by. A post with no English row is an
 /// import artefact, so fall through to whatever it does have rather than rendering a blank cell.
-const displayTitle = (post: AdminPostListItem) =>
-  (
+function toRow(post: AdminPostListItem): PostRow {
+  const source =
     post.translations.find(
       (translation) => translation.locale === DEFAULT_LOCALE,
-    ) ?? post.translations[0]
-  )?.title ?? "Untitled";
+    ) ?? post.translations[0];
+
+  return {
+    id: post.id,
+    title: source?.title ?? "Untitled",
+    status: post.status,
+    category: post.category.game,
+    byline: post.authors.map((author) => author.name).join(", ") || "—",
+    approvedLocales: post.translations.filter(
+      (translation) => translation.status === "APPROVED",
+    ).length,
+    totalLocales: post.translations.length,
+    updated: formatDate(post.updatedAt),
+    isFeatured: post.isFeatured,
+  };
+}
 
 interface PostsPageProps {
   searchParams: Promise<{
@@ -63,6 +70,7 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
       Object.entries(params).filter(([, value]) => value) as [string, string][],
     );
     next.set("page", String(target));
+
     return `/posts?${next.toString()}` as Route;
   };
 
@@ -77,62 +85,7 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
 
       <PostFilters categories={categories} />
 
-      {items.length === 0 ? (
-        <p className="rounded-lg border border-white/10 px-4 py-10 text-center text-sm text-white/50">
-          No posts match these filters.
-        </p>
-      ) : (
-        <Table>
-          <Table.ScrollContainer>
-            <Table.Content aria-label="Posts" className="min-w-[860px]">
-              <Table.Header>
-                <Table.Column isRowHeader>Title</Table.Column>
-                <Table.Column>Status</Table.Column>
-                <Table.Column>Category</Table.Column>
-                <Table.Column>Byline</Table.Column>
-                <Table.Column>Locales</Table.Column>
-                <Table.Column>Updated</Table.Column>
-              </Table.Header>
-              <Table.Body>
-                {items.map((post) => {
-                  const approved = post.translations.filter(
-                    (translation) => translation.status === "APPROVED",
-                  ).length;
-
-                  return (
-                    <Table.Row key={post.id}>
-                      <Table.Cell>
-                        <span className="font-medium">
-                          {displayTitle(post)}
-                        </span>
-                        {post.isFeatured && (
-                          <Chip className="ml-2" color="accent">
-                            Featured
-                          </Chip>
-                        )}
-                      </Table.Cell>
-                      <Table.Cell>
-                        <Chip color={STATUS_COLOR[post.status]}>
-                          {post.status.replace("_", " ")}
-                        </Chip>
-                      </Table.Cell>
-                      <Table.Cell>{post.category.game}</Table.Cell>
-                      <Table.Cell>
-                        {post.authors.map((author) => author.name).join(", ") ||
-                          "—"}
-                      </Table.Cell>
-                      <Table.Cell>
-                        {approved} / {post.translations.length}
-                      </Table.Cell>
-                      <Table.Cell>{formatDate(post.updatedAt)}</Table.Cell>
-                    </Table.Row>
-                  );
-                })}
-              </Table.Body>
-            </Table.Content>
-          </Table.ScrollContainer>
-        </Table>
-      )}
+      <PostTable posts={items.map(toRow)} />
 
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between text-sm">
