@@ -1,4 +1,4 @@
-import type { BotTrade } from "@bloxswaps/database";
+import type { BotHandover, BotTrade, BotTransfer } from "@bloxswaps/database";
 import { BotTradeStatus } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import {
@@ -16,11 +16,14 @@ export class SettlementReplayHandler extends BaseEventHandler<SettlementReplayMe
   readonly eventName = "settlement_replay";
 
   // The bot replays every journal entry it still holds on a timer, so a reconciliation
-  // already running for a leg must not be started a second time.
+  // already running for a leg must not be started a second time. Kept per kind: BotTrade and
+  // BotTransfer ids are both autoincrement ints and would otherwise shadow each other.
   private readonly inFlight = new Set<BotTrade["id"]>();
+  private readonly transfersInFlight = new Set<BotTransfer["id"]>();
   // An entry we can neither credit nor delete is replayed on every sweep — alert a human once
   // per leg per process instead of flooding the webhook every 60 seconds.
   private readonly alerted = new Set<BotTrade["id"]>();
+  private readonly transfersAlerted = new Set<BotTransfer["id"]>();
 
   // biome-ignore lint/complexity/noUselessConstructor: Nest needs subclass constructor metadata for DI.
   constructor(ctx: HandlerContext) {
@@ -28,24 +31,45 @@ export class SettlementReplayHandler extends BaseEventHandler<SettlementReplayMe
   }
 
   async handle(message: SettlementReplayMessage): Promise<void> {
-    const { botTradeId } = message;
+    if (message.kind === "transfer") {
+      const { transferId } = message;
+      if (transferId == null)
+        throw new Error(
+          `Transfer settlement replay from bot ${message.botId} carries no transferId`,
+        );
+      if (this.transfersInFlight.has(transferId)) return;
 
+      this.transfersInFlight.add(transferId);
+      try {
+        await this.reconcileTransfer(transferId, message);
+      } finally {
+        this.transfersInFlight.delete(transferId);
+      }
+      return;
+    }
+
+    const { botTradeId } = message;
+    if (botTradeId == null)
+      throw new Error(
+        `Trade settlement replay from bot ${message.botId} carries no botTradeId`,
+      );
     if (this.inFlight.has(botTradeId)) return;
 
     this.inFlight.add(botTradeId);
     try {
-      await this.reconcile(message);
+      await this.reconcile(botTradeId, message);
     } finally {
       this.inFlight.delete(botTradeId);
     }
   }
 
-  private async reconcile(message: SettlementReplayMessage): Promise<void> {
+  private async reconcile(
+    botTradeId: BotTrade["id"],
+    message: SettlementReplayMessage,
+  ): Promise<void> {
     const { botId } = message;
 
-    const botTrade = await this.ctx.tradeService.getBotTradeById(
-      message.botTradeId,
-    );
+    const botTrade = await this.ctx.tradeService.getBotTradeById(botTradeId);
     if (!botTrade) {
       await this.alert("CRITICAL: Settlement Replay Leg Not Found", message, [
         `- **Reason:** No bot trade row exists for this journal entry — items may have moved untracked. Journal file KEPT.`,
@@ -62,10 +86,10 @@ export class SettlementReplayHandler extends BaseEventHandler<SettlementReplayMe
     // The status flip and the site-balance credit are one transaction, so COMPLETED means the
     // user was paid for this leg — the witness has done its job.
     if (botTrade.status === BotTradeStatus.COMPLETED) {
-      await this.ctx.gameSessionManager.deleteSettlementJournal(
-        botId,
-        botTrade.id,
-      );
+      await this.ctx.gameSessionManager.deleteSettlementJournal(botId, {
+        kind: "trade",
+        botTradeId: botTrade.id,
+      });
       return;
     }
     if (message.state === "settled") {
@@ -181,10 +205,10 @@ export class SettlementReplayHandler extends BaseEventHandler<SettlementReplayMe
       robloxUserId: botTrade.trade.user.robloxUserId,
     });
 
-    await this.ctx.gameSessionManager.deleteSettlementJournal(
-      botId,
-      botTrade.id,
-    );
+    await this.ctx.gameSessionManager.deleteSettlementJournal(botId, {
+      kind: "trade",
+      botTradeId: botTrade.id,
+    });
   }
 
   // True when every received item is an expected item of at least that quantity.
@@ -201,26 +225,162 @@ export class SettlementReplayHandler extends BaseEventHandler<SettlementReplayMe
     });
   }
 
+  /**
+   * A transfer journal is the same witness for an inter-bot move: the items are already on the
+   * other bot, so nothing here credits a user — it repairs the record and, crucially, resyncs both
+   * bots' redis inventories, because a settled-but-unrecorded transfer is exactly the state where
+   * redis and the game disagree with nothing else to correct it.
+   *
+   * Both participants hold their own file for the same transfer, so either of them may replay it.
+   */
+  private async reconcileTransfer(
+    transferId: BotTransfer["id"],
+    message: SettlementReplayMessage,
+  ): Promise<void> {
+    const { botId } = message;
+
+    const transfer = await this.ctx.prisma.botTransfer.findUnique({
+      where: { id: transferId },
+      include: { handover: true },
+    });
+    if (!transfer) {
+      await this.alertTransfer(
+        "CRITICAL: Settlement Replay Transfer Not Found",
+        transferId,
+        message,
+        [
+          `- **Reason:** No bot transfer row exists for this journal entry — stock may have moved between bots untracked. Journal file KEPT.`,
+        ],
+      );
+      return;
+    }
+    if (
+      transfer.handover.fromBotId !== botId &&
+      transfer.handover.toBotId !== botId
+    ) {
+      await this.alertTransfer(
+        "CRITICAL: Settlement Replay Transfer Bot Mismatch",
+        transferId,
+        message,
+        [
+          `- **Handover:** ${transfer.handover.fromBotId} to ${transfer.handover.toBotId}`,
+          `- **Reason:** The journal entry was replayed by a bot that is not part of this handover. Journal file KEPT.`,
+        ],
+      );
+      return;
+    }
+
+    // Same rule as a pending trade entry: nothing readable after the fact proves the in-game window
+    // closed, so a pending transfer is escalated to a human and never resolved here.
+    if (message.state !== "settled") {
+      if (this.ctx.handoverRegistry.get(transferId)) return;
+      await this.alertTransfer(
+        "Settlement Review: Stranded Pending Transfer Entry",
+        transferId,
+        message,
+        [
+          `- **Transfer Status:** ${transfer.status}`,
+          `- **Reason:** The bot fired AcceptTrade for this transfer and nothing resolved the entry in-window. Journal file KEPT — compare both bots' inventories and settle by hand.`,
+        ],
+        SETTLEMENT_REVIEW_WEBHOOK,
+      );
+      return;
+    }
+
+    if (transfer.status !== BotTradeStatus.COMPLETED) {
+      await this.ctx.prisma.botTransfer.update({
+        where: { id: transferId },
+        data: {
+          status: BotTradeStatus.COMPLETED,
+          cancelReason: null,
+          completedAt: new Date(),
+        },
+      });
+      await this.resyncHandoverBots(transfer.handover);
+    }
+
+    await this.ctx.gameSessionManager.deleteSettlementJournal(botId, {
+      kind: "transfer",
+      transferId,
+    });
+  }
+
+  // The items provably moved, so whichever side the backend missed holds a stale redis snapshot.
+  // Loud rather than fatal: on failure the journal file stays for the next sweep to retry.
+  private async resyncHandoverBots(handover: BotHandover): Promise<void> {
+    const bots = await this.ctx.prisma.bot.findMany({
+      where: { id: { in: [handover.fromBotId, handover.toBotId] } },
+    });
+
+    await Promise.all(
+      bots.map((bot) =>
+        this.updateBotInventory(bot).catch((error: unknown) =>
+          this.log(
+            "error",
+            "Failed to resync bot inventory from a transfer journal",
+            {
+              botId: bot.id,
+              handoverId: handover.id,
+              error: error instanceof Error ? error.message : String(error),
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
   private async alert(
     title: string,
     message: SettlementReplayMessage,
     extraLines: string[],
     webhook: string = TRADE_INTEGRITY_WEBHOOK,
   ): Promise<void> {
-    if (this.alerted.has(message.botTradeId)) return;
-    this.alerted.add(message.botTradeId);
+    const botTradeId = message.botTradeId;
+    if (botTradeId == null || this.alerted.has(botTradeId)) return;
+    this.alerted.add(botTradeId);
 
+    await this.sendAlert(
+      title,
+      message,
+      [`- **Bot Trade ID:** ${botTradeId}`, ...extraLines],
+      webhook,
+    );
+  }
+
+  private async alertTransfer(
+    title: string,
+    transferId: BotTransfer["id"],
+    message: SettlementReplayMessage,
+    extraLines: string[],
+    webhook: string = TRADE_INTEGRITY_WEBHOOK,
+  ): Promise<void> {
+    if (this.transfersAlerted.has(transferId)) return;
+    this.transfersAlerted.add(transferId);
+
+    await this.sendAlert(
+      title,
+      message,
+      [`- **Transfer ID:** ${transferId}`, ...extraLines],
+      webhook,
+    );
+  }
+
+  private async sendAlert(
+    title: string,
+    message: SettlementReplayMessage,
+    extraLines: string[],
+    webhook: string,
+  ): Promise<void> {
     await this.ctx.notificationService.sendDiscordNotification(
       [
         `**${title}**`,
         `- **Bot ID:** ${message.botId}`,
-        `- **Bot Trade ID:** ${message.botTradeId}`,
+        ...extraLines,
         `- **User:** ${message.username} (${message.userId})`,
         `- **Journal State:** ${message.state}`,
         `- **Journal Written:** ${message.ts ? new Date(message.ts * 1000).toISOString() : "unknown"}`,
         `- **Expected User Items:** ${this.formatTradeItems(message.expectedUserItems)}`,
         `- **Expected Bot Items:** ${this.formatTradeItems(message.expectedBotItems)}`,
-        ...extraLines,
       ].join("\n"),
       webhook,
     );

@@ -20,6 +20,20 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
 
   async handle(message: TradeAcceptRequestedMessage): Promise<void> {
     const { botId, tradeItems } = message;
+
+    if (message.transferId != null) {
+      await this.ctx.transferSession.acceptRequested(
+        message.transferId,
+        botId,
+        tradeItems,
+      );
+      return;
+    }
+    if (message.botTradeId == null)
+      throw new Error(
+        `trade_accept_requested for bot ${botId} carries neither a bot trade nor a transfer id`,
+      );
+
     const currentTradeState =
       this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
     this.log(

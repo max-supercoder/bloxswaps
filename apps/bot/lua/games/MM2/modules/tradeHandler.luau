@@ -50,17 +50,40 @@ type TradeStatus = {
 	},
 }
 
--- Bot state for auto-accept
+-- Bot state for auto-accept. The open window is either a user's BotTrade or, during a shift
+-- handover, an inter-bot BotTransfer. They index different tables, so they are carried separately
+-- and every consumer asks currentLeg() rather than reading one of them.
 local botState = {
 	currentBotTradeId = nil :: number?,
+	currentTransferId = nil :: number?,
 	lastTradeSnapshot = nil :: any?,
 	botInventoryBaseline = nil :: any?,
 }
 
+local function currentLeg(): any?
+	if botState.currentBotTradeId then return { kind = "trade", id = botState.currentBotTradeId } end
+	if botState.currentTransferId then return { kind = "transfer", id = botState.currentTransferId } end
+	return nil
+end
+
+local function clearLeg(leg: any?)
+	if not leg then return end
+	-- Only clear if a new window has not already replaced this one
+	if leg.kind == "trade" and botState.currentBotTradeId == leg.id then botState.currentBotTradeId = nil end
+	if leg.kind == "transfer" and botState.currentTransferId == leg.id then botState.currentTransferId = nil end
+end
+
+-- The two id fields a message carries for a leg, in wire order: botTradeId, transferId.
+local function legFields(leg: any?): (number?, number?)
+	if not leg then return nil, nil end
+	if leg.kind == "transfer" then return nil, leg.id end
+	return leg.id, nil
+end
+
 -- Attempt to close a stuck orphan trade window with bounded retries and verification
 local ORPHAN_CLOSE_MAX_RETRIES = 3
 local ORPHAN_CLOSE_RETRY_DELAY = 0.3
--- Watchdog: how long a trade window can stay open without API setting currentBotTradeId
+-- Watchdog: how long a trade window can stay open without the API adopting it as a leg
 -- before we treat it as orphan and close it. Must exceed the worst-case legit handshake
 -- (queue + fast guards), which we've observed up to ~12s under load.
 local ORPHAN_WATCHDOG_SECONDS = 15
@@ -94,15 +117,17 @@ local function closeOrphanTrade(): boolean
 	return false
 end
 
--- Wait for botTradeId to be set by server (bot_state_update can arrive after game events)
-local function waitForBotTradeId(): number?
-	if botState.currentBotTradeId then return botState.currentBotTradeId end
+-- Wait for the server to adopt this window (bot_state_update can arrive after game events)
+local function waitForLeg(): any?
+	local leg = currentLeg()
+	if leg then return leg end
 	for i = 1, 50 do
 		task.wait(0.1)
-		if botState.currentBotTradeId then return botState.currentBotTradeId end
+		leg = currentLeg()
+		if leg then return leg end
 	end
 	if getgenv().WebSocketModule then
-		getgenv().WebSocketModule.logEvent("warn", "[TRADE] Timed out waiting for botTradeId")
+		getgenv().WebSocketModule.logEvent("warn", "[TRADE] Timed out waiting for a leg id")
 		getgenv().WebSocketModule.sendWSMessage("trade_id_timeout", {
 			botId = tostring(getgenv().botId),
 			userId = botState.lastTradeSnapshot and botState.lastTradeSnapshot.userId or nil,
@@ -226,10 +251,10 @@ local function getUserInventoryFromGame(player: Player): any?
 end
 
 -- Auto-accept trade requests. Gate on the live Roblox trade window via
--- GetTradeStatus rather than botState.currentBotTradeId, so a stale API flag
+-- GetTradeStatus rather than the API leg ids, so a stale API flag
 -- can't pin the bot in a busy state when no trade is actually open.
 -- Also acts as a watchdog: if a trade window stays open for ORPHAN_WATCHDOG_SECONDS
--- without the API ever setting currentBotTradeId, treat it as an orphan and close it.
+-- without the API ever adopting it as a leg, treat it as an orphan and close it.
 local function startAutoAcceptLoop()
 	task.spawn(function()
 		local orphanWatchSince: number? = nil
@@ -262,7 +287,7 @@ local function startAutoAcceptLoop()
 				orphanWatchSince = nil
 			end
 
-			-- Backstop: force-close regardless of currentBotTradeId (the flag gate below skips the orphan watchdog)
+			-- Backstop: force-close regardless of the leg id (the flag gate below skips the orphan watchdog)
 			if windowOpenSince and os.clock() - windowOpenSince >= MAX_TRADE_WINDOW_SECONDS then
 				if getgenv().WebSocketModule then
 					getgenv().WebSocketModule.logEvent("warn", "[TRADE] Auto-accept watchdog: trade window exceeded max lifetime, closing")
@@ -274,7 +299,7 @@ local function startAutoAcceptLoop()
 				continue
 			end
 
-			if botState.currentBotTradeId ~= nil then
+			if currentLeg() ~= nil then
 				orphanWatchSince = nil
 				continue
 			end
@@ -295,12 +320,18 @@ end
 -- Handle state updates from server
 local function handleStateUpdate(data)
 	if data.type == "bot_state_update" then
-		-- Assign unconditionally: JSON null becomes Lua nil, which clears the field
+		-- Assign unconditionally: JSON null becomes Lua nil, which clears the field. The backend
+		-- always sends both, so an absent key can never silently clear the other leg.
 		local prevTradeId = botState.currentBotTradeId
+		local prevTransferId = botState.currentTransferId
 		botState.currentBotTradeId = data.currentBotTradeId
+		botState.currentTransferId = data.currentTransferId
 		if getgenv().WebSocketModule then
 			if prevTradeId ~= botState.currentBotTradeId then
 				getgenv().WebSocketModule.logEvent("info", "[TRADE] currentBotTradeId: " .. tostring(prevTradeId) .. " -> " .. tostring(botState.currentBotTradeId))
+			end
+			if prevTransferId ~= botState.currentTransferId then
+				getgenv().WebSocketModule.logEvent("info", "[TRADE] currentTransferId: " .. tostring(prevTransferId) .. " -> " .. tostring(botState.currentTransferId))
 			end
 		end
 	end
@@ -311,6 +342,7 @@ end
 -- Handle trade start
 local function handleTradeStart(data: any)
 	botState.currentBotTradeId = nil
+	botState.currentTransferId = nil
 	botState.lastTradeSnapshot = nil -- discard any snapshot from the previous trade
 	botState.botInventoryBaseline = nil
 
@@ -386,9 +418,11 @@ local function handleTradeUpdate(data: any)
 
 	-- Send trade update event to API
 	if getgenv().WebSocketModule then
+		local botTradeId, transferId = legFields(waitForLeg())
 		getgenv().WebSocketModule.sendWSMessage("trade_updated", {
 			botId = tostring(getgenv().botId),
-			botTradeId = waitForBotTradeId(),
+			botTradeId = botTradeId,
+			transferId = transferId,
 			userId = tostring(user.Player.UserId),
 			userItems = userItems,
 			botItems = botItems,
@@ -400,30 +434,32 @@ end
 local function handleTradeAccept(complete: boolean, receivedItems: any?)
 	if complete then
 		-- Trade completed
-		-- Capture state before any yields (waitForBotTradeId can yield up to 5s)
-		local tradeId = botState.currentBotTradeId
+		-- Capture state before any yields (waitForLeg can yield up to 5s)
+		local leg = currentLeg()
 		local snapshot = botState.lastTradeSnapshot
 		local formattedReceivedItems = receivedItems and formatOffer(receivedItems) or nil
 		local tradeItems = snapshot and { userItems = snapshot.userItems, botItems = snapshot.botItems } or nil
 
-		-- The items have moved. Settle BEFORE waitForBotTradeId's 5s spin and before the WS send: the
+		-- The items have moved. Settle BEFORE waitForLeg's 5s spin and before the WS send: the
 		-- journal resolves its own id and never needs botState, which a reauth or a timeout cancel may
 		-- already have cleared. It must never abort this handler — the items are already gone.
 		if getgenv().SettlementJournalModule then
-			local settled, err = pcall(getgenv().SettlementJournalModule.markSettled, tradeId, formattedReceivedItems)
+			local settled, err = pcall(getgenv().SettlementJournalModule.markSettled, leg, formattedReceivedItems)
 			if not settled and getgenv().WebSocketModule then
-				getgenv().WebSocketModule.logEvent("error", "[TRADE] markSettled raised for botTradeId=" .. tostring(tradeId) .. ": " .. tostring(err))
+				getgenv().WebSocketModule.logEvent("error", "[TRADE] markSettled raised for leg=" .. tostring(leg and leg.id) .. ": " .. tostring(err))
 			end
 		elseif getgenv().WebSocketModule then
 			getgenv().WebSocketModule.logEvent("error", "[TRADE] CRITICAL: items moved with no settlement journal module loaded")
 		end
 
-		local botTradeId = tradeId or waitForBotTradeId()
+		local settledLeg = leg or waitForLeg()
+		local botTradeId, transferId = legFields(settledLeg)
 
 		if getgenv().WebSocketModule then
 			local payload: any = {
 				botId = tostring(getgenv().botId),
 				botTradeId = botTradeId,
+				transferId = transferId,
 			}
 
 			-- arg[2] contains items the bot received from the other player
@@ -438,13 +474,10 @@ local function handleTradeAccept(complete: boolean, receivedItems: any?)
 			end
 
 			getgenv().WebSocketModule.sendWSMessage("trade_completed", payload)
-			getgenv().WebSocketModule.logEvent("info", "[TRADE] Trade completed, botTradeId=" .. tostring(botTradeId))
+			getgenv().WebSocketModule.logEvent("info", "[TRADE] Trade completed, botTradeId=" .. tostring(botTradeId) .. " transferId=" .. tostring(transferId))
 		end
 
-		-- Only clear tradeId if a new trade hasn't already replaced it
-		if botState.currentBotTradeId == tradeId then
-			botState.currentBotTradeId = nil
-		end
+		clearLeg(leg)
 		botState.lastTradeSnapshot = nil
 		return
 	end
@@ -465,11 +498,11 @@ local function handleTradeAccept(complete: boolean, receivedItems: any?)
 			botItems = formatOffer(bot.Offer),
 		}
 
-		local botTradeId = waitForBotTradeId()
-		if not botTradeId then
-			-- Orphan trade: accept was attempted but server never adopted this trade.
-			-- Close the window locally rather than sending an unroutable message.
-			getgenv().WebSocketModule.logEvent("warn", "[TRADE] Orphan trade: accept attempted without botTradeId for userId=" .. userId .. ". Closing trade window.")
+		local acceptLeg = waitForLeg()
+		if not acceptLeg then
+			-- Orphan trade: accept was attempted but server never adopted this window.
+			-- Close it locally rather than sending an unroutable message.
+			getgenv().WebSocketModule.logEvent("warn", "[TRADE] Orphan trade: accept attempted without a leg id for userId=" .. userId .. ". Closing trade window.")
 			local closed = closeOrphanTrade()
 			if not closed then
 				getgenv().WebSocketModule.logEvent("error", "[TRADE] closeOrphanTrade failed: trade window may still be open for userId=" .. userId)
@@ -477,9 +510,11 @@ local function handleTradeAccept(complete: boolean, receivedItems: any?)
 			return
 		end
 
+		local botTradeId, transferId = legFields(acceptLeg)
 		getgenv().WebSocketModule.sendWSMessage("trade_accept_requested", {
 			botId = tostring(getgenv().botId),
 			botTradeId = botTradeId,
+			transferId = transferId,
 			userId = userId,
 			tradeItems = tradeItems,
 		})
@@ -488,7 +523,8 @@ end
 
 -- Handle trade decline
 local function handleTradeDecline()
-	local tradeId = botState.currentBotTradeId
+	local leg = currentLeg()
+	local botTradeId, transferId = legFields(leg)
 
 	-- No journal delete here: the Lua never deletes on its own initiative. The backend resolves a
 	-- pending entry from trade_cancelled, in-window, while the baseline is still valid.
@@ -497,15 +533,13 @@ local function handleTradeDecline()
 	if getgenv().WebSocketModule then
 		getgenv().WebSocketModule.sendWSMessage("trade_cancelled", {
 			botId = tostring(getgenv().botId),
-			botTradeId = tradeId,
+			botTradeId = botTradeId,
+			transferId = transferId,
 		})
-		getgenv().WebSocketModule.logEvent("info", "[TRADE] Trade cancelled, botTradeId=" .. tostring(tradeId))
+		getgenv().WebSocketModule.logEvent("info", "[TRADE] Trade cancelled, botTradeId=" .. tostring(botTradeId) .. " transferId=" .. tostring(transferId))
 	end
 
-	-- Only clear tradeId if a new trade hasn't already replaced it
-	if botState.currentBotTradeId == tradeId then
-		botState.currentBotTradeId = nil
-	end
+	clearLeg(leg)
 	botState.lastTradeSnapshot = nil
 end
 
@@ -552,7 +586,7 @@ end
 -- Live trade context for the settlement journal (botState is file-local)
 local function getTradeContext(): any
 	return {
-		botTradeId = botState.currentBotTradeId,
+		leg = currentLeg(),
 		snapshot = botState.lastTradeSnapshot,
 		baseline = botState.botInventoryBaseline,
 	}

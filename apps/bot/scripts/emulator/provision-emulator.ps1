@@ -3,10 +3,10 @@
 # queued - a multi-clone provision runs for many minutes, far past any SSH timeout. The caller polls
 # -Action Status with the job id.
 #
-#   -Action Provision -Names 971,972 [-Template 1] [-AndroidId <id>]  -> {"jobId":"<guid>"}
-#   -Action Rename -Index 17 -Name 959                                -> {"jobId":"<guid>"}
-#   -Action Delete -Index 17 -Name 959                                -> {"jobId":"<guid>"}
-#   -Action Status -JobId <guid>                                      -> the job status JSON
+#   -Action Provision -Names 971,972 -IdentitiesB64 <b64> [-Template 1]  -> {"jobId":"<guid>"}
+#   -Action Rename -Index 17 -Name 959                                   -> {"jobId":"<guid>"}
+#   -Action Delete -Index 17 -Name 959                                   -> {"jobId":"<guid>"}
+#   -Action Status -JobId <guid>                                         -> the job status JSON
 #
 # Delete goes through the same queue as the rest rather than a script of its own, so a delete can
 # never run beside a clone: MuMu fills the lowest free index, and an index freed mid-provision is
@@ -22,7 +22,8 @@ param(
   [string]$Name = '',
   # -1 means "ask the host" - see Get-TemplateIndex; the template is not index 1 on every host
   [int]$Template = -1,
-  [string]$AndroidId = '',
+  # One device identity per account, base64 of a UTF-8 JSON array - see the Provision branch below
+  [string]$IdentitiesB64 = '',
   [string]$JobId = ''
 )
 
@@ -84,15 +85,26 @@ if ($Action -eq 'Provision') {
   # -Names arrives as one comma-joined token: ssh concatenates the remote args into a single command line.
   $requested = @($Names -split '\s*,\s*' | Where-Object { $_ })
   if (-not $requested.Count) { throw '-Action Provision requires -Names (comma-separated emulator names)' }
+  # Base64 for the same reason, taken further: the re-parsed line binds a comma, a quote or a brace to
+  # the wrong parameter without a word of complaint - '-Indexes 0,1' once arrived as 1 - and a JSON
+  # array is nothing but those. One opaque token is the only shape that survives the trip intact.
+  if (-not $IdentitiesB64) { throw '-Action Provision requires -IdentitiesB64 (base64 of the per-account identity JSON)' }
+  # Assigned before it is wrapped: PS 5.1's ConvertFrom-Json hands the whole array down the pipeline as
+  # one object, so @(...) around the pipe nests it and every batch reads as a single identity.
+  $decoded = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($IdentitiesB64)) | ConvertFrom-Json
+  $identities = @($decoded)
+  if ($identities.Count -ne $requested.Count) {
+    throw "-IdentitiesB64 carries $($identities.Count) identities for $($requested.Count) name(s) - one identity per emulator"
+  }
   # Resolved here, not by the task: the request is the record of what was asked for, and -1 in it
   # would reach Invoke-Provision as a real index and read the settings of an instance that cannot exist
   if ($Template -lt 0) { $Template = Get-TemplateIndex }
   $request = [pscustomobject]@{
-    jobId     = $jobId
-    action    = 'provision'
-    names     = $requested
-    template  = $Template
-    androidId = $AndroidId
+    jobId      = $jobId
+    action     = 'provision'
+    names      = $requested
+    template   = $Template
+    identities = $identities
   }
   $step = 'cloning'
 }

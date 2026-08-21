@@ -1,3 +1,4 @@
+import type { BotTrade, BotTransfer } from "@bloxswaps/database";
 import { z } from "zod";
 import {
   ItemsMapSchema,
@@ -5,14 +6,29 @@ import {
 } from "../../../schemas/shared/common.schema";
 import { BaseMessageSchema, TradeItemSchema } from "./base";
 
+// What a journal entry is a witness for. BotTrade and BotTransfer ids are both autoincrement ints,
+// so the two live in separate file namespaces on the device and every read has to say which it is.
+// Absent means "trade": entries written before transfers existed are still on disk.
+export const SettlementKindSchema = z
+  .enum(["trade", "transfer"])
+  .default("trade");
+
+export type SettlementEntryRef =
+  | { kind: "trade"; botTradeId: BotTrade["id"] }
+  | { kind: "transfer"; transferId: BotTransfer["id"] };
+
 // Durable settlement journal entry replayed off the executor filesystem.
 // Lua serializes arrays as numeric-keyed dicts (and {} when empty), so every
 // list needs the array-like preprocessor.
 export const SettlementReplaySchema = BaseMessageSchema.extend({
   type: z.literal("settlement_replay"),
   botId: z.string(),
+  kind: SettlementKindSchema,
   state: z.enum(["pending", "settled"]),
-  botTradeId: z.number(),
+  // Exactly one of these is set, decided by `kind`. Not refined here: the message rides a
+  // discriminated union on `type`, which only accepts plain objects — the handler guards instead.
+  botTradeId: z.number().optional(),
+  transferId: z.number().optional(),
   userId: z.string(),
   username: z.string(),
   expectedUserItems: z
@@ -40,10 +56,12 @@ export type SettlementReplayMessage = z.infer<typeof SettlementReplaySchema>;
 export const SettlementCorruptSchema = BaseMessageSchema.extend({
   type: z.literal("settlement_corrupt"),
   botId: z.string(),
+  kind: SettlementKindSchema,
   file: z.string(),
   reason: z.string(),
-  // Recovered from the file name, so it is absent when the name itself is mangled.
+  // Recovered from the file name, so they are absent when the name itself is mangled.
   botTradeId: z.number().optional(),
+  transferId: z.number().optional(),
 });
 
 export type SettlementCorruptMessage = z.infer<typeof SettlementCorruptSchema>;

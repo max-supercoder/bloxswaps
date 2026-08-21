@@ -65,6 +65,12 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
 
   async handle(message: TradeCancelledMessage): Promise<void> {
     const { botId } = message;
+
+    if (message.transferId != null) {
+      await this.ctx.transferSession.cancelled(message.transferId, botId);
+      return;
+    }
+
     const currentTradeState =
       this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
     const tradeState = currentTradeState;
@@ -396,7 +402,10 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     if (!settlementAssessment.verification) return;
 
     void this.ctx.gameSessionManager
-      .deleteSettlementJournal(botId, botTrade.id)
+      .deleteSettlementJournal(botId, {
+        kind: "trade",
+        botTradeId: botTrade.id,
+      })
       .catch((error: unknown) =>
         this.log(
           "warn",

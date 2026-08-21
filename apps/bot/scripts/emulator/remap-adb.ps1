@@ -36,21 +36,59 @@ $results = foreach ($vm in $instances) {
 
 $results = @($results)
 
-# Delta licences against android_id, so every instance on the host has to carry the one the key was
-# registered with. MuMu has no setting for it - it is a runtime write that each boot discards - so it
-# is re-applied here rather than at provision time: this task sees every boot, however it happened
-# (console restart, host reboot, or someone launching an instance by hand in the GUI).
-$androidId = Get-ConfiguredAndroidId
+# Delta licences against android_id, and MuMu has no setting for it - it is a runtime write that
+# each boot discards - so it is re-applied here rather than at provision time: this task sees every
+# boot, however it happened (console restart, host reboot, or someone launching an instance by hand
+# in the GUI). The value is the one belonging to the account currently on that index, so an index
+# with no entry is left alone rather than stamped with somebody else's identity.
+$identities = Get-InstanceIdentityMap
+
+# One `info -v all` for the whole host: this runs every 60 seconds, and per-instance MuMuManager
+# calls are what made the inventory take the better part of a minute.
+$mumu = $null
+$names = @{}
+try {
+  $mumu = Resolve-MuMuDir
+  foreach ($vm in (Get-MuMuInstances -ManagerPath (Join-Path $mumu 'MuMuManager.exe'))) { $names[$vm.Index] = $vm.Name }
+}
+catch {
+  Write-Warning "Could not list this host's instances ($($_.Exception.Message)) - no entry can be matched to the instance holding its index, so no android_id is applied this pass."
+}
+
+# An entry is only usable if the instance on that index is still the one it was recorded against:
+# MuMu refills the lowest free index, so a clone deleted outside the provision worker leaves an
+# entry whose android_id belongs to somebody other than whoever is sitting there now.
+$unmapped = @()
+$mismatched = @()
+$covered = @()
+foreach ($r in $results) {
+  $entry = $identities["$($r.index)"]
+  $liveName = $names[$r.index]
+  if (-not $entry -or -not $entry.androidId) {
+    $unmapped += $r.index
+    Write-Warning "idx $($r.index) ('$liveName') is running with no recorded identity - it wears whatever android_id this boot generated, which Delta will not licence"
+    continue
+  }
+  if (-not $liveName -or $entry.name -ne $liveName) {
+    $mismatched += $r.index
+    Write-Warning "idx $($r.index): the identity here was recorded for '$($entry.name)', but the instance on that index is '$liveName' - leaving its android_id alone"
+    continue
+  }
+  $covered += $r.index
+}
+
 $corrected = @()
-if ($androidId) {
-  $adb = Join-Path (Resolve-MuMuDir) 'adb.exe'
+if ($covered.Count) {
+  $adb = Join-Path $mumu 'adb.exe'
   # This task fires every minute, so nothing in it may block: adb against a wedged guest never returns
   # on its own, and one such instance would hold the run open until a human killed it.
   $deadline = (Get-Date).AddSeconds($ANDROID_ID_SWEEP_BUDGET_SECONDS)
 
   # Checked before every call, not once per instance: an instance takes up to five of them, so a
   # per-instance check alone lets one wedged guest overrun the budget several times over.
-  foreach ($r in ($results | Where-Object { $_.livePort })) {
+  foreach ($r in ($results | Where-Object { $_.livePort -and $covered -contains $_.index })) {
+    $wanted = $identities["$($r.index)"]
+
     $target = "127.0.0.1:$($r.livePort)"
 
     if ((Get-Date) -gt $deadline) { break }
@@ -62,20 +100,27 @@ if ($androidId) {
 
     if ((Get-Date) -gt $deadline) { break }
     $current = Invoke-Adb -AdbPath $adb -Arguments @('-s', $target, 'shell', 'settings', 'get', 'secure', 'android_id')
-    if ($current -eq $androidId) { continue }
+    if ($current -eq $wanted.androidId) { continue }
 
     if ((Get-Date) -gt $deadline) { break }
-    Invoke-Adb -AdbPath $adb -Arguments @('-s', $target, 'shell', 'settings', 'put', 'secure', 'android_id', $androidId) | Out-Null
+    Invoke-Adb -AdbPath $adb -Arguments @('-s', $target, 'shell', 'settings', 'put', 'secure', 'android_id', $wanted.androidId) | Out-Null
     $now = Invoke-Adb -AdbPath $adb -Arguments @('-s', $target, 'shell', 'settings', 'get', 'secure', 'android_id')
-    $corrected += [pscustomobject]@{ index = $r.index; was = $current; now = $now; ok = ($now -eq $androidId) }
+    $corrected += [pscustomobject]@{ index = $r.index; botId = $wanted.botId; was = $current; now = $now; ok = ($now -eq $wanted.androidId) }
   }
 }
 
+# Coverage is counted over the instances that are actually running, not over the map: a map holding
+# 22 entries for indexes that no longer exist covers none of them, and reported 22 either way.
 [pscustomobject]@{
   ranAt        = (Get-Date).ToUniversalTime().ToString('o')
   sweptProxies = $swept
   instances    = $results
-  androidId    = $androidId
+  identities   = [pscustomobject]@{
+    running    = $results.Count
+    covered    = $covered.Count
+    unmapped   = $unmapped
+    mismatched = $mismatched
+  }
   corrected    = $corrected
 } | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $PSScriptRoot 'adb-remap-status.json') -Encoding utf8
 

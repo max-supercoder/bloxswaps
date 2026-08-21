@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   validateEmulatorInventory,
+  validateProvisionIdentities,
   validateProvisionStatus,
 } from "./emulator.schema";
 
@@ -34,7 +35,7 @@ const MISMATCH_JOB = {
       imei: "868597053498180",
     },
     runtimeFingerprint: { brand: "Xiaomi", miit: "M2101" },
-    fingerprintMatchesTemplate: false,
+    fingerprintOk: false,
     androidId: "b67cd298ea0c4649",
     adbOk: true,
     error: null,
@@ -63,8 +64,18 @@ const SPARSE_INVENTORY = {
     adbMode: null,
     livePort: null,
     fingerprint: { brand: null, model: null, miit: null, imei: null },
-    fingerprintMatchesTemplate: false,
+    fingerprintOk: false,
   },
+};
+
+// One account's device identity, as a bot_identity row hands it over.
+const IDENTITY = {
+  botId: "4021775638",
+  androidId: "b67cd298ea0c4649",
+  phoneBrand: "samsung",
+  phoneModel: "Galaxy S23",
+  phoneMiit: "SM-S9110",
+  phoneImei: "868597053498180",
 };
 
 describe("emulator host wire contract", () => {
@@ -91,5 +102,34 @@ describe("emulator host wire contract", () => {
     expect(inventory.instances).toHaveLength(1);
     expect(inventory.instances[0].adbMode).toBeNull();
     expect(inventory.instances[0].fingerprint.brand).toBeNull();
+  });
+});
+
+describe("provision identity contract", () => {
+  it("refuses an android_id that is not 16 lowercase hex characters", () => {
+    expect(() =>
+      validateProvisionIdentities({
+        names: ["971"],
+        identities: [{ ...IDENTITY, androidId: "B67CD298EA0C4649" }],
+      }),
+    ).toThrow("androidId must be 16 lowercase hex characters");
+  });
+
+  it("refuses an imei that is not 15 digits", () => {
+    expect(() =>
+      validateProvisionIdentities({
+        names: ["971"],
+        identities: [{ ...IDENTITY, phoneImei: "86859705349818" }],
+      }),
+    ).toThrow("phoneImei must be 15 digits");
+  });
+
+  it("refuses a batch with fewer identities than names", () => {
+    expect(() =>
+      validateProvisionIdentities({
+        names: ["971", "972"],
+        identities: [IDENTITY],
+      }),
+    ).toThrow("exactly one identity per name");
   });
 });

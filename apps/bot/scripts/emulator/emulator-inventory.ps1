@@ -1,6 +1,6 @@
 # Emits one JSON object describing every MuMu instance on the host: name, stable adb port, adb mode,
-# fingerprint, and whether that fingerprint matches the host's Template - the fleet is meant to share
-# one device identity per host. Read-only, so it is safe over SSH in session 0.
+# fingerprint, and whether that fingerprint matches the identity of the account occupying that index
+# - null where no account has claimed it. Read-only, so it is safe over SSH in session 0.
 #
 # `info`'s is_android_started is a lie outside the interactive session, so liveness comes from the
 # process table and the TCP table instead. The fingerprint reported here is the instance's persisted
@@ -24,6 +24,9 @@ $instances = @(Get-MuMuInstances -ManagerPath $manager)
 $allSettings = Get-AllInstanceSettings -ManagerPath $manager
 $listeners = Get-AdbListenerTable
 $templateFingerprint = Get-InstanceFingerprint -Settings $allSettings[$Template]
+# Read once, like the two above - and it keeps every row on one snapshot of a map that a provision
+# job may be writing entries into while this runs.
+$identities = Get-InstanceIdentityMap
 
 $running = @{}
 foreach ($vm in Get-RunningInstances) { $running[$vm.Index] = $vm.ProcessId }
@@ -35,15 +38,22 @@ $rows = foreach ($instance in $instances) {
     Select-AdbListener -Index $instance.Index -ProcessId $running[$instance.Index] -Table $listeners
   } else { $null }
 
+  # Null rather than false where no account has claimed the index: a parked clone or the template
+  # wears whatever MuMu randomised for it, and there is nothing yet for that to be wrong against.
+  $identity = $identities["$($instance.Index)"]
+  $fingerprintOk = if ($identity) {
+    Test-FingerprintMatch -Fingerprint $fingerprint -Expected (Get-IdentityFingerprint -Identity $identity)
+  } else { $null }
+
   [pscustomobject]@{
-    index                      = $instance.Index
-    name                       = $instance.Name
-    stablePort                 = Get-StableAdbPort $instance.Index
-    running                    = $running.ContainsKey($instance.Index)
-    adbMode                    = Get-InstanceAdbMode -Settings $settings -Index $instance.Index
-    livePort                   = if ($listener) { $listener.LocalPort } else { $null }
-    fingerprint                = $fingerprint
-    fingerprintMatchesTemplate = Test-FingerprintMatch -Fingerprint $fingerprint -Template $templateFingerprint
+    index         = $instance.Index
+    name          = $instance.Name
+    stablePort    = Get-StableAdbPort $instance.Index
+    running       = $running.ContainsKey($instance.Index)
+    adbMode       = Get-InstanceAdbMode -Settings $settings -Index $instance.Index
+    livePort      = if ($listener) { $listener.LocalPort } else { $null }
+    fingerprint   = $fingerprint
+    fingerprintOk = $fingerprintOk
   }
 }
 

@@ -1,5 +1,6 @@
 import { forwardRef, Module } from "@nestjs/common";
 import { BotModule } from "../bot/bot.module";
+import { HandoverRegistryModule } from "../handover/handover-registry.module";
 import { InventoryModule } from "../inventory/inventory.module";
 import { RobloxModule } from "../roblox/roblox.module";
 import { SocialModule } from "../social/social.module";
@@ -25,6 +26,7 @@ import { TradeCompletedHandler } from "./handlers/trade/trade-completed.handler"
 import { TradeIdTimeoutHandler } from "./handlers/trade/trade-id-timeout.handler";
 import { TradeStartedHandler } from "./handlers/trade/trade-started.handler";
 import { TradeUpdatedHandler } from "./handlers/trade/trade-updated.handler";
+import { TransferSessionService } from "./transfer-session.service";
 import { WebSocketGateway } from "./websocket.gateway";
 import { WebSocketManagerService } from "./websocket-manager.service";
 
@@ -37,12 +39,14 @@ import { WebSocketManagerService } from "./websocket-manager.service";
     forwardRef(() => SocialModule),
     TaskModule,
     forwardRef(() => RobloxModule),
+    HandoverRegistryModule,
   ],
   providers: [
     WebSocketGateway,
     WebSocketManagerService,
     BotCommunicationManagerService,
     GameSessionManagerService,
+    TransferSessionService,
     EventManagerService,
     BotStatePublisherService,
     // Handler context (shared deps for all handlers)
@@ -66,6 +70,7 @@ import { WebSocketManagerService } from "./websocket-manager.service";
   exports: [
     WebSocketManagerService,
     GameSessionManagerService,
+    TransferSessionService,
     BotCommunicationManagerService,
   ],
 })

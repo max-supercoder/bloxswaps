@@ -23,7 +23,7 @@ $SHUTDOWN_SETTLE_SECONDS = 5
 $ANDROID_ID_SETTLE_SECONDS = 60
 $ANDROID_ID_ATTEMPTS = 3
 $ANDROID_ID_RETRY_SECONDS = 20
-# Android's well-known placeholder id - never inherit it as the host's shared executor id.
+# Android's well-known placeholder id - what it reports when it has none, so no account may wear it.
 $ANDROID_ID_PLACEHOLDER = '9774d56d682e549c'
 
 $requestPath = Join-Path $PSScriptRoot 'provision-request.json'
@@ -95,23 +95,6 @@ function Get-AndroidId {
   (Invoke-Native -Path $AdbPath -Arguments @('-s', $Target, 'shell', 'settings', 'get', 'secure', 'android_id')).Output
 }
 
-# The executor keys on this and it differs per host, so an omitted -AndroidId comes from the host's
-# own config - getting it wrong breaks Delta on every new bot.
-#
-# Deliberately NOT read off a running instance any more: android_id does not survive a reboot, so a
-# live instance is only as trustworthy as its last correction, and copying a drifted value onto every
-# new clone is how one bad reboot spreads across a host.
-function Get-HostAndroidId {
-  $value = Get-ConfiguredAndroidId
-  if (-not $value) {
-    throw 'This host has no androidId in host-config.json - pass -AndroidId, or seed the file with setup-host.ps1 -AndroidId'
-  }
-  if ($value -eq $ANDROID_ID_PLACEHOLDER) {
-    throw "host-config.json carries Android's placeholder id ($ANDROID_ID_PLACEHOLDER) - seed it with this host's real value"
-  }
-  $value
-}
-
 function Start-Instance {
   param([Parameter(Mandatory)][string]$ManagerPath, [Parameter(Mandatory)][int]$Index)
   # Free the stable port first. A proxy left holding it makes MuMu take the next port in the block,
@@ -169,8 +152,8 @@ function Get-RuntimeFingerprint {
 }
 
 function Test-RuntimeFingerprint {
-  param([Parameter(Mandatory)]$Runtime, [Parameter(Mandatory)]$Template)
-  $Runtime.brand -eq $Template.brand -and $Runtime.miit -eq $Template.miit
+  param([Parameter(Mandatory)]$Runtime, [Parameter(Mandatory)]$Expected)
+  $Runtime.brand -eq $Expected.brand -and $Runtime.miit -eq $Expected.miit
 }
 
 function Invoke-Rename {
@@ -182,15 +165,15 @@ function Invoke-Rename {
   if ($renamed -ne $Name) { throw "Rename of index $Index did not take (name is '$renamed')" }
 
   $status.results = @([pscustomobject]@{
-      index                      = $Index
-      name                       = $renamed
-      stablePort                 = Get-StableAdbPort $Index
-      fingerprint                = $null
-      runtimeFingerprint         = $null
-      fingerprintMatchesTemplate = $null
-      androidId                  = $null
-      adbOk                      = $null
-      error                      = $null
+      index              = $Index
+      name               = $renamed
+      stablePort         = Get-StableAdbPort $Index
+      fingerprint        = $null
+      runtimeFingerprint = $null
+      fingerprintOk      = $null
+      androidId          = $null
+      adbOk              = $null
+      error              = $null
     })
   Save-Status -State 'ready' -Message "Index $Index renamed to $Name"
 }
@@ -234,42 +217,57 @@ function Invoke-Delete {
   # next clone to land here would be pushed off its own stable port on its very first boot.
   Remove-AdbProxy $stablePort
 
+  # The same index reuse on the identity side: an entry left behind has the sweep stamp the next
+  # account's clone with this account's android_id, one minute after it boots.
+  Remove-InstanceIdentity -Index $Index
+
   $status.results = @([pscustomobject]@{
-      index                      = $Index
-      name                       = $Name
-      stablePort                 = $stablePort
-      fingerprint                = $null
-      runtimeFingerprint         = $null
-      fingerprintMatchesTemplate = $null
-      androidId                  = $null
-      adbOk                      = $null
-      error                      = $null
+      index              = $Index
+      name               = $Name
+      stablePort         = $stablePort
+      fingerprint        = $null
+      runtimeFingerprint = $null
+      fingerprintOk      = $null
+      androidId          = $null
+      adbOk              = $null
+      error              = $null
     })
   Save-Status -State 'ready' -Message "Index $Index ($Name) is deleted and adb port $stablePort is free"
 }
 
+# $Identities runs parallel to $Names - identity[i] is the account that will live on names[i], and
+# every clone wears its own. The template is read for the report and to fail a bogus index early; it
+# is no longer what a clone ends up wearing.
 function Invoke-Provision {
   param(
     [Parameter(Mandatory)][string]$ManagerPath,
     [Parameter(Mandatory)][string]$AdbPath,
     [Parameter(Mandatory)][string[]]$Names,
     [Parameter(Mandatory)][int]$Template,
-    [string]$AndroidId
+    [Parameter(Mandatory)][object[]]$Identities
   )
   $templateFingerprint = Get-InstanceFingerprint -Settings (Get-InstanceSettings -ManagerPath $ManagerPath -Index $Template)
-  if (-not $templateFingerprint.brand) { throw "Template index $Template has no fingerprint to copy" }
+  if (-not $templateFingerprint.brand) { throw "Template index $Template has no fingerprint" }
   $status.template = $templateFingerprint
 
-  # Resolved before the clone so a host with nothing to read it from fails in seconds, not after a
-  # five-minute boot that then cannot be finished.
-  if (-not $AndroidId) {
-    Save-Status -Step 'cloning' -Message "Reading this host's android_id from host-config.json"
-    $AndroidId = Get-HostAndroidId
+  # Every identity is checked before the clone, so a bad one costs seconds rather than a five-minute
+  # boot per instance and a hand-cleanup of clones that can never be finished.
+  if ($Identities.Count -ne $Names.Count) {
+    throw "Got $($Identities.Count) identities for $($Names.Count) name(s) - one identity per emulator"
   }
-  # Checked after the branch, not inside it: a request that carries the placeholder skips the read
-  # entirely, and writing it to every clone hands them all the id Android uses when it has none
-  if ($AndroidId -eq $ANDROID_ID_PLACEHOLDER) {
-    throw "android_id cannot be Android's placeholder ($ANDROID_ID_PLACEHOLDER)"
+  for ($i = 0; $i -lt $Identities.Count; $i++) {
+    foreach ($field in 'androidId', 'phoneBrand', 'phoneModel', 'phoneMiit', 'phoneImei') {
+      if (-not $Identities[$i].$field) { throw "The identity for $($Names[$i]) has no $field" }
+    }
+    if ($Identities[$i].androidId -eq $ANDROID_ID_PLACEHOLDER) {
+      throw "The identity for $($Names[$i]) carries Android's placeholder id ($ANDROID_ID_PLACEHOLDER)"
+    }
+  }
+  # Two accounts wearing one device identity is the thing this whole scheme exists to prevent, and a
+  # collision inside the batch is the only kind visible from here.
+  foreach ($field in 'androidId', 'phoneImei') {
+    $shared = @($Identities.$field | Group-Object | Where-Object { $_.Count -gt 1 })
+    if ($shared.Count) { throw "Two accounts in this batch share $field $(($shared.Name) -join ', ')" }
   }
 
   Save-Status -Step 'cloning' -Message "Cloning template $Template into $($Names.Count) instance(s)"
@@ -283,10 +281,12 @@ function Invoke-Provision {
   }
 
   # Both writes have to happen while the clones are still off: the fingerprint reverts otherwise, and
-  # MuMu randomises it per clone rather than copying the template's.
-  Save-Status -Step 'fingerprinting' -Message "Applying the template fingerprint to index $($new -join ', ')"
+  # MuMu randomises it per clone rather than copying anything.
+  Save-Status -Step 'fingerprinting' -Message "Applying each account's fingerprint to index $($new -join ', ')"
+  $wanted = @{}
   for ($i = 0; $i -lt $new.Count; $i++) {
-    Set-InstanceFingerprint -ManagerPath $ManagerPath -Index $new[$i] -Fingerprint $templateFingerprint
+    $wanted[$new[$i]] = Get-IdentityFingerprint -Identity $Identities[$i]
+    Set-InstanceFingerprint -ManagerPath $ManagerPath -Index $new[$i] -Fingerprint $wanted[$new[$i]]
     Invoke-Native -Path $ManagerPath -Arguments @('rename', '-v', "$($new[$i])", '-n', $Names[$i]) | Out-Null
   }
 
@@ -295,6 +295,8 @@ function Invoke-Provision {
   for ($i = 0; $i -lt $new.Count; $i++) {
     $index = $new[$i]
     $name = $Names[$i]
+    $identity = $Identities[$i]
+    $fingerprint = $wanted[$index]
     $runtime = $null
     $failure = $null
 
@@ -305,7 +307,7 @@ function Invoke-Provision {
         if ($attempt -eq 2) {
           Save-Status -Step 'fingerprinting' -Message "Fingerprint did not take on index $index ($name) - re-applying it with the instance shut down"
           Stop-Instance -ManagerPath $ManagerPath -Index $index
-          Set-InstanceFingerprint -ManagerPath $ManagerPath -Index $index -Fingerprint $templateFingerprint
+          Set-InstanceFingerprint -ManagerPath $ManagerPath -Index $index -Fingerprint $fingerprint
         }
 
         Save-Status -Step 'booting' -Message "Launching index $index ($name)"
@@ -315,14 +317,14 @@ function Invoke-Provision {
 
         Save-Status -Step 'configuring' -Message "Writing android_id to index $index ($name)"
         Start-Sleep -Seconds $ANDROID_ID_SETTLE_SECONDS
-        Set-AndroidId -AdbPath $AdbPath -Target $target -AndroidId $AndroidId
+        Set-AndroidId -AdbPath $AdbPath -Target $target -AndroidId $identity.androidId
 
         Save-Status -Step 'verifying' -Message "Checking the runtime fingerprint of index $index ($name)"
         $runtime = Get-RuntimeFingerprint -AdbPath $AdbPath -Target $target
-        if (Test-RuntimeFingerprint -Runtime $runtime -Template $templateFingerprint) { break }
+        if (Test-RuntimeFingerprint -Runtime $runtime -Expected $fingerprint) { break }
       }
 
-      if (-not (Test-RuntimeFingerprint -Runtime $runtime -Template $templateFingerprint)) {
+      if (-not (Test-RuntimeFingerprint -Runtime $runtime -Expected $fingerprint)) {
         Stop-Instance -ManagerPath $ManagerPath -Index $index
       }
     }
@@ -330,16 +332,21 @@ function Invoke-Provision {
       $failure = $_.Exception.Message
     }
 
+    # Recorded only once the instance is actually wearing it: the sweep re-applies whatever the map
+    # holds after every boot, so an entry for a clone that never came up follows the index into the
+    # next account's life.
+    if (-not $failure) { Set-InstanceIdentity -Index $index -Identity $identity }
+
     $results += [pscustomobject]@{
-      index                      = $index
-      name                       = $name
-      stablePort                 = Get-StableAdbPort $index
-      fingerprint                = Get-InstanceFingerprint -Settings (Get-InstanceSettings -ManagerPath $ManagerPath -Index $index)
-      runtimeFingerprint         = $runtime
-      fingerprintMatchesTemplate = ($null -ne $runtime -and (Test-RuntimeFingerprint -Runtime $runtime -Template $templateFingerprint))
-      androidId                  = if ($failure) { $null } else { $AndroidId }
-      adbOk                      = ($null -eq $failure)
-      error                      = $failure
+      index              = $index
+      name               = $name
+      stablePort         = Get-StableAdbPort $index
+      fingerprint        = Get-InstanceFingerprint -Settings (Get-InstanceSettings -ManagerPath $ManagerPath -Index $index)
+      runtimeFingerprint = $runtime
+      fingerprintOk      = ($null -ne $runtime -and (Test-RuntimeFingerprint -Runtime $runtime -Expected $fingerprint))
+      androidId          = if ($failure) { $null } else { $identity.androidId }
+      adbOk              = ($null -eq $failure)
+      error              = $failure
     }
     $status.results = @($results)
   }
@@ -349,14 +356,14 @@ function Invoke-Provision {
   try { & (Join-Path $PSScriptRoot 'remap-adb.ps1') | Out-Null } catch { }
 
   $failed = @($results | Where-Object { -not $_.adbOk })
-  $mismatched = @($results | Where-Object { $_.adbOk -and -not $_.fingerprintMatchesTemplate })
+  $mismatched = @($results | Where-Object { $_.adbOk -and -not $_.fingerprintOk })
   if ($failed.Count) {
     Save-Status -State 'error' -Message ('Failed: ' + (($failed | ForEach-Object { "index $($_.index) ($($_.name)): $($_.error)" }) -join '; '))
     return
   }
   if ($mismatched.Count) {
     Save-Status -State 'fingerprint-mismatch' -Message ('Left shut down: ' + (($mismatched | ForEach-Object {
-            "index $($_.index) ($($_.name)) expected $($templateFingerprint.brand)/$($templateFingerprint.miit), got $($_.runtimeFingerprint.brand)/$($_.runtimeFingerprint.miit)"
+            "index $($_.index) ($($_.name)) expected $($wanted[$_.index].brand)/$($wanted[$_.index].miit), got $($_.runtimeFingerprint.brand)/$($_.runtimeFingerprint.miit)"
           }) -join '; '))
     return
   }
@@ -383,7 +390,7 @@ try {
     Invoke-Delete -ManagerPath $manager -Index ([int]$request.index) -Name $request.name
     return
   }
-  Invoke-Provision -ManagerPath $manager -AdbPath $adb -Names ([string[]]@($request.names)) -Template ([int]$request.template) -AndroidId $request.androidId
+  Invoke-Provision -ManagerPath $manager -AdbPath $adb -Names ([string[]]@($request.names)) -Template ([int]$request.template) -Identities @($request.identities)
 }
 catch {
   Save-Status -State 'error' -Message $_.Exception.Message

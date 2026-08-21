@@ -21,27 +21,13 @@ export class SettlementCorruptHandler extends BaseEventHandler<SettlementCorrupt
     if (this.alerted.has(key)) return;
     this.alerted.add(key);
 
-    // The file name carries the leg id, so the parent trade is one lookup away — without it a
-    // human has no way to tell which trade the torn file belongs to. Pull the raw bytes off the
+    // The file name carries the leg id, so the row it belongs to is one lookup away — without it a
+    // human has no way to tell which move the torn file witnesses. Pull the raw bytes off the
     // device too: an alert nobody can read is an alert nobody can act on.
     // Neither leg may reject: the dedupe key above is already burned, so a failure here would lose
     // the only human-facing witness of a possibly irreversible item move for the process lifetime.
-    const [botTrade, content] = await Promise.all([
-      message.botTradeId
-        ? this.ctx.tradeService
-            .getBotTradeById(message.botTradeId)
-            .catch((error: unknown) => {
-              this.log(
-                "warn",
-                "Failed to look up bot trade for corrupt journal alert",
-                {
-                  botTradeId: message.botTradeId,
-                  error: error instanceof Error ? error.message : String(error),
-                },
-              );
-              return null;
-            })
-        : null,
+    const [subject, content] = await Promise.all([
+      this.describeSubject(message),
       this.ctx.botService
         .readSettlementJournalFile(message.botId, message.file)
         .catch((error: unknown) => {
@@ -57,10 +43,7 @@ export class SettlementCorruptHandler extends BaseEventHandler<SettlementCorrupt
     const lines = [
       `**Settlement Review: Corrupt Journal File**`,
       `- **Bot ID:** ${message.botId}`,
-      `- **Bot Trade ID:** ${message.botTradeId ?? "unknown"}`,
-      `- **Parent Trade ID:** ${botTrade?.trade.id ?? "unknown"}`,
-      `- **Bot Trade Status:** ${botTrade?.status ?? "leg not found"}`,
-      `- **User:** ${botTrade ? `${botTrade.trade.user.robloxUsername} (${botTrade.trade.user.robloxUserId})` : "unknown"}`,
+      ...subject,
       `- **File:** ${message.file}`,
       `- **Reason:** ${message.reason}`,
       `- **Action:** The file may witness an irreversible item move. Journal file KEPT — reconcile by hand.`,
@@ -78,5 +61,39 @@ export class SettlementCorruptHandler extends BaseEventHandler<SettlementCorrupt
       SETTLEMENT_REVIEW_WEBHOOK,
       content ? { filename: message.file, content } : undefined,
     );
+  }
+
+  // A torn file names either a user trade leg or an inter-bot transfer. A lookup failure degrades
+  // to "unknown" rather than throwing — the alert is the point, not the enrichment.
+  private async describeSubject(
+    message: SettlementCorruptMessage,
+  ): Promise<string[]> {
+    if (message.kind === "transfer") {
+      const transfer = message.transferId
+        ? await this.ctx.prisma.botTransfer
+            .findUnique({
+              where: { id: message.transferId },
+              include: { handover: true },
+            })
+            .catch(() => null)
+        : null;
+      return [
+        `- **Transfer ID:** ${message.transferId ?? "unknown"}`,
+        `- **Handover:** ${transfer ? `${transfer.handover.id} (${transfer.handover.fromBotId} to ${transfer.handover.toBotId})` : "unknown"}`,
+        `- **Transfer Status:** ${transfer?.status ?? "transfer not found"}`,
+      ];
+    }
+
+    const botTrade = message.botTradeId
+      ? await this.ctx.tradeService
+          .getBotTradeById(message.botTradeId)
+          .catch(() => null)
+      : null;
+    return [
+      `- **Bot Trade ID:** ${message.botTradeId ?? "unknown"}`,
+      `- **Parent Trade ID:** ${botTrade?.trade.id ?? "unknown"}`,
+      `- **Bot Trade Status:** ${botTrade?.status ?? "leg not found"}`,
+      `- **User:** ${botTrade ? `${botTrade.trade.user.robloxUsername} (${botTrade.trade.user.robloxUserId})` : "unknown"}`,
+    ];
   }
 }

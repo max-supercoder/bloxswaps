@@ -148,6 +148,7 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
    */
   private registerBotHandlers(socket: Socket): void {
     socket.on("restartBot", this.botSocketIoHandler.restartBot);
+    socket.on("startHandover", this.botSocketIoHandler.startHandover);
     socket.on("resetVipServer", this.botSocketIoHandler.resetVipServer);
     socket.on(
       "getLobbyPlayerStatuses",

@@ -1,3 +1,4 @@
+import type { BotIdentity } from "@bloxswaps/database";
 import { z } from "zod";
 
 // PowerShell's ConvertTo-Json collapses a one-element array to a bare object, so accept both forms.
@@ -37,7 +38,9 @@ const EmulatorInstanceSchema = z.object({
   adbMode: z.string().nullish(),
   livePort: z.number().int().nullish(),
   fingerprint: EmulatorFingerprintSchema,
-  fingerprintMatchesTemplate: z.boolean(),
+  // Null on an index no account has claimed: a parked clone wears whatever MuMu randomised for it,
+  // and there is nothing yet for that to be wrong against.
+  fingerprintOk: z.boolean().nullish(),
 });
 
 const EmulatorInventorySchema = z.object({
@@ -58,13 +61,51 @@ const ProvisionResultSchema = z.object({
   // A rename never boots the guest, so only a provision job fills these in.
   fingerprint: EmulatorFingerprintSchema.nullish(),
   // What Android actually reported. `fingerprint` is the persisted config, which on a mismatch
-  // still holds the template values that were written, so only this can show the "actual" half.
+  // still holds the identity values that were written, so only this can show the "actual" half.
   runtimeFingerprint: EmulatorRuntimeFingerprintSchema.nullish(),
-  fingerprintMatchesTemplate: z.boolean().nullish(),
+  fingerprintOk: z.boolean().nullish(),
   androidId: z.string().nullish(),
   adbOk: z.boolean().nullish(),
   error: z.string().nullish(),
 });
+
+// The device identity of the account that will live on one clone. It belongs to the account, not
+// to the host — a clone provisioned without one inherits whoever occupied the index before it.
+export type ProvisionIdentity = Pick<
+  BotIdentity,
+  | "botId"
+  | "androidId"
+  | "phoneBrand"
+  | "phoneModel"
+  | "phoneMiit"
+  | "phoneImei"
+>;
+
+const identityField = z.string().min(1);
+
+// A malformed android_id or imei is written into the guest without complaint — `settings put
+// secure android_id` takes any string — and only surfaces ten minutes later as Delta refusing to
+// license the clone, so each names its own field rather than leaving a Zod dump to be read.
+const ProvisionIdentitySchema = z.object({
+  botId: identityField,
+  androidId: z
+    .string()
+    .regex(/^[0-9a-f]{16}$/, "androidId must be 16 lowercase hex characters"),
+  phoneBrand: identityField,
+  phoneModel: identityField,
+  phoneMiit: identityField,
+  phoneImei: z.string().regex(/^\d{15}$/, "phoneImei must be 15 digits"),
+}) satisfies z.ZodType<ProvisionIdentity>;
+
+const ProvisionIdentitiesSchema = z
+  .object({
+    names: z.array(z.string()),
+    identities: z.array(ProvisionIdentitySchema),
+  })
+  .refine(({ names, identities }) => names.length === identities.length, {
+    message: "a provision needs exactly one identity per name",
+    path: ["identities"],
+  });
 
 const ProvisionJobSchema = z.object({ jobId: z.string().uuid() });
 
@@ -156,3 +197,17 @@ export const validateProvisionStatus = validator(
   "Provision status",
 );
 export const validateHostMetrics = validator(HostMetricsSchema, "Host metrics");
+
+// Returns the parsed array rather than the input: Zod strips anything past the six fields, so what
+// reaches the host is the identity and nothing else.
+export const validateProvisionIdentities = (request: {
+  names: EmulatorInstance["name"][];
+  identities: ProvisionIdentity[];
+}): ProvisionIdentity[] => {
+  const result = ProvisionIdentitiesSchema.safeParse(request);
+  if (!result.success)
+    throw new Error(
+      `Provision identities are unusable: ${JSON.stringify(result.error.format())}`,
+    );
+  return result.data.identities;
+};

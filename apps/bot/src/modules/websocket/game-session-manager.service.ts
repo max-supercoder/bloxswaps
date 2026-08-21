@@ -1,6 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
 import type { MessageType } from "@bloxswaps/common";
-import type { Bot, BotTrade, User } from "@bloxswaps/database";
+import type { Bot, BotTrade, BotTransfer, User } from "@bloxswaps/database";
 import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 import {
   BOT_READ_MAX_ATTEMPTS,
@@ -9,9 +9,10 @@ import {
 } from "../../constants/bot.constants";
 import { SETTLEMENT_REPLAY_DELETE_TIMEOUT_MS } from "../../constants/trade.constants";
 import { MessagingService } from "../bot/messaging.service";
+import { HandoverRegistryService } from "../handover/handover-registry.service";
 import { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
 import type { BotStateNotifier } from "./bot-state-publisher.service";
-import type { GameData, TradeItem } from "./schemas";
+import type { GameData, SettlementEntryRef, TradeItem } from "./schemas";
 import {
   createBotActionRequest,
   generateMessageId,
@@ -60,6 +61,7 @@ export class GameSessionManagerService implements OnModuleInit {
     private readonly wsManager: WebSocketManagerService,
     private readonly messagingService: MessagingService,
     private readonly robloxBlockQueueService: RobloxBlockQueueService,
+    private readonly handoverRegistry: HandoverRegistryService,
   ) {}
 
   onModuleInit(): void {
@@ -173,19 +175,24 @@ export class GameSessionManagerService implements OnModuleInit {
     return response;
   }
 
+  // Both legs always go on the wire. JSONDecode turns an absent key into nil exactly like a null,
+  // so omitting one silently clears whichever leg the bot is actually holding.
   async sendStateUpdate(
     botId: Bot["id"],
     updates: {
       currentBotTradeId?: BotTrade["id"] | null;
+      currentTransferId?: BotTransfer["id"] | null;
     },
   ): Promise<void> {
+    const state = {
+      currentBotTradeId: updates.currentBotTradeId ?? null,
+      currentTransferId: updates.currentTransferId ?? null,
+    };
     try {
-      this.recordTradeEvent(botId, "sendStateUpdate", {
-        currentBotTradeId: updates.currentBotTradeId,
-      });
+      this.recordTradeEvent(botId, "sendStateUpdate", state);
       await this.wsManager.sendMessage(botId, {
         type: "bot_state_update",
-        ...updates,
+        ...state,
       });
     } catch (error) {
       this.logger.error(`Failed to send state update to bot ${botId}:`, error);
@@ -202,6 +209,8 @@ export class GameSessionManagerService implements OnModuleInit {
     if (state) {
       this.sendStateUpdate(botId, {
         currentBotTradeId: state.currentTrade?.tradeId ?? null,
+        currentTransferId:
+          this.handoverRegistry.getByBot(botId)?.transferId ?? null,
       }).catch((err) => this.logger.error("Failed to send state update", err));
     }
   }
@@ -361,22 +370,19 @@ export class GameSessionManagerService implements OnModuleInit {
   }
 
   // Mutation, so it rides executeBotAction — but deleteEntry is idempotent on the Lua side.
+  // The ref carries the kind because journal files for the two are separate namespaces on disk:
+  // BotTrade and BotTransfer ids are both autoincrement ints and would otherwise collide.
   async deleteSettlementJournal(
     botId: Bot["id"],
-    botTradeId: BotTrade["id"],
+    entry: SettlementEntryRef,
   ): Promise<void> {
     const response = await this.executeBotAction<
       BotActionResponse<"delete_settlement">
-    >(
-      botId,
-      "delete_settlement",
-      { botTradeId },
-      SETTLEMENT_REPLAY_DELETE_TIMEOUT_MS,
-    );
+    >(botId, "delete_settlement", entry, SETTLEMENT_REPLAY_DELETE_TIMEOUT_MS);
 
     if (!response.success)
       throw new Error(
-        `Failed to delete settlement journal ${botTradeId} on bot ${botId}: ${response.error ?? "unknown error"}`,
+        `Failed to delete ${entry.kind} settlement journal on bot ${botId}: ${response.error ?? "unknown error"}`,
       );
   }
 

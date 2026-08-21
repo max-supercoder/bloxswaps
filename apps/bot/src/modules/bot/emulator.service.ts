@@ -16,11 +16,12 @@ import {
   type EmulatorInstance,
   type EmulatorInventory,
   type HostMetrics,
+  type ProvisionIdentity,
   type ProvisionJob,
-  type ProvisionResult,
   type ProvisionStatus,
   validateEmulatorInventory,
   validateHostMetrics,
+  validateProvisionIdentities,
   validateProvisionJob,
   validateProvisionStatus,
 } from "../../schemas/bot/emulator.schema";
@@ -30,7 +31,6 @@ import { AdbService } from "./adb.service";
 // value is refused outright unless it is a bare address/name — quoting it there is not enough.
 const HOST_IP_PATTERN = /^\d{1,3}(\.\d{1,3}){3}$/;
 const INSTANCE_NAME_PATTERN = /^[A-Za-z0-9_-]{1,32}$/;
-const ANDROID_ID_PATTERN = /^[0-9a-f]{16}$/;
 const JOB_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -118,16 +118,16 @@ export class EmulatorService {
   async provision(
     ip: Bot["ip"],
     names: EmulatorInstance["name"][],
-    androidId?: NonNullable<ProvisionResult["androidId"]>,
+    identities: ProvisionIdentity[],
     template?: EmulatorInstance["index"],
   ): Promise<ProvisionJob> {
     this.assertHost(ip);
     if (names.length === 0)
       throw new Error("At least one emulator name is required");
     for (const name of names) this.assertName(name);
-    if (androidId !== undefined && !ANDROID_ID_PATTERN.test(androidId))
-      throw new Error(`Not an android_id: ${androidId}`);
     if (template !== undefined) this.assertIndex(template);
+
+    const parsedIdentities = validateProvisionIdentities({ names, identities });
 
     const args = [
       EMULATOR_PROVISION_SCRIPT_PATH,
@@ -135,9 +135,12 @@ export class EmulatorService {
       "Provision",
       "-Names",
       names.join(","),
+      // Base64 because ssh hands the remote args to the host's shell as one line, where the commas
+      // and quotes of raw JSON bind to the wrong parameter without a word of complaint.
+      "-IdentitiesB64",
+      Buffer.from(JSON.stringify(parsedIdentities), "utf8").toString("base64"),
     ];
     if (template !== undefined) args.push("-Template", String(template));
-    if (androidId !== undefined) args.push("-AndroidId", androidId);
 
     const job = validateProvisionJob(await this.runHostScript(ip, args));
     this.logger.warn(

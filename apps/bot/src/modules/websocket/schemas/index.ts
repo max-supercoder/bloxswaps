@@ -6,6 +6,7 @@ export type { UpdateItemDetailsMessage } from "./inventory";
 export type { PlayerJoinedMessage, PlayerLeftMessage } from "./player";
 export type {
   SettlementCorruptMessage,
+  SettlementEntryRef,
   SettlementReplayMessage,
 } from "./settlement";
 export type {

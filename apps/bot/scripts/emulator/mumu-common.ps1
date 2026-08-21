@@ -7,9 +7,6 @@ $ADB_PORT_STRIDE = 32
 # sizes the adb firewall rule from it, so raising this means re-running that too.
 $MAX_INSTANCE_INDEX = 127
 
-# The instance every clone is cut from, and the fingerprint every instance on the host must wear.
-# It differs per host - see Get-TemplateIndex, which reads it from host-config.json.
-
 # shell_config.json mirrors the adb mode as a number. Only these two have been observed on any host;
 # close_connect exists in MuMu's binary but no instance has ever been in it, so it is not offered.
 $ADB_MODE_NUMERIC = @{ local_connect = '0'; remote_connect = '2' }
@@ -138,21 +135,152 @@ function Invoke-Adb {
   }
 }
 
-# Host-level settings that outlive any one instance. android_id lives here because MuMu exposes no
-# setting for it (only phone_brand/model/miit/imei/number), so it is a runtime write that every boot
-# throws away and something has to put back.
+# Host-level settings that outlive any one instance - currently just the index clones are cut from.
 function Get-HostConfig {
   $path = Join-Path $PSScriptRoot 'host-config.json'
   if (-not (Test-Path $path)) { return $null }
   Get-Content $path -Raw | ConvertFrom-Json
 }
 
-# The id Delta's key is registered against, shared by every instance on this host. Null when the host
-# has not been seeded - callers must treat that as "leave android_id alone", never as "pick one".
-function Get-ConfiguredAndroidId {
-  $config = Get-HostConfig
-  if ($config -and $config.androidId) { return [string]$config.androidId }
-  $null
+function Get-InstanceIdentityPath {
+  Join-Path $PSScriptRoot 'instance-identity.json'
+}
+
+# Three separate tasks read and write this one file - setup-host, the provision worker and the
+# once-a-minute sweep - so every one of them, readers included, holds this while it does.
+$IDENTITY_LOCK_NAME = 'Global\BloxswapsInstanceIdentity'
+$IDENTITY_LOCK_TIMEOUT_MS = 10000
+
+function Enter-InstanceIdentityLock {
+  # An explicit DACL because the sweep runs as SYSTEM and the other two as the logged-on
+  # administrator: whichever creates the mutex first must not shut the other one out of it.
+  $security = New-Object System.Security.AccessControl.MutexSecurity
+  $security.AddAccessRule((New-Object System.Security.AccessControl.MutexAccessRule(
+      (New-Object System.Security.Principal.SecurityIdentifier([System.Security.Principal.WellKnownSidType]::WorldSid, $null)),
+      [System.Security.AccessControl.MutexRights]::FullControl,
+      [System.Security.AccessControl.AccessControlType]::Allow)))
+  $created = $false
+  $mutex = New-Object System.Threading.Mutex($false, $IDENTITY_LOCK_NAME, [ref]$created, $security)
+  try {
+    if (-not $mutex.WaitOne($IDENTITY_LOCK_TIMEOUT_MS)) {
+      $mutex.Dispose()
+      throw "Timed out after ${IDENTITY_LOCK_TIMEOUT_MS}ms waiting for $IDENTITY_LOCK_NAME"
+    }
+  }
+  catch [System.Threading.AbandonedMutexException] {
+    # A task killed mid-write leaves the mutex abandoned. The wait still succeeded and this is the
+    # only notice of it, so swallowing it is what keeps the killed run from wedging every later one.
+  }
+  $mutex
+}
+
+function Exit-InstanceIdentityLock {
+  param([Parameter(Mandatory)][System.Threading.Mutex]$Mutex)
+  $Mutex.ReleaseMutex()
+  $Mutex.Dispose()
+}
+
+# Missing, empty and unparseable are one answer - an empty store - because none of them can be
+# corrected from here and a throw takes down whichever caller read next: the console's whole
+# emulator view, or the sweep before it writes its status file. Loud, because an empty store means
+# no index gets its android_id back after a boot.
+function Read-InstanceIdentityFile {
+  $path = Get-InstanceIdentityPath
+  $map = @{}
+  try {
+    $raw = if (Test-Path $path) { Get-Content $path -Raw } else { '' }
+    if (-not "$raw".Trim()) { throw 'it does not exist yet or is empty' }
+    foreach ($property in ("$raw" | ConvertFrom-Json).PSObject.Properties) { $map[$property.Name] = $property.Value }
+  }
+  catch {
+    Write-Warning "Identity store $path is unusable ($($_.Exception.Message)) - no index has a recorded identity."
+    return @{}
+  }
+  $map
+}
+
+# File.Replace is one transacted rename. Move-Item -Force is not: on 5.1 it deletes the destination
+# first, and a reader landing in that window finds no file at all.
+function Write-InstanceIdentityFile {
+  param([Parameter(Mandatory)][hashtable]$Map)
+  $path = Get-InstanceIdentityPath
+  # Unique per write - one shared temp name is a second race between the tasks that write this file.
+  $temp = "$path.$PID.$([guid]::NewGuid().ToString('N')).tmp"
+  try {
+    $Map | ConvertTo-Json -Depth 5 | Set-Content $temp -Encoding utf8
+    # NullString, not $null: PowerShell hands a $null string argument to .NET as "", and Replace
+    # rejects that as an illegal backup path rather than as "keep no backup".
+    if (Test-Path $path) { [IO.File]::Replace($temp, $path, [NullString]::Value) }
+    else { [IO.File]::Move($temp, $path) }
+  }
+  finally { Remove-Item $temp -ErrorAction SilentlyContinue }
+}
+
+# Which account is currently on which instance index, and the device identity it wears. Accounts
+# rotate through disposable clones, so android_id and the phone_* fields belong to the account, not
+# to the host - an index with no entry is one no account has claimed, and nothing writes to it.
+# Keyed by index as a string, because that is what ConvertTo-Json emits and an operator reads.
+function Get-InstanceIdentityMap {
+  $mutex = $null
+  try {
+    $mutex = Enter-InstanceIdentityLock
+    Read-InstanceIdentityFile
+  }
+  catch {
+    # Only reachable if the lock timed out. A reader that throws takes down the console's emulator
+    # view and the sweep's status write, so it degrades to the same empty map an unusable store gives.
+    Write-Warning "Could not read the identity store ($($_.Exception.Message)) - treating it as empty."
+    @{}
+  }
+  finally { if ($mutex) { Exit-InstanceIdentityLock -Mutex $mutex } }
+}
+
+function Get-InstanceIdentity {
+  param([Parameter(Mandatory)][int]$Index)
+  (Get-InstanceIdentityMap)["$Index"]
+}
+
+function Save-InstanceIdentityMap {
+  param([Parameter(Mandatory)][hashtable]$Map)
+  $mutex = Enter-InstanceIdentityLock
+  try { Write-InstanceIdentityFile -Map $Map } finally { Exit-InstanceIdentityLock -Mutex $mutex }
+}
+
+# The recorded name is what makes an entry checkable against the instance holding the index. MuMu
+# refills the lowest free index, so a clone removed by any route that skips Remove-InstanceIdentity -
+# the GUI, a hand-run delete, a delete that threw early - leaves an entry the sweep would otherwise
+# stamp onto whichever account lands there next.
+function Set-InstanceIdentity {
+  param([Parameter(Mandatory)][int]$Index, [Parameter(Mandatory)]$Identity, [string]$Name)
+  if (-not $Name) {
+    $Name = (Get-MuMuInstances -ManagerPath (Join-Path (Resolve-MuMuDir) 'MuMuManager.exe') |
+      Where-Object { $_.Index -eq $Index } | Select-Object -First 1).Name
+    if (-not $Name) { throw "No MuMu instance at index $Index to record an identity against" }
+  }
+  $entry = $Identity | Select-Object *
+  $entry | Add-Member -NotePropertyName name -NotePropertyValue $Name -Force
+
+  $mutex = Enter-InstanceIdentityLock
+  try {
+    $map = Read-InstanceIdentityFile
+    $map["$Index"] = $entry
+    Write-InstanceIdentityFile -Map $map
+  }
+  finally { Exit-InstanceIdentityLock -Mutex $mutex }
+}
+
+# Called when a shift ends and the clone is recycled: an index left in the map would have the next
+# account's boot corrected back to the previous account's id by the sweep.
+function Remove-InstanceIdentity {
+  param([Parameter(Mandatory)][int]$Index)
+  $mutex = Enter-InstanceIdentityLock
+  try {
+    $map = Read-InstanceIdentityFile
+    if (-not $map.ContainsKey("$Index")) { return }
+    $map.Remove("$Index")
+    Write-InstanceIdentityFile -Map $map
+  }
+  finally { Exit-InstanceIdentityLock -Mutex $mutex }
 }
 
 # Which instance clones are cut from. It is NOT the same index on every host, and cloning the wrong
@@ -189,10 +317,21 @@ function Set-InstanceFingerprint {
   }
 }
 
+# An identity's phone_* fields in the shape Set-InstanceFingerprint and Test-FingerprintMatch take.
+function Get-IdentityFingerprint {
+  param([Parameter(Mandatory)]$Identity)
+  [pscustomobject]@{
+    brand = $Identity.phoneBrand
+    model = $Identity.phoneModel
+    miit  = $Identity.phoneMiit
+    imei  = $Identity.phoneImei
+  }
+}
+
 function Test-FingerprintMatch {
-  param([Parameter(Mandatory)]$Fingerprint, [Parameter(Mandatory)]$Template)
-  $Fingerprint.brand -eq $Template.brand -and $Fingerprint.model -eq $Template.model -and
-  $Fingerprint.miit -eq $Template.miit -and $Fingerprint.imei -eq $Template.imei
+  param([Parameter(Mandatory)]$Fingerprint, [Parameter(Mandatory)]$Expected)
+  $Fingerprint.brand -eq $Expected.brand -and $Fingerprint.model -eq $Expected.model -and
+  $Fingerprint.miit -eq $Expected.miit -and $Fingerprint.imei -eq $Expected.imei
 }
 
 # device_thumbnail is the cheapest path into an instance's directory, but some MuMu 12.0 builds omit
@@ -267,13 +406,17 @@ function Set-InstanceBaseline {
     if ((Get-InstanceSettings -ManagerPath $ManagerPath -Index $Index).root_permission -ne 'true') { $failures += 'root' }
   }
 
-  # Reading the template every time is deliberate: each host has its own, and a clone that drifted
-  # wears a device identity the executor does not recognise.
-  $template = Get-InstanceFingerprint -Settings (Get-InstanceSettings -ManagerPath $ManagerPath -Index (Get-TemplateIndex))
-  if (-not (Test-FingerprintMatch -Fingerprint (Get-InstanceFingerprint -Settings $settings) -Template $template)) {
-    Set-InstanceFingerprint -ManagerPath $ManagerPath -Index $Index -Fingerprint $template
-    $after = Get-InstanceFingerprint -Settings (Get-InstanceSettings -ManagerPath $ManagerPath -Index $Index)
-    if (-not (Test-FingerprintMatch -Fingerprint $after -Template $template)) { $failures += 'fingerprint' }
+  # The device identity belongs to the account on this index, so an index no account has claimed is
+  # left as MuMu cut it. Enforcing anything there is what would hand a parked clone the identity of
+  # whoever held the index before it.
+  $identity = Get-InstanceIdentity -Index $Index
+  if ($identity) {
+    $expected = Get-IdentityFingerprint -Identity $identity
+    if (-not (Test-FingerprintMatch -Fingerprint (Get-InstanceFingerprint -Settings $settings) -Expected $expected)) {
+      Set-InstanceFingerprint -ManagerPath $ManagerPath -Index $Index -Fingerprint $expected
+      $after = Get-InstanceFingerprint -Settings (Get-InstanceSettings -ManagerPath $ManagerPath -Index $Index)
+      if (-not (Test-FingerprintMatch -Fingerprint $after -Expected $expected)) { $failures += 'fingerprint' }
+    }
   }
 
   $failures

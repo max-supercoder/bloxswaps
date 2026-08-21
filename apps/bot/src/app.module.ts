@@ -3,6 +3,7 @@ import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { BotModule } from "./modules/bot/bot.module";
+import { HandoverModule } from "./modules/handover/handover.module";
 import { HealthModule } from "./modules/health/health.module";
 import { InventoryModule } from "./modules/inventory/inventory.module";
 import { NotificationModule } from "./modules/notification/notification.module";
@@ -51,6 +52,7 @@ import { WebSocketModule } from "./modules/websocket/websocket.module";
     InventoryModule,
     RobloxModule,
     WebSocketModule,
+    HandoverModule,
     SocketIoModule,
   ],
 })

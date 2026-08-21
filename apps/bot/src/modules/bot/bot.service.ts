@@ -26,6 +26,7 @@ import {
   RECONNECT_STABLE_WINDOW_MS,
   RECONNECT_STUCK_TIMEOUT_MS,
 } from "../../constants/bot.constants";
+import { OFF_ROTATION_CYCLE_STATES } from "../../constants/handover.constants";
 import { VIP_SERVER_WEBHOOK } from "../../constants/webhook.constants";
 import { validateBotConnection } from "../../schemas/bot/bot.schema";
 import { NotificationService } from "../notification/notification.service";
@@ -131,6 +132,13 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   // Bots already alerted that their emulator's adb-remote is off, so a human is pinged once rather
   // than every reconnect cycle. Cleared when the bot successfully reconnects.
   private readonly adbRemoteDisabledAlerted = new Set<Bot["id"]>();
+
+  // Link code every relaunch of this bot must target instead of its own — set for the length of a
+  // handover so the reconnect loop cannot pull the outgoing bot out of the incoming bot's lobby.
+  private readonly lobbyOverrides = new Map<
+    Bot["id"],
+    NonNullable<Bot["linkCode"]>
+  >();
 
   // Configuration
   // Disabling a bot needs a human to undo, so this sits well past a slow host: with the backoff below
@@ -306,13 +314,28 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Push the current activeBots snapshot to redis bots:live. Fire-and-forget —
-   * a transient redis failure here is corrected by the next periodic refresh.
+   * Push the bots that may be allocated new trades to redis bots:live — connected AND on a cycle
+   * state that takes work. A bot mid-shift-change keeps its socket so the handover can drive it,
+   * and this is what keeps allocate_trade.lua from handing it a user in the meantime.
+   *
+   * Fire-and-forget: a transient failure here is corrected by the next periodic refresh.
    */
-  private syncRedisLiveSet(): void {
-    const snapshot = [...this.activeBots.keys()];
+  syncRedisLiveSet(): void {
+    const connected = [...this.activeBots.keys()];
     this.liveSyncChain = this.liveSyncChain
-      .then(() => this.redis.setBotsLive(snapshot, BOTS_LIVE_TTL_SECONDS))
+      .then(async () => {
+        const tradeable = await this.prisma.bot.findMany({
+          where: {
+            id: { in: connected },
+            cycleState: { notIn: OFF_ROTATION_CYCLE_STATES },
+          },
+          select: { id: true },
+        });
+        await this.redis.setBotsLive(
+          tradeable.map((bot) => bot.id),
+          BOTS_LIVE_TTL_SECONDS,
+        );
+      })
       .catch((err) => this.logger.error("Failed to sync bots:live:", err));
   }
 
@@ -525,6 +548,29 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     this.abandonReconnect(botId);
     this.syncRedisLiveSet();
     await this.tryReconnect(botId, true);
+  }
+
+  /**
+   * Park a bot in someone else's lobby for a handover.
+   *
+   * launchRoblox opens with `am force-stop com.roblox.client`, so the relaunch drops the bot's
+   * WebSocket — and every reconnect path (this restart, the periodic check, the stuck-lock
+   * watchdog, a crash) goes back through initializeBot, which relaunches into Bot.linkCode and
+   * would send the bot straight home mid-transfer. The override is read there instead, so the
+   * reconnect loop keeps doing its job and lands the bot in the right lobby every time.
+   */
+  async moveToLobby(
+    botId: Bot["id"],
+    linkCode: NonNullable<Bot["linkCode"]>,
+  ): Promise<void> {
+    this.lobbyOverrides.set(botId, linkCode);
+    await this.restartBot(botId);
+  }
+
+  // The next relaunch takes the bot home. Deliberately not a restart: the caller decides when the
+  // bot may leave, and it still has an inventory to read before it goes.
+  clearLobbyOverride(botId: Bot["id"]): void {
+    this.lobbyOverrides.delete(botId);
   }
 
   // A corrupt journal entry only exists on the emulator, so the alert has to go and fetch it.
@@ -846,6 +892,8 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     );
 
     const { ip, adbPort, placeId, linkCode } = validateBotConnection(bot);
+    // A bot mid-handover belongs in the incoming bot's lobby, not its own.
+    const targetLinkCode = this.lobbyOverrides.get(bot.id) ?? linkCode;
 
     // From the 3rd attempt, power-cycle the guest regardless of adb — a crash-looping app keeps adb
     // reachable, so an app-only relaunch never clears it and a reachability check alone would skip it.
@@ -863,7 +911,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       );
     }
 
-    await this.adbService.launchRoblox(ip, adbPort, placeId, linkCode);
+    await this.adbService.launchRoblox(ip, adbPort, placeId, targetLinkCode);
 
     await this.adbService.pushLuaScript(ip, adbPort);
   }

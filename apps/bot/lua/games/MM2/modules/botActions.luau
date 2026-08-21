@@ -135,7 +135,7 @@ local actionHandlers = {
 			end
 
 			local context = getgenv().TradeHandlerModule.getTradeContext()
-			getgenv().SettlementJournalModule.writePending(context.botTradeId, context)
+			getgenv().SettlementJournalModule.writePending(context)
 
 			-- LastOffer is a freshness token the MM2 server rejects once the offer moves on, so read
 			-- it last: no yielding filesystem I/O may sit between it and the FireServer that uses it.
@@ -365,30 +365,36 @@ local actionHandlers = {
 		end
 	end,
 
+	-- The backend names the entry by kind, because a trade and a transfer with the same numeric
+	-- id are two different files on disk.
 	delete_settlement = function(messageId: string, data: any)
-		if not data or type(data.botTradeId) ~= "number" then
-			sendResponse(messageId, false, { action = "delete_settlement" }, "No botTradeId provided")
+		local kind = data and data.kind or "trade"
+		local id = kind == "transfer" and data and data.transferId or data and data.botTradeId
+		if type(id) ~= "number" then
+			sendResponse(messageId, false, { action = "delete_settlement" }, "No settlement id provided")
 			return
 		end
 
 		if not getgenv().SettlementJournalModule then
-			sendResponse(messageId, false, { action = "delete_settlement", botTradeId = data.botTradeId }, "Settlement journal module not available")
+			sendResponse(messageId, false, { action = "delete_settlement", kind = kind, id = id }, "Settlement journal module not available")
 			return
 		end
 
 		local success, err = pcall(function()
-			getgenv().SettlementJournalModule.deleteEntry(data.botTradeId)
+			getgenv().SettlementJournalModule.deleteEntry({ kind = kind, id = id })
 		end)
 
 		if success then
 			sendResponse(messageId, true, {
 				action = "delete_settlement",
-				botTradeId = data.botTradeId,
+				kind = kind,
+				id = id,
 			})
 		else
 			sendResponse(messageId, false, {
 				action = "delete_settlement",
-				botTradeId = data.botTradeId,
+				kind = kind,
+				id = id,
 			}, tostring(err))
 		end
 	end,

@@ -11,8 +11,8 @@ import type {
   EmulatorInstance,
   EmulatorInventory,
   HostMetrics,
+  ProvisionIdentity,
   ProvisionJob,
-  ProvisionResult,
   ProvisionStatus,
 } from "../../../schemas/bot/emulator.schema";
 import { BotService } from "../../bot/bot.service";
@@ -20,6 +20,7 @@ import {
   type EmulatorAdbProbe,
   EmulatorService,
 } from "../../bot/emulator.service";
+import { HandoverService } from "../../handover/handover.service";
 import { InventoryService } from "../../inventory/inventory.service";
 import { RobloxBlockQueueService } from "../../roblox/roblox-block-queue.service";
 import { SocialService } from "../../social/social.service";
@@ -60,13 +61,19 @@ interface StaggeredRestartData {
   botIds?: Bot["id"][];
 }
 
+interface StartHandoverData {
+  fromBotId?: Bot["id"];
+  toBotId?: Bot["id"];
+}
+
 interface EmulatorHostData {
   ip?: Bot["ip"];
 }
 
+// One identity per name, in the same order: the account that will live on that clone
 interface ProvisionEmulatorData extends EmulatorHostData {
   names?: EmulatorInstance["name"][];
-  androidId?: NonNullable<ProvisionResult["androidId"]>;
+  identities?: ProvisionIdentity[];
   template?: EmulatorInstance["index"];
 }
 
@@ -148,6 +155,7 @@ export class BotSocketIoHandler {
   constructor(
     private readonly botService: BotService,
     private readonly emulatorService: EmulatorService,
+    private readonly handoverService: HandoverService,
     private readonly tradeService: TradeService,
     private readonly inventoryService: InventoryService,
     private readonly gameSessionManager: GameSessionManagerService,
@@ -204,6 +212,43 @@ export class BotSocketIoHandler {
       ),
     };
   }
+
+  // Fire-and-forget by design: begin() validates the pair and opens the BotHandover row, then the
+  // run itself takes minutes. Everything after this point is recorded on that row.
+  startHandover = async (
+    data: StartHandoverData,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
+    try {
+      if (!data?.fromBotId || !data?.toBotId) {
+        if (callback)
+          callback({
+            success: false,
+            message: "fromBotId and toBotId are required",
+          });
+        return;
+      }
+
+      const handoverId = await this.handoverService.begin(
+        data.fromBotId,
+        data.toBotId,
+      );
+
+      if (callback)
+        callback({ success: true, message: `Handover ${handoverId} started` });
+    } catch (error) {
+      this.logger.error(
+        `Error starting handover ${data?.fromBotId} -> ${data?.toBotId}:`,
+        error,
+      );
+      if (callback) {
+        callback({
+          success: false,
+          message: `Error starting handover: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+      }
+    }
+  };
 
   restartBot = async (
     data: BotIdData,
@@ -713,6 +758,7 @@ export class BotSocketIoHandler {
     try {
       if (!data?.ip) throw new Error("ip is required");
       if (!data.names?.length) throw new Error("names is required");
+      if (!data.identities?.length) throw new Error("identities is required");
       this.logger.log(
         `Emulator provisioning requested on ${data.ip} for ${data.names.join(", ")}`,
       );
@@ -720,7 +766,7 @@ export class BotSocketIoHandler {
       const job = await this.emulatorService.provision(
         data.ip,
         data.names,
-        data.androidId,
+        data.identities,
         data.template,
       );
 

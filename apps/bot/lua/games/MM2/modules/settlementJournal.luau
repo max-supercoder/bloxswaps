@@ -8,7 +8,11 @@
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 
--- Executor workspace-relative. One file per leg: bloxswaps_settlements/<botTradeId>.json
+-- Executor workspace-relative. One file per leg: bloxswaps_settlements/<botTradeId>.json for a user
+-- trade, bloxswaps_settlements/transfer_<transferId>.json for an inter-bot handover transfer. The
+-- two ids come from different autoincrement tables, so one namespace would let a transfer overwrite
+-- the witness of a real user trade — the exact loss this module exists to prevent. Files written
+-- before transfers existed carry no kind and are read as trades.
 local SETTLEMENT_JOURNAL_DIR = "bloxswaps_settlements"
 -- Seconds between replay sweeps
 local SETTLEMENT_REPLAY_INTERVAL = 60
@@ -18,9 +22,9 @@ local SETTLEMENT_REPLAY_BOOT_DELAY = 10
 
 local replayLoopActive = false
 local replaySweepActive = false
--- The leg the bot last fired AcceptTrade for. botState.currentBotTradeId is cleared out from under
--- us by a reauth or a timeout cancel mid-accept, so the journal keeps its own authority.
-local lastPendingBotTradeId: number? = nil
+-- The leg the bot last fired AcceptTrade for, as { kind, id }. botState's ids are cleared out from
+-- under us by a reauth or a timeout cancel mid-accept, so the journal keeps its own authority.
+local lastPendingLeg: any? = nil
 
 -- Executor filesystem globals are optional — probe every one of them (a bare call to a missing
 -- global raises, which would kill the accept path). All seven together: a journal that cannot be
@@ -35,19 +39,34 @@ local function logEvent(level: string, message: string)
 	end
 end
 
-local function entryPath(botTradeId: number): string
-	return SETTLEMENT_JOURNAL_DIR .. "/" .. tostring(botTradeId) .. ".json"
+local function isTransfer(leg: any?): boolean
+	return leg ~= nil and leg.kind == "transfer"
 end
 
-local function readEntry(botTradeId: number): any?
+local function entryPath(leg: any): string
+	local prefix = isTransfer(leg) and "transfer_" or ""
+	return SETTLEMENT_JOURNAL_DIR .. "/" .. prefix .. tostring(leg.id) .. ".json"
+end
+
+-- An entry on disk names its own leg. `kind` is absent on files written before transfers existed.
+local function entryLeg(entry: any): any?
+	if entry.kind == "transfer" then
+		if type(entry.transferId) ~= "number" then return nil end
+		return { kind = "transfer", id = entry.transferId }
+	end
+	if type(entry.botTradeId) ~= "number" then return nil end
+	return { kind = "trade", id = entry.botTradeId }
+end
+
+local function readEntry(leg: any): any?
 	local success, entry = pcall(function()
-		local path = entryPath(botTradeId)
+		local path = entryPath(leg)
 		if not isfile(path) then return nil end
 		return HttpService:JSONDecode(readfile(path))
 	end)
 
 	if not success then
-		logEvent("warn", "Failed to read entry " .. tostring(botTradeId) .. ": " .. tostring(entry))
+		logEvent("warn", "Failed to read entry " .. entryPath(leg) .. ": " .. tostring(entry))
 		return nil
 	end
 
@@ -71,7 +90,9 @@ end
 
 -- Raises on any failure. writePending relies on that to abort the accept before the items move.
 local function writeEntry(entry: any)
-	local path = entryPath(entry.botTradeId)
+	local leg = entryLeg(entry)
+	if not leg then error("[SETTLEMENT] Refusing to write an entry with no leg id") end
+	local path = entryPath(leg)
 
 	local ok, err = pcall(function()
 		if not isfolder(SETTLEMENT_JOURNAL_DIR) then makefolder(SETTLEMENT_JOURNAL_DIR) end
@@ -121,13 +142,15 @@ local function trimBaseline(baseline: any, expectedUserItems: any, expectedBotIt
 	return trimmed
 end
 
-local function buildEntry(botTradeId: number, context: any): any
+local function buildEntry(leg: any, context: any): any
 	local snapshot = context and context.snapshot
 	local expectedUserItems = snapshot and snapshot.userItems or {}
 	local expectedBotItems = snapshot and snapshot.botItems or {}
 
 	return {
-		botTradeId = botTradeId,
+		kind = leg.kind,
+		botTradeId = not isTransfer(leg) and leg.id or nil,
+		transferId = isTransfer(leg) and leg.id or nil,
 		botId = tostring(getgenv().botId),
 		userId = snapshot and snapshot.userId or "",
 		username = snapshot and snapshot.username or "",
@@ -140,15 +163,18 @@ end
 
 -- Called immediately before the bot fires AcceptTrade. THROWS on any failure so the accept is
 -- aborted: if we cannot write the witness, we must not move the items.
-local function writePending(botTradeId: number, context: any)
+local function writePending(context: any)
 	if not hasFileSystem() then error("[SETTLEMENT] Executor has no filesystem API — refusing to accept with no witness") end
-	if type(botTradeId) ~= "number" then error("[SETTLEMENT] Refusing to accept with no botTradeId — nothing could reconcile it") end
+	local leg = context and context.leg
+	if type(leg) ~= "table" or type(leg.id) ~= "number" then
+		error("[SETTLEMENT] Refusing to accept with no leg id — nothing could reconcile it")
+	end
 
-	local entry = buildEntry(botTradeId, context)
+	local entry = buildEntry(leg, context)
 	entry.state = "pending"
 
 	writeEntry(entry)
-	lastPendingBotTradeId = botTradeId
+	lastPendingLeg = leg
 end
 
 -- Called once the items have provably moved (AcceptTrade.OnClientEvent complete = true). NEVER
@@ -156,24 +182,24 @@ end
 -- botTradeId may be nil: a reauth or a timeout cancel can clear the API's flag mid-accept, so the
 -- leg this module itself last wrote a pending entry for is the fallback authority. It can never be
 -- the wrong leg — writePending is the only thing that precedes AcceptTrade:FireServer.
-local function markSettled(botTradeId: number?, receivedItems: any?)
+local function markSettled(leg: any?, receivedItems: any?)
 	if not hasFileSystem() then
-		logEvent("error", "CRITICAL: items moved for " .. tostring(botTradeId) .. " but the executor has no filesystem API — no settled witness")
+		logEvent("error", "CRITICAL: items moved but the executor has no filesystem API — no settled witness")
 		return
 	end
 
-	local settleId = botTradeId or lastPendingBotTradeId
-	if type(settleId) ~= "number" then
-		logEvent("error", "CRITICAL: items moved but there is no botTradeId to settle against — no settled witness")
+	local settleLeg = leg or lastPendingLeg
+	if type(settleLeg) ~= "table" or type(settleLeg.id) ~= "number" then
+		logEvent("error", "CRITICAL: items moved but there is no leg id to settle against — no settled witness")
 		return
 	end
 
-	local entry = readEntry(settleId)
+	local entry = readEntry(settleLeg)
 	if not entry then
 		-- The pending write never landed. Rebuild from live state so the settlement is still witnessed.
-		logEvent("error", "No pending entry for " .. tostring(settleId) .. ", rebuilding from live trade state")
+		logEvent("error", "No pending entry for " .. entryPath(settleLeg) .. ", rebuilding from live trade state")
 		local context = getgenv().TradeHandlerModule and getgenv().TradeHandlerModule.getTradeContext()
-		entry = buildEntry(settleId, context)
+		entry = buildEntry(settleLeg, context)
 	end
 
 	entry.state = "settled"
@@ -182,17 +208,18 @@ local function markSettled(botTradeId: number?, receivedItems: any?)
 
 	local success, err = pcall(writeEntry, entry)
 	if not success then
-		logEvent("error", "CRITICAL: items moved for " .. tostring(settleId) .. " but the settled entry failed to write: " .. tostring(err))
+		logEvent("error", "CRITICAL: items moved for " .. entryPath(settleLeg) .. " but the settled entry failed to write: " .. tostring(err))
 	end
 end
 
 -- The ONLY delete in the Lua, and it is reachable solely from the delete_settlement bot action —
 -- i.e. the backend deleting after it has credited or verified the leg. Idempotent: a missing file
 -- is success. Raises if the executor fails the delete.
-local function deleteEntry(botTradeId: number)
+local function deleteEntry(leg: any)
 	if not hasFileSystem() then return end
+	if type(leg) ~= "table" or type(leg.id) ~= "number" then error("[SETTLEMENT] deleteEntry needs a leg id") end
 
-	local path = entryPath(botTradeId)
+	local path = entryPath(leg)
 	if not isfile(path) then return end
 
 	delfile(path)
@@ -202,7 +229,9 @@ end
 local function sendReplay(entry: any)
 	getgenv().WebSocketModule.sendWSMessage("settlement_replay", {
 		state = entry.state,
+		kind = entry.kind or "trade",
 		botTradeId = entry.botTradeId,
+		transferId = entry.transferId,
 		userId = entry.userId,
 		username = entry.username,
 		expectedUserItems = entry.expectedUserItems,
@@ -218,10 +247,14 @@ end
 -- only witness of an irreversible item move — never delete it, never silently skip it forever.
 -- Only the name goes over the wire: the backend pulls the raw bytes over ADB, which still works on
 -- a file torn badly enough to fail readfile here.
+-- The file name is all there is to go on for a torn file, so the kind comes from its prefix.
 local function reportCorrupt(name: string, reason: string)
 	logEvent("error", "CORRUPT journal file " .. name .. ": " .. reason)
+	local transferId = tonumber(string.match(name, "^transfer_(%d+)"))
 	getgenv().WebSocketModule.sendWSMessage("settlement_corrupt", {
-		botTradeId = tonumber(string.match(name, "^(%d+)")),
+		kind = transferId and "transfer" or "trade",
+		botTradeId = not transferId and tonumber(string.match(name, "^(%d+)")) or nil,
+		transferId = transferId,
 		file = name,
 		reason = reason,
 	})
@@ -261,7 +294,7 @@ local function replayAll()
 				return HttpService:JSONDecode(readfile(path))
 			end)
 
-			if not decoded or type(entry) ~= "table" or type(entry.botTradeId) ~= "number" then
+			if not decoded or type(entry) ~= "table" or entryLeg(entry) == nil then
 				reportCorrupt(name, "unreadable or malformed: " .. tostring(entry))
 			elseif entry.state ~= "pending" and entry.state ~= "settled" then
 				reportCorrupt(name, "unknown state " .. tostring(entry.state))

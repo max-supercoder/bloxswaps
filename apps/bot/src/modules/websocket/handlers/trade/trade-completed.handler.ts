@@ -40,6 +40,12 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
 
   async handle(message: TradeCompletedMessage): Promise<void> {
     const { botId } = message;
+
+    if (message.transferId != null) {
+      await this.ctx.transferSession.completed(message.transferId, botId);
+      return;
+    }
+
     const currentTradeState =
       this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
     let resolvedTradeId: BotTrade["id"] | undefined;
@@ -424,7 +430,7 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     botTradeId: BotTrade["id"],
   ): void {
     void this.ctx.gameSessionManager
-      .deleteSettlementJournal(botId, botTradeId)
+      .deleteSettlementJournal(botId, { kind: "trade", botTradeId })
       .catch((error: unknown) =>
         this.log("warn", "Failed to delete settlement journal", {
           botId,

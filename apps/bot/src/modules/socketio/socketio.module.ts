@@ -1,5 +1,6 @@
 import { forwardRef, Module } from "@nestjs/common";
 import { BotModule } from "../bot/bot.module";
+import { HandoverModule } from "../handover/handover.module";
 import { InventoryModule } from "../inventory/inventory.module";
 import { RobloxModule } from "../roblox/roblox.module";
 import { SocialModule } from "../social/social.module";
@@ -12,6 +13,7 @@ import { SocketIoGateway } from "./socketio.gateway";
 @Module({
   imports: [
     forwardRef(() => BotModule),
+    forwardRef(() => HandoverModule),
     forwardRef(() => InventoryModule),
     forwardRef(() => TradeModule),
     forwardRef(() => WebSocketModule),

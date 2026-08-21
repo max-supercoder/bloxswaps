@@ -5,8 +5,9 @@
 param(
   # Where the bot service reaches the host from - the AWS VPN egress, not the bot host's own address.
   [string]$BotEgressIp = '3.142.86.32',
-  # This host's shared android_id - the one Delta's key is registered against, normally the Template's.
-  # Omit to leave whatever host-config.json already holds; nothing here ever invents one.
+  # Only for a host that still has one shared android_id: it seeds a provisional identity for every
+  # instance that has no entry yet, including one make-emulators.ps1 added after the first migration.
+  # New hosts omit it - identity comes per account, from the provision job.
   [string]$AndroidId,
   # The instance clones are cut from. Not index 1 everywhere - cloning the wrong one yields emulators
   # that boot fine and then fail Delta. -1 leaves whatever host-config.json already holds.
@@ -26,6 +27,10 @@ foreach ($script in 'mumu-common.ps1', 'restart-emulator.ps1', 'mumu-restart-tas
     Copy-Item $source $target -Force
   }
 }
+
+# Re-sourced from the install directory so the helpers resolve host-config.json and
+# instance-identity.json next to the copies the scheduled tasks run, not next to this checkout.
+. (Join-Path $dir 'mumu-common.ps1')
 
 # MuMuManager 'launch' no-ops in session 0, where the SSH-triggered wrapper runs, so the restart
 # worker has to be a task running in the interactive logon session.
@@ -75,12 +80,9 @@ foreach ($legacy in 'C:\remap-adb.ps1', 'C:\ProgramData\remap-adb.ps1', 'C:\make
 }
 
 # Host-level settings the scripts read at runtime. Merged rather than overwritten: re-running this to
-# pick up a script change must not wipe the android_id the whole host's Delta licensing rests on.
+# pick up a script change must not wipe the template index a provision depends on.
 $configPath = Join-Path $dir 'host-config.json'
 $config = if (Test-Path $configPath) { Get-Content $configPath -Raw | ConvertFrom-Json } else { [pscustomobject]@{} }
-if ($AndroidId) {
-  $config | Add-Member -NotePropertyName androidId -NotePropertyValue $AndroidId -Force
-}
 # Checked against the live instance list, not just the range: every later read dereferences this
 # index, so a template that does not exist turns every inventory and provision on the host into a
 # null-settings crash long after the typo.
@@ -96,6 +98,61 @@ if ($TemplateIndex -ge 0) {
   $config | Add-Member -NotePropertyName templateIndex -NotePropertyValue $TemplateIndex -Force
 }
 $config | ConvertTo-Json -Depth 5 | Set-Content $configPath -Encoding utf8
+
+# android_id used to be one value per host, written to every instance. It now belongs to the account
+# occupying an index, so any instance without an entry keeps the id it is already running. Per index
+# and on every run, not once per file: make-emulators.ps1 is still the documented way to add an
+# emulator by hand, and it writes the host-wide id and no entry at all.
+$seedId = if ($AndroidId) { $AndroidId } elseif ($config.PSObject.Properties['androidId']) { [string]$config.androidId } else { $null }
+if ($seedId -or $config.PSObject.Properties['androidId']) {
+  $mumuManager = Join-Path (Resolve-MuMuDir) 'MuMuManager.exe'
+  $instances = @(Get-MuMuInstances -ManagerPath $mumuManager)
+  $identities = Get-InstanceIdentityMap
+  $missing = @($instances | Where-Object { -not $identities.ContainsKey("$($_.Index)") })
+
+  $seeded = @()
+  if ($seedId) {
+    foreach ($vm in $missing) {
+      # One unreadable instance leaves that index unmapped rather than failing the install - the
+      # androidId check below is what then keeps the only record of what it is wearing.
+      try { $fingerprint = Get-InstanceFingerprint -Settings (Get-InstanceSettings -ManagerPath $mumuManager -Index $vm.Index) }
+      catch {
+        Write-Warning "Could not read index $($vm.Index) ($($vm.Name)) to seed it ($($_.Exception.Message)) - it stays unmapped."
+        continue
+      }
+      # provisional, because one android_id across several indexes is a state the database rejects:
+      # bot_identity.android_id is unique, so none of these rows can ever be reconciled to a bot.
+      $identities["$($vm.Index)"] = [pscustomobject]@{
+        botId       = $null
+        name        = $vm.Name
+        provisional = $true
+        androidId   = $seedId
+        phoneBrand  = $fingerprint.brand
+        phoneModel  = $fingerprint.model
+        phoneMiit   = $fingerprint.miit
+        phoneImei   = $fingerprint.imei
+      }
+      $seeded += $vm.Index
+    }
+  }
+  if ($seeded.Count) {
+    Save-InstanceIdentityMap -Map $identities
+    Write-Warning "Seeded $($seeded.Count) PROVISIONAL identity row(s) - index $($seeded -join ', ') - all sharing android_id $seedId and carrying no botId. Re-provision each of them per account before its next shift."
+  }
+
+  # The host-wide value is the only record of what an unseeded instance is wearing, so it only goes
+  # once every index has an entry of its own to read instead.
+  if ($config.PSObject.Properties['androidId']) {
+    $uncovered = @($instances | Where-Object { -not $identities.ContainsKey("$($_.Index)") })
+    if ($uncovered.Count) {
+      Write-Host "Keeping the host-wide androidId in host-config.json - still no identity entry for index $(($uncovered.Index | Sort-Object) -join ', ')."
+    }
+    else {
+      $config.PSObject.Properties.Remove('androidId')
+      $config | ConvertTo-Json -Depth 5 | Set-Content $configPath -Encoding utf8
+    }
+  }
+}
 
 & (Join-Path $dir 'remap-adb.ps1')
 

@@ -59,6 +59,17 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
 
   async handle(message: TradeStartedMessage): Promise<void> {
     const { botId, userId } = message;
+
+    // Both bots in a handover report the same in-game trade, each naming the other as the
+    // counterparty. Resolved off the registry before anything else, so the pair lands on one
+    // BotTransfer instead of falling through to the user lookup below — which finds no user for a
+    // bot id and declines the window within a second.
+    const transfer = this.ctx.handoverRegistry.getByCounterparty(botId, userId);
+    if (transfer) {
+      await this.ctx.transferSession.started(transfer, botId);
+      return;
+    }
+
     const { bot, userTrade, botTrade } =
       await this.resolveTradeContext(message);
 
