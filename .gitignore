@@ -49,3 +49,6 @@ next-env.d.ts
 .claude/settings.local.json
 # impeccable skill local working state (design cache + session logs)
 .impeccable/
+
+# Browser-automation scratch output
+.playwright-mcp/
