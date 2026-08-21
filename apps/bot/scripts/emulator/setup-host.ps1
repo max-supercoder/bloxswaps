@@ -18,7 +18,7 @@ $ErrorActionPreference = 'Stop'
 
 $dir = 'C:\bloxswaps'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
-foreach ($script in 'mumu-common.ps1', 'restart-emulator.ps1', 'mumu-restart-task.ps1', 'remap-adb.ps1', 'host-metrics.ps1', 'make-emulators.ps1', 'emulator-inventory.ps1', 'provision-emulator.ps1', 'provision-task.ps1') {
+foreach ($script in 'mumu-common.ps1', 'restart-emulator.ps1', 'mumu-restart-task.ps1', 'remap-adb.ps1', 'host-metrics.ps1', 'make-emulators.ps1', 'emulator-inventory.ps1', 'provision-emulator.ps1', 'provision-task.ps1', 'setup-guest-proxy.ps1') {
   $source = Join-Path $PSScriptRoot $script
   $target = Join-Path $dir $script
   # Re-running this from the install directory is the normal way to re-register the tasks after the
@@ -31,6 +31,17 @@ foreach ($script in 'mumu-common.ps1', 'restart-emulator.ps1', 'mumu-restart-tas
 # Re-sourced from the install directory so the helpers resolve host-config.json and
 # instance-identity.json next to the copies the scheduled tasks run, not next to this checkout.
 . (Join-Path $dir 'mumu-common.ps1')
+
+# The in-guest tun2socks (hev-socks5-tunnel, android-x86_64) that setup-guest-proxy.ps1 pushes into
+# each emulator. Staged once here; the GitHub release binary is a stable single file.
+$hevPath = Join-Path $dir 'hev'
+if (-not (Test-Path $hevPath)) {
+  $hevUrl = 'https://github.com/heiher/hev-socks5-tunnel/releases/download/2.17.1/hev-socks5-tunnel-android-x86_64'
+  & "$env:SystemRoot\System32\curl.exe" -sL --max-time 120 -o $hevPath $hevUrl
+  if (-not (Test-Path $hevPath) -or (Get-Item $hevPath).Length -lt 100000) {
+    throw "Failed to download the tun2socks binary from $hevUrl"
+  }
+}
 
 # MuMuManager 'launch' no-ops in session 0, where the SSH-triggered wrapper runs, so the restart
 # worker has to be a task running in the interactive logon session.
