@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { BotStateSnapshot } from "@bloxswaps/common";
-import type { Bot, BotTrade, ItemDetails } from "@bloxswaps/database";
+import type { Bot, BotTrade, ItemDetails, User } from "@bloxswaps/database";
 import { type CommandParser, createClient, defineScript } from "redis";
 import { redisAllocationResultSchema } from "./schemas";
 import type {
@@ -379,6 +379,30 @@ export class RedisClient {
       PX: ttlMs,
     });
     return acquired === "OK";
+  }
+
+  /**
+   * Get the value of a refresh token (the user's ID), if it exists, otherwise null
+   */
+  async getRefreshTokenUserId(tokenHash: string) {
+    return this.client.get(`refresh-token:${tokenHash}`);
+  }
+
+  /**
+   * Set a new refresh token with the user id that the session corresponds to. Auto dies
+   * after ttlMs.
+   */
+  async setRefreshToken(tokenHash: string, userId: User["id"], ttlMs: number) {
+    await this.client.set(`refresh-token:${tokenHash}`, userId, {
+      PX: ttlMs,
+    });
+  }
+
+  /**
+   * Delete a refresh token
+   */
+  async deleteRefreshToken(tokenHash: string) {
+    await this.client.del(`refresh-token:${tokenHash}`);
   }
 
   private parseHash(hash: Record<string, string>): Record<string, number> {
