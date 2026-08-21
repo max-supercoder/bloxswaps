@@ -336,6 +336,11 @@ export class AuthService {
     return shuffled.slice(0, count).join(" ");
   }
 
+  async logout(refreshToken: string) {
+    const tokenHash = this.hashRefreshToken(refreshToken);
+    await this.redis.deleteRefreshToken(tokenHash);
+  }
+
   /**
    * Generate an access token for a user
    * @param userId User's id
