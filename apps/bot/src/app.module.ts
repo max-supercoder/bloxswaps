@@ -9,6 +9,7 @@ import { InventoryModule } from "./modules/inventory/inventory.module";
 import { NotificationModule } from "./modules/notification/notification.module";
 import { RobloxModule } from "./modules/roblox/roblox.module";
 import { RobloxClientModule } from "./modules/roblox/roblox-client.module";
+import { RotationModule } from "./modules/rotation/rotation.module";
 import { SocialModule } from "./modules/social/social.module";
 import { SocketIoModule } from "./modules/socketio/socketio.module";
 import { TaskModule } from "./modules/task/task.module";
@@ -53,6 +54,7 @@ import { WebSocketModule } from "./modules/websocket/websocket.module";
     RobloxModule,
     WebSocketModule,
     HandoverModule,
+    RotationModule,
     SocketIoModule,
   ],
 })

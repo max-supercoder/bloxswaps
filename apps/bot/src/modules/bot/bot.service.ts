@@ -6,7 +6,12 @@ import {
   MAX_CONCURRENT_EMULATOR_RESTARTS_PER_HOST,
   MAX_EMULATOR_ESCALATIONS,
 } from "@bloxswaps/common";
-import { type Bot, type BotCookie, BotTradeStatus } from "@bloxswaps/database";
+import {
+  type Bot,
+  type BotCookie,
+  BotTradeStatus,
+  type DeltaKey,
+} from "@bloxswaps/database";
 import { PrismaService, RedisService } from "@bloxswaps/nest";
 import {
   classifyRobloxFailure,
@@ -584,6 +589,21 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       throw new Error(`Bot ${botId} has no adb port configured`);
 
     return this.adbService.readSettlementJournalFile(bot.ip, bot.adbPort, file);
+  }
+
+  // Bind an account's Delta licence key onto the emulator it is about to run on. The device path is
+  // operator-set; the write is validated and locked in the adb layer.
+  async applyDeltaKey(
+    botId: Bot["id"],
+    key: DeltaKey["key"],
+    filePath: string,
+  ): Promise<void> {
+    const bot = await this.prisma.bot.findUnique({ where: { id: botId } });
+    if (!bot) throw new Error(`Bot ${botId} not found`);
+    if (!bot.adbPort)
+      throw new Error(`Bot ${botId} has no adb port configured`);
+
+    await this.adbService.writeDeltaKeyFile(bot.ip, bot.adbPort, key, filePath);
   }
 
   private acquireLaunchSlot(host: Bot["ip"], token: symbol): Promise<void> {

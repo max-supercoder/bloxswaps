@@ -3,7 +3,7 @@ import { unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import type { Bot, BotCookie } from "@bloxswaps/database";
+import type { Bot, BotCookie, DeltaKey } from "@bloxswaps/database";
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import {
@@ -129,6 +129,49 @@ export class AdbService {
         ADB_COMMAND_TIMEOUT_MS,
       ),
     );
+  }
+
+  /**
+   * Write an account's Delta licence key into a file on its emulator. Delta binds against the
+   * device, so the key travels with the account onto whatever clone it is running on. The
+   * destination is an operator-set device path, never anything off the device, so it is checked to
+   * be an absolute storage path and nothing more.
+   */
+  async writeDeltaKeyFile(
+    ip: Bot["ip"],
+    adbPort: NonNullable<Bot["adbPort"]>,
+    key: DeltaKey["key"],
+    filePath: string,
+  ): Promise<void> {
+    // Absolute storage path only, and no ".." segment can walk it out of the storage tree — the
+    // char class alone would let "/sdcard/../data/..." through.
+    if (
+      !/^\/(sdcard|storage)\/[\w./-]+$/.test(filePath) ||
+      filePath.split("/").includes("..")
+    )
+      throw new Error(
+        `Refusing to write Delta key to unsafe path: ${filePath}`,
+      );
+
+    // connectToDevice takes the device lock itself and it is not reentrant, so it runs outside the
+    // lock the push holds.
+    await this.connectToDevice(ip, adbPort);
+
+    return this.withDeviceLock(ip, adbPort, async () => {
+      const local = join(
+        tmpdir(),
+        `_deltakey_${ip.replace(/\./g, "_")}_${adbPort}.txt`,
+      );
+      await writeFile(local, key);
+      try {
+        await this.executeAdbCommand(
+          `-s ${ip}:${adbPort} push "${local}" ${filePath}`,
+        );
+      } finally {
+        await unlink(local).catch(() => {});
+      }
+      this.logger.log(`Delta key written to ${filePath} on ${ip}:${adbPort}`);
+    });
   }
 
   /**
