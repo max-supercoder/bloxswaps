@@ -1,0 +1,300 @@
+// The CMS owns its own database. Nothing here references a BloxSwaps model, and nothing in
+// BloxSwaps references anything here — the only interface is the frozen `GET /content/*` read
+// contract. See docs/cms-port-decisions.md.
+
+generator client {
+  provider        = "prisma-client-js"
+  output          = "../generated/client"
+  binaryTargets   = ["native", "rhel-openssl-3.0.x"]
+  // Lets the first migration emit `CREATE EXTENSION citext` for the slug columns, instead of
+  // needing it run by hand against every new database.
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("CMS_DATABASE_URL")
+  extensions = [citext]
+}
+
+// =========================================
+// Enums
+// =========================================
+
+enum ContentStatus {
+  DRAFT
+  IN_REVIEW // Submitted by an editor, awaiting approval
+  SCHEDULED // Published automatically once scheduledFor passes
+  PUBLISHED
+}
+
+enum TranslationStatus {
+  PENDING // Row exists but has no usable content yet
+  MACHINE_TRANSLATED // DeepL output, not yet seen by a human
+  IN_REVIEW
+  APPROVED // Human-approved — the only status served publicly
+}
+
+// =========================================
+// Authors & taxonomy
+// =========================================
+
+model Author {
+  id          String       @id @default(cuid())
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @default(now()) @updatedAt @map("updated_at")
+  slug        String       @unique @db.Citext
+  name        String
+  title       String? // Byline job title, e.g. "Senior Content Writer"
+  bio         Json? // Tiptap document, so a bio can carry links and emphasis
+  avatarUrl   String?      @map("avatar_url")
+  // `[{ label, url }]` — the label names the network, so a new platform needs no code change.
+  // A JSON column rather than named columns because which networks a writer uses changes more
+  // often than the schema should.
+  socialLinks Json         @default("[]") @map("social_links")
+  posts       PostAuthor[]
+
+  @@map("author")
+}
+
+/// A post's byline, ordered. `position` 0 is the lead author, and the public byline and every
+/// admin list render in that order.
+model PostAuthor {
+  postId   String @map("post_id")
+  post     Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId String @map("author_id")
+  author   Author @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  position Int
+
+  @@id([postId, authorId])
+  @@index([postId, position])
+  @@map("post_author")
+}
+
+model Category {
+  id               String                @id @default(cuid())
+  createdAt        DateTime              @default(now()) @map("created_at")
+  updatedAt        DateTime              @default(now()) @updatedAt @map("updated_at")
+  slug             String                @unique @db.Citext // Path segment, e.g. "mm2" in /blog/category/mm2
+  game             String // Full game name, e.g. "Murder Mystery 2"
+  featuredImageUrl String?               @map("featured_image_url") // Hero image on the category page
+  iconUrl          String?               @map("icon_url") // Small game icon used in category listings
+  translations     CategoryTranslation[]
+  posts            Post[]
+
+  @@map("category")
+}
+
+model CategoryTranslation {
+  id                  String            @id @default(cuid())
+  categoryId          String            @map("category_id")
+  category            Category          @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  locale              String
+  name                String
+  pageDescription     String?           @map("page_description")
+  metaTitle           String?           @map("meta_title")
+  metaDescription     String?           @map("meta_description")
+  status              TranslationStatus @default(PENDING)
+  isMachineTranslated Boolean           @default(false) @map("is_machine_translated")
+
+  @@unique([categoryId, locale])
+  @@map("category_translation")
+}
+
+/// A cross-cutting label on a post, unlike Category which a post has exactly one of. The name is
+/// not translated: a tag is a proper noun ("Murder Mystery 2", "Godly Knives") and its slug is the
+/// public URL in every locale, so one row serves all of them.
+model Tag {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  slug      String   @unique @db.Citext // Path segment, e.g. "murder-mystery-2" in /blog/tag/murder-mystery-2
+  name      String
+  // Implicit m2m: assigning a post's tags is a single `set`, where an explicit join model would
+  // need a delete-then-create pair. The relation name fixes the join table as `_PostTags`.
+  posts     Post[]   @relation("PostTags")
+
+  @@map("tag")
+}
+
+// =========================================
+// Posts
+// =========================================
+
+model Post {
+  id                String            @id @default(cuid())
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @default(now()) @updatedAt @map("updated_at")
+  status            ContentStatus     @default(DRAFT)
+  publishedAt       DateTime?         @map("published_at")
+  scheduledFor      DateTime?         @map("scheduled_for")
+  isFeatured        Boolean           @default(false) @map("is_featured") // Surfaces in the blog index carousel
+  featuredImageUrl  String?           @map("featured_image_url")
+  featuredImageAlt  String?           @map("featured_image_alt")
+  categoryId        String            @map("category_id")
+  category          Category          @relation(fields: [categoryId], references: [id])
+  contentfulEntryId String?           @unique @map("contentful_entry_id") // Reconciliation key for the one-off Contentful migration only
+  translations      PostTranslation[]
+  revisions         PostRevision[]
+  tags              Tag[]             @relation("PostTags")
+  banners           Banner[]          @relation("PostBanners")
+  // A post carries a byline of one or more writers. Explicit rather than implicit m2m because the
+  // byline is ordered — `position` 0 is the lead author — and an implicit relation has nowhere to
+  // put that, leaving the order to whatever the database happened to return.
+  authors           PostAuthor[]
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([status, scheduledFor]) // Drives the scheduled-publish job
+  @@index([categoryId, status])
+  @@map("post")
+}
+
+model PostTranslation {
+  id                  String            @id @default(cuid())
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @default(now()) @updatedAt @map("updated_at")
+  postId              String            @map("post_id")
+  post                Post              @relation(fields: [postId], references: [id], onDelete: Cascade)
+  locale              String
+  slug                String            @db.Citext
+  title               String
+  excerpt             String?
+  body                Json // Tiptap document
+  metaTitle           String?           @map("meta_title")
+  metaDescription     String?           @map("meta_description")
+  status              TranslationStatus @default(PENDING)
+  isMachineTranslated Boolean           @default(false) @map("is_machine_translated")
+  // Identity lives in another system, so this is an opaque id with the name captured at write time
+  // rather than a foreign key. Renames are not tracked: this records who approved the row *then*.
+  reviewedById        String?           @map("reviewed_by_id")
+  reviewedByName      String?           @map("reviewed_by_name")
+  reviewedAt          DateTime?         @map("reviewed_at")
+
+  @@unique([postId, locale])
+  @@unique([locale, slug]) // Slugs are per-locale, so the same slug may exist in en and es
+  @@index([locale, status])
+  @@map("post_translation")
+}
+
+model PostRevision {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now()) @map("created_at")
+  postId         String   @map("post_id")
+  post           Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  locale         String
+  snapshot       Json // The PostTranslation row as it was immediately before the write
+  createdById    String?  @map("created_by_id")
+  createdByName  String?  @map("created_by_name")
+
+  @@index([postId, createdAt(sort: Desc)])
+  @@map("post_revision")
+}
+
+/// A CTA card rendered inside a blog post — the replacement for Contentful's embedded `Cta`
+/// entries. Assigned per post rather than placed inline, so one banner can run across a whole
+/// set of articles and be retargeted without editing any of them.
+model Banner {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at")
+  /// The button label, e.g. "Trade MM2 Items".
+  anchorText String   @map("anchor_text")
+  linkUrl    String   @map("link_url")
+  imageUrl   String?  @map("image_url") // Background art; the card falls back to a flat panel without it
+  /// Optional copy above the button. The brief lists only anchor text and a link, but the design
+  /// it links to shows both of these, so they are here and optional rather than assumed.
+  heading    String?
+  body       String?
+  posts      Post[]   @relation("PostBanners")
+
+  @@map("banner")
+}
+
+// =========================================
+// Pages
+// =========================================
+
+model Page {
+  id           String            @id @default(cuid())
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @default(now()) @updatedAt @map("updated_at")
+  path         String            @unique @db.Citext // Locale-agnostic route, e.g. "/mm2-values/treat"
+  // Only DRAFT and PUBLISHED are used: a page has no review or scheduling flow, but sharing the
+  // enum with Post keeps one vocabulary for "is this live?" across the CMS.
+  status       ContentStatus     @default(DRAFT)
+  publishedAt  DateTime?         @map("published_at")
+  translations PageTranslation[]
+  faqs         Faq[]
+
+  @@index([status])
+  @@map("page")
+}
+
+model PageTranslation {
+  id                  String            @id @default(cuid())
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @default(now()) @updatedAt @map("updated_at")
+  pageId              String            @map("page_id")
+  page                Page              @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  locale              String
+  body                Json? // Tiptap document; null when the page only overrides meta
+  metaTitle           String?           @map("meta_title")
+  metaDescription     String?           @map("meta_description")
+  status              TranslationStatus @default(PENDING)
+  isMachineTranslated Boolean           @default(false) @map("is_machine_translated")
+
+  @@unique([pageId, locale])
+  @@map("page_translation")
+}
+
+model Faq {
+  id           String           @id @default(cuid())
+  createdAt    DateTime         @default(now()) @map("created_at")
+  pageId       String           @map("page_id")
+  page         Page             @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  order        Int // Display order within the page, 0-based
+  translations FaqTranslation[]
+
+  @@index([pageId, order])
+  @@map("faq")
+}
+
+model FaqTranslation {
+  id                  String            @id @default(cuid())
+  faqId               String            @map("faq_id")
+  faq                 Faq               @relation(fields: [faqId], references: [id], onDelete: Cascade)
+  locale              String
+  question            String
+  // Tiptap document — the spec calls for links and lists inside an answer, and this is the same
+  // shape the post and page bodies use, so one editor and one renderer serve all three.
+  answer              Json
+  status              TranslationStatus @default(PENDING)
+  isMachineTranslated Boolean           @default(false) @map("is_machine_translated")
+
+  @@unique([faqId, locale])
+  @@map("faq_translation")
+}
+
+model Redirect {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now()) @map("created_at")
+  fromPath   String   @unique @map("from_path") @db.Citext
+  toPath     String   @map("to_path")
+  statusCode Int      @default(301) @map("status_code")
+
+  @@map("redirect")
+}
+
+// =========================================
+// Settings
+// =========================================
+
+/// The three `content.*` keys that used to share BloxSwaps' `setting` table with `price.spread`.
+/// They gate CMS behaviour only, so they move with the CMS rather than stay behind.
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("setting")
+}
