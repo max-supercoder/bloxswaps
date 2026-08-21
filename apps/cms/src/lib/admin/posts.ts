@@ -1,4 +1,5 @@
 import type {
+  Author,
   Category,
   ContentStatus,
   Post,
@@ -15,6 +16,7 @@ export interface PostListFilters {
   pageSize: number;
   search?: string;
   status?: Post["status"];
+  authorId?: Author["id"];
   categoryId?: Post["categoryId"];
   locale?: PostTranslation["locale"];
 }
@@ -24,6 +26,7 @@ export async function listPosts({
   pageSize,
   search,
   status,
+  authorId,
   categoryId,
   locale,
 }: PostListFilters) {
@@ -42,6 +45,7 @@ export async function listPosts({
   const where: Prisma.PostWhereInput = {
     ...(status ? { status } : {}),
     ...(categoryId ? { categoryId } : {}),
+    ...(authorId ? { authors: { some: { authorId } } } : {}),
     ...(locale || search ? { translations: { some: translationFilter } } : {}),
   };
 
@@ -80,6 +84,24 @@ export async function listPosts({
   };
 }
 
+export const listAuthorOptions = () =>
+  prisma.author.findMany({
+    orderBy: { name: "asc" },
+    select: { id: true, name: true },
+  });
+
+/// Only locales that actually have a translation — the filter should not offer 21 options when
+/// the library only holds copy in a handful.
+export const listLocaleOptions = async () => {
+  const rows = await prisma.postTranslation.findMany({
+    distinct: ["locale"],
+    select: { locale: true },
+    orderBy: { locale: "asc" },
+  });
+
+  return rows.map((row) => row.locale);
+};
+
 export const listCategoryOptions = () =>
   prisma.category.findMany({
     orderBy: { game: "asc" },
@@ -91,3 +113,4 @@ export type AdminPostListItem = Awaited<
 >["items"][number];
 export type AdminPostStatus = ContentStatus;
 export type AdminCategoryOption = Pick<Category, "id" | "game">;
+export type AdminAuthorOption = Pick<Author, "id" | "name">;

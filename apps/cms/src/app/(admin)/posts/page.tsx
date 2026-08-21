@@ -1,9 +1,12 @@
+import { Button } from "@heroui/react";
 import type { Route } from "next";
 import Link from "next/link";
 import { ADMIN_PAGE_SIZE } from "../../../constants/content";
 import {
   type AdminPostListItem,
+  listAuthorOptions,
   listCategoryOptions,
+  listLocaleOptions,
   listPosts,
 } from "../../../lib/admin/posts";
 import { PostFilters } from "./_components/PostFilters";
@@ -18,25 +21,29 @@ const formatDate = (value: Date) =>
     year: "numeric",
   }).format(value);
 
-/// The English source is what an editor recognises a post by. A post with no English row is an
-/// import artefact, so fall through to whatever it does have rather than rendering a blank cell.
-function toRow(post: AdminPostListItem): PostRow {
+/**
+ * Which translation the row speaks for: the one being filtered on, else the English source. A post
+ * with neither is an import artefact, so fall through to whatever it does have rather than
+ * rendering a blank row.
+ */
+function toRow(post: AdminPostListItem, locale: string | undefined): PostRow {
   const source =
+    (locale
+      ? post.translations.find((translation) => translation.locale === locale)
+      : undefined) ??
     post.translations.find(
       (translation) => translation.locale === DEFAULT_LOCALE,
-    ) ?? post.translations[0];
+    ) ??
+    post.translations[0];
 
   return {
     id: post.id,
     title: source?.title ?? "Untitled",
-    status: post.status,
+    author: post.authors.map((author) => author.name).join(", ") || "—",
     category: post.category.game,
-    byline: post.authors.map((author) => author.name).join(", ") || "—",
-    approvedLocales: post.translations.filter(
-      (translation) => translation.status === "APPROVED",
-    ).length,
-    totalLocales: post.translations.length,
-    updated: formatDate(post.updatedAt),
+    locale: source?.locale ?? DEFAULT_LOCALE,
+    status: post.status,
+    modified: formatDate(post.updatedAt),
     isFeatured: post.isFeatured,
   };
 }
@@ -46,7 +53,9 @@ interface PostsPageProps {
     page?: string;
     search?: string;
     status?: string;
+    authorId?: string;
     categoryId?: string;
+    locale?: string;
   }>;
 }
 
@@ -54,15 +63,19 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
   const params = await searchParams;
   const page = Math.max(1, Number(params.page) || 1);
 
-  const [{ items, meta }, categories] = await Promise.all([
+  const [{ items, meta }, authors, categories, locales] = await Promise.all([
     listPosts({
       page,
       pageSize: ADMIN_PAGE_SIZE,
       search: params.search,
       status: params.status as AdminPostListItem["status"] | undefined,
+      authorId: params.authorId,
       categoryId: params.categoryId,
+      locale: params.locale,
     }),
+    listAuthorOptions(),
     listCategoryOptions(),
+    listLocaleOptions(),
   ]);
 
   const pageHref = (target: number) => {
@@ -75,17 +88,28 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
   };
 
   return (
-    <main className="flex flex-col gap-6 px-6 py-8">
-      <div className="flex items-baseline justify-between">
-        <h1 className="font-semibold text-xl">Posts</h1>
-        <span className="text-sm text-white/50">
-          {meta.total} post{meta.total === 1 ? "" : "s"}
-        </span>
+    <div className="flex flex-col gap-5">
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <h1 className="font-semibold text-2xl">Blog</h1>
+          <p className="mt-1 text-sm text-white/50">
+            {meta.total} post{meta.total === 1 ? "" : "s"}
+            {meta.totalPages > 1 &&
+              ` · page ${meta.page} of ${meta.totalPages}`}
+          </p>
+        </div>
+
+        {/* The editor route lands next; typed routes reject a link to one that does not exist. */}
+        <Button isDisabled>New Post</Button>
       </div>
 
-      <PostFilters categories={categories} />
+      <PostFilters
+        authors={authors}
+        categories={categories}
+        locales={locales}
+      />
 
-      <PostTable posts={items.map(toRow)} />
+      <PostTable posts={items.map((post) => toRow(post, params.locale))} />
 
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between text-sm">
@@ -104,7 +128,7 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
           />
         </div>
       )}
-    </main>
+    </div>
   );
 }
 

@@ -6,3 +6,18 @@ export const MAX_PAGE_SIZE = 100;
 
 // Admin list page size — the editor scans this list, so it is longer than the public one.
 export const ADMIN_PAGE_SIZE = 25;
+
+// Cache purge on the web app. Short because a save must not sit waiting on it, and the ISR window
+// is the fallback if it times out.
+export const REVALIDATE_TIMEOUT_MS = 10_000;
+
+/**
+ * Which status a post may move to from its current one. PUBLISHED only goes back to DRAFT —
+ * unpublishing is deliberate, and re-review isn't a thing once something has been live.
+ */
+export const ALLOWED_STATUS_TRANSITIONS = {
+  DRAFT: ["IN_REVIEW", "SCHEDULED", "PUBLISHED"],
+  IN_REVIEW: ["DRAFT", "SCHEDULED", "PUBLISHED"],
+  SCHEDULED: ["DRAFT", "PUBLISHED"],
+  PUBLISHED: ["DRAFT"],
+} as const;

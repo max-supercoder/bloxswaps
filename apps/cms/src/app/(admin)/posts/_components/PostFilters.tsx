@@ -3,16 +3,28 @@
 import { Label, ListBox, SearchField, Select } from "@heroui/react";
 import type { Route } from "next";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import type { AdminCategoryOption } from "../../../../lib/admin/posts";
+import type {
+  AdminAuthorOption,
+  AdminCategoryOption,
+} from "../../../../lib/admin/posts";
 
 const STATUSES = ["DRAFT", "IN_REVIEW", "SCHEDULED", "PUBLISHED"] as const;
+
+interface FilterOption {
+  id: string;
+  label: string;
+}
 
 /// The only client component on the list page. Filters live in the URL so a filtered list can be
 /// linked, reloaded, and rendered on the server.
 export function PostFilters({
+  authors,
   categories,
+  locales,
 }: {
+  authors: AdminAuthorOption[];
   categories: AdminCategoryOption[];
+  locales: string[];
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -28,79 +40,92 @@ export function PostFilters({
     router.push(`${pathname}?${params.toString()}` as Route);
   };
 
+  const filter = (
+    key: string,
+    allLabel: string,
+    options: FilterOption[],
+    width: string,
+  ) => (
+    <Select
+      className={width}
+      onSelectionChange={(selected) => apply(key, String(selected))}
+      selectedKey={searchParams.get(key) ?? "all"}
+    >
+      <Label className="sr-only">{allLabel}</Label>
+      <Select.Trigger>
+        <Select.Value />
+        <Select.Indicator />
+      </Select.Trigger>
+      <Select.Popover>
+        <ListBox>
+          <ListBox.Item id="all" textValue={allLabel}>
+            {allLabel}
+            <ListBox.ItemIndicator />
+          </ListBox.Item>
+          {options.map((option) => (
+            <ListBox.Item
+              id={option.id}
+              key={option.id}
+              textValue={option.label}
+            >
+              {option.label}
+              <ListBox.ItemIndicator />
+            </ListBox.Item>
+          ))}
+        </ListBox>
+      </Select.Popover>
+    </Select>
+  );
+
   return (
-    <div className="flex flex-wrap items-end gap-3">
+    <div className="flex flex-wrap items-center gap-2.5">
       <SearchField
+        className="min-w-[220px] flex-1"
         defaultValue={searchParams.get("search") ?? ""}
         name="search"
         onSubmit={(value) => apply("search", value)}
       >
-        <Label className="text-white/60 text-xs">Search</Label>
+        <Label className="sr-only">Search posts</Label>
         <SearchField.Group>
           <SearchField.SearchIcon />
-          <SearchField.Input
-            className="w-[260px]"
-            placeholder="Title or slug…"
-          />
+          <SearchField.Input placeholder="Search posts…" />
           <SearchField.ClearButton />
         </SearchField.Group>
       </SearchField>
 
-      <Select
-        className="w-[170px]"
-        onSelectionChange={(key) => apply("status", String(key))}
-        selectedKey={searchParams.get("status") ?? "all"}
-      >
-        <Label className="text-white/60 text-xs">Status</Label>
-        <Select.Trigger>
-          <Select.Value />
-          <Select.Indicator />
-        </Select.Trigger>
-        <Select.Popover>
-          <ListBox>
-            <ListBox.Item id="all" textValue="All statuses">
-              All statuses
-              <ListBox.ItemIndicator />
-            </ListBox.Item>
-            {STATUSES.map((status) => (
-              <ListBox.Item id={status} key={status} textValue={status}>
-                {status.replace("_", " ")}
-                <ListBox.ItemIndicator />
-              </ListBox.Item>
-            ))}
-          </ListBox>
-        </Select.Popover>
-      </Select>
-
-      <Select
-        className="w-[200px]"
-        onSelectionChange={(key) => apply("categoryId", String(key))}
-        selectedKey={searchParams.get("categoryId") ?? "all"}
-      >
-        <Label className="text-white/60 text-xs">Category</Label>
-        <Select.Trigger>
-          <Select.Value />
-          <Select.Indicator />
-        </Select.Trigger>
-        <Select.Popover>
-          <ListBox>
-            <ListBox.Item id="all" textValue="All categories">
-              All categories
-              <ListBox.ItemIndicator />
-            </ListBox.Item>
-            {categories.map((category) => (
-              <ListBox.Item
-                id={category.id}
-                key={category.id}
-                textValue={category.game}
-              >
-                {category.game}
-                <ListBox.ItemIndicator />
-              </ListBox.Item>
-            ))}
-          </ListBox>
-        </Select.Popover>
-      </Select>
+      {filter(
+        "authorId",
+        "Author: All",
+        authors.map((author) => ({ id: author.id, label: author.name })),
+        "w-[180px]",
+      )}
+      {filter(
+        "categoryId",
+        "Category: All",
+        categories.map((category) => ({
+          id: category.id,
+          label: category.game,
+        })),
+        "w-[190px]",
+      )}
+      {filter(
+        "locale",
+        "Locale: All",
+        locales.map((locale) => ({
+          id: locale,
+          label: locale.toUpperCase(),
+        })),
+        "w-[150px]",
+      )}
+      {filter(
+        "status",
+        "Status: All",
+        STATUSES.map((status) => ({
+          id: status,
+          label: status.replace("_", " "),
+        })),
+        "w-[165px]",
+      )}
     </div>
   );
 }

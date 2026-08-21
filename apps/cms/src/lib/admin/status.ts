@@ -1,0 +1,93 @@
+import type { Post } from "../../../generated/client";
+import { ContentStatus, TranslationStatus } from "../../../generated/client";
+import { ALLOWED_STATUS_TRANSITIONS } from "../../constants/content";
+import { revalidatePosts } from "../content/revalidate";
+import { getContentSetting } from "../content/settings";
+import { prisma } from "../db";
+
+const DEFAULT_LOCALE = "en";
+
+/**
+ * Moves a post through the workflow. Every guard here also existed in the API this replaces —
+ * they are what stop a half-finished post reaching readers.
+ */
+export async function updateStatus(
+  postId: Post["id"],
+  status: Post["status"],
+  scheduledFor?: Date | null,
+) {
+  const post = await prisma.post.findUnique({
+    where: { id: postId },
+    include: { translations: true },
+  });
+  if (!post) throw new Error(`Post ${postId} not found`);
+  if (post.status === status) return post;
+
+  if (!ALLOWED_STATUS_TRANSITIONS[post.status].some((to) => to === status))
+    throw new Error(`Cannot move a post from ${post.status} to ${status}`);
+
+  if (status === ContentStatus.SCHEDULED) {
+    if (!scheduledFor) throw new Error("Pick a time to schedule this post for");
+    if (scheduledFor.getTime() <= Date.now())
+      throw new Error("Scheduled time must be in the future");
+  }
+
+  const hasSource = post.translations.some(
+    (translation) => translation.locale === DEFAULT_LOCALE,
+  );
+  if (!hasSource && status !== ContentStatus.DRAFT)
+    throw new Error(
+      `This post has no ${DEFAULT_LOCALE} translation to publish`,
+    );
+
+  if (status === ContentStatus.PUBLISHED) {
+    // Gated by a setting, so a team that does not want the check can turn it off rather than
+    // work around it.
+    if (await getContentSetting("content.requireMetaDescription")) {
+      const missing = post.translations
+        .filter(
+          (translation) =>
+            translation.status === TranslationStatus.APPROVED &&
+            !translation.metaDescription?.trim(),
+        )
+        .map((translation) => translation.locale);
+
+      if (missing.length)
+        throw new Error(
+          `Add a meta description before publishing — missing for ${missing.join(", ")}`,
+        );
+    }
+  }
+
+  const updated = await prisma.post.update({
+    where: { id: postId },
+    data: {
+      status,
+      scheduledFor: status === ContentStatus.SCHEDULED ? scheduledFor : null,
+      publishedAt:
+        status === ContentStatus.PUBLISHED
+          ? (post.publishedAt ?? new Date())
+          : post.publishedAt,
+    },
+    include: { translations: true },
+  });
+
+  // Both directions matter: publishing has to make the pages appear, and unpublishing has to make
+  // them stop being served from cache.
+  if (
+    status === ContentStatus.PUBLISHED ||
+    post.status === ContentStatus.PUBLISHED
+  )
+    await revalidatePosts(
+      updated.translations
+        .filter(
+          (translation) => translation.status === TranslationStatus.APPROVED,
+        )
+        .map((translation) => ({
+          locale: translation.locale,
+          slug: translation.slug,
+        })),
+    );
+
+  return updated;
+}
