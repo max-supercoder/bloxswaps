@@ -20,7 +20,7 @@ const PUBLIC_TRANSLATION_STATUS = TranslationStatus.APPROVED;
 const DEFAULT_LOCALE = "en";
 
 // The byline is ordered by `position`, 0 being the lead author.
-const BYLINE_INCLUDE = {
+export const BYLINE_INCLUDE = {
   orderBy: { position: "asc" },
   include: { author: true },
 } as const;
