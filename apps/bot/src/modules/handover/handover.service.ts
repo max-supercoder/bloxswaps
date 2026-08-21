@@ -94,31 +94,40 @@ export class HandoverService implements OnModuleInit {
       throw new Error("A bot cannot hand over to itself");
     if (this.running.has(fromBotId) || this.running.has(toBotId))
       throw new Error(`Bot ${fromBotId} or ${toBotId} is already handing over`);
-
-    const [fromBot, toBot] = await Promise.all([
-      this.requireConnectedBot(fromBotId),
-      this.requireConnectedBot(toBotId),
-    ]);
-    if (!toBot.linkCode)
-      throw new Error(
-        `Incoming bot ${toBot.name} has no link code to hand over into`,
-      );
-
-    const handover = await this.prisma.botHandover.create({
-      data: { fromBotId, toBotId, itemsExpected: 0 },
-    });
+    // Reserve before the first await: the guard above and the add must be atomic, or two calls that
+    // arrive together both pass the check while the other is still awaiting requireConnectedBot.
     this.running.add(fromBotId).add(toBotId);
-    this.run(handover, fromBot, toBot)
-      .catch((error: unknown) =>
-        this.logger.error(
-          `Handover ${handover.id} could not be closed out: ${error instanceof Error ? error.message : String(error)}`,
-        ),
-      )
-      .finally(() => {
-        this.running.delete(fromBotId);
-        this.running.delete(toBotId);
+
+    try {
+      const [fromBot, toBot] = await Promise.all([
+        this.requireConnectedBot(fromBotId),
+        this.requireConnectedBot(toBotId),
+      ]);
+      if (!toBot.linkCode)
+        throw new Error(
+          `Incoming bot ${toBot.name} has no link code to hand over into`,
+        );
+
+      const handover = await this.prisma.botHandover.create({
+        data: { fromBotId, toBotId, itemsExpected: 0 },
       });
-    return handover.id;
+      this.run(handover, fromBot, toBot)
+        .catch((error: unknown) =>
+          this.logger.error(
+            `Handover ${handover.id} could not be closed out: ${error instanceof Error ? error.message : String(error)}`,
+          ),
+        )
+        .finally(() => {
+          this.running.delete(fromBotId);
+          this.running.delete(toBotId);
+        });
+      return handover.id;
+    } catch (error) {
+      // run() never started, so it will never release the reservation — do it here.
+      this.running.delete(fromBotId);
+      this.running.delete(toBotId);
+      throw error;
+    }
   }
 
   private async run(
