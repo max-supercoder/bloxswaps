@@ -56,6 +56,9 @@ export class ShiftSchedulerService implements OnModuleInit, OnModuleDestroy {
 
   private readonly enabled: boolean;
   private readonly dryRun: boolean;
+  // Skip the clone-cut in a live swap and rebind the key onto the already-booted incoming emulator.
+  // For testing the Delta rebind + handover on two standing emulators without re-provisioning a slot.
+  private readonly skipProvision: boolean;
   private readonly shiftLengthMs: number;
   private readonly tickMs: number;
   private readonly staggerMs: number;
@@ -70,6 +73,8 @@ export class ShiftSchedulerService implements OnModuleInit, OnModuleDestroy {
   ) {
     this.enabled = this.config.get("BOT_ROTATION_ENABLED", "false") === "true";
     this.dryRun = this.config.get("BOT_ROTATION_DRY_RUN", "true") !== "false";
+    this.skipProvision =
+      this.config.get("BOT_ROTATION_SKIP_PROVISION", "false") === "true";
     this.shiftLengthMs =
       this.readNumber(
         "BOT_SHIFT_LENGTH_MINUTES",
@@ -99,7 +104,7 @@ export class ShiftSchedulerService implements OnModuleInit, OnModuleDestroy {
       return;
     }
     this.logger.warn(
-      `Shift scheduler ON — dryRun=${this.dryRun}, shift=${this.shiftLengthMs / 60_000}min, tick=${this.tickMs / 1_000}s, stagger=${this.staggerMs / 60_000}min`,
+      `Shift scheduler ON — dryRun=${this.dryRun}, skipProvision=${this.skipProvision}, shift=${this.shiftLengthMs / 60_000}min, tick=${this.tickMs / 1_000}s, stagger=${this.staggerMs / 60_000}min`,
     );
     this.timer = setInterval(() => {
       void this.tick();
@@ -384,6 +389,15 @@ export class ShiftSchedulerService implements OnModuleInit, OnModuleDestroy {
       const inventory = await this.emulator.getInventory(incoming.ip);
       this.logger.log(
         `Dry run: host ${incoming.ip} reachable (${inventory.instances.length} instances) — would provision ${incoming.name} as ${identity.phoneModel}/${identity.androidId}`,
+      );
+      return;
+    }
+
+    if (this.skipProvision) {
+      // The incoming emulator is already booted with this account; the swap only rebinds its key and
+      // hands the inventory over. No clone is cut.
+      this.logger.log(
+        `Skip provision: ${incoming.name} assumed already booted — rebinding its Delta key in place`,
       );
       return;
     }
