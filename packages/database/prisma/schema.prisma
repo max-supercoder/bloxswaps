@@ -37,6 +37,28 @@ enum BotTradeStatus {
   CANCELLED // The bot trade was cancelled
 }
 
+enum BotCycleState {
+  IDLE // Off shift: no host slot, no emulator, no key bound
+  WARMING // Holds a host slot, emulator being fingerprinted and booted
+  ACTIVE // On shift, taking trades
+  DRAINING // Shift over, finishing assigned trades, taking no new ones
+  HANDING_OVER // Drained, moving its inventory to the incoming bot
+  RETIRING // Inventory moved, host slot being recycled
+}
+
+enum HostSlotState {
+  PREPARING // Clone being cut, fingerprinted, or reset
+  READY // Warm clone, powered off, free to claim
+  IN_USE
+  RECYCLING // Being wiped after a shift
+}
+
+enum HandoverOutcome {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
 enum TradeCancelReason {
   USER_CANCELLED // User cancelled from the web app
   DECLINED_IN_GAME // In-game trade declined/cancelled with no specific reason (fallback)
@@ -309,6 +331,7 @@ model ItemDetails {
   giveawayItems      GiveawayItem[]
   itemGroupMembers   ItemGroupMember[]
   itemStockSnapshots ItemStockSnapshot[]
+  BotTransferItem    BotTransferItem[]
 
   @@unique([inGameName, type], name: "inGameName_type")
   @@map("item_details")
@@ -352,7 +375,20 @@ model Bot {
   ip                      String                      @default("127.0.0.1")
   cookie                  BotCookie[]
   lobbyOwner              Boolean                     @default(false) @map("lobby_owner")
+  // Operator kill switch and dead-bot marker. Never used for shift changes: enabled:false drops a
+  // bot from the socket manager, and a bot mid-handover still has to be driven over its socket.
   enabled                 Boolean                     @default(true)
+  cycleState              BotCycleState               @default(IDLE) @map("cycle_state")
+  // Which trading position this account serves, and its turn within that position's day. The
+  // position's handover time is its index times HANDOVER_STAGGER_MINUTES, so no two positions hand
+  // over at the same moment.
+  rotationPosition        Int?                        @map("rotation_position")
+  shiftOrder              Int?                        @map("shift_order")
+  identity                BotIdentity?
+  shifts                  BotShift[]
+  deltaKey                DeltaKey?
+  handoversGiven          BotHandover[]               @relation("HandoverFrom")
+  handoversReceived       BotHandover[]               @relation("HandoverTo")
   botTrades               BotTrade[]
   botInventorySnapshots   BotInventorySnapshot[]
   friendRequestChallenges FriendRequestChallengeBot[]
@@ -367,6 +403,148 @@ model BotCookie {
   bot    Bot    @relation(fields: [botId], references: [id])
 
   @@map("bot_cookie")
+}
+
+// The device and network identity an account carries wherever it runs. Emulators are disposable, so
+// this lives with the account: a clone is stamped with these at provision time and wiped after.
+model BotIdentity {
+  botId           String   @id @map("bot_id")
+  bot             Bot      @relation(fields: [botId], references: [id])
+  androidId       String   @unique @map("android_id")
+  phoneBrand      String   @map("phone_brand")
+  phoneModel      String   @map("phone_model")
+  phoneMiit       String   @map("phone_miit")
+  phoneImei       String   @unique @map("phone_imei")
+  // Roblox's Android user agent carries total RAM and screen geometry alongside the model on every
+  // request, so leaving these on the template's values would have every clone claim a different
+  // phone while reporting one machine. Dpi is chosen so width/(dpi/160) lands in the 360-412 dp band
+  // real handsets occupy; at or above 600 dp Android serves tablet layouts and the client says so.
+  screenWidth     Int      @map("screen_width")
+  screenHeight    Int      @map("screen_height")
+  screenDpi       Int      @map("screen_dpi")
+  ramMb           Int      @map("ram_mb")
+  // A 3D engine reads the renderer string as a matter of course, and MuMu hands every instance the
+  // same "Adreno (TM) 640" by default. Match it to the claimed handset's real GPU.
+  gpuModel        String   @map("gpu_model")
+  proxyProvider   String   @map("proxy_provider")
+  // Provider-side name for this account's permanent exit. Never reused across accounts.
+  proxyPeerId     String   @map("proxy_peer_id")
+  exitIp          String?  @map("exit_ip")
+  // Holds the peer private key, same exposure as bot_cookie.cookie. Pushed into the guest at boot.
+  wireguardConfig String?  @map("wireguard_config")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@unique([proxyProvider, proxyPeerId])
+  @@map("bot_identity")
+}
+
+// Delta licences against android_id, and a key can only be re-pointed at a new one every
+// DELTA_KEY_RESET_HOURS. There are fewer keys than accounts, so the scheduler draws the least
+// recently bound free key instead of each account owning one.
+model DeltaKey {
+  id             String    @id @default(cuid())
+  key            String    @unique
+  botId          String?   @unique @map("bot_id")
+  bot            Bot?      @relation(fields: [botId], references: [id])
+  // The device the key is registered against, kept after the bot is released: Delta keys on the id,
+  // not on our bot row, so this is the only record of what a freed key is still tied to.
+  boundAndroidId String?   @map("bound_android_id")
+  boundAt        DateTime? @map("bound_at")
+  disabled       Boolean   @default(false)
+
+  @@index([disabled, boundAt])
+  @@map("delta_key")
+}
+
+// A physical instance position on an emulator host. Clones are cut ahead of time and parked READY so
+// a handover costs a fingerprint write and a boot, not a disk copy. The stable adb port is derived
+// from index, so it is not stored.
+model HostSlot {
+  id        Int           @id @default(autoincrement())
+  host      String
+  index     Int
+  state     HostSlotState @default(PREPARING)
+  updatedAt DateTime      @updatedAt @map("updated_at")
+  shifts    BotShift[]
+
+  @@unique([host, index])
+  @@index([state])
+  @@map("host_slot")
+}
+
+// One row per account turn, written ahead of time so a shift can be moved or skipped by hand and so
+// the key scheduler can see the next bind before it is due.
+model BotShift {
+  id         Int       @id @default(autoincrement())
+  botId      String    @map("bot_id")
+  bot        Bot       @relation(fields: [botId], references: [id])
+  startsAt   DateTime  @map("starts_at")
+  endsAt     DateTime  @map("ends_at")
+  hostSlotId Int?      @map("host_slot_id")
+  hostSlot   HostSlot? @relation(fields: [hostSlotId], references: [id])
+  startedAt  DateTime? @map("started_at")
+  endedAt    DateTime? @map("ended_at")
+
+  @@unique([botId, startsAt])
+  @@index([startsAt])
+  @@index([hostSlotId])
+  @@map("bot_shift")
+}
+
+// Every inventory move between two accounts. itemsExpected is written before the first trade, so a
+// run that dies mid-transfer shows up as a shortfall rather than as a missing row.
+model BotHandover {
+  id            Int             @id @default(autoincrement())
+  fromBotId     String          @map("from_bot_id")
+  fromBot       Bot             @relation("HandoverFrom", fields: [fromBotId], references: [id])
+  toBotId       String          @map("to_bot_id")
+  toBot         Bot             @relation("HandoverTo", fields: [toBotId], references: [id])
+  startedAt     DateTime        @default(now()) @map("started_at")
+  completedAt   DateTime?       @map("completed_at")
+  outcome       HandoverOutcome @default(PENDING)
+  itemsExpected Int             @map("items_expected")
+  itemsMoved    Int             @default(0) @map("items_moved")
+  failureDetail String?         @map("failure_detail")
+
+  transfers BotTransfer[]
+
+  @@index([fromBotId])
+  @@index([toBotId])
+  @@index([outcome])
+  @@index([startedAt(sort: Desc)])
+  @@map("bot_handover")
+}
+
+// One in-game trade moving part of a handover. MM2 fits four distinct item types per side, so a
+// handover is a run of these. Deliberately not a BotTrade: these carry no user, no site balance and
+// no price, and trade_item is indexed for volume reporting that internal logistics must not enter.
+model BotTransfer {
+  id             Int                @id @default(autoincrement())
+  handoverId     Int                @map("handover_id")
+  handover       BotHandover        @relation(fields: [handoverId], references: [id])
+  executionOrder Int                @map("execution_order")
+  status         BotTradeStatus     @default(IN_PROGRESS)
+  cancelReason   TradeCancelReason? @map("cancel_reason")
+  items          BotTransferItem[]
+  createdAt      DateTime           @default(now()) @map("created_at")
+  completedAt    DateTime?          @map("completed_at")
+
+  @@unique([handoverId, executionOrder])
+  @@index([status])
+  @@map("bot_transfer")
+}
+
+model BotTransferItem {
+  id            Int         @id @default(autoincrement())
+  transferId    Int         @map("transfer_id")
+  transfer      BotTransfer @relation(fields: [transferId], references: [id])
+  itemDetailsId String      @map("item_details_id")
+  itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
+  quantity      Int
+
+  @@unique([transferId, itemDetailsId])
+  @@index([itemDetailsId])
+  @@map("bot_transfer_item")
 }
 
 // =========================================
