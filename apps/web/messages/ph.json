@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "Tingnan ang profile",
         "NO_OWNERS": "Walang pampublikong may-ari ng item na ito sa ngayon.",
         "LOAD_MORE": "Mag-load pa",
-        "SHOWING": "Ipinapakita ang {shown} ng {total} na mga may-ari — tanging ang mga may-ari na may pampublikong profile ang nakalista."
+        "SHOWING": "Ipinapakita ang {shown, number} ng {total, number} na mga may-ari — tanging ang mga may-ari na may pampublikong profile ang nakalista."
       },
       "PROFILE": {
         "AVATAR_ALT": "Avatar ni {name}",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "Inventaryo",
-        "COUNT": "{count} mga item",
+        "COUNT": "{count, number} mga item",
         "SORT": "Ayusin",
         "SORT_VALUE": "Halaga",
         "SORT_QUANTITY": "Dami",
@@ -1838,10 +1838,17 @@
         "TITLE": "Pinakamayamang mga manlalaro ng BloxSwaps",
         "SUBTITLE": "Iniranggo ayon sa kasalukuyang kabuuang halaga ng imbentaryo",
         "PODIUM_ALT": "Podium para sa tatlong pinakamayamang imbentaryo",
+        "ART_SCYTHE_ALT": "Karit ng Batwing",
+        "ART_TREE_KNIFE_ALT": "Sukat ng puno ng Pasko",
+        "ART_TREE_GUN_ALT": "Baril na Christmas tree",
+        "ART_PUMPKIN_GUN_ALT": "Kalabasa na baril",
+        "COIN_ALT": "Coin ng BloxSwaps",
         "RANGE_ARIA": "Saklaw ng oras ng leaderboard",
         "RANGE_WEEKLY": "Lingguhan",
         "RANGE_DAILY": "Araw-araw",
         "RANGE_ALL": "Lahat ng Oras",
+        "ALL_PLAYERS": "Lahat ng manlalaro",
+        "TOP_COUNT": "Nangunguna {count}",
         "RANK_COLUMN": "Ranggo",
         "PLAYER_COLUMN": "Manlalaro",
         "ITEMS_COLUMN": "Mga Bagay",

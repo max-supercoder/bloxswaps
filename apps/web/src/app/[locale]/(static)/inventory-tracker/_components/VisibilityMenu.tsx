@@ -35,8 +35,27 @@ const PASSWORD_WORDS = [
   "pearl",
 ];
 
+// Digits appended to the word; 8 of them keep the keyspace well past guessable
+const PASSWORD_DIGITS = 8;
+
+// Rejection sampling, so no value in range is likelier than another
+function randomBelow(max: number) {
+  const limit = Math.floor(0x1_0000_0000 / max) * max;
+  const draw = new Uint32Array(1);
+  let value: number;
+  do {
+    crypto.getRandomValues(draw);
+    value = draw[0] as number;
+  } while (value >= limit);
+  return value % max;
+}
+
 const generatePassword = () =>
-  `mm2-${PASSWORD_WORDS[Math.floor(Math.random() * PASSWORD_WORDS.length)]}-${Math.floor(1000 + Math.random() * 9000)}`;
+  [
+    "mm2",
+    PASSWORD_WORDS[randomBelow(PASSWORD_WORDS.length)],
+    Array.from({ length: PASSWORD_DIGITS }, () => randomBelow(10)).join(""),
+  ].join("-");
 
 const OPTIONS = [
   {

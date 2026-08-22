@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "Ver perfil",
         "NO_OWNERS": "Ainda não há proprietários públicos deste item.",
         "LOAD_MORE": "Carregar mais",
-        "SHOWING": "A apresentar {shown} de {total} proprietários — apenas os proprietários com um perfil público são listados."
+        "SHOWING": "A apresentar {shown, number} de {total, number} proprietários — apenas os proprietários com um perfil público são listados."
       },
       "PROFILE": {
         "AVATAR_ALT": "O avatar de {name}",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "Inventário",
-        "COUNT": "{count} itens",
+        "COUNT": "{count, number} itens",
         "SORT": "Ordenar",
         "SORT_VALUE": "Valor",
         "SORT_QUANTITY": "Quantidade",
@@ -1838,10 +1838,17 @@
         "TITLE": "Os jogadores mais ricos do BloxSwaps",
         "SUBTITLE": "Classificado pelo valor total atual do inventário",
         "PODIUM_ALT": "Pódio para os três inventários mais valiosos",
+        "ART_SCYTHE_ALT": "Foice Batwing",
+        "ART_TREE_KNIFE_ALT": "Faca em forma de árvore de Natal",
+        "ART_TREE_GUN_ALT": "Arma em forma de árvore de Natal",
+        "ART_PUMPKIN_GUN_ALT": "Arma de abóbora",
+        "COIN_ALT": "Moeda BloxSwaps",
         "RANGE_ARIA": "Intervalo de tempo da tabela de classificação",
         "RANGE_WEEKLY": "Semanal",
         "RANGE_DAILY": "Diário",
         "RANGE_ALL": "De sempre",
+        "ALL_PLAYERS": "Todos os jogadores",
+        "TOP_COUNT": "Topo {count}",
         "RANK_COLUMN": "Classificação",
         "PLAYER_COLUMN": "Jogador",
         "ITEMS_COLUMN": "Itens",

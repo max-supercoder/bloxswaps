@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "Zobrazit profil",
         "NO_OWNERS": "Tento prvek zatím nemá žádné veřejné vlastníky.",
         "LOAD_MORE": "Načíst další",
-        "SHOWING": "Zobrazuje se {shown} z {total} majitelů — jsou uvedeni pouze majitelé s veřejným profilem."
+        "SHOWING": "Zobrazuje se {shown, number} z {total, number} majitelů — jsou uvedeni pouze majitelé s veřejným profilem."
       },
       "PROFILE": {
         "AVATAR_ALT": "Avatar {name}",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "Skladové zásoby",
-        "COUNT": "{count} položek",
+        "COUNT": "{count, number} položek",
         "SORT": "Seřadit",
         "SORT_VALUE": "Hodnota",
         "SORT_QUANTITY": "Množství",
@@ -1838,10 +1838,17 @@
         "TITLE": "Nejbohatší hráči BloxSwaps",
         "SUBTITLE": "Seřazeno podle aktuální celkové hodnoty zásob",
         "PODIUM_ALT": "Pódium pro tři nejbohatší inventáře",
+        "ART_SCYTHE_ALT": "Kosa Batwing",
+        "ART_TREE_KNIFE_ALT": "Nůž na vánoční stromek",
+        "ART_TREE_GUN_ALT": "Vánoční stromová zbraň",
+        "ART_PUMPKIN_GUN_ALT": "Dýňová zbraň",
+        "COIN_ALT": "Měna BloxSwaps",
         "RANGE_ARIA": "Časové rozmezí žebříčku",
         "RANGE_WEEKLY": "Týdenně",
         "RANGE_DAILY": "Denně",
         "RANGE_ALL": "Celkem",
+        "ALL_PLAYERS": "Všichni hráči",
+        "TOP_COUNT": "Nahoru {count}",
         "RANK_COLUMN": "Pořadí",
         "PLAYER_COLUMN": "Hráč",
         "ITEMS_COLUMN": "Položky",

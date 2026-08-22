@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "View profile",
         "NO_OWNERS": "No public owners of this item yet.",
         "LOAD_MORE": "Load more",
-        "SHOWING": "Showing {shown} of {total} owners — only owners with a public profile are listed."
+        "SHOWING": "Showing {shown, number} of {total, number} owners — only owners with a public profile are listed."
       },
       "PROFILE": {
         "AVATAR_ALT": "{name}'s avatar",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "Inventory",
-        "COUNT": "{count} items",
+        "COUNT": "{count, number} items",
         "SORT": "Sort",
         "SORT_VALUE": "Value",
         "SORT_QUANTITY": "Quantity",
@@ -1838,10 +1838,17 @@
         "TITLE": "Richest BloxSwaps players",
         "SUBTITLE": "Ranked by current total inventory value",
         "PODIUM_ALT": "Podium for the top three richest inventories",
+        "ART_SCYTHE_ALT": "Batwing scythe",
+        "ART_TREE_KNIFE_ALT": "Christmas tree knife",
+        "ART_TREE_GUN_ALT": "Christmas tree gun",
+        "ART_PUMPKIN_GUN_ALT": "Pumpkin gun",
+        "COIN_ALT": "BloxSwaps coin",
         "RANGE_ARIA": "Leaderboard time range",
         "RANGE_WEEKLY": "Weekly",
         "RANGE_DAILY": "Daily",
         "RANGE_ALL": "All Time",
+        "ALL_PLAYERS": "All players",
+        "TOP_COUNT": "Top {count}",
         "RANK_COLUMN": "Rank",
         "PLAYER_COLUMN": "Player",
         "ITEMS_COLUMN": "Items",

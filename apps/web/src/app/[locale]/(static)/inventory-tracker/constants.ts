@@ -21,3 +21,6 @@ export const ITEM_PAGE_SIZE = 30;
 
 // Rows revealed per "load more" press in the owner and leaderboard lists
 export const ROW_PAGE_SIZE = 6;
+
+// The leaderboard only ever ranks this many players, and says so above the list
+export const LEADERBOARD_TOP_COUNT = 100;

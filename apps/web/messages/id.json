@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "Lihat profil",
         "NO_OWNERS": "Belum ada pemilik publik untuk item ini.",
         "LOAD_MORE": "Muat lebih banyak",
-        "SHOWING": "Menampilkan {shown} dari {total} pemilik — hanya pemilik dengan profil publik yang terdaftar."
+        "SHOWING": "Menampilkan {shown, number} dari {total, number} pemilik — hanya pemilik dengan profil publik yang terdaftar."
       },
       "PROFILE": {
         "AVATAR_ALT": "Avatar {name}",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "Inventaris",
-        "COUNT": "{count} item",
+        "COUNT": "{count, number} item",
         "SORT": "Urutkan",
         "SORT_VALUE": "Nilai",
         "SORT_QUANTITY": "Jumlah",
@@ -1838,10 +1838,17 @@
         "TITLE": "Pemain BloxSwaps dengan saldo tertinggi",
         "SUBTITLE": "Diurutkan berdasarkan nilai total inventaris saat ini",
         "PODIUM_ALT": "Podium untuk tiga inventaris terkaya teratas",
+        "ART_SCYTHE_ALT": "Sabit Batwing",
+        "ART_TREE_KNIFE_ALT": "Pisau pohon Natal",
+        "ART_TREE_GUN_ALT": "Senjata pohon Natal",
+        "ART_PUMPKIN_GUN_ALT": "Senjata labu",
+        "COIN_ALT": "Koin BloxSwaps",
         "RANGE_ARIA": "Rentang waktu papan peringkat",
         "RANGE_WEEKLY": "Mingguan",
         "RANGE_DAILY": "Harian",
         "RANGE_ALL": "Seluruh Waktu",
+        "ALL_PLAYERS": "Semua pemain",
+        "TOP_COUNT": "Atas {count}",
         "RANK_COLUMN": "Peringkat",
         "PLAYER_COLUMN": "Pemain",
         "ITEMS_COLUMN": "Item",

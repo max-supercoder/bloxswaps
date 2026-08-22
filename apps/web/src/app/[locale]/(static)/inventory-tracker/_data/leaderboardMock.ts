@@ -1,10 +1,9 @@
-import type { User } from "@bloxswaps/database";
+import type { UserProfileResponseDto } from "@bloxswaps/dto";
 
-export type LeaderboardEntry = {
-  robloxUserId: User["robloxUserId"];
-  robloxUsername: User["robloxUsername"];
-  robloxDisplayName: User["robloxDisplayName"];
-  avatarUrl: User["avatarUrl"];
+export type LeaderboardEntry = Pick<
+  UserProfileResponseDto,
+  "robloxUserId" | "robloxUsername" | "robloxDisplayName" | "avatarUrl"
+> & {
   itemCount: number;
   totalInventoryValue: number;
 };

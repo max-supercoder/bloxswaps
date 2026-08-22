@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "Profili görüntüle",
         "NO_OWNERS": "Bu öğenin henüz kamuya açık sahibi yok.",
         "LOAD_MORE": "Daha fazlasını yükle",
-        "SHOWING": "{total} sahiplerinden {shown} gösteriliyor — yalnızca herkese açık profili olan sahipler listeleniyor."
+        "SHOWING": "{total, number} sahiplerinden {shown, number} gösteriliyor — yalnızca herkese açık profili olan sahipler listeleniyor."
       },
       "PROFILE": {
         "AVATAR_ALT": "{name}'nin avatarı",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "Envanter",
-        "COUNT": "{count} öğe",
+        "COUNT": "{count, number} öğe",
         "SORT": "Sırala",
         "SORT_VALUE": "Değer",
         "SORT_QUANTITY": "Miktar",
@@ -1838,10 +1838,17 @@
         "TITLE": "En zengin BloxSwaps oyuncuları",
         "SUBTITLE": "Mevcut toplam envanter değerine göre sıralanmıştır",
         "PODIUM_ALT": "En zengin üç envanter için podyum",
+        "ART_SCYTHE_ALT": "Yarasa kanatlı tırpan",
+        "ART_TREE_KNIFE_ALT": "Noel ağacı bıçağı",
+        "ART_TREE_GUN_ALT": "Noel ağacı silahı",
+        "ART_PUMPKIN_GUN_ALT": "Kabak tabancası",
+        "COIN_ALT": "BloxSwaps coin",
         "RANGE_ARIA": "Liderlik tablosu zaman aralığı",
         "RANGE_WEEKLY": "Haftalık",
         "RANGE_DAILY": "Günlük",
         "RANGE_ALL": "Tüm Zamanlar",
+        "ALL_PLAYERS": "Tüm oyuncular",
+        "TOP_COUNT": "Üst {count}",
         "RANK_COLUMN": "Sıra",
         "PLAYER_COLUMN": "Oyuncu",
         "ITEMS_COLUMN": "Öğeler",

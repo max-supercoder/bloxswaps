@@ -23,3 +23,7 @@ const compactCount = new Intl.NumberFormat("en-US", {
 });
 
 export const abbreviateCount = (value: number) => compactCount.format(value);
+
+const exactPrice = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
+export const formatPrice = (value: number) => exactPrice.format(value);

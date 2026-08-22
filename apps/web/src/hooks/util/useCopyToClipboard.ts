@@ -9,8 +9,13 @@ export const useCopyToClipboard = <TKey extends string = "default">() => {
 
   useEffect(() => () => clearTimeout(timeout.current), []);
 
-  function copy(value: string, key: TKey = "default" as TKey) {
-    navigator.clipboard.writeText(value);
+  async function copy(value: string, key: TKey = "default" as TKey) {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      return;
+    }
+
     setCopiedKey(key);
     clearTimeout(timeout.current);
     timeout.current = setTimeout(() => setCopiedKey(null), COPIED_RESET_MS);

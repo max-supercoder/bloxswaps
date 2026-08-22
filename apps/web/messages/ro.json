@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "Vizualizați profilul",
         "NO_OWNERS": "Nu există încă proprietari publici ai acestui element.",
         "LOAD_MORE": "Încărcați mai multe",
-        "SHOWING": "Se afișează {shown} din {total} proprietari — sunt afișați doar proprietarii cu profil public."
+        "SHOWING": "Se afișează {shown, number} din {total, number} proprietari — sunt afișați doar proprietarii cu profil public."
       },
       "PROFILE": {
         "AVATAR_ALT": "Avatarul lui {name}",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "Inventar",
-        "COUNT": "{count} articole",
+        "COUNT": "{count, number} articole",
         "SORT": "Sortare",
         "SORT_VALUE": "Valoare",
         "SORT_QUANTITY": "Cantitate",
@@ -1838,10 +1838,17 @@
         "TITLE": "Cei mai bogați jucători BloxSwaps",
         "SUBTITLE": "Clasificare în funcție de valoarea totală actuală a stocului",
         "PODIUM_ALT": "Podium pentru primele trei inventare cele mai bogate",
+        "ART_SCYTHE_ALT": "Coasă Batwing",
+        "ART_TREE_KNIFE_ALT": "Cuțit pentru bradul de Crăciun",
+        "ART_TREE_GUN_ALT": "Arma în formă de brad de Crăciun",
+        "ART_PUMPKIN_GUN_ALT": "Pistolul cu dovleci",
+        "COIN_ALT": "Moneda BloxSwaps",
         "RANGE_ARIA": "Intervalul de timp al clasamentului",
         "RANGE_WEEKLY": "Săptămânal",
         "RANGE_DAILY": "Zilnic",
         "RANGE_ALL": "Toate timpurile",
+        "ALL_PLAYERS": "Toți jucătorii",
+        "TOP_COUNT": "Sus {count}",
         "RANK_COLUMN": "Clasament",
         "PLAYER_COLUMN": "Jucător",
         "ITEMS_COLUMN": "Elemente",

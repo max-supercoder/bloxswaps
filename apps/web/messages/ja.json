@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "プロフィールを表示",
         "NO_OWNERS": "このアイテムの公開所有者はまだいません。",
         "LOAD_MORE": "さらに読み込む",
-        "SHOWING": "{total}人の所有者のうち{shown}人を表示しています — 公開プロファイルを持つ所有者のみがリストされています。"
+        "SHOWING": "{total, number}人の所有者のうち{shown, number}人を表示しています — 公開プロファイルを持つ所有者のみがリストされています。"
       },
       "PROFILE": {
         "AVATAR_ALT": "{name}のアバター",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "インベントリ",
-        "COUNT": "{count} アイテム",
+        "COUNT": "{count, number} アイテム",
         "SORT": "並べ替え",
         "SORT_VALUE": "価値",
         "SORT_QUANTITY": "数量",
@@ -1838,10 +1838,17 @@
         "TITLE": "BloxSwapsで最も資産の多いプレイヤー",
         "SUBTITLE": "現在の総在庫価値順にランク付け",
         "PODIUM_ALT": "資産上位3件を表示するポディウム",
+        "ART_SCYTHE_ALT": "バットウィング・サイス",
+        "ART_TREE_KNIFE_ALT": "クリスマスツリー用ナイフ",
+        "ART_TREE_GUN_ALT": "クリスマスツリーガン",
+        "ART_PUMPKIN_GUN_ALT": "パンプキンガン",
+        "COIN_ALT": "BloxSwapsコイン",
         "RANGE_ARIA": "リーダーボードの期間",
         "RANGE_WEEKLY": "毎週",
         "RANGE_DAILY": "毎日",
         "RANGE_ALL": "全期間",
+        "ALL_PLAYERS": "すべてのプレイヤー",
+        "TOP_COUNT": "トップ {count}",
         "RANK_COLUMN": "ランク",
         "PLAYER_COLUMN": "プレイヤー",
         "ITEMS_COLUMN": "項目",

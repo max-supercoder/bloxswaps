@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "Просмотреть профиль",
         "NO_OWNERS": "Пока нет публичных владельцев этого элемента.",
         "LOAD_MORE": "Загрузить ещё",
-        "SHOWING": "Отображается {shown} из {total} владельцев — в списке указаны только владельцы с открытым профилем."
+        "SHOWING": "Отображается {shown, number} из {total, number} владельцев — в списке указаны только владельцы с открытым профилем."
       },
       "PROFILE": {
         "AVATAR_ALT": "Аватар {name}",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "Инвентарь",
-        "COUNT": "{count} элементов",
+        "COUNT": "{count, number} элементов",
         "SORT": "Сортировать",
         "SORT_VALUE": "Значение",
         "SORT_QUANTITY": "Количество",
@@ -1838,10 +1838,17 @@
         "TITLE": "Самые богатые игроки BloxSwaps",
         "SUBTITLE": "Ранжировано по текущей общей стоимости запасов",
         "PODIUM_ALT": "Подиум для трёх самых богатых инвентарей",
+        "ART_SCYTHE_ALT": "Коса «Бэтвинг»",
+        "ART_TREE_KNIFE_ALT": "Нож для елки",
+        "ART_TREE_GUN_ALT": "Рождественская елочная пушка",
+        "ART_PUMPKIN_GUN_ALT": "Тыквенная пушка",
+        "COIN_ALT": "Монета BloxSwaps",
         "RANGE_ARIA": "Временной диапазон рейтинга",
         "RANGE_WEEKLY": "Еженедельно",
         "RANGE_DAILY": "Ежедневно",
         "RANGE_ALL": "За все время",
+        "ALL_PLAYERS": "Все игроки",
+        "TOP_COUNT": "Верх {count}",
         "RANK_COLUMN": "Рейтинг",
         "PLAYER_COLUMN": "Игрок",
         "ITEMS_COLUMN": "Пункты",

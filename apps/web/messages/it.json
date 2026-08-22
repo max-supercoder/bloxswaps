@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "Visualizza profilo",
         "NO_OWNERS": "Non ci sono ancora proprietari pubblici di questo elemento.",
         "LOAD_MORE": "Carica altro",
-        "SHOWING": "Vengono visualizzati {shown} dei {total} proprietari: sono elencati solo i proprietari con un profilo pubblico."
+        "SHOWING": "Vengono visualizzati {shown, number} dei {total, number} proprietari: sono elencati solo i proprietari con un profilo pubblico."
       },
       "PROFILE": {
         "AVATAR_ALT": "L'avatar di {name}",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "Inventario",
-        "COUNT": "{count} articoli",
+        "COUNT": "{count, number} articoli",
         "SORT": "Ordina",
         "SORT_VALUE": "Valore",
         "SORT_QUANTITY": "Quantità",
@@ -1838,10 +1838,17 @@
         "TITLE": "I giocatori più ricchi di BloxSwaps",
         "SUBTITLE": "Classifica in base al valore totale attuale delle scorte",
         "PODIUM_ALT": "Podio per i primi tre inventari più ricchi",
+        "ART_SCYTHE_ALT": "Falce ad ali di pipistrello",
+        "ART_TREE_KNIFE_ALT": "Coltello per l'albero di Natale",
+        "ART_TREE_GUN_ALT": "Pistola ad albero di Natale",
+        "ART_PUMPKIN_GUN_ALT": "Pistola a zucca",
+        "COIN_ALT": "Moneta BloxSwaps",
         "RANGE_ARIA": "Intervallo di tempo della classifica",
         "RANGE_WEEKLY": "Settimanale",
         "RANGE_DAILY": "Giornaliero",
         "RANGE_ALL": "Di tutti i tempi",
+        "ALL_PLAYERS": "Tutti i giocatori",
+        "TOP_COUNT": "Inizio {count}",
         "RANK_COLUMN": "Posizione in classifica",
         "PLAYER_COLUMN": "Giocatore",
         "ITEMS_COLUMN": "Elementi",

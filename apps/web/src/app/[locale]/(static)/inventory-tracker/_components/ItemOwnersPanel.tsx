@@ -22,7 +22,7 @@ import { user as userApi } from "@web/src/lib/api/user";
 import { abbreviatePrice } from "@web/src/lib/utils";
 import Decimal from "decimal.js";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { ROW_PAGE_SIZE, SITE_HOST } from "../constants";
 import { SortSelect } from "./FilterControls";
@@ -60,6 +60,7 @@ export default function ItemOwnersPanel({
 }) {
   const t = useTranslations("PAGES.INVENTORY_TRACKER.ITEM_OWNERS");
   const tFilters = useTranslations("PAGES.INVENTORY_TRACKER.FILTERS");
+  const format = useFormatter();
   const { data: holdersData, isLoading } = useItemHoldersQuery(item.id);
   const [sort, setSort] = useState<Sort>("owned");
   const [visibleCount, setVisibleCount] = useState(ROW_PAGE_SIZE);
@@ -167,7 +168,7 @@ export default function ItemOwnersPanel({
           <div className="flex items-center justify-between gap-4 border-t border-muted/12 pt-4 sm:flex-col sm:items-end sm:gap-3.5 sm:border-t-0 sm:pt-0">
             <div className="flex min-w-0 items-center gap-2.5 sm:flex-col sm:items-end sm:gap-3.5">
               <p className="text-[28px] font-semibold leading-none tabular-nums text-white sm:text-[32px] lg:text-[44px]">
-                {holdersData?.holderCount.toLocaleString() ?? "—"}
+                {holdersData ? format.number(holdersData.holderCount) : "—"}
               </p>
               <p className="text-[11px] leading-tight text-muted/72 sm:text-sm">
                 {t("OWNERS_ON_SITE")}
@@ -255,8 +256,8 @@ export default function ItemOwnersPanel({
             <div className="flex flex-col items-center gap-3 pt-1.5 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-5">
               <p className="text-center text-xs text-muted/72 sm:text-sm">
                 {t("SHOWING", {
-                  shown: visible.length.toLocaleString(),
-                  total: (holdersData?.holderCount ?? 0).toLocaleString(),
+                  shown: visible.length,
+                  total: holdersData?.holderCount ?? 0,
                 })}
               </p>
               {visibleCount < rows.length ? (

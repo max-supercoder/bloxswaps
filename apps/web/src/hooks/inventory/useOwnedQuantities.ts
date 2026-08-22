@@ -1,11 +1,11 @@
-import type { ItemDetails, UserInventory } from "@bloxswaps/database";
+import type { InventoryItemDetailsResponseDto } from "@bloxswaps/dto";
 import { useMemo } from "react";
 import { useOwnProfileQuery } from "./useInventoryTrackerQueries";
 
 // Badges browse-grid tiles the player already owns; empty for signed-out visitors.
 export const useOwnedQuantities = (): Map<
-  ItemDetails["id"],
-  UserInventory["quantity"]
+  InventoryItemDetailsResponseDto["id"],
+  InventoryItemDetailsResponseDto["userQuantity"]
 > => {
   const { data: profile } = useOwnProfileQuery();
 

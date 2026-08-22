@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "प्रोफ़ाइल देखें",
         "NO_OWNERS": "इस आइटम के अभी तक कोई सार्वजनिक मालिक नहीं हैं।",
         "LOAD_MORE": "और लोड करें",
-        "SHOWING": "{total} मालिकों में से {shown} दिखाया जा रहा है — केवल सार्वजनिक प्रोफ़ाइल वाले मालिक ही सूचीबद्ध हैं।"
+        "SHOWING": "{total, number} मालिकों में से {shown, number} दिखाया जा रहा है — केवल सार्वजनिक प्रोफ़ाइल वाले मालिक ही सूचीबद्ध हैं।"
       },
       "PROFILE": {
         "AVATAR_ALT": "{name} का अवतार",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "इन्वेंटरी",
-        "COUNT": "{count} आइटम",
+        "COUNT": "{count, number} आइटम",
         "SORT": "सॉर्ट",
         "SORT_VALUE": "मूल्य",
         "SORT_QUANTITY": "मात्रा",
@@ -1838,10 +1838,17 @@
         "TITLE": "सबसे अमीर BloxSwaps खिलाड़ी",
         "SUBTITLE": "वर्तमान कुल इन्वेंटरी मूल्य के अनुसार रैंक किया गया",
         "PODIUM_ALT": "शीर्ष तीन सबसे समृद्ध इन्वेंटरीज़ के लिए पोडियम",
+        "ART_SCYTHE_ALT": "बैटविंग दरांती",
+        "ART_TREE_KNIFE_ALT": "क्रिसमस ट्री चाकू",
+        "ART_TREE_GUN_ALT": "क्रिसमस ट्री गन",
+        "ART_PUMPKIN_GUN_ALT": "कद्दू बंदूक",
+        "COIN_ALT": "ब्लॉक्सस्वैप्स कॉइन",
         "RANGE_ARIA": "लीडरबोर्ड समय सीमा",
         "RANGE_WEEKLY": "साप्ताहिक",
         "RANGE_DAILY": "दैनिक",
         "RANGE_ALL": "सभी समय",
+        "ALL_PLAYERS": "सभी खिलाड़ी",
+        "TOP_COUNT": "शीर्ष {count}",
         "RANK_COLUMN": "रैंक",
         "PLAYER_COLUMN": "खिलाड़ी",
         "ITEMS_COLUMN": "आइटम",

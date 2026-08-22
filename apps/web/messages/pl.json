@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "Zobacz profil",
         "NO_OWNERS": "Nie ma jeszcze żadnych publicznych właścicieli tego elementu.",
         "LOAD_MORE": "Załaduj więcej",
-        "SHOWING": "Wyświetlono {shown} z {total} właścicieli — na liście znajdują się wyłącznie właściciele z publicznym profilem."
+        "SHOWING": "Wyświetlono {shown, number} z {total, number} właścicieli — na liście znajdują się wyłącznie właściciele z publicznym profilem."
       },
       "PROFILE": {
         "AVATAR_ALT": "Awatara {name}",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "Zapasy",
-        "COUNT": "{count} pozycji",
+        "COUNT": "{count, number} pozycji",
         "SORT": "Sortuj",
         "SORT_VALUE": "Wartość",
         "SORT_QUANTITY": "Ilość",
@@ -1838,10 +1838,17 @@
         "TITLE": "Najbogatsi gracze BloxSwaps",
         "SUBTITLE": "Sortowane według aktualnej łącznej wartości portfela",
         "PODIUM_ALT": "Podium dla trzech najbogatszych zasobów",
+        "ART_SCYTHE_ALT": "Kosa Batwing",
+        "ART_TREE_KNIFE_ALT": "Nóż do choinki",
+        "ART_TREE_GUN_ALT": "Pistolet w kształcie choinki",
+        "ART_PUMPKIN_GUN_ALT": "Pistolet na dynie",
+        "COIN_ALT": "Moneta BloxSwaps",
         "RANGE_ARIA": "Zakres czasowy tabeli wyników",
         "RANGE_WEEKLY": "Co tydzień",
         "RANGE_DAILY": "Codziennie",
         "RANGE_ALL": "Wszystkie czasy",
+        "ALL_PLAYERS": "Wszyscy gracze",
+        "TOP_COUNT": "Góra {count}",
         "RANK_COLUMN": "Ranking",
         "PLAYER_COLUMN": "Gracz",
         "ITEMS_COLUMN": "Elementy",

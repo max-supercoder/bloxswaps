@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "Visa profil",
         "NO_OWNERS": "Inga offentliga ägare av detta objekt ännu.",
         "LOAD_MORE": "Ladda mer",
-        "SHOWING": "Visar {shown} av {total} ägare — endast ägare med en offentlig profil visas."
+        "SHOWING": "Visar {shown, number} av {total, number} ägare — endast ägare med en offentlig profil visas."
       },
       "PROFILE": {
         "AVATAR_ALT": "{name}s avatar",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "Inventarium",
-        "COUNT": "{count} objekt",
+        "COUNT": "{count, number} objekt",
         "SORT": "Sortera",
         "SORT_VALUE": "Värde",
         "SORT_QUANTITY": "Antal",
@@ -1838,10 +1838,17 @@
         "TITLE": "De rikaste BloxSwaps-spelarna",
         "SUBTITLE": "Rankad efter aktuellt totalt inventarievärde",
         "PODIUM_ALT": "Podium för de tre rikaste lagerbestånden",
+        "ART_SCYTHE_ALT": "Batwing-li",
+        "ART_TREE_KNIFE_ALT": "Julgrankniv",
+        "ART_TREE_GUN_ALT": "Julgranskanon",
+        "ART_PUMPKIN_GUN_ALT": "Pumpapistol",
+        "COIN_ALT": "BloxSwaps-mynt",
         "RANGE_ARIA": "Tidsintervall för topplistan",
         "RANGE_WEEKLY": "Veckovis",
         "RANGE_DAILY": "Dagligen",
         "RANGE_ALL": "All tid",
+        "ALL_PLAYERS": "Alla spelare",
+        "TOP_COUNT": "Topp {count}",
         "RANK_COLUMN": "Rank",
         "PLAYER_COLUMN": "Spelare",
         "ITEMS_COLUMN": "Punkter",

@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "Ver perfil",
         "NO_OWNERS": "Aún no hay propietarios públicos de este elemento.",
         "LOAD_MORE": "Cargar más",
-        "SHOWING": "Se muestran {shown} de {total} propietarios; solo aparecen los propietarios con un perfil público."
+        "SHOWING": "Se muestran {shown, number} de {total, number} propietarios; solo aparecen los propietarios con un perfil público."
       },
       "PROFILE": {
         "AVATAR_ALT": "El avatar de {name}",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "Inventario",
-        "COUNT": "{count} artículos",
+        "COUNT": "{count, number} artículos",
         "SORT": "Ordenar",
         "SORT_VALUE": "Valor",
         "SORT_QUANTITY": "Cantidad",
@@ -1838,10 +1838,17 @@
         "TITLE": "Los jugadores más ricos de BloxSwaps",
         "SUBTITLE": "Clasificado por el valor total actual del inventario",
         "PODIUM_ALT": "Podio para los tres inventarios más valiosos",
+        "ART_SCYTHE_ALT": "Guadaña Batwing",
+        "ART_TREE_KNIFE_ALT": "Cuchillo para árboles de Navidad",
+        "ART_TREE_GUN_ALT": "Pistola con forma de árbol de Navidad",
+        "ART_PUMPKIN_GUN_ALT": "Pistola de calabaza",
+        "COIN_ALT": "Moneda BloxSwaps",
         "RANGE_ARIA": "Intervalo de tiempo de la tabla de clasificación",
         "RANGE_WEEKLY": "Semanal",
         "RANGE_DAILY": "Diario",
         "RANGE_ALL": "De todos los tiempos",
+        "ALL_PLAYERS": "Todos los jugadores",
+        "TOP_COUNT": "Inicio {count}",
         "RANK_COLUMN": "Rango",
         "PLAYER_COLUMN": "Jugador",
         "ITEMS_COLUMN": "Elementos",

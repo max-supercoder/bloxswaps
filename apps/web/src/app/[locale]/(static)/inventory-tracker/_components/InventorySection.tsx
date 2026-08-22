@@ -69,7 +69,7 @@ export default function InventorySection({
             {t("TITLE")}
           </h2>
           <p className="text-xs text-white/35">
-            {t("COUNT", { count: inventory.length.toLocaleString() })}
+            {t("COUNT", { count: inventory.length })}
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">

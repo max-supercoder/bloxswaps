@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "Profil anzeigen",
         "NO_OWNERS": "Bisher gibt es noch keine öffentlichen Eigentümer dieses Artikels.",
         "LOAD_MORE": "Mehr laden",
-        "SHOWING": "Es werden {shown} von {total} Eigentümern angezeigt – es werden nur Eigentümer mit einem öffentlichen Profil aufgelistet."
+        "SHOWING": "Es werden {shown, number} von {total, number} Eigentümern angezeigt – es werden nur Eigentümer mit einem öffentlichen Profil aufgelistet."
       },
       "PROFILE": {
         "AVATAR_ALT": "{name}s Avatar",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "Bestand",
-        "COUNT": "{count} Artikel",
+        "COUNT": "{count, number} Artikel",
         "SORT": "Sortieren",
         "SORT_VALUE": "Wert",
         "SORT_QUANTITY": "Anzahl",
@@ -1838,10 +1838,17 @@
         "TITLE": "Die reichsten BloxSwaps-Spieler",
         "SUBTITLE": "Sortiert nach dem aktuellen Gesamtwert des Bestands",
         "PODIUM_ALT": "Podium für die drei reichsten Bestände",
+        "ART_SCYTHE_ALT": "Batwing-Sense",
+        "ART_TREE_KNIFE_ALT": "Weihnachtsbaum-Messer",
+        "ART_TREE_GUN_ALT": "Weihnachtsbaum-Kanone",
+        "ART_PUMPKIN_GUN_ALT": "Kürbiskanone",
+        "COIN_ALT": "BloxSwaps-Coin",
         "RANGE_ARIA": "Zeitraum der Rangliste",
         "RANGE_WEEKLY": "Wöchentlich",
         "RANGE_DAILY": "Täglich",
         "RANGE_ALL": "Alle Zeiten",
+        "ALL_PLAYERS": "Alle Spieler",
+        "TOP_COUNT": "Oben {count}",
         "RANK_COLUMN": "Rang",
         "PLAYER_COLUMN": "Spieler",
         "ITEMS_COLUMN": "Elemente",

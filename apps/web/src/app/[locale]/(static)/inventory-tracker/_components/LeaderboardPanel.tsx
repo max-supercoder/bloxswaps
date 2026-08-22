@@ -1,27 +1,55 @@
 "use client";
 
 import { Button, cn } from "@heroui/react";
-import podiumImage from "@web/public/images/richest_seed.png";
+import coinImage from "@web/public/images/coin.png";
 import RobloxAvatar from "@web/src/components/ui/common/RobloxAvatar";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useOwnProfileQuery } from "@web/src/hooks/inventory/useInventoryTrackerQueries";
-import { abbreviatePrice } from "@web/src/lib/utils";
+import { abbreviatePrice, formatPrice } from "@web/src/lib/utils";
 import Decimal from "decimal.js";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import {
   type LeaderboardEntry,
   MOCK_LEADERBOARD,
 } from "../_data/leaderboardMock";
-import { PREVIEW_LEADERBOARD, ROW_PAGE_SIZE, SITE_HOST } from "../constants";
+import {
+  LEADERBOARD_TOP_COUNT,
+  PREVIEW_LEADERBOARD,
+  ROW_PAGE_SIZE,
+  SITE_HOST,
+} from "../constants";
+import { GLASS_FILL, GLASS_SURFACE } from "./GlowPanel";
 import LoadMoreButton from "./LoadMoreButton";
+import {
+  BEAM_GLOW_INSET,
+  BEAM_RECT,
+  CARD,
+  CARD_RIM,
+  CARD_RIM_MASK,
+  COIN_VIGNETTE,
+  COLUMN,
+  COLUMN_GAP,
+  column,
+  FLOATING_ART,
+  FLOATING_COINS,
+  FRAME_WIDTH,
+  floatingStyle,
+  PILLAR_BLUR,
+  PILLAR_FILL,
+  PILLAR_RADIUS,
+  PILLAR_RECT,
+  PODIUM,
+  PODIUM_ORDER,
+  PODIUM_PLACES,
+  type PodiumRank,
+  RANK_LABEL,
+  RUNNER_UP_DROP,
+  ratio,
+  YOU_ROW_GLOW,
+} from "./leaderboard.constants";
 import SegmentedControl from "./SegmentedControl";
-
-// Second place renders left of the winner, third to the right
-const PODIUM_ORDER = [2, 1, 3] as const;
-
-type PodiumRank = (typeof PODIUM_ORDER)[number];
 
 const RANGES = [
   { id: "weekly", labelKey: "RANGE_WEEKLY" },
@@ -65,18 +93,19 @@ export default function LeaderboardPanel({
   }
 
   rows.sort((a, b) => b.totalInventoryValue - a.totalInventoryValue);
+  rows.length = Math.min(rows.length, LEADERBOARD_TOP_COUNT);
 
-  const podium = rows.slice(0, 3);
+  const podium = rows.slice(0, PODIUM_ORDER.length);
   const visible = rows.slice(0, visibleCount);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-16">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
-          <h1 className="text-[26px] font-bold leading-tight tracking-tight text-white sm:text-[32px] lg:text-[38px]">
+          <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-white sm:text-[36px] lg:text-[44px] lg:leading-[52px]">
             {t("TITLE")}
           </h1>
-          <p className="mt-2 text-[13px] text-muted/60 sm:text-[14px]">
+          <p className="mt-2.5 text-[15px] text-muted/72 sm:text-[16px] lg:text-[18px]">
             {t("SUBTITLE")}
           </p>
         </div>
@@ -92,18 +121,55 @@ export default function LeaderboardPanel({
         />
       </div>
 
-      <div className="relative mx-auto w-full max-w-[1150px] pt-20 sm:pt-14 lg:pt-4">
-        <span
+      {/* The band is the Figma frame, and that frame is the whole page — so it breaks out to full
+          width, which html/body already clip. */}
+      <section
+        aria-label={t("PODIUM_ALT")}
+        className="relative left-1/2 -translate-x-1/2"
+      >
+        <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-[6%] bottom-[2%] top-[38%] bg-[radial-gradient(46%_58%_at_50%_78%,rgba(232,185,49,0.22),transparent_72%)]"
-        />
-        <div className="relative">
-          <Image
-            alt={t("PODIUM_ALT")}
-            className="w-full select-none"
-            sizes="(min-width: 960px) 920px, 100vw"
-            src={podiumImage}
-          />
+          className="pointer-events-none absolute inset-0 hidden lg:block"
+        >
+          {FLOATING_ART.map(({ alt, src, ...art }) => (
+            <Image
+              key={src.src}
+              alt={t(alt)}
+              className="absolute h-auto"
+              sizes="280px"
+              src={src}
+              style={floatingStyle(art)}
+            />
+          ))}
+          {FLOATING_COINS.map((coin) => (
+            <span
+              key={coin.box.x}
+              className="absolute aspect-square"
+              style={floatingStyle(coin)}
+            >
+              <Image
+                alt={t("COIN_ALT")}
+                className="h-full w-full object-contain"
+                sizes="280px"
+                src={coinImage}
+              />
+              <span
+                className="absolute inset-0 opacity-20"
+                style={{ backgroundImage: COIN_VIGNETTE }}
+              />
+            </span>
+          ))}
+        </div>
+
+        <div
+          className="relative mx-auto grid w-full grid-cols-3 items-start gap-x-1 px-4 sm:gap-x-3 sm:px-6 lg:w-(--podium-width) lg:gap-x-(--column-gap) lg:px-0"
+          style={
+            {
+              "--column-gap": ratio(COLUMN_GAP, PODIUM.width),
+              "--podium-width": ratio(PODIUM.width, FRAME_WIDTH),
+            } as CSSProperties
+          }
+        >
           {PODIUM_ORDER.map((rank) => {
             const entry = podium[rank - 1];
             if (!entry) return null;
@@ -117,17 +183,24 @@ export default function LeaderboardPanel({
             );
           })}
         </div>
-      </div>
+      </section>
 
       <div>
-        <div className="flex items-center gap-3 border-b border-border px-2 pb-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted/45 sm:gap-4 sm:px-4 sm:text-[11px]">
-          <span className="w-9 shrink-0 sm:w-14">{t("RANK_COLUMN")}</span>
-          <span className="min-w-0 flex-1 sm:w-[34%] sm:flex-none">
-            {t("PLAYER_COLUMN")}
+        <div className="flex items-center justify-between gap-3 border-b border-border pb-3 sm:hidden">
+          <h2 className="text-[13px] font-bold uppercase tracking-wide text-white">
+            {t("ALL_PLAYERS")}
+          </h2>
+          <span className="text-[12px] text-muted/72">
+            {t("TOP_COUNT", { count: LEADERBOARD_TOP_COUNT.toLocaleString() })}
           </span>
-          <span className="hidden w-24 sm:block">{t("ITEMS_COLUMN")}</span>
-          <span className="w-20 sm:w-auto sm:flex-1">{t("VALUE_COLUMN")}</span>
-          <span className="w-24 shrink-0 sm:w-32" />
+        </div>
+
+        <div className="hidden items-center gap-4 border-b border-border px-4 pb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted/45 sm:flex">
+          <span className="w-14 shrink-0">{t("RANK_COLUMN")}</span>
+          <span className="w-[34%]">{t("PLAYER_COLUMN")}</span>
+          <span className="w-24">{t("ITEMS_COLUMN")}</span>
+          <span className="flex-1">{t("VALUE_COLUMN")}</span>
+          <span className="w-32 shrink-0" />
         </div>
 
         {visible.map((entry, index) => (
@@ -158,31 +231,6 @@ export default function LeaderboardPanel({
   );
 }
 
-// Each place is pinned over its own block in the 1257×661 podium render
-const PODIUM_STYLES = {
-  1: {
-    place: "bottom-[60%] left-[49.5%] sm:bottom-[56%]",
-    avatar:
-      "h-14 w-14 rounded-full ring-2 ring-[#e8b931]/70 shadow-[0_0_32px_-4px_rgba(232,185,49,0.75)] sm:h-[84px] sm:w-[84px]",
-    badge: "bg-linear-to-b from-[#f7d978] to-[#e8b931] text-[#2a2113]",
-    value: "text-[#f2c94c]",
-  },
-  2: {
-    place: "bottom-[50%] left-[20.6%] sm:bottom-[45%]",
-    avatar:
-      "h-12 w-12 rounded-full ring-2 ring-white/35 sm:h-[78px] sm:w-[78px]",
-    badge: "bg-linear-to-b from-[#e6e9ef] to-[#b9bfcc] text-[#1c1f27]",
-    value: "text-white",
-  },
-  3: {
-    place: "bottom-[41%] left-[78.3%] sm:bottom-[36%]",
-    avatar:
-      "h-12 w-12 rounded-full ring-2 ring-[#cd7f32] shadow-[0_0_24px_-8px_rgba(205,127,50,0.6)] sm:h-[71px] sm:w-[71px]",
-    badge: "bg-linear-to-b from-[#e0a267] to-[#cd7f32] text-[#241a10]",
-    value: "text-[#e39b53]",
-  },
-} as const;
-
 function PodiumPlace({
   entry,
   rank,
@@ -193,64 +241,194 @@ function PodiumPlace({
   onOpenProfile: () => void;
 }) {
   const t = useTranslations("PAGES.INVENTORY_TRACKER.LEADERBOARD");
-  const style = PODIUM_STYLES[rank];
+  const place = PODIUM_PLACES[rank];
   const name = entry.robloxDisplayName || entry.robloxUsername;
 
   return (
+    // A container, so everything inside is sized in column units and holds its proportions
     <div
       className={cn(
-        "absolute flex w-[29%] -translate-x-1/2 flex-col items-center",
-        style.place,
+        "@container relative mt-(--place-drop) w-full",
+        place.order,
       )}
+      style={
+        {
+          "--place-accent": place.accent,
+          "--place-rim": place.rim,
+          "--place-drop":
+            rank === 1 ? "0px" : ratio(RUNNER_UP_DROP, COLUMN.width),
+        } as CSSProperties
+      }
     >
-      {/* Phones have no room for the button under each block, so the stack itself opens the profile */}
-      <button
-        className="flex w-full flex-col items-center"
-        type="button"
-        onClick={onOpenProfile}
+      <div
+        className="relative w-full"
+        style={{ aspectRatio: `${COLUMN.width} / ${COLUMN.height}` }}
       >
-        <span className="relative">
-          <RobloxAvatar
-            alt={name}
-            className={cn("shrink-0", style.avatar)}
-            src={entry.avatarUrl}
-          />
-          <span
-            className={cn(
-              "absolute left-1/2 top-0 flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[10px] font-bold leading-none shadow-[0_2px_8px_rgba(0,0,0,0.55)] sm:h-7 sm:w-7 sm:text-[11px]",
-              style.badge,
-            )}
-          >
-            #{rank}
-          </span>
-        </span>
+        {place.pillar ? <PodiumPillar /> : null}
+        <BeamArt src={place.beam.src} />
 
-        <span className="mt-2.5 max-w-full truncate text-[12px] font-bold text-white sm:text-[16px] lg:text-[18px]">
-          {name}
-        </span>
+        <Image
+          aria-hidden
+          alt=""
+          className="pointer-events-none absolute object-contain"
+          sizes="(min-width: 1024px) 640px, 200px"
+          src={place.character}
+          style={{
+            height: ratio(place.characterRect.height, COLUMN.height),
+            left: ratio(place.characterRect.x, COLUMN.width),
+            top: ratio(place.characterRect.y, COLUMN.height),
+            width: ratio(place.characterRect.width, COLUMN.width),
+          }}
+        />
+
         <span
-          className={cn(
-            "mt-1 flex items-center gap-1.5 text-[13px] font-bold tabular-nums sm:text-[17px] lg:text-[19px]",
-            style.value,
-          )}
+          className="absolute top-0 font-bold text-(--place-accent)"
+          style={{
+            fontSize: column(RANK_LABEL.size),
+            left: ratio(RANK_LABEL.x, COLUMN.width),
+            lineHeight: RANK_LABEL.trimmedHeight / RANK_LABEL.size.px,
+          }}
         >
-          <CoinIcon className="h-3.5 w-3.5 sm:h-4.5 sm:w-4.5 shrink-0" />
-          {abbreviatePrice(String(entry.totalInventoryValue))}
+          #{rank}
         </span>
-        <span className="mt-0.5 text-[10px] text-muted/55 sm:text-[12px]">
-          {t("ITEM_COUNT", { count: entry.itemCount.toLocaleString() })}
-        </span>
-      </button>
+      </div>
 
-      <Button
-        className="mt-3.5 hidden h-9 rounded-lg px-5 text-[13px] sm:flex"
-        size="sm"
-        variant="secondary"
-        onPress={onOpenProfile}
+      {/* Floored text overflows a phone-wide column, so below lg the card stays in flow, lifted
+          onto the design's mark instead of spilling past the podium's floor. */}
+      <div
+        className={cn(
+          "relative mt-(--card-lift) flex w-full flex-col lg:absolute lg:left-1/2 lg:top-(--card-top) lg:mt-0 lg:w-(--card-width) lg:-translate-x-1/2",
+          GLASS_SURFACE,
+          // the design draws this card’s edge as the gradient rim below, not a flat border
+          "border-0",
+        )}
+        style={
+          {
+            "--card-lift": `-${ratio(COLUMN.height - CARD.y, COLUMN.width)}`,
+            "--card-top": ratio(CARD.y, COLUMN.height),
+            "--card-width": ratio(CARD.width, COLUMN.width),
+            backgroundImage: `${place.wash}, ${GLASS_FILL}`,
+            gap: column(CARD.gap),
+            padding: column(CARD.padding),
+          } as CSSProperties
+        }
       >
-        {t("VIEW_PROFILE")}
-      </Button>
+        <CardRim />
+
+        <div
+          className="flex flex-col items-center lg:flex-row"
+          style={{ gap: column(CARD.gap) }}
+        >
+          <span
+            className="block shrink-0"
+            style={{ height: column(CARD.avatar), width: column(CARD.avatar) }}
+          >
+            <RobloxAvatar
+              alt={name}
+              className="h-full w-full rounded-full ring-[1.7px] ring-(--place-accent)"
+              src={entry.avatarUrl}
+            />
+          </span>
+          <div
+            className="flex w-full min-w-0 flex-col items-center text-center lg:w-auto lg:flex-1 lg:items-start lg:text-start"
+            style={{ gap: column(CARD.rowGap) }}
+          >
+            <p
+              className="max-w-full truncate font-bold text-white"
+              style={{ fontSize: column(CARD.nameText) }}
+            >
+              {name}
+            </p>
+            <span
+              className="flex items-center font-bold tabular-nums text-(--place-accent)"
+              style={{
+                fontSize: column(CARD.valueText),
+                gap: column(CARD.valueGap),
+              }}
+            >
+              <span
+                className="block shrink-0"
+                style={{ height: column(CARD.coin), width: column(CARD.coin) }}
+              >
+                <CoinIcon className="h-full w-full" />
+              </span>
+              {formatPrice(entry.totalInventoryValue)}
+            </span>
+            <p
+              className="font-medium text-muted/72"
+              style={{ fontSize: column(CARD.itemsText) }}
+            >
+              {t("ITEM_COUNT", { count: entry.itemCount.toLocaleString() })}
+            </p>
+          </div>
+        </div>
+
+        <Button
+          className="w-full rounded-[15px] bg-white/5 font-medium text-white"
+          style={{
+            fontSize: column(CARD.buttonText),
+            height: column(CARD.buttonHeight),
+          }}
+          variant="secondary"
+          onPress={onOpenProfile}
+        >
+          {t("VIEW_PROFILE")}
+        </Button>
+      </div>
     </div>
+  );
+}
+
+function CardRim() {
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute inset-0 rounded-[inherit] p-px"
+      style={{
+        backgroundImage: CARD_RIM,
+        mask: CARD_RIM_MASK,
+        maskComposite: "exclude",
+        WebkitMask: CARD_RIM_MASK,
+        WebkitMaskComposite: "xor",
+      }}
+    />
+  );
+}
+
+function PodiumPillar() {
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute left-1/2 -translate-x-1/2"
+      style={{
+        backgroundImage: PILLAR_FILL,
+        borderRadius: `${column(PILLAR_RADIUS)} ${column(PILLAR_RADIUS)} 0 0`,
+        filter: `blur(${column(PILLAR_BLUR)})`,
+        height: ratio(PILLAR_RECT.height, COLUMN.height),
+        top: ratio(PILLAR_RECT.y, COLUMN.height),
+        width: ratio(PILLAR_RECT.width, COLUMN.width),
+      }}
+    />
+  );
+}
+
+/** Inset so the glow baked into the canvas spills outside the shape's box; Figma mirrors it. */
+function BeamArt({ src }: { src: string }) {
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute left-1/2 -translate-x-1/2"
+      style={{
+        height: ratio(BEAM_RECT.height, COLUMN.height),
+        top: ratio(BEAM_RECT.y, COLUMN.height),
+        width: ratio(BEAM_RECT.width, COLUMN.width),
+      }}
+    >
+      <span
+        className="absolute -scale-x-100 bg-[length:100%_100%] bg-no-repeat"
+        style={{ ...BEAM_GLOW_INSET, backgroundImage: `url(${src})` }}
+      />
+    </span>
   );
 }
 
@@ -269,12 +447,19 @@ function LeaderboardRow({
   return (
     <div
       className={cn(
-        "flex items-center gap-3 border-b border-border px-2 py-3 transition-colors sm:gap-4 sm:px-4 sm:py-3.5",
-        entry.isYou
-          ? "bg-[radial-gradient(60%_130%_at_50%_135%,rgba(234,56,77,0.32),transparent_72%)]"
-          : "hover:bg-white/[0.02]",
+        "relative flex items-center gap-3 border-b border-border py-3.5 transition-colors sm:gap-4 sm:px-4",
+        !entry.isYou && "hover:bg-white/[0.02]",
       )}
+      style={entry.isYou ? { backgroundImage: YOU_ROW_GLOW } : undefined}
     >
+      {/* Phones drop the button, so the row itself opens the profile */}
+      <button
+        aria-label={entry.isYou ? t("MY_PROFILE") : t("VIEW_PROFILE")}
+        className="absolute inset-0 z-10 cursor-pointer sm:hidden"
+        type="button"
+        onClick={onOpenProfile}
+      />
+
       <span
         className={cn(
           "w-9 shrink-0 text-[13px] font-bold tabular-nums sm:w-14 sm:text-[15px]",
@@ -287,37 +472,47 @@ function LeaderboardRow({
       <div className="flex min-w-0 flex-1 items-center gap-3 sm:w-[34%] sm:flex-none">
         <RobloxAvatar
           alt={name}
-          className="h-8 w-8 shrink-0 rounded-full"
+          className="size-10 shrink-0 rounded-full sm:size-8"
           src={entry.avatarUrl}
         />
         <div className="min-w-0">
-          <p className="truncate text-[13px] font-semibold text-white sm:text-[14px]">
+          <p className="truncate text-[15px] font-bold text-white sm:text-[14px] sm:font-semibold">
             {name}
           </p>
           {entry.isYou ? (
-            <p className="mt-0.5 text-[11px] font-semibold text-accent sm:text-[12px]">
+            <p className="mt-0.5 text-[12px] font-semibold text-accent">
               {t("THATS_YOU")}
             </p>
           ) : (
-            <p className="mt-0.5 hidden truncate text-[11px] text-muted/45 sm:block sm:text-[12px]">
-              {SITE_HOST}/users/{entry.robloxUserId}
-            </p>
+            <>
+              <span className="mt-0.5 flex items-center gap-1.5 text-[13px] font-semibold tabular-nums text-muted/72 sm:hidden">
+                <CoinIcon className="size-3.5 shrink-0" />
+                {formatPrice(entry.totalInventoryValue)}
+              </span>
+              <p className="mt-0.5 hidden truncate text-[12px] text-muted/45 sm:block">
+                {SITE_HOST}/users/{entry.robloxUserId}
+              </p>
+            </>
           )}
         </div>
       </div>
+
+      <span className="shrink-0 text-[12px] tabular-nums text-muted/45 sm:hidden">
+        {t("ITEM_COUNT", { count: entry.itemCount.toLocaleString() })}
+      </span>
 
       <span className="hidden w-24 text-[14px] tabular-nums text-muted/70 sm:block">
         {entry.itemCount.toLocaleString()}
       </span>
 
-      <span className="flex w-20 items-center gap-1.5 text-[13px] font-bold tabular-nums text-white sm:w-auto sm:flex-1 sm:text-[15px]">
+      <span className="hidden flex-1 items-center gap-1.5 text-[15px] font-bold tabular-nums text-white sm:flex">
         <CoinIcon className="h-4 w-4 shrink-0" />
         {abbreviatePrice(String(entry.totalInventoryValue))}
       </span>
 
-      <div className="w-24 shrink-0 text-end sm:w-32">
+      <div className="hidden w-32 shrink-0 text-end sm:block">
         <Button
-          className="rounded-lg px-3 text-[11px] sm:text-[13px]"
+          className="rounded-lg px-3 text-[13px]"
           size="sm"
           variant={entry.isYou ? "primary" : "secondary"}
           onPress={onOpenProfile}

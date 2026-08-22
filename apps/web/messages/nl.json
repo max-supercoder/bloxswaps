@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "Profiel bekijken",
         "NO_OWNERS": "Er zijn nog geen openbare eigenaren van dit item.",
         "LOAD_MORE": "Meer laden",
-        "SHOWING": "{shown} van {total} eigenaren weergegeven — alleen eigenaren met een openbaar profiel worden weergegeven."
+        "SHOWING": "{shown, number} van {total, number} eigenaren weergegeven — alleen eigenaren met een openbaar profiel worden weergegeven."
       },
       "PROFILE": {
         "AVATAR_ALT": "De avatar van {name}",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "Voorraad",
-        "COUNT": "{count} items",
+        "COUNT": "{count, number} items",
         "SORT": "Sorteren",
         "SORT_VALUE": "Waarde",
         "SORT_QUANTITY": "Aantal",
@@ -1838,10 +1838,17 @@
         "TITLE": "De rijkste BloxSwaps-spelers",
         "SUBTITLE": "Gerangschikt op basis van de huidige totale voorraadwaarde",
         "PODIUM_ALT": "Podium voor de drie rijkste inventarissen",
+        "ART_SCYTHE_ALT": "Batwing-zeis",
+        "ART_TREE_KNIFE_ALT": "Kerstboommes",
+        "ART_TREE_GUN_ALT": "Kerstboomgeweer",
+        "ART_PUMPKIN_GUN_ALT": "Pompoenkanon",
+        "COIN_ALT": "BloxSwaps-munt",
         "RANGE_ARIA": "Tijdsperiode van het klassement",
         "RANGE_WEEKLY": "Wekelijks",
         "RANGE_DAILY": "Dagelijks",
         "RANGE_ALL": "All Time",
+        "ALL_PLAYERS": "Alle spelers",
+        "TOP_COUNT": "Top {count}",
         "RANK_COLUMN": "Rang",
         "PLAYER_COLUMN": "Speler",
         "ITEMS_COLUMN": "Items",

@@ -10,10 +10,26 @@ import { useState } from "react";
 import InviteState from "./InviteState";
 import ItemOwnersPanel from "./ItemOwnersPanel";
 import PopularItemsSection from "./PopularItemsSection";
-import type { ProfileIdentity } from "./ProfileHeaderCard";
+import {
+  PROFILE_ACTION_CLASS,
+  type ProfileIdentity,
+} from "./ProfileHeaderCard";
 import { LookedUpProfilePanel, ProfileLoading } from "./ProfilePanel";
 import SearchBar, { type SearchMode } from "./SearchBar";
 import TrendingSection from "./TrendingSection";
+
+function LookupError({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations("PAGES.ERROR");
+
+  return (
+    <div className="flex flex-col items-center gap-4 py-24 text-center">
+      <p className="text-sm text-white/50">{t("SOMETHING_WENT_WRONG")}</p>
+      <button className={PROFILE_ACTION_CLASS} type="button" onClick={onRetry}>
+        {t("TRY_AGAIN")}
+      </button>
+    </div>
+  );
+}
 
 function toIdentity(user: AdminSearchResultRobloxUser): ProfileIdentity {
   return {
@@ -45,6 +61,7 @@ export default function LookupPanel({
     data: profile,
     isLoading,
     error,
+    refetch,
   } = usePublicProfileQuery(selectedUser?.robloxUserId ?? "");
 
   const status = isAxiosError(error) ? error.response?.status : undefined;
@@ -75,10 +92,14 @@ export default function LookupPanel({
       // No BloxSwaps account behind the Roblox name — the whole point of the invite pitch
       if (status === 404) return <InviteState />;
 
+      // 403 is a profile the owner hid; anything else is a request that failed
+      if (error && status !== 403)
+        return <LookupError onRetry={() => refetch()} />;
+
       return (
         <LookedUpProfilePanel
           identity={selectedUser}
-          isPrivate={status === 403 || Boolean(error)}
+          isPrivate={status === 403}
           profile={profile}
           onBackToResults={() => onSelectUser(null)}
           onOpenLeaderboard={onOpenLeaderboard}

@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "Voir le profil",
         "NO_OWNERS": "Aucun propriétaire public n'a encore été désigné pour cet élément.",
         "LOAD_MORE": "Charger plus",
-        "SHOWING": "Affichage de {shown} sur {total} propriétaires — seuls les propriétaires disposant d'un profil public sont répertoriés."
+        "SHOWING": "Affichage de {shown, number} sur {total, number} propriétaires — seuls les propriétaires disposant d'un profil public sont répertoriés."
       },
       "PROFILE": {
         "AVATAR_ALT": "L'avatar de {name}",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "Inventaire",
-        "COUNT": "{count} éléments",
+        "COUNT": "{count, number} éléments",
         "SORT": "Trier",
         "SORT_VALUE": "Valeur",
         "SORT_QUANTITY": "Quantité",
@@ -1838,10 +1838,17 @@
         "TITLE": "Les joueurs les plus fortunés de BloxSwaps",
         "SUBTITLE": "Classement par valeur totale actuelle du portefeuille",
         "PODIUM_ALT": "Podium des trois inventaires les plus riches",
+        "ART_SCYTHE_ALT": "Faux Batwing",
+        "ART_TREE_KNIFE_ALT": "Couteau pour sapin de Noël",
+        "ART_TREE_GUN_ALT": "Pistolet « sapin de Noël »",
+        "ART_PUMPKIN_GUN_ALT": "Pistolet à citrouille",
+        "COIN_ALT": "Pièce BloxSwaps",
         "RANGE_ARIA": "Période couverte par le classement",
         "RANGE_WEEKLY": "Hebdomadaire",
         "RANGE_DAILY": "Quotidien",
         "RANGE_ALL": "Tous les temps",
+        "ALL_PLAYERS": "Tous les joueurs",
+        "TOP_COUNT": "Haut de page {count}",
         "RANK_COLUMN": "Classement",
         "PLAYER_COLUMN": "Joueur",
         "ITEMS_COLUMN": "Éléments",

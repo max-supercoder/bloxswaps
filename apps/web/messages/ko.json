@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "프로필 보기",
         "NO_OWNERS": "아직 이 항목의 공개 소유자가 없습니다.",
         "LOAD_MORE": "더 보기",
-        "SHOWING": "{total}명의 소유자 중 {shown}명을 표시 중 — 공개 프로필을 가진 소유자만 나열됩니다."
+        "SHOWING": "{total, number}명의 소유자 중 {shown, number}명을 표시 중 — 공개 프로필을 가진 소유자만 나열됩니다."
       },
       "PROFILE": {
         "AVATAR_ALT": "{name}의 아바타",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "보유 자산",
-        "COUNT": "{count} 개",
+        "COUNT": "{count, number} 개",
         "SORT": "정렬",
         "SORT_VALUE": "가치",
         "SORT_QUANTITY": "수량",
@@ -1838,10 +1838,17 @@
         "TITLE": "BloxSwaps 최고 자산가들",
         "SUBTITLE": "현재 총 재고 가치 순으로 정렬",
         "PODIUM_ALT": "상위 3개 최고 수익 상품에 대한 포디움",
+        "ART_SCYTHE_ALT": "배트윙 낫",
+        "ART_TREE_KNIFE_ALT": "크리스마스 트리용 칼",
+        "ART_TREE_GUN_ALT": "크리스마스 트리 총",
+        "ART_PUMPKIN_GUN_ALT": "호박 총",
+        "COIN_ALT": "BloxSwaps 코인",
         "RANGE_ARIA": "순위표 기간",
         "RANGE_WEEKLY": "주간",
         "RANGE_DAILY": "매일",
         "RANGE_ALL": "전체 기간",
+        "ALL_PLAYERS": "모든 플레이어",
+        "TOP_COUNT": "상단 {count}",
         "RANK_COLUMN": "순위",
         "PLAYER_COLUMN": "플레이어",
         "ITEMS_COLUMN": "항목",

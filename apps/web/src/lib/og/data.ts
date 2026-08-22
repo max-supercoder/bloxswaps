@@ -52,6 +52,22 @@ function thumbnailImageUrl(body: unknown): UserProfileResponseDto["avatarUrl"] {
   return thumbnail.imageUrl;
 }
 
+// A null or non-object entry throws the moment the grid sorts by sellPrice or reads a tile
+// field, so each one is narrowed before the payload is handed to the card
+function isInventoryItem(
+  value: unknown,
+): value is InventoryItemDetailsResponseDto {
+  return (
+    isRecord(value) &&
+    typeof value.displayName === "string" &&
+    typeof value.rarity === "string" &&
+    typeof value.type === "string" &&
+    (value.currentPrices === undefined ||
+      value.currentPrices === null ||
+      isRecord(value.currentPrices))
+  );
+}
+
 // Only the fields the card would crash on are checked — the rest render as-is
 function isProfileResponse(
   body: unknown,
@@ -60,7 +76,8 @@ function isProfileResponse(
 
   return (
     typeof body.data.robloxUsername === "string" &&
-    Array.isArray(body.data.inventory)
+    Array.isArray(body.data.inventory) &&
+    body.data.inventory.every(isInventoryItem)
   );
 }
 

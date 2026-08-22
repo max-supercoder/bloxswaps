@@ -32,6 +32,8 @@ function HiddenInventoryShell({
   heading: string;
   subheading: string;
 }) {
+  const t = useTranslations("PAGES.INVENTORY_TRACKER.PRIVATE");
+
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -65,7 +67,7 @@ function HiddenInventoryShell({
                   <Image
                     fill
                     unoptimized
-                    alt=""
+                    alt={t("PLACEHOLDER_ALT")}
                     className="object-contain"
                     src={fallbackImage}
                   />

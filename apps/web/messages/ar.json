@@ -1735,7 +1735,7 @@
         "VIEW_PROFILE": "عرض الملف الشخصي",
         "NO_OWNERS": "لا يوجد حتى الآن أي مالكين علنيين لهذا العنصر.",
         "LOAD_MORE": "تحميل المزيد",
-        "SHOWING": "يتم عرض {shown} من {total} مالك — يتم سرد المالكين الذين لديهم ملف تعريف عام فقط."
+        "SHOWING": "يتم عرض {shown, number} من {total, number} مالك — يتم سرد المالكين الذين لديهم ملف تعريف عام فقط."
       },
       "PROFILE": {
         "AVATAR_ALT": "صورة الملف الشخصي لـ {name}",
@@ -1778,7 +1778,7 @@
       },
       "INVENTORY": {
         "TITLE": "المخزون",
-        "COUNT": "{count} العناصر",
+        "COUNT": "{count, number} العناصر",
         "SORT": "فرز",
         "SORT_VALUE": "القيمة",
         "SORT_QUANTITY": "الكمية",
@@ -1838,10 +1838,17 @@
         "TITLE": "أغنى لاعبي BloxSwaps",
         "SUBTITLE": "مرتبة حسب القيمة الإجمالية الحالية للمخزون",
         "PODIUM_ALT": "منصة عرض لأغنى ثلاثة مخزونات",
+        "ART_SCYTHE_ALT": "منجل باتوينغ",
+        "ART_TREE_KNIFE_ALT": "سكين شجرة عيد الميلاد",
+        "ART_TREE_GUN_ALT": "مسدس شجرة عيد الميلاد",
+        "ART_PUMPKIN_GUN_ALT": "مسدس اليقطين",
+        "COIN_ALT": "عملة BloxSwaps",
         "RANGE_ARIA": "النطاق الزمني للوحة المتصدرين",
         "RANGE_WEEKLY": "أسبوعي",
         "RANGE_DAILY": "يوميًا",
         "RANGE_ALL": "على الإطلاق",
+        "ALL_PLAYERS": "جميع اللاعبين",
+        "TOP_COUNT": "أعلى {count}",
         "RANK_COLUMN": "الترتيب",
         "PLAYER_COLUMN": "اللاعب",
         "ITEMS_COLUMN": "البنود",

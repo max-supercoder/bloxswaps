@@ -10,6 +10,7 @@ import {
   CubeIcon,
   TrendUpIcon,
 } from "@phosphor-icons/react";
+import { env } from "@web/env.mts";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useCopyToClipboard } from "@web/src/hooks/util/useCopyToClipboard";
 import { useRobloxAvatar } from "@web/src/hooks/util/useRobloxAvatar";
@@ -27,9 +28,9 @@ export type ProfileIdentity = Pick<
 export const PROFILE_ACTION_CLASS =
   "shrink-0 rounded-[15px] bg-grad-1 px-5 py-2.5 text-center text-sm font-medium text-muted/72 transition-colors hover:text-white";
 
+// From env, not window.location: the server pass has no origin, and the URL is shared
 export function profileShareUrl(robloxUserId: User["robloxUserId"]) {
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
-  return `${origin}/users/${robloxUserId}`;
+  return `${env.NEXT_PUBLIC_SITE_DOMAIN.replace(/\/$/, "")}/users/${robloxUserId}`;
 }
 
 // Every stat is nullable: a private profile answers 403, so the card says "Hidden"
