@@ -1,6 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { DELTA_KEY_RESET_HOURS } from "@bloxswaps/common";
-import type { Bot, BotHandover, DeltaKey } from "@bloxswaps/database";
+import type { Bot, BotHandover } from "@bloxswaps/database";
 import { BotCycleState, HandoverOutcome } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import {
@@ -11,8 +10,6 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import {
-  DELTA_KEY_POOL_ADVISORY_LOCK,
-  DELTA_LICENSE_FILE_PATH,
   ROTATION_DEFAULT_SHIFT_MINUTES,
   ROTATION_DEFAULT_STAGGER_MINUTES,
   ROTATION_DEFAULT_TICK_SECONDS,
@@ -22,7 +19,6 @@ import {
   ROTATION_PROVISION_TIMEOUT_MS,
 } from "../../constants/rotation.constants";
 import type { ProvisionStatus } from "../../schemas/bot/emulator.schema";
-import { BotService } from "../bot/bot.service";
 import { EmulatorService } from "../bot/emulator.service";
 import { HandoverService } from "../handover/handover.service";
 
@@ -56,20 +52,18 @@ export class ShiftSchedulerService implements OnModuleInit, OnModuleDestroy {
 
   private readonly enabled: boolean;
   private readonly dryRun: boolean;
-  // Skip the clone-cut in a live swap and rebind the key onto the already-booted incoming emulator.
-  // For testing the Delta rebind + handover on two standing emulators without re-provisioning a slot.
+  // Skip the clone-cut in a live swap and hand over on the already-booted incoming emulator, for
+  // running a handover on two standing emulators without re-provisioning a slot.
   private readonly skipProvision: boolean;
   private readonly shiftLengthMs: number;
   private readonly tickMs: number;
   private readonly staggerMs: number;
-  private readonly deltaKeyFilePath: string;
 
   constructor(
     private readonly config: ConfigService,
     private readonly prisma: PrismaService,
     private readonly emulator: EmulatorService,
     private readonly handover: HandoverService,
-    private readonly botService: BotService,
   ) {
     this.enabled = this.config.get("BOT_ROTATION_ENABLED", "false") === "true";
     this.dryRun = this.config.get("BOT_ROTATION_DRY_RUN", "true") !== "false";
@@ -90,10 +84,6 @@ export class ShiftSchedulerService implements OnModuleInit, OnModuleDestroy {
         "BOT_ROTATION_STAGGER_MINUTES",
         ROTATION_DEFAULT_STAGGER_MINUTES,
       ) * 60_000;
-    this.deltaKeyFilePath = this.config.get(
-      "BOT_DELTA_KEY_FILE_PATH",
-      DELTA_LICENSE_FILE_PATH,
-    );
   }
 
   onModuleInit(): void {
@@ -236,14 +226,11 @@ export class ShiftSchedulerService implements OnModuleInit, OnModuleDestroy {
     );
     try {
       await this.setState(incoming.id, BotCycleState.WARMING);
-      // Provision and key rebind are preconditions for a correct swap: on the live path a failure here
-      // throws and the swap aborts BEFORE the outgoing is drained; in a dry run they are best-effort so
-      // the demo shows how far the path got. Proxy and probe are diagnostic and stay best-effort.
+      // Provisioning is a precondition for a correct swap: on the live path a failure here throws and
+      // the swap aborts BEFORE the outgoing is drained; in a dry run it is best-effort so the demo
+      // shows how far the path got. Proxy and probe are diagnostic and stay best-effort.
       await this.precondition("provision + boot incoming", () =>
         this.warmIncoming(incoming),
-      );
-      await this.precondition("rebind Delta key", () =>
-        this.rebindDeltaKey(incoming),
       );
       await this.step("apply proxy", () => this.applyProxy(incoming));
       await this.step("probe incoming adb", () => this.probe(incoming));
@@ -437,69 +424,6 @@ export class ShiftSchedulerService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  private async rebindDeltaKey(incoming: RotatingBot): Promise<void> {
-    const key = await this.selectDeltaKey(incoming);
-
-    if (!this.deltaKeyFilePath) {
-      this.logger.log(
-        `Delta key ${this.mask(key.key)} bound to ${incoming.name} in DB — device write skipped (BOT_DELTA_KEY_FILE_PATH unset)`,
-      );
-      return;
-    }
-    await this.botService.applyDeltaKey(
-      incoming.id,
-      key.key,
-      this.deltaKeyFilePath,
-    );
-  }
-
-  // Prefer the key already bound to this account; otherwise draw the least-recently-bound free key
-  // that has cleared Delta's re-point window, and bind it. Throws when the pool is dry. The whole
-  // claim runs under one advisory lock in a transaction: the find-then-update is not atomic on its
-  // own, so two positions swapping at once would otherwise draw the same free key.
-  private async selectDeltaKey(incoming: RotatingBot): Promise<DeltaKey> {
-    return this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(${DELTA_KEY_POOL_ADVISORY_LOCK}::bigint)`;
-
-      const own = await tx.deltaKey.findUnique({
-        where: { botId: incoming.id },
-      });
-      if (own && !own.disabled) return own;
-      // A disabled own key still holds this botId; unbind it first, or binding a free key to the same
-      // botId trips the unique(botId) constraint.
-      if (own)
-        await tx.deltaKey.update({
-          where: { id: own.id },
-          data: { botId: null },
-        });
-
-      const cutoff = new Date(Date.now() - DELTA_KEY_RESET_HOURS * 3_600_000);
-      const free = await tx.deltaKey.findFirst({
-        where: {
-          disabled: false,
-          botId: null,
-          OR: [{ boundAt: null }, { boundAt: { lte: cutoff } }],
-        },
-        orderBy: { boundAt: { sort: "asc", nulls: "first" } },
-      });
-      if (!free)
-        throw new Error(`No free Delta key available for ${incoming.name}`);
-
-      const identity = await tx.botIdentity.findUnique({
-        where: { botId: incoming.id },
-        select: { androidId: true },
-      });
-      return tx.deltaKey.update({
-        where: { id: free.id },
-        data: {
-          botId: incoming.id,
-          boundAndroidId: identity?.androidId ?? null,
-          boundAt: new Date(),
-        },
-      });
-    });
-  }
-
   // No bot-service hook drives setup-guest-proxy yet, so the proxy re-apply is a logged intent for
   // now — it belongs in the per-boot remap sweep, not the swap path.
   private async applyProxy(incoming: RotatingBot): Promise<void> {
@@ -584,10 +508,6 @@ export class ShiftSchedulerService implements OnModuleInit, OnModuleDestroy {
   private readNumber(key: string, fallback: number): number {
     const parsed = Number(this.config.get(key, String(fallback)));
     return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
-  }
-
-  private mask(key: DeltaKey["key"]): string {
-    return key.length <= 8 ? "****" : `${key.slice(0, 4)}…${key.slice(-4)}`;
   }
 
   private msg(error: unknown): string {

@@ -37,13 +37,3 @@ export const ROTATION_HANDOVER_TIMEOUT_MS =
   HANDOVER_LOBBY_JOIN_TIMEOUT_MS +
   ROTATION_MAX_TRANSFER_BATCHES * TRANSFER_SETTLE_TIMEOUT_MS +
   60_000;
-
-// Serializes Delta-key pool claims across concurrently-swapping positions (pg_advisory_xact_lock),
-// so two swaps can never draw the same free key. Any fixed application-wide constant works.
-export const DELTA_KEY_POOL_ADVISORY_LOCK = 971_240_853;
-
-// Where Delta reads its licence key on the device (confirmed on a live guest). The file holds the
-// bare KEY_ string with no trailing newline, and Delta licences it against the device's android_id —
-// so an account's key is written onto whatever clone has been fingerprinted with that account's id.
-// Overridable via BOT_DELTA_KEY_FILE_PATH.
-export const DELTA_LICENSE_FILE_PATH = "/sdcard/Delta/Internals/Cache/license";

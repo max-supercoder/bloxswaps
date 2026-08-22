@@ -30,17 +30,6 @@ CREATE TABLE "bot_identity" (
 );
 
 -- CreateTable
-CREATE TABLE "delta_key" (
-    "id" TEXT NOT NULL,
-    "key" TEXT NOT NULL,
-    "bot_id" TEXT,
-    "bound_at" TIMESTAMP(3),
-    "disabled" BOOLEAN NOT NULL DEFAULT false,
-
-    CONSTRAINT "delta_key_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "host_slot" (
     "id" SERIAL NOT NULL,
     "host" TEXT NOT NULL,
@@ -89,15 +78,6 @@ CREATE UNIQUE INDEX "bot_identity_phone_imei_key" ON "bot_identity"("phone_imei"
 CREATE UNIQUE INDEX "bot_identity_proxy_provider_proxy_peer_id_key" ON "bot_identity"("proxy_provider", "proxy_peer_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "delta_key_key_key" ON "delta_key"("key");
-
--- CreateIndex
-CREATE UNIQUE INDEX "delta_key_bot_id_key" ON "delta_key"("bot_id");
-
--- CreateIndex
-CREATE INDEX "delta_key_disabled_bound_at_idx" ON "delta_key"("disabled", "bound_at");
-
--- CreateIndex
 CREATE INDEX "host_slot_state_idx" ON "host_slot"("state");
 
 -- CreateIndex
@@ -129,9 +109,6 @@ CREATE UNIQUE INDEX "bot_rotation_position_shift_order_key" ON "bot"("rotation_p
 
 -- AddForeignKey
 ALTER TABLE "bot_identity" ADD CONSTRAINT "bot_identity_bot_id_fkey" FOREIGN KEY ("bot_id") REFERENCES "bot"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "delta_key" ADD CONSTRAINT "delta_key_bot_id_fkey" FOREIGN KEY ("bot_id") REFERENCES "bot"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "bot_shift" ADD CONSTRAINT "bot_shift_bot_id_fkey" FOREIGN KEY ("bot_id") REFERENCES "bot"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

@@ -386,7 +386,6 @@ model Bot {
   shiftOrder              Int?                        @map("shift_order")
   identity                BotIdentity?
   shifts                  BotShift[]
-  deltaKey                DeltaKey?
   handoversGiven          BotHandover[]               @relation("HandoverFrom")
   handoversReceived       BotHandover[]               @relation("HandoverTo")
   botTrades               BotTrade[]
@@ -438,23 +437,6 @@ model BotIdentity {
   @@map("bot_identity")
 }
 
-// Delta licences against android_id, and a key can only be re-pointed at a new one every
-// DELTA_KEY_RESET_HOURS. There are fewer keys than accounts, so the scheduler draws the least
-// recently bound free key instead of each account owning one.
-model DeltaKey {
-  id             String    @id @default(cuid())
-  key            String    @unique
-  botId          String?   @unique @map("bot_id")
-  bot            Bot?      @relation(fields: [botId], references: [id])
-  // The device the key is registered against, kept after the bot is released: Delta keys on the id,
-  // not on our bot row, so this is the only record of what a freed key is still tied to.
-  boundAndroidId String?   @map("bound_android_id")
-  boundAt        DateTime? @map("bound_at")
-  disabled       Boolean   @default(false)
-
-  @@index([disabled, boundAt])
-  @@map("delta_key")
-}
 
 // A physical instance position on an emulator host. Clones are cut ahead of time and parked READY so
 // a handover costs a fingerprint write and a boot, not a disk copy. The stable adb port is derived

@@ -7,9 +7,6 @@ DROP INDEX "bot_rotation_position_shift_order_key";
 -- DropIndex
 DROP INDEX "bot_shift_bot_id_starts_at_idx";
 
--- AlterTable
-ALTER TABLE "delta_key" ADD COLUMN     "bound_android_id" TEXT;
-
 -- CreateTable
 CREATE TABLE "bot_transfer" (
     "id" SERIAL NOT NULL,

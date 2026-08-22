@@ -12,14 +12,6 @@ export const ACCOUNTS_PER_POSITION = 24 / SHIFT_HOURS;
 // there are not.
 export const HANDOVER_STAGGER_MINUTES = 10;
 
-// Delta licences against android_id and refuses to re-point a key at a new one until this long after
-// its last bind. Shifts are shorter than this, so keys are pooled and drawn least-recently-bound.
-export const DELTA_KEY_RESET_HOURS = 12;
-
-// Slack between a key coming free and the shift that needs it. Without it the schedule is exact to
-// the minute and one late boot stalls the next shift.
-export const DELTA_KEY_SLACK_HOURS = 6;
-
 // Warm clones parked READY per host. A handover is then a fingerprint write and a boot; cutting the
 // clone is a multi-gigabyte copy and never belongs in that path.
 export const WARM_HOST_SLOTS_PER_HOST = 2;
