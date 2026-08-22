@@ -29,3 +29,29 @@ export const TRANSLATION_STATUS_LABELS = {
   IN_REVIEW: "In review",
   APPROVED: "Approved",
 } as const;
+
+export const TRANSLATION_STATUS_STYLES = {
+  PENDING: "bg-default/40 text-foreground/50 border-border/50",
+  MACHINE_TRANSLATED: "bg-warning/10 text-warning border-warning/30",
+  IN_REVIEW: "bg-accent/10 text-accent border-accent/30",
+  APPROVED: "bg-success/10 text-success border-success/30",
+} as const;
+
+// Text colours the editor offers. Values are CSS variables so a future light theme reskins
+// existing content rather than leaving hardcoded hex in the document JSON.
+export const EDITOR_TEXT_COLORS = [
+  { label: "Body", value: null, className: "bg-foreground/70" },
+  { label: "Muted", value: "var(--color-muted)", className: "bg-muted" },
+  { label: "Accent", value: "var(--color-accent)", className: "bg-accent" },
+  { label: "Success", value: "var(--color-success)", className: "bg-success" },
+  { label: "Warning", value: "var(--color-warning)", className: "bg-warning" },
+] as const;
+
+export const LINK_REL_OPTIONS = [
+  "dofollow",
+  "nofollow",
+  "sponsored",
+  "ugc",
+] as const;
+
+export type LinkRel = (typeof LINK_REL_OPTIONS)[number];

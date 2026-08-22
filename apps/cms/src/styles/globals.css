@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "@heroui/styles";
 
+@plugin '@tailwindcss/typography';
+
 @custom-variant dark (&:is(.dark &));
 
 /**
@@ -43,4 +45,36 @@
 
 body {
   font-family: var(--font-rubik), system-ui, sans-serif;
+}
+
+/**
+ * Editor prose. The public renderer styles a post with typography defaults; matching them here is
+ * what makes the editor show the article rather than a wall of text.
+ */
+.ProseMirror {
+  --tw-prose-body: var(--color-foreground);
+  --tw-prose-headings: var(--color-foreground);
+  --tw-prose-bold: var(--color-foreground);
+  --tw-prose-bullets: var(--color-muted);
+  --tw-prose-counters: var(--color-muted);
+  --tw-prose-links: var(--color-accent);
+  --tw-prose-quotes: var(--color-foreground);
+  --tw-prose-th-borders: var(--color-border);
+  --tw-prose-td-borders: var(--color-border);
+}
+
+.ProseMirror table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ProseMirror th,
+.ProseMirror td {
+  border: 1px solid var(--color-border);
+  padding: 0.5rem 0.75rem;
+}
+
+.ProseMirror th {
+  background: var(--color-surface);
+  font-weight: 700;
 }

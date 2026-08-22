@@ -1,24 +1,21 @@
 "use client";
 
-import { Button, cn } from "@heroui/react";
+import { Button, Card, cn } from "@heroui/react";
 import type { Route } from "next";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import type { Prisma } from "../../../../../../generated/client";
 import {
   FIELD_INPUT_CLASS,
   FIELD_LABEL_CLASS,
+  TRANSLATION_STATUS_LABELS,
+  TRANSLATION_STATUS_STYLES,
 } from "../../../../../constants/admin";
 import type {
   AdminAuthorOption,
   AdminCategoryOption,
 } from "../../../../../lib/admin/posts";
-import {
-  CharacterCount,
-  Field,
-  TextArea,
-  TextInput,
-} from "../../../_components/fields";
+import { CharacterCount } from "../../../_components/fields";
 import { StatusBadge } from "../../_components/PostTable";
 import {
   saveTranslationAction,
@@ -26,6 +23,14 @@ import {
   updateStatusAction,
 } from "../actions";
 import { RichTextEditor } from "./RichTextEditor";
+
+type TranslationStatus = keyof typeof TRANSLATION_STATUS_LABELS;
+
+export interface LocaleStatus {
+  locale: string;
+  status: TranslationStatus | null;
+  isSource: boolean;
+}
 
 export interface EditorTranslation {
   locale: string;
@@ -35,6 +40,7 @@ export interface EditorTranslation {
   metaTitle: string;
   metaDescription: string;
   body: Prisma.JsonValue;
+  isMachineTranslated: boolean;
   lastSaved: string | null;
 }
 
@@ -44,12 +50,17 @@ export interface EditorPost {
   categoryId: string;
   authorIds: string[];
   isFeatured: boolean;
-  locales: { locale: string; isApproved: boolean }[];
+  featuredImageUrl: string;
+  featuredImageAlt: string;
+  locales: LocaleStatus[];
 }
 
 // Google truncates around these, so the counters warn rather than hard-limit.
-const META_TITLE_LIMIT = 60;
-const META_DESCRIPTION_LIMIT = 160;
+const META_TITLE_MAX_LENGTH = 60;
+const META_DESCRIPTION_MAX_LENGTH = 160;
+
+const SIDEBAR_CARD = "border border-border/30 bg-overlay p-4";
+const CARD_TITLE = "mb-3 font-semibold text-foreground text-sm";
 
 export function PostEditor({
   authors,
@@ -62,23 +73,33 @@ export function PostEditor({
   post: EditorPost;
   translation: EditorTranslation;
 }) {
+  const router = useRouter();
   const [form, setForm] = useState(translation);
   const [settings, setSettings] = useState({
     categoryId: post.categoryId,
     authorIds: post.authorIds,
     isFeatured: post.isFeatured,
+    featuredImageUrl: post.featuredImageUrl,
+    featuredImageAlt: post.featuredImageAlt,
   });
   const [body, setBody] = useState<Prisma.InputJsonValue>(
     (translation.body as Prisma.InputJsonValue) ?? { type: "doc", content: [] },
   );
   const [error, setError] = useState<string | null>(null);
-  const [isSaving, startSaving] = useTransition();
+  const [isPending, startTransition] = useTransition();
+
+  const isLive = post.status === "PUBLISHED";
 
   const set = (key: keyof EditorTranslation, value: string) =>
     setForm((current) => ({ ...current, [key]: value }));
 
+  const setSetting = <K extends keyof typeof settings>(
+    key: K,
+    value: (typeof settings)[K],
+  ) => setSettings((current) => ({ ...current, [key]: value }));
+
   const run = (action: () => Promise<void>) =>
-    startSaving(async () => {
+    startTransition(async () => {
       setError(null);
       try {
         await action();
@@ -87,125 +108,187 @@ export function PostEditor({
       }
     });
 
-  const translationInput = () => ({
-    slug: form.slug,
-    title: form.title,
-    excerpt: form.excerpt || null,
-    metaTitle: form.metaTitle || null,
-    metaDescription: form.metaDescription || null,
-    body,
-  });
+  // Both halves of a save: the translation carries the words, the post carries what is the same
+  // in every language. The editor presents them as one action.
+  const saveEverything = async () => {
+    await saveTranslationAction(post.id, form.locale, {
+      slug: form.slug,
+      title: form.title,
+      excerpt: form.excerpt || null,
+      metaTitle: form.metaTitle || null,
+      metaDescription: form.metaDescription || null,
+      body,
+    });
+    await updatePostAction(post.id, {
+      ...settings,
+      // Cleared fields go as null so a cover can actually be removed.
+      featuredImageUrl: settings.featuredImageUrl.trim() || null,
+      featuredImageAlt: settings.featuredImageAlt.trim() || null,
+    });
+  };
 
   return (
     <div className="flex flex-col gap-4">
-      <header className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <Link
-            className="flex-shrink-0 rounded-md border border-border/50 px-3 py-2 font-bold text-foreground/70 text-xs transition-colors hover:border-accent/70 hover:text-accent"
-            href="/posts"
+          <Button
+            onPress={() => router.push("/posts")}
+            size="sm"
+            variant="outline"
           >
-            ← Blog
-          </Link>
+            ‹ Blog
+          </Button>
           <div className="min-w-0">
-            <h1 className="truncate font-bold text-lg">
-              {form.title || "Untitled"}
-            </h1>
-            <p className="truncate text-foreground/50 text-xs">
-              bloxswaps.com/blog/{form.slug}
+            <div className="truncate font-bold text-foreground">
+              {form.title || "Untitled post"}
+            </div>
+            <div className="truncate text-[11px] text-foreground/40">
+              bloxswaps.com/blog/{form.slug || "…"}
               {form.lastSaved && ` · last saved ${form.lastSaved}`}
-            </p>
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-shrink-0 items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={post.status} />
+          {post.status === "DRAFT" && (
+            <Button
+              isDisabled={isPending}
+              onPress={() =>
+                run(() => updateStatusAction(post.id, "IN_REVIEW"))
+              }
+              size="sm"
+              variant="ghost"
+            >
+              Submit for review
+            </Button>
+          )}
           <Button
-            isDisabled={isSaving}
-            onPress={() =>
-              run(() =>
-                saveTranslationAction(post.id, form.locale, translationInput()),
-              )
-            }
+            isDisabled={isPending}
+            onPress={() => run(saveEverything)}
             size="sm"
-            variant="ghost"
+            variant="outline"
           >
             Save draft
           </Button>
+          {/* One button, two labels: on a live post there is no status left to change, so it
+              simply saves the edit. */}
           <Button
             className="border border-accent bg-accent text-accent-foreground"
-            isDisabled={isSaving}
+            isDisabled={isPending}
             onPress={() =>
               run(async () => {
-                await saveTranslationAction(
-                  post.id,
-                  form.locale,
-                  translationInput(),
-                );
-                await updateStatusAction(post.id, "PUBLISHED");
+                await saveEverything();
+                if (!isLive) await updateStatusAction(post.id, "PUBLISHED");
               })
             }
             size="sm"
           >
-            Publish
+            {isLive ? "Update" : "Publish"}
           </Button>
+          {isLive && (
+            <Button
+              isDisabled={isPending}
+              onPress={() => run(() => updateStatusAction(post.id, "DRAFT"))}
+              size="sm"
+              variant="ghost"
+            >
+              Unpublish
+            </Button>
+          )}
         </div>
-      </header>
-
-      {error && (
-        <p className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-danger text-xs">
-          {error}
-        </p>
-      )}
-
-      <div className="flex flex-wrap gap-1.5">
-        {post.locales.map(({ locale, isApproved }) => (
-          <Link
-            className={cn(
-              "rounded-md px-2 py-1 font-bold text-[11px] tracking-wide transition-colors",
-              locale === form.locale
-                ? "bg-accent/15 text-accent"
-                : "text-foreground/50 hover:bg-surface/50",
-            )}
-            href={`/posts/${post.id}?locale=${locale}` as Route}
-            key={locale}
-          >
-            {locale.toUpperCase()}
-            {!isApproved && <span className="ml-1 text-warning">•</span>}
-          </Link>
-        ))}
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_330px]">
-        <div className="flex min-w-0 flex-col gap-3">
-          <Field label="Title">
-            <TextInput
-              onChange={(value) => set("title", value)}
-              placeholder="Post title"
+      {error && (
+        <Card className="border border-danger/30 bg-danger/5 px-4 py-2.5 text-danger text-xs">
+          {error}
+        </Card>
+      )}
+
+      {form.isMachineTranslated && (
+        <Card className="border border-warning/30 bg-warning/5 px-4 py-2.5 text-warning text-xs">
+          This {form.locale.toUpperCase()} translation was generated by DeepL
+          and has not been reviewed. It will not be served publicly until
+          approved.
+        </Card>
+      )}
+
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <RichTextEditor body={translation.body} onChange={setBody} />
+
+        <div className="flex flex-col gap-4">
+          <Card className={SIDEBAR_CARD}>
+            <div className={CARD_TITLE}>Page title</div>
+            <textarea
+              aria-label="Page title"
+              className={cn(FIELD_INPUT_CLASS, "mb-3 resize-y text-sm")}
+              onChange={(event) => set("title", event.target.value)}
+              rows={2}
               value={form.title}
             />
-          </Field>
-
-          <Field label="Slug">
-            <TextInput
-              onChange={(value) => set("slug", value)}
-              placeholder="post-slug"
+            <div className="mb-1.5 flex items-baseline justify-between gap-2">
+              <span className={cn(FIELD_LABEL_CLASS, "mb-0")}>Slug</span>
+              <span className="truncate text-[10px] text-foreground/30">
+                bloxswaps.com/blog/
+              </span>
+            </div>
+            <input
+              aria-label="Slug"
+              className={cn(FIELD_INPUT_CLASS, "font-mono")}
+              onChange={(event) => set("slug", event.target.value)}
               value={form.slug}
             />
-          </Field>
+          </Card>
 
-          <RichTextEditor body={translation.body} onChange={setBody} />
-        </div>
-
-        <aside className="flex flex-col gap-4 rounded-md border border-border/30 bg-overlay p-4">
-          <Field label="Category">
-            <select
+          <Card className={SIDEBAR_CARD}>
+            <div className={CARD_TITLE}>Featured image</div>
+            {settings.featuredImageUrl ? (
+              // biome-ignore lint/performance/noImgElement: an arbitrary editor-supplied URL
+              <img
+                alt={settings.featuredImageAlt}
+                className="mb-3 aspect-video w-full rounded-md border border-border/40 object-cover"
+                src={settings.featuredImageUrl}
+              />
+            ) : (
+              <div className="mb-3 flex aspect-video w-full flex-col items-center justify-center gap-1 rounded-md border border-border/50 border-dashed text-center">
+                <span className="text-foreground/40 text-xs">
+                  Paste an image URL below
+                </span>
+                <span className="text-[10px] text-foreground/25">
+                  1920×1080 recommended
+                </span>
+              </div>
+            )}
+            {/* Upload lands with the media endpoint; until then a URL can still be pasted, which
+                is how every cover in the migrated content already got here. */}
+            <input
+              aria-label="Featured image URL"
+              className={cn(FIELD_INPUT_CLASS, "mb-3")}
+              onChange={(event) =>
+                setSetting("featuredImageUrl", event.target.value)
+              }
+              placeholder="https://…"
+              value={settings.featuredImageUrl}
+            />
+            <span className={FIELD_LABEL_CLASS}>Alt text</span>
+            <input
+              aria-label="Alt text"
               className={FIELD_INPUT_CLASS}
               onChange={(event) =>
-                setSettings((current) => ({
-                  ...current,
-                  categoryId: event.target.value,
-                }))
+                setSetting("featuredImageAlt", event.target.value)
               }
+              value={settings.featuredImageAlt}
+            />
+          </Card>
+
+          <Card className={SIDEBAR_CARD}>
+            <div className={CARD_TITLE}>Organisation</div>
+
+            <span className={FIELD_LABEL_CLASS}>Category</span>
+            <select
+              aria-label="Category"
+              className={cn(FIELD_INPUT_CLASS, "mb-4")}
+              onChange={(event) => setSetting("categoryId", event.target.value)}
               value={settings.categoryId}
             >
               {categories.map((category) => (
@@ -214,11 +297,9 @@ export function PostEditor({
                 </option>
               ))}
             </select>
-          </Field>
 
-          <div>
-            <span className={FIELD_LABEL_CLASS}>Byline</span>
-            <div className="flex flex-col gap-1.5">
+            <span className={FIELD_LABEL_CLASS}>Author</span>
+            <div className="mb-4 flex flex-col gap-1.5">
               {authors.map((author) => (
                 <label
                   className="flex items-center gap-2 text-foreground/80 text-xs"
@@ -227,12 +308,12 @@ export function PostEditor({
                   <input
                     checked={settings.authorIds.includes(author.id)}
                     onChange={(event) =>
-                      setSettings((current) => ({
-                        ...current,
-                        authorIds: event.target.checked
-                          ? [...current.authorIds, author.id]
-                          : current.authorIds.filter((id) => id !== author.id),
-                      }))
+                      setSetting(
+                        "authorIds",
+                        event.target.checked
+                          ? [...settings.authorIds, author.id]
+                          : settings.authorIds.filter((id) => id !== author.id),
+                      )
                     }
                     type="checkbox"
                   />
@@ -240,73 +321,125 @@ export function PostEditor({
                 </label>
               ))}
             </div>
-          </div>
 
-          <label className="flex items-center gap-2 text-foreground/80 text-xs">
-            <input
-              checked={settings.isFeatured}
-              onChange={(event) =>
-                setSettings((current) => ({
-                  ...current,
-                  isFeatured: event.target.checked,
-                }))
-              }
-              type="checkbox"
-            />
-            Featured on the blog index
-          </label>
+            <label className="flex items-center gap-2 text-foreground/70 text-xs">
+              <input
+                checked={settings.isFeatured}
+                onChange={(event) =>
+                  setSetting("isFeatured", event.target.checked)
+                }
+                type="checkbox"
+              />
+              Feature in the blog carousel
+            </label>
+          </Card>
 
-          <Button
-            isDisabled={isSaving}
-            onPress={() => run(() => updatePostAction(post.id, settings))}
-            size="sm"
-            variant="ghost"
-          >
-            Save settings
-          </Button>
-
-          <Field label="Excerpt">
-            <TextArea
-              onChange={(value) => set("excerpt", value)}
-              placeholder="Card summary"
-              value={form.excerpt}
-            />
-          </Field>
-
-          <Field
-            label="Meta title"
-            trailing={
+          <Card className={SIDEBAR_CARD}>
+            <div className={CARD_TITLE}>SEO</div>
+            <div className="mb-1.5 flex items-baseline justify-between">
+              <span className={cn(FIELD_LABEL_CLASS, "mb-0")}>Meta title</span>
               <CharacterCount
                 length={form.metaTitle.length}
-                max={META_TITLE_LIMIT}
+                max={META_TITLE_MAX_LENGTH}
               />
-            }
-          >
-            <TextInput
-              onChange={(value) => set("metaTitle", value)}
-              placeholder="Search result title"
+            </div>
+            <input
+              aria-label="Meta title"
+              className={cn(FIELD_INPUT_CLASS, "mb-3")}
+              onChange={(event) => set("metaTitle", event.target.value)}
               value={form.metaTitle}
             />
-          </Field>
-
-          <Field
-            label="Meta description"
-            trailing={
+            <div className="mb-1.5 flex items-baseline justify-between">
+              <span className={cn(FIELD_LABEL_CLASS, "mb-0")}>
+                Meta description
+              </span>
               <CharacterCount
                 length={form.metaDescription.length}
-                max={META_DESCRIPTION_LIMIT}
+                max={META_DESCRIPTION_MAX_LENGTH}
               />
-            }
-          >
-            <TextArea
-              onChange={(value) => set("metaDescription", value)}
-              placeholder="Search result snippet"
+            </div>
+            <textarea
+              aria-label="Meta description"
+              className={cn(FIELD_INPUT_CLASS, "mb-3 resize-y")}
+              onChange={(event) => set("metaDescription", event.target.value)}
               rows={4}
               value={form.metaDescription}
             />
-          </Field>
-        </aside>
+            <span className={FIELD_LABEL_CLASS}>Excerpt</span>
+            <textarea
+              aria-label="Excerpt"
+              className={cn(FIELD_INPUT_CLASS, "resize-y")}
+              onChange={(event) => set("excerpt", event.target.value)}
+              rows={3}
+              value={form.excerpt}
+            />
+          </Card>
+
+          {/* Not in the mockup, kept from the panel this replaces: it is the only place an editor
+              can see which locales are missing or awaiting review. */}
+          <Card className={SIDEBAR_CARD}>
+            <div className={CARD_TITLE}>Locales</div>
+            <div className="max-h-72 overflow-y-auto pr-1">
+              {post.locales.map((status) => (
+                <LocaleRow
+                  isSelected={status.locale === form.locale}
+                  key={status.locale}
+                  postId={post.id}
+                  status={status}
+                />
+              ))}
+            </div>
+          </Card>
+        </div>
       </div>
     </div>
+  );
+}
+
+function LocaleRow({
+  isSelected,
+  postId,
+  status,
+}: {
+  isSelected: boolean;
+  postId: string;
+  status: LocaleStatus;
+}) {
+  const router = useRouter();
+
+  return (
+    <button
+      className={cn(
+        "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors",
+        isSelected ? "bg-accent/10" : "hover:bg-surface/60",
+      )}
+      onClick={() =>
+        router.push(`/posts/${postId}?locale=${status.locale}` as Route)
+      }
+      type="button"
+    >
+      <span
+        className={cn(
+          "w-7 font-extrabold text-[11px]",
+          isSelected ? "text-accent" : "text-foreground/70",
+        )}
+      >
+        {status.locale.toUpperCase()}
+      </span>
+      <span
+        className={cn(
+          "rounded-full border px-2 py-0.5 font-bold text-[10px]",
+          status.status
+            ? TRANSLATION_STATUS_STYLES[status.status]
+            : "border-border/50 bg-default/40 text-foreground/40",
+        )}
+      >
+        {status.isSource
+          ? "Source"
+          : status.status
+            ? TRANSLATION_STATUS_LABELS[status.status]
+            : "Not translated"}
+      </span>
+    </button>
   );
 }
