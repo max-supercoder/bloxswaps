@@ -1447,21 +1447,16 @@
         "DESC": "Najděte všechny aktivní obchodní servery MM2 na jednom místě. Připojte se ke správným obchodním komunitám a provádějte bezpečné automatizované obchody na BloxSwaps."
       },
       "HERO": {
-        "EYEBROW": "BloxSwaps · servery MM2",
         "TITLE": "<accent>Obchodní servery</accent> MM2",
-        "SUBTITLE": "Najít hráče, kteří skutečně chtějí obchodovat, může být obtížné. Shromáždili jsme všechny aktivní obchodní servery MM2, abyste se mohli rovnou připojit na server plný obchodníků.",
-        "TAG_DEVICES": "Funguje na mobilu, tabletu i počítači",
-        "TAG_ACTIVE": "Aktivní obchodníci",
-        "TAG_FREE": "Připojení zdarma"
+        "SUBTITLE": "Najít hráče, kteří skutečně chtějí obchodovat, může být obtížné. Shromáždili jsme všechny aktivní obchodní servery MM2, abyste se mohli rovnou připojit na server plný obchodníků."
       },
       "FEATURED": {
-        "BADGE": "Oficiální server BloxSwaps",
         "NAME": "Obchodní server BloxSwaps",
-        "DESCRIPTION": "Náš moderovaný server MM2. Připojte se a bezpečně obchodujte s komunitou BloxSwaps v prostředí vytvořeném pro rychlé a férové výměny.",
-        "STAT_MODERATED": "Moderovaný"
+        "DESCRIPTION": "Náš moderovaný server MM2. Připojte se a bezpečně obchodujte s komunitou BloxSwaps v prostředí vytvořeném pro rychlé a férové výměny."
       },
-      "SERVERS_HEADING": "Komunitní obchodní servery MM2",
+      "SERVERS_HEADING": "Komunitní <accent>obchodní servery</accent>",
       "SERVERS_SUBHEADING": "Připojte se k libovolnému serveru níže. Pokud je plný, zkuste jiný.",
+      "SERVER_LABEL": "Server {number}",
       "SERVER_NAME": "Obchodní server {number}",
       "JOIN": "Připojit se k serveru",
       "COPY": "Kopírovat",

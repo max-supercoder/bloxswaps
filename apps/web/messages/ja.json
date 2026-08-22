@@ -1447,21 +1447,16 @@
         "DESC": "稼働中のMM2取引サーバーをまとめて確認できます。適切な取引コミュニティとつながり、BloxSwapsで安全な自動取引を行いましょう。"
       },
       "HERO": {
-        "EYEBROW": "BloxSwaps · MM2サーバー",
         "TITLE": "MM2<accent>取引サーバー</accent>",
-        "SUBTITLE": "実際に取引を希望するプレイヤーを見つけるのは簡単ではありません。稼働中のMM2取引サーバーをすべてまとめたため、トレーダーが集まるサーバーへすぐに参加できます。",
-        "TAG_DEVICES": "モバイル・タブレット・PC対応",
-        "TAG_ACTIVE": "アクティブなトレーダー",
-        "TAG_FREE": "無料で参加"
+        "SUBTITLE": "実際に取引を希望するプレイヤーを見つけるのは簡単ではありません。稼働中のMM2取引サーバーをすべてまとめたため、トレーダーが集まるサーバーへすぐに参加できます。"
       },
       "FEATURED": {
-        "BADGE": "BloxSwaps公式サーバー",
         "NAME": "BloxSwaps取引サーバー",
-        "DESCRIPTION": "BloxSwapsが管理するMM2サーバーです。迅速で公平な交換を目的としたBloxSwapsコミュニティで、安全に取引できます。",
-        "STAT_MODERATED": "管理あり"
+        "DESCRIPTION": "BloxSwapsが管理するMM2サーバーです。迅速で公平な交換を目的としたBloxSwapsコミュニティで、安全に取引できます。"
       },
-      "SERVERS_HEADING": "コミュニティMM2取引サーバー",
+      "SERVERS_HEADING": "コミュニティ<accent>取引サーバー</accent>",
       "SERVERS_SUBHEADING": "以下から任意のサーバーを選んで参加してください。満員の場合は別のサーバーをお試しください。",
+      "SERVER_LABEL": "サーバー {number}",
       "SERVER_NAME": "取引サーバー {number}",
       "JOIN": "サーバーに参加",
       "COPY": "コピー",

@@ -3,9 +3,11 @@ export type TradingServer = {
   url: string;
 };
 
+const FEATURED_SERVER_CODE = "5005fd4e59844342b00eaf606e71b0eb";
+
 export const FEATURED_SERVER: TradingServer = {
   id: "bloxswaps",
-  url: "https://www.roblox.com/share?code=5005fd4e59844342b00eaf606e71b0eb&type=Server",
+  url: `https://www.roblox.com/share?code=${FEATURED_SERVER_CODE}&type=Server`,
 };
 
 const MM2_PRIVATE_SERVER_BASE =

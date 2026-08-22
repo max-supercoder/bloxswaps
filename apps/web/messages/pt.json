@@ -1447,21 +1447,16 @@
         "DESC": "Encontre todos os servidores de negociação MM2 ativos num único local. Junte-se às comunidades de negociação certas e realize transações seguras e automatizadas na BloxSwaps."
       },
       "HERO": {
-        "EYEBROW": "BloxSwaps · Servidores MM2",
         "TITLE": "MM2 <accent>Servidores de negociação</accent>",
-        "SUBTITLE": "Encontrar jogadores que realmente queiram negociar pode ser difícil. Reunimos todos os servidores de negociação MM2 ativos para que possas entrar diretamente num servidor repleto de negociadores.",
-        "TAG_DEVICES": "Funciona em telemóveis, tablets e computadores",
-        "TAG_ACTIVE": "Trader ativos",
-        "TAG_FREE": "Inscrição gratuita"
+        "SUBTITLE": "Encontrar jogadores que realmente queiram negociar pode ser difícil. Reunimos todos os servidores de negociação MM2 ativos para que possas entrar diretamente num servidor repleto de negociadores."
       },
       "FEATURED": {
-        "BADGE": "Servidor oficial",
         "NAME": "Servidor de Negociação BloxSwaps",
-        "DESCRIPTION": "A BloxSwaps é uma plataforma de trocas MM2 automatizada que lhe permite trocar instantaneamente os seus itens que não utiliza pelos que realmente deseja. Prefere negociar com jogadores reais? Junte-se ao nosso servidor de trocas e negocie diretamente com a comunidade.",
-        "STAT_MODERATED": "Moderado"
+        "DESCRIPTION": "A BloxSwaps é uma plataforma de trocas MM2 automatizada que lhe permite trocar instantaneamente os seus itens que não utiliza pelos que realmente deseja. Prefere negociar com jogadores reais? Junte-se ao nosso servidor de trocas e negocie diretamente com a comunidade."
       },
-      "SERVERS_HEADING": "Servidores comunitários de negociação MM2",
+      "SERVERS_HEADING": "<accent>Servidores de negociação</accent> da comunidade",
       "SERVERS_SUBHEADING": "Escolha qualquer servidor abaixo para participar. Se um estiver cheio, experimente outro.",
+      "SERVER_LABEL": "Servidor {number}",
       "SERVER_NAME": "Servidor de negociação {number}",
       "JOIN": "Junte-se a nós",
       "COPY": "Texto",

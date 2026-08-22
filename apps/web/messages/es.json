@@ -1447,21 +1447,16 @@
         "DESC": "Encuentra todos los servidores de trading MM2 activos en un solo lugar. Conéctate con las comunidades de trading adecuadas y realiza operaciones seguras y automatizadas en BloxSwaps."
       },
       "HERO": {
-        "EYEBROW": "BloxSwaps · Servidores MM2",
         "TITLE": "MM2 <accent>Servidores de operaciones</accent>",
-        "SUBTITLE": "Encontrar jugadores que realmente quieran hacer intercambios puede resultar complicado. Hemos recopilado todos los servidores activos de intercambio de MM2 para que puedas entrar directamente en un servidor lleno de jugadores que intercambian.",
-        "TAG_DEVICES": "Funciona en móviles, tabletas y ordenadores.",
-        "TAG_ACTIVE": "Operadores activos",
-        "TAG_FREE": "Inscripción gratuita"
+        "SUBTITLE": "Encontrar jugadores que realmente quieran hacer intercambios puede resultar complicado. Hemos recopilado todos los servidores activos de intercambio de MM2 para que puedas entrar directamente en un servidor lleno de jugadores que intercambian."
       },
       "FEATURED": {
-        "BADGE": "Servidor oficial de BloxSwaps",
         "NAME": "Servidor de operaciones de BloxSwaps",
-        "DESCRIPTION": "Nuestro propio servidor MM2 moderado. Únete para operar con seguridad junto a la comunidad de BloxSwaps, diseñada para intercambios rápidos y justos.",
-        "STAT_MODERATED": "Moderado"
+        "DESCRIPTION": "Nuestro propio servidor MM2 moderado. Únete para operar con seguridad junto a la comunidad de BloxSwaps, diseñada para intercambios rápidos y justos."
       },
-      "SERVERS_HEADING": "Servidores comunitarios de trading MM2",
+      "SERVERS_HEADING": "<accent>Servidores de trading</accent> de la comunidad",
       "SERVERS_SUBHEADING": "Elige cualquiera de los servidores que aparecen a continuación para unirte. Si uno está lleno, prueba con otro.",
+      "SERVER_LABEL": "Servidor {number}",
       "SERVER_NAME": "Servidor de operaciones {number}",
       "JOIN": "Unirse al servidor",
       "COPY": "Texto",
