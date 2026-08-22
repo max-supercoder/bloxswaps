@@ -61,7 +61,7 @@ function ServerCard({
       />
       <span
         aria-hidden
-        className="pointer-events-none absolute end-4 top-3 select-none text-5xl font-black leading-none tabular-nums text-white/8"
+        className="pointer-events-none absolute end-[14px] top-[10px] scale-x-[0.8] select-none text-[56px] font-black leading-none tracking-[-0.01em] tabular-nums text-white/[0.06]"
       >
         {number}
       </span>
