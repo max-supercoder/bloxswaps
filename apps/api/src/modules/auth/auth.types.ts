@@ -17,6 +17,7 @@ export interface JwtPayload {
   sub: User["id"];
   robloxUsername: User["robloxUsername"];
   robloxDisplayName: User["robloxDisplayName"];
+  avatarUrl: User["avatarUrl"];
   roles: User["roles"];
   iat: number;
   exp: number;
@@ -24,3 +25,8 @@ export interface JwtPayload {
 
 // JWT Payload if the endpoint is public - may or may not have user information
 export type OptionalJwtPayload = JwtPayload | undefined;
+
+export type AuthenticatedUser = Pick<
+  User,
+  "id" | "robloxDisplayName" | "robloxUsername" | "avatarUrl" | "roles"
+>;

@@ -34,4 +34,8 @@ export class AuthController {
   ) {
     return this.authService.createFriendChallenge(args.robloxUsername);
   }
+
+  @Post()
+  @Public()
+  login() {}
 }
