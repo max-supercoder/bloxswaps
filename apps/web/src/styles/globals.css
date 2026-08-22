@@ -371,6 +371,13 @@
       #161720 0.08%,
       rgba(22, 23, 32, 0.55) 50%,
       #161720 99.92%);
+  --background-image-tabs-grad: linear-gradient(153deg,
+      rgba(22, 23, 32, 0.45) 0%,
+      rgba(22, 23, 32, 0.25) 50%,
+      rgba(22, 23, 32, 0.45) 100%);
+  --background-image-red-grad: linear-gradient(101deg,
+      #ea384d 0%,
+      #d31027 100%);
   --background-image-dark-red: linear-gradient(95deg,
       rgba(234, 56, 77, 0.15) 0.03%,
       rgba(211, 16, 39, 0.15) 99.97%);

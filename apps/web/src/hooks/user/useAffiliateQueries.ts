@@ -1,3 +1,4 @@
+import { MIN_MS } from "@bloxswaps/common";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { affiliate } from "@web/src/lib/api/affiliate";
 import { useAuthStore } from "@web/src/stores/auth";
@@ -7,6 +8,20 @@ const affiliateKeys = {
   stats: () => [...affiliateKeys.all, "stats"] as const,
   progress: () => [...affiliateKeys.all, "progress"] as const,
   appliedCode: () => [...affiliateKeys.all, "appliedCode"] as const,
+  ownedCode: () => [...affiliateKeys.all, "ownedCode"] as const,
+};
+
+export const useOwnedAffiliateCode = () => {
+  const { isAuthenticated } = useAuthStore();
+
+  const { data, isLoading } = useQuery({
+    queryKey: affiliateKeys.ownedCode(),
+    queryFn: affiliate.getOwnedCode,
+    enabled: isAuthenticated,
+    staleTime: MIN_MS,
+  });
+
+  return { code: data?.code, isLoading };
 };
 
 export const useAffiliateStats = () => {
@@ -31,7 +46,7 @@ export const useUpdateAffiliateCode = () => {
   return useMutation({
     mutationFn: affiliate.updateCode,
     onSuccess: (data) => {
-      queryClient.setQueryData(affiliateKeys.stats(), data);
+      queryClient.setQueryData(affiliateKeys.ownedCode(), data);
     },
   });
 };
@@ -58,7 +73,7 @@ export const useAffiliateProgressQuery = () => {
     queryFn: affiliate.getProgress,
     enabled: isAuthenticated,
     refetchOnWindowFocus: false,
-    staleTime: 60 * 1000,
+    staleTime: MIN_MS,
   });
 };
 
@@ -70,7 +85,7 @@ export const useGetAppliedAffiliateCode = () => {
     queryFn: affiliate.getAppliedCode,
     enabled: isAuthenticated,
     refetchOnWindowFocus: false,
-    staleTime: 60 * 1000,
+    staleTime: MIN_MS,
   });
 
   return data?.code;

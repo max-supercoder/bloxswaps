@@ -3,6 +3,7 @@ import {
   CoinsIcon,
   GiftIcon,
   LifebuoyIcon,
+  MagnifyingGlassIcon,
   SparkleIcon,
   SwapIcon,
 } from "@phosphor-icons/react";
@@ -79,6 +80,14 @@ export const Header = (
           path: "/mm2-trade-checker",
           icon: <ArrowsLeftRightIcon size={18} weight="duotone" />,
           isActive: isPathActive("mm2-trade-checker"),
+          perms: 0,
+        },
+        {
+          kind: "link",
+          name: t("NAV.INVENTORY_TRACKER"),
+          path: "/inventory-tracker",
+          icon: <MagnifyingGlassIcon size={18} weight="duotone" />,
+          isActive: isPathActive("inventory-tracker"),
           perms: 0,
         },
       ],

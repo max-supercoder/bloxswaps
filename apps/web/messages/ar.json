@@ -126,7 +126,8 @@
     "CREATOR_CODE": "كود صانع المحتوى",
     "VALUES": "القيم",
     "TRADE_CHECKER": "MM2 مدقق التبادل",
-    "FREE_MM2_ITEMS": "عناصر MM2 مجانية"
+    "FREE_MM2_ITEMS": "عناصر MM2 مجانية",
+    "INVENTORY_TRACKER": "أداة تتبع المخزون"
   },
   "PAGES": {
     "SEO": {
@@ -1649,6 +1650,209 @@
           "A5": "نعم. منصة BloxSwaps متوافقة تمامًا مع الأجهزة المحمولة وتعمل على جميع الأجهزة، بما في ذلك أجهزة الكمبيوتر المكتبية والأجهزة اللوحية والهواتف المحمولة. يمكنك تصفح قائمة الأصول والتحقق من حسابك وإتمام عمليات التداول من أي جهاز دون أي مشاكل."
         }
       }
+    },
+    "INVENTORY_TRACKER": {
+      "SEO": {
+        "TITLE": "أداة تتبع مخزون MM2 | استكشف مخزونات اللاعبين",
+        "DESC": "استكشف مخزونات MM2 على BloxSwaps. ابحث عن أي لاعب أو عنصر في Roblox، واطلع على مالك كل شيء، وتابع قيمة مخزونك، وتسلق قائمة أفضل اللاعبين من حيث الثروة."
+      },
+      "TITLE": "استكشاف مخزونات MM2",
+      "SUBTITLE": "ابحث عن أي لاعب أو عنصر واكتشف من يمتلك ماذا",
+      "TABS_ARIA": "أقسام متابعة المخزون",
+      "TABS": {
+        "LOOKUP": "البحث عن المخزون",
+        "PROFILE": "ملفك الشخصي",
+        "LEADERBOARD": "لوحة المتصدرين"
+      },
+      "SEARCH": {
+        "ARIA": "البحث عن اللاعبين أو العناصر",
+        "MODE_ARIA": "البحث عن المستخدمين أو العناصر",
+        "MODE_USERS": "المستخدمون",
+        "MODE_ITEMS": "البنود",
+        "PLACEHOLDER_USERS": "ابحث عن اسم مستخدم في Roblox...",
+        "PLACEHOLDER_ITEMS": "ابحث عن اسم عنصر...",
+        "SUBMIT": "بحث",
+        "SEARCHING": "البحث في Roblox...",
+        "MATCHING_ITEMS": "العناصر المطابقة",
+        "MATCHING_USERS": "المطابقة بين المستخدمين",
+        "RESULT_COUNT": "{shown} من {total} نتيجة",
+        "OWNERS": "{count} المالكين",
+        "NO_ITEMS": "لا توجد عناصر تطابق هذا الاسم.",
+        "NO_USERS": "لا يوجد مستخدمون لـ Roblox بهذا الاسم."
+      },
+      "TRENDING": {
+        "TITLE": "الأكثر تداولًا حاليًا",
+        "RANGE_ARIA": "النطاق الزمني الأكثر تداولًا",
+        "RANGE_24H": "24 ساعة",
+        "RANGE_7D": "7d",
+        "RANGE_30D": "30d"
+      },
+      "POPULAR": {
+        "TITLE": "العناصر الشائعة",
+        "VIEW_ALL": "عرض جميع قيم MM2",
+        "ALL_ITEMS": "جميع العناصر",
+        "SORT": "فرز",
+        "SORT_OWNERS": "المالكين",
+        "SORT_VALUE": "القيمة",
+        "SORT_NAME": "الاسم",
+        "EMPTY": "لا توجد عناصر تتطابق مع هذه المعايير",
+        "LOAD_MORE": "تحميل المزيد",
+        "TYPE_ARIA": "تصفية العناصر حسب الفئة",
+        "TYPES": {
+          "GUN": "الأسلحة",
+          "KNIFE": "السكاكين",
+          "PET": "الحيوانات الأليفة"
+        }
+      },
+      "FILTERS": {
+        "RARITY": "الندرة",
+        "RARITIES": {
+          "UNIQUE": "فريد",
+          "CHROMA": "Chroma",
+          "VINTAGE": "كلاسيكي",
+          "ANCIENT": "القديمة",
+          "GODLY": "ممتاز",
+          "LEGENDARY": "أسطوري",
+          "RARE": "نادر",
+          "UNCOMMON": "غير شائع",
+          "COMMON": "عام",
+          "CHRISTMAS": "عيد الميلاد",
+          "HALLOWEEN": "عيد الهالوين"
+        }
+      },
+      "ITEM_OWNERS": {
+        "BACK": "العودة إلى التصفح",
+        "TITLE": "مالكو هذا العنصر",
+        "OWNERS_ON_SITE": "المالكين على BloxSwaps",
+        "CHANGE_24H": "{change}% / 24 ساعة",
+        "SORT": "فرز",
+        "SORT_OWNED": "تم إنجازه",
+        "SORT_VALUE": "قيمة المخزون",
+        "SORT_NAME": "الاسم",
+        "OWNER_COLUMN": "المالك",
+        "OWNS_COLUMN": "يمتلك",
+        "VALUE_COLUMN": "قيمة المخزون",
+        "VIEW_PROFILE": "عرض الملف الشخصي",
+        "NO_OWNERS": "لا يوجد حتى الآن أي مالكين علنيين لهذا العنصر.",
+        "LOAD_MORE": "تحميل المزيد",
+        "SHOWING": "يتم عرض {shown} من {total} مالك — يتم سرد المالكين الذين لديهم ملف تعريف عام فقط."
+      },
+      "PROFILE": {
+        "AVATAR_ALT": "صورة الملف الشخصي لـ {name}",
+        "INVENTORY_VALUE": "قيمة المخزون",
+        "COMPLETED_TRADES": "الصفقات المكتملة",
+        "VOLUME_TRADED": "حجم التداول",
+        "ITEMS": "البنود",
+        "HIDDEN": "مخفي",
+        "BACK_TO_RESULTS": "العودة إلى النتائج",
+        "COPY_PROFILE_LINK": "نسخ رابط الملف الشخصي",
+        "LINK_COPIED": "تم نسخ الرابط!"
+      },
+      "VISIBILITY": {
+        "LABEL": "إمكانية عرض الملف الشخصي",
+        "PUBLIC": "عام",
+        "PUBLIC_DESC": "يمكن لأي شخص العثور على مخزونك وفتحه",
+        "PASSWORD": "محمية بكلمة مرور",
+        "PASSWORD_DESC": "لا يمكن فتحه إلا لمن يعرفون كلمة المرور",
+        "PRIVATE": "خاص",
+        "PRIVATE_DESC": "لا يمكن لأحد سواك رؤية مخزونك",
+        "PASSWORD_SHORT": "كلمة المرور",
+        "NEW_PASSWORD": "جديد",
+        "COPY_PASSWORD": "نسخ كلمة المرور",
+        "COPY_LINK_WITH_PASSWORD": "نسخ الرابط مع كلمة المرور",
+        "LINK_COPIED": "تم نسخ الرابط",
+        "PASSWORD_HINT": "يمكن لأي شخص لديه هذا الرابط فتح مخزونك دون الحاجة إلى كتابة أي شيء."
+      },
+      "CHART": {
+        "TITLE": "قيمة المخزون بمرور الوقت",
+        "RANGE_ARIA": "النطاق الزمني للرسم البياني",
+        "RANGE_7D": "7D",
+        "RANGE_30D": "30D",
+        "RANGE_90D": "90D",
+        "RANGE_1Y": "1Y",
+        "RANGE_ALL": "الكل",
+        "DELTA": "{amount} / {days} أيام",
+        "TOOLTIP_VALUE": "قيمة المخزون",
+        "TOOLTIP_ITEMS": "البنود",
+        "PLACEHOLDER_NOTICE": "شكل المعاينة — يتم تشغيل المنحنى الفعلي بمجرد تسجيل لقطات قيمة المخزون."
+      },
+      "INVENTORY": {
+        "TITLE": "المخزون",
+        "COUNT": "{count} العناصر",
+        "SORT": "فرز",
+        "SORT_VALUE": "القيمة",
+        "SORT_QUANTITY": "الكمية",
+        "SORT_NAME": "الاسم",
+        "EMPTY": "لا توجد عناصر تتطابق مع هذه المعايير",
+        "LOAD_MORE": "تحميل المزيد"
+      },
+      "PRIVATE": {
+        "INVENTORY": "المخزون",
+        "HIDDEN_BY_OWNER": "مخفي من قبل المالك",
+        "BADGE": "خاص",
+        "TITLE": "مخزون هذا المستخدم خاص",
+        "DESCRIPTION": "لقد قرروا إخفاء مجموعتهم. تظل إحصائيات التداول متاحة للجمهور.",
+        "SEARCH_ANOTHER": "البحث عن مستخدم آخر",
+        "OPEN_LEADERBOARD": "فتح لوحة المتصدرين",
+        "FOOTNOTE": "لا يزال بإمكانك التداول مع هذا اللاعب.",
+        "PLACEHOLDER_ALT": "عنصر مخزون مخفي"
+      },
+      "LOCKED": {
+        "INVENTORY": "المخزون",
+        "LOCKED_BY_OWNER": "تم قفلها من قبل المالك",
+        "BADGE": "افتح لعرض المحتوى",
+        "TITLE": "هذه القائمة محمية بكلمة مرور",
+        "DESCRIPTION": "اطلب كلمة المرور من المالك، أو افتح الرابط الذي شاركه معك.",
+        "PASSWORD_PLACEHOLDER": "أدخل كلمة المرور",
+        "UNLOCK": "فتح",
+        "WRONG_PASSWORD": "هذه كلمة المرور غير صحيحة. اطلب من المالك كلمة المرور الحالية.",
+        "FOOTNOTE": "تظل إحصائيات التداول متاحة للجمهور في كلتا الحالتين."
+      },
+      "YOURS": {
+        "SIGNED_OUT_TITLE": "سجّل الدخول لتتبع مخزونك",
+        "SIGNED_OUT_DESCRIPTION": "سجّل الدخول باستخدام حسابك على Roblox لمعرفة قيمة مخزون MM2 الخاص بك، ومشاركته، وتصديره كصورة.",
+        "SIGN_IN": "تسجيل الدخول",
+        "NO_INVENTORY_TITLE": "لم يتم استيراد أي مخزون حتى الآن",
+        "NO_INVENTORY_DESCRIPTION": "قم باستيراد مخزون MM2 الخاص بك مرة واحدة، وسيظهر هنا مع القيم الحالية وإحصائيات التداول ورابط قابل للمشاركة.",
+        "IMPORT_INVENTORY": "استيراد مخزونك"
+      },
+      "EXPORT": {
+        "BUTTON": "تصدير الصورة",
+        "EXPORTING": "جاري العرض...",
+        "FAILED": "تعذر تصدير صورة المخزون. يرجى المحاولة مرة أخرى.",
+        "CARD_INVENTORY_VALUE": "قيمة المخزون",
+        "CARD_ITEMS": "البنود",
+        "CARD_TRADES": "الصفقات المكتملة",
+        "CARD_WATERMARK": "bloxswaps.com",
+        "CARD_VALUE_TRADED": "حجم التداول"
+      },
+      "INVITE": {
+        "TITLE": "يبدو أن هذا المستخدم لم يسجل في BloxSwaps بعد!",
+        "DESCRIPTION": "لماذا لا تدعوهم باستخدام رابط الإحالة الخاص بك؟",
+        "COPY_LINK": "نسخ رابط الإحالة",
+        "LINK_COPIED": "تم نسخ الرابط!",
+        "SIGN_IN_TO_INVITE": "سجّل الدخول للحصول على الرابط الخاص بك",
+        "CREATE_CODE": "أنشئ رمز الإحالة الخاص بك"
+      },
+      "LEADERBOARD": {
+        "TITLE": "أغنى لاعبي BloxSwaps",
+        "SUBTITLE": "مرتبة حسب القيمة الإجمالية الحالية للمخزون",
+        "PODIUM_ALT": "منصة عرض لأغنى ثلاثة مخزونات",
+        "RANGE_ARIA": "النطاق الزمني للوحة المتصدرين",
+        "RANGE_WEEKLY": "أسبوعي",
+        "RANGE_DAILY": "يوميًا",
+        "RANGE_ALL": "على الإطلاق",
+        "RANK_COLUMN": "الترتيب",
+        "PLAYER_COLUMN": "اللاعب",
+        "ITEMS_COLUMN": "البنود",
+        "VALUE_COLUMN": "قيمة المخزون",
+        "ITEM_COUNT": "{count} العناصر",
+        "VIEW_PROFILE": "عرض الملف الشخصي",
+        "MY_PROFILE": "ملفي الشخصي",
+        "THATS_YOU": "هذا أنت",
+        "LOAD_MORE": "تحميل المزيد",
+        "SHOWING_COUNT": "يُعرض {shown} من {total} لاعبًا"
+      }
     }
   },
   "REFERRAL": {
@@ -1846,8 +2050,7 @@
       "OVERVIEW": "نظرة عامة",
       "TRANSACTIONS": "المعاملات",
       "TRADE_HISTORY": "سجل التبادلات",
-      "AFFILIATE": "تسويق",
-      "SETTINGS": "الإعدادات"
+      "AFFILIATE": "تسويق"
     },
     "HEADER": {
       "AVATAR_ALT": "الصورة الرمزية",
@@ -1961,13 +2164,6 @@
         "SHOW_OTHER_TRADES_ONE": "اعرض {count} تريد الروبوتات الأخرى",
         "SHOW_OTHER_TRADES_MANY": "اعرض {count} صفقات الروبوت الأخرى"
       }
-    },
-    "SETTINGS": {
-      "PUBLIC_PROFILE": "الملف الشخصي العام",
-      "PUBLIC_PROFILE_DESCRIPTION": "اسمح للآخرين بمشاهدة ملفك الشخصي، والمخزون، وإحصائيات التداول.",
-      "SHARE_LINK": "رابط المشاركة",
-      "COPY_LINK": "نسخ الرابط",
-      "LINK_COPIED": "تم نسخ الرابط"
     }
   },
   "PUBLIC_PROFILE": {

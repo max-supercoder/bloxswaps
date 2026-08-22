@@ -126,7 +126,8 @@
     "CREATOR_CODE": "Kod twórcy",
     "VALUES": "Values",
     "TRADE_CHECKER": "MM2 Trade Checker",
-    "FREE_MM2_ITEMS": "Darmowe przedmioty MM2"
+    "FREE_MM2_ITEMS": "Darmowe przedmioty MM2",
+    "INVENTORY_TRACKER": "Monitor zapasów"
   },
   "PAGES": {
     "SEO": {
@@ -1649,6 +1650,209 @@
           "A5": "Tak. BloxSwaps jest w pełni dostosowany do urządzeń mobilnych i działa na wszystkich urządzeniach, w tym na komputerach stacjonarnych, tabletach i telefonach komórkowych. Możesz przeglądać ofertę, weryfikować swoje konto i realizować transakcje z dowolnego urządzenia bez żadnych problemów."
         }
       }
+    },
+    "INVENTORY_TRACKER": {
+      "SEO": {
+        "TITLE": "MM2 Inventory Tracker | Przeglądaj ekwipunki graczy",
+        "DESC": "Przeglądaj zasoby MM2 na BloxSwaps. Wyszukuj dowolnych graczy lub przedmioty w Roblox, sprawdzaj, kto jest właścicielem poszczególnych przedmiotów, śledź wartość swojego ekwipunku i pnij się w górę rankingu najbogatszych graczy."
+      },
+      "TITLE": "Przeglądaj zasoby MM2",
+      "SUBTITLE": "Wyszukaj dowolnego gracza lub przedmiot i sprawdź, kto jest ich właścicielem",
+      "TABS_ARIA": "Sekcje dotyczące śledzenia zapasów",
+      "TABS": {
+        "LOOKUP": "Wyszukiwanie pozycji w portfelu",
+        "PROFILE": "Twój profil",
+        "LEADERBOARD": "Tabela wyników"
+      },
+      "SEARCH": {
+        "ARIA": "Wyszukaj graczy lub przedmioty",
+        "MODE_ARIA": "Wyszukaj użytkowników lub pozycje",
+        "MODE_USERS": "Użytkownicy",
+        "MODE_ITEMS": "Elementy",
+        "PLACEHOLDER_USERS": "Wyszukaj nazwę użytkownika w serwisie Roblox...",
+        "PLACEHOLDER_ITEMS": "Wyszukaj nazwę pozycji...",
+        "SUBMIT": "Wyszukiwanie",
+        "SEARCHING": "Wyszukiwanie w Roblox...",
+        "MATCHING_ITEMS": "Dopasowywanie elementów",
+        "MATCHING_USERS": "Dopasowywanie użytkowników",
+        "RESULT_COUNT": "{shown} z {total} wyników",
+        "OWNERS": "{count} właściciele",
+        "NO_ITEMS": "Nie znaleziono pozycji o tej nazwie.",
+        "NO_USERS": "Nie ma użytkowników Roblox o tej nazwie."
+      },
+      "TRENDING": {
+        "TITLE": "Najpopularniejsze obecnie",
+        "RANGE_ARIA": "Przedział czasowy trendu",
+        "RANGE_24H": "24h",
+        "RANGE_7D": "7d",
+        "RANGE_30D": "30d"
+      },
+      "POPULAR": {
+        "TITLE": "Popularne pozycje",
+        "VIEW_ALL": "Wyświetl wszystkie wartości MM2",
+        "ALL_ITEMS": "Wszystkie elementy",
+        "SORT": "Sortuj",
+        "SORT_OWNERS": "Właściciele",
+        "SORT_VALUE": "Wartość",
+        "SORT_NAME": "Nazwa",
+        "EMPTY": "Brak pozycji spełniających te kryteria",
+        "LOAD_MORE": "Załaduj więcej",
+        "TYPE_ARIA": "Filtruj pozycje według kategorii",
+        "TYPES": {
+          "GUN": "Broń",
+          "KNIFE": "Noże",
+          "PET": "Zwierzaki"
+        }
+      },
+      "FILTERS": {
+        "RARITY": "Rzadkość",
+        "RARITIES": {
+          "UNIQUE": "Unikalne",
+          "CHROMA": "Chroma",
+          "VINTAGE": "Styl vintage",
+          "ANCIENT": "Starożytny",
+          "GODLY": "Godly",
+          "LEGENDARY": "Legendarny",
+          "RARE": "Rzadkie",
+          "UNCOMMON": "Niecodzienne",
+          "COMMON": "Ogólne",
+          "CHRISTMAS": "Boże Narodzenie",
+          "HALLOWEEN": "Halloween"
+        }
+      },
+      "ITEM_OWNERS": {
+        "BACK": "Powrót do przeglądania",
+        "TITLE": "Właściciele tego elementu",
+        "OWNERS_ON_SITE": "właściciele na BloxSwaps",
+        "CHANGE_24H": "{change}% / 24h",
+        "SORT": "Sortuj",
+        "SORT_OWNED": "Zrealizowane",
+        "SORT_VALUE": "Wartość portfela",
+        "SORT_NAME": "Nazwa",
+        "OWNER_COLUMN": "Właściciel",
+        "OWNS_COLUMN": "Właściciel",
+        "VALUE_COLUMN": "Wartość zapasów",
+        "VIEW_PROFILE": "Zobacz profil",
+        "NO_OWNERS": "Nie ma jeszcze żadnych publicznych właścicieli tego elementu.",
+        "LOAD_MORE": "Załaduj więcej",
+        "SHOWING": "Wyświetlono {shown} z {total} właścicieli — na liście znajdują się wyłącznie właściciele z publicznym profilem."
+      },
+      "PROFILE": {
+        "AVATAR_ALT": "Awatara {name}",
+        "INVENTORY_VALUE": "Wartość zapasów",
+        "COMPLETED_TRADES": "Zrealizowane transakcje",
+        "VOLUME_TRADED": "Wolumen obrotu",
+        "ITEMS": "Elementy",
+        "HIDDEN": "Ukryte",
+        "BACK_TO_RESULTS": "Powrót do wyników",
+        "COPY_PROFILE_LINK": "Link do profilu tekstowego",
+        "LINK_COPIED": "Link skopiowany!"
+      },
+      "VISIBILITY": {
+        "LABEL": "Widoczność profilu",
+        "PUBLIC": "Publiczne",
+        "PUBLIC_DESC": "Każdy może znaleźć i otworzyć Twój ekwipunek",
+        "PASSWORD": "Chronione hasłem",
+        "PASSWORD_DESC": "Tylko osoby znające hasło mogą ją otworzyć",
+        "PRIVATE": "Prywatne",
+        "PRIVATE_DESC": "Tylko Ty masz wgląd w swoje zasoby",
+        "PASSWORD_SHORT": "Hasło",
+        "NEW_PASSWORD": "Nowe",
+        "COPY_PASSWORD": "Skopiuj hasło",
+        "COPY_LINK_WITH_PASSWORD": "Skopiuj link wraz z hasłem",
+        "LINK_COPIED": "Link skopiowany",
+        "PASSWORD_HINT": "Każdy, kto kliknie ten link, otworzy Twój ekwipunek bez konieczności wpisywania czegokolwiek."
+      },
+      "CHART": {
+        "TITLE": "Wartość portfela w czasie",
+        "RANGE_ARIA": "Zakres czasowy wykresu",
+        "RANGE_7D": "7D",
+        "RANGE_30D": "30D",
+        "RANGE_90D": "90D",
+        "RANGE_1Y": "1Y",
+        "RANGE_ALL": "WSZYSTKIE",
+        "DELTA": "{amount} / {days} dni",
+        "TOOLTIP_VALUE": "Wartość zapasów",
+        "TOOLTIP_ITEMS": "Elementy",
+        "PLACEHOLDER_NOTICE": "Kształt podglądu — rzeczywista krzywa zostanie wyświetlona po zarejestrowaniu migawek wartości zapasów."
+      },
+      "INVENTORY": {
+        "TITLE": "Zapasy",
+        "COUNT": "{count} pozycji",
+        "SORT": "Sortuj",
+        "SORT_VALUE": "Wartość",
+        "SORT_QUANTITY": "Ilość",
+        "SORT_NAME": "Nazwa",
+        "EMPTY": "Brak pozycji spełniających te kryteria",
+        "LOAD_MORE": "Załaduj więcej"
+      },
+      "PRIVATE": {
+        "INVENTORY": "Zapasy",
+        "HIDDEN_BY_OWNER": "Ukryte przez właściciela",
+        "BADGE": "Prywatne",
+        "TITLE": "Inwentarz tego użytkownika jest prywatny",
+        "DESCRIPTION": "Zdecydowali się ukryć swoją kolekcję. Statystyki handlowe pozostają publiczne.",
+        "SEARCH_ANOTHER": "Wyszukaj innego użytkownika",
+        "OPEN_LEADERBOARD": "Otwórz tabelę wyników",
+        "FOOTNOTE": "Nadal możesz prowadzić transakcje z tym graczem.",
+        "PLACEHOLDER_ALT": "Ukryty przedmiot w ekwipunku"
+      },
+      "LOCKED": {
+        "INVENTORY": "Zapasy",
+        "LOCKED_BY_OWNER": "Zablokowane przez właściciela",
+        "BADGE": "Odblokuj, aby wyświetlić",
+        "TITLE": "Ta lista jest chroniona hasłem",
+        "DESCRIPTION": "Poproś właściciela o hasło lub otwórz link, który Ci przesłał.",
+        "PASSWORD_PLACEHOLDER": "Wprowadź hasło",
+        "UNLOCK": "Odblokuj",
+        "WRONG_PASSWORD": "To hasło jest nieprawidłowe. Poproś właściciela o aktualne hasło.",
+        "FOOTNOTE": "Statystyki handlowe pozostają publiczne niezależnie od sytuacji."
+      },
+      "YOURS": {
+        "SIGNED_OUT_TITLE": "Zaloguj się, aby śledzić stan swoich zasobów",
+        "SIGNED_OUT_DESCRIPTION": "Zaloguj się na swoje konto Roblox, aby sprawdzić wartość swojego ekwipunku MM2, udostępnić go i wyeksportować jako obraz.",
+        "SIGN_IN": "Zaloguj się",
+        "NO_INVENTORY_TITLE": "Nie zaimportowano jeszcze żadnych pozycji",
+        "NO_INVENTORY_DESCRIPTION": "Wystarczy jednorazowo zaimportować swój portfel MM2, a pojawi się on tutaj wraz z aktualnymi wartościami, statystykami transakcji oraz linkiem, który można udostępniać.",
+        "IMPORT_INVENTORY": "Zaimportuj swoje zasoby"
+      },
+      "EXPORT": {
+        "BUTTON": "Eksportuj obraz",
+        "EXPORTING": "Przetwarzanie...",
+        "FAILED": "Nie udało się wyeksportować zdjęcia z magazynu. Spróbuj ponownie.",
+        "CARD_INVENTORY_VALUE": "Wartość zapasów",
+        "CARD_ITEMS": "Elementy",
+        "CARD_TRADES": "Zrealizowane transakcje",
+        "CARD_WATERMARK": "bloxswaps.com",
+        "CARD_VALUE_TRADED": "Wartość transakcji"
+      },
+      "INVITE": {
+        "TITLE": "Wygląda na to, że ten użytkownik nie zarejestrował się jeszcze w serwisie BloxSwaps!",
+        "DESCRIPTION": "Może zaprosisz ich, korzystając ze swojego linku polecającego?",
+        "COPY_LINK": "Skopiuj link polecający",
+        "LINK_COPIED": "Link skopiowany!",
+        "SIGN_IN_TO_INVITE": "Zaloguj się, aby uzyskać swój link",
+        "CREATE_CODE": "Utwórz swój kod polecający"
+      },
+      "LEADERBOARD": {
+        "TITLE": "Najbogatsi gracze BloxSwaps",
+        "SUBTITLE": "Sortowane według aktualnej łącznej wartości portfela",
+        "PODIUM_ALT": "Podium dla trzech najbogatszych zasobów",
+        "RANGE_ARIA": "Zakres czasowy tabeli wyników",
+        "RANGE_WEEKLY": "Co tydzień",
+        "RANGE_DAILY": "Codziennie",
+        "RANGE_ALL": "Wszystkie czasy",
+        "RANK_COLUMN": "Ranking",
+        "PLAYER_COLUMN": "Gracz",
+        "ITEMS_COLUMN": "Elementy",
+        "VALUE_COLUMN": "Wartość zapasów",
+        "ITEM_COUNT": "{count} pozycji",
+        "VIEW_PROFILE": "Zobacz profil",
+        "MY_PROFILE": "Mój profil",
+        "THATS_YOU": "To właśnie Ty",
+        "LOAD_MORE": "Załaduj więcej",
+        "SHOWING_COUNT": "Wyświetlono {shown} z {total} graczy"
+      }
     }
   },
   "REFERRAL": {
@@ -1846,8 +2050,7 @@
       "OVERVIEW": "Przegląd",
       "TRANSACTIONS": "Transakcje",
       "TRADE_HISTORY": "Trade History",
-      "AFFILIATE": "Partner",
-      "SETTINGS": "Ustawienia"
+      "AFFILIATE": "Partner"
     },
     "HEADER": {
       "AVATAR_ALT": "Awatar",
@@ -1961,13 +2164,6 @@
         "SHOW_OTHER_TRADES_ONE": "Pokaż {count, number} innego bota handlowego",
         "SHOW_OTHER_TRADES_MANY": "Pokaż {count, number} inne transakcje bota"
       }
-    },
-    "SETTINGS": {
-      "PUBLIC_PROFILE": "Profil publiczny",
-      "PUBLIC_PROFILE_DESCRIPTION": "Zezwól innym na wyświetlanie Twojego profilu, ekwipunku i statystyk handlowych.",
-      "SHARE_LINK": "Udostępnij link",
-      "COPY_LINK": "Kopiuj link",
-      "LINK_COPIED": "Link skopiowany!"
     }
   },
   "PUBLIC_PROFILE": {

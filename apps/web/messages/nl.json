@@ -126,7 +126,8 @@
     "CREATOR_CODE": "Creatorcode",
     "VALUES": "Waarden",
     "TRADE_CHECKER": "MM2-tradechecker",
-    "FREE_MM2_ITEMS": "Gratis MM2-items"
+    "FREE_MM2_ITEMS": "Gratis MM2-items",
+    "INVENTORY_TRACKER": "Voorraadtracker"
   },
   "PAGES": {
     "SEO": {
@@ -1649,6 +1650,209 @@
           "A5": "Ja. BloxSwaps is volledig mobielvriendelijk en werkt op alle apparaten, waaronder desktop, tablet en mobiel. U kunt vanaf elk apparaat zonder problemen het aanbod bekijken, uw account verifiëren en transacties uitvoeren."
         }
       }
+    },
+    "INVENTORY_TRACKER": {
+      "SEO": {
+        "TITLE": "MM2-inventaristracker | Bekijk de inventarissen van spelers",
+        "DESC": "Ontdek MM2-inventarissen op BloxSwaps. Zoek naar elke Roblox-speler of elk item, bekijk wie wat bezit, houd de waarde van je eigen inventaris bij en klim op het klassement van rijkste spelers."
+      },
+      "TITLE": "Bekijk de MM2-voorraad",
+      "SUBTITLE": "Zoek naar een speler of item en kijk wie wat bezit",
+      "TABS_ARIA": "Secties voor het bijhouden van de voorraad",
+      "TABS": {
+        "LOOKUP": "Voorraad opzoeken",
+        "PROFILE": "Je profiel",
+        "LEADERBOARD": "Ranglijst"
+      },
+      "SEARCH": {
+        "ARIA": "Zoek spelers of items",
+        "MODE_ARIA": "Zoek naar gebruikers of items",
+        "MODE_USERS": "Gebruikers",
+        "MODE_ITEMS": "Items",
+        "PLACEHOLDER_USERS": "Zoek naar een Roblox-gebruikersnaam...",
+        "PLACEHOLDER_ITEMS": "Zoek naar een itemnaam...",
+        "SUBMIT": "Zoeken",
+        "SEARCHING": "Zoeken in Roblox...",
+        "MATCHING_ITEMS": "Overeenkomende items",
+        "MATCHING_USERS": "Gebruikers koppelen",
+        "RESULT_COUNT": "{shown} van {total} resultaten",
+        "OWNERS": "{count} eigenaren",
+        "NO_ITEMS": "Er zijn geen resultaten gevonden met die naam.",
+        "NO_USERS": "Er zijn geen Roblox-gebruikers met die naam."
+      },
+      "TRENDING": {
+        "TITLE": "Trending nu",
+        "RANGE_ARIA": "Populaire tijdsperiodes",
+        "RANGE_24H": "24 uur",
+        "RANGE_7D": "7d",
+        "RANGE_30D": "30d"
+      },
+      "POPULAR": {
+        "TITLE": "Populaire artikelen",
+        "VIEW_ALL": "Bekijk alle MM2-waarden",
+        "ALL_ITEMS": "Alle items",
+        "SORT": "Sorteren",
+        "SORT_OWNERS": "Eigenaren",
+        "SORT_VALUE": "Waarde",
+        "SORT_NAME": "Naam",
+        "EMPTY": "Er zijn geen resultaten die aan deze filters voldoen",
+        "LOAD_MORE": "Meer laden",
+        "TYPE_ARIA": "Items filteren op categorie",
+        "TYPES": {
+          "GUN": "Pistolen",
+          "KNIFE": "Messen",
+          "PET": "Huisdieren"
+        }
+      },
+      "FILTERS": {
+        "RARITY": "Zeldzaamheid",
+        "RARITIES": {
+          "UNIQUE": "Uniek",
+          "CHROMA": "Chroma",
+          "VINTAGE": "Vintage",
+          "ANCIENT": "Oud",
+          "GODLY": "Goddelijk",
+          "LEGENDARY": "Legendarisch",
+          "RARE": "Zeldzaam",
+          "UNCOMMON": "Ongebruikelijk",
+          "COMMON": "Algemeen",
+          "CHRISTMAS": "Kerstmis",
+          "HALLOWEEN": "Halloween"
+        }
+      },
+      "ITEM_OWNERS": {
+        "BACK": "Terug naar het overzicht",
+        "TITLE": "Eigenaren van dit item",
+        "OWNERS_ON_SITE": "eigenaren op BloxSwaps",
+        "CHANGE_24H": "{change}% / 24 uur",
+        "SORT": "Sorteren",
+        "SORT_OWNED": "In bezit",
+        "SORT_VALUE": "Voorraadwaarde",
+        "SORT_NAME": "Naam",
+        "OWNER_COLUMN": "Eigenaar",
+        "OWNS_COLUMN": "Eigenaar",
+        "VALUE_COLUMN": "Voorraadwaarde",
+        "VIEW_PROFILE": "Profiel bekijken",
+        "NO_OWNERS": "Er zijn nog geen openbare eigenaren van dit item.",
+        "LOAD_MORE": "Meer laden",
+        "SHOWING": "{shown} van {total} eigenaren weergegeven — alleen eigenaren met een openbaar profiel worden weergegeven."
+      },
+      "PROFILE": {
+        "AVATAR_ALT": "De avatar van {name}",
+        "INVENTORY_VALUE": "Voorraadwaarde",
+        "COMPLETED_TRADES": "Voltooide transacties",
+        "VOLUME_TRADED": "Verhandeld volume",
+        "ITEMS": "Items",
+        "HIDDEN": "Verborgen",
+        "BACK_TO_RESULTS": "Terug naar de resultaten",
+        "COPY_PROFILE_LINK": "Link naar profieltekst",
+        "LINK_COPIED": "Link gekopieerd!"
+      },
+      "VISIBILITY": {
+        "LABEL": "Zichtbaarheid van het profiel",
+        "PUBLIC": "Openbaar",
+        "PUBLIC_DESC": "Iedereen kan je inventaris vinden en openen",
+        "PASSWORD": "Beveiligd met wachtwoord",
+        "PASSWORD_DESC": "Alleen mensen die het wachtwoord kennen, kunnen het openen",
+        "PRIVATE": "Privé",
+        "PRIVATE_DESC": "Alleen jij kunt je inventaris zien",
+        "PASSWORD_SHORT": "Wachtwoord",
+        "NEW_PASSWORD": "Nieuw",
+        "COPY_PASSWORD": "Wachtwoord kopiëren",
+        "COPY_LINK_WITH_PASSWORD": "Kopieer de link met het wachtwoord",
+        "LINK_COPIED": "Link gekopieerd",
+        "PASSWORD_HINT": "Iedereen met deze link opent je inventaris zonder iets te hoeven typen."
+      },
+      "CHART": {
+        "TITLE": "Voorraadwaarde in de loop van de tijd",
+        "RANGE_ARIA": "Tijdsbereik van de grafiek",
+        "RANGE_7D": "7D",
+        "RANGE_30D": "30D",
+        "RANGE_90D": "90D",
+        "RANGE_1Y": "1 jaar",
+        "RANGE_ALL": "ALLES",
+        "DELTA": "{amount} / {days} dagen",
+        "TOOLTIP_VALUE": "Voorraadwaarde",
+        "TOOLTIP_ITEMS": "Items",
+        "PLACEHOLDER_NOTICE": "Voorbeeldweergave — de daadwerkelijke curve wordt zichtbaar zodra momentopnames van de voorraadwaarde zijn vastgelegd."
+      },
+      "INVENTORY": {
+        "TITLE": "Voorraad",
+        "COUNT": "{count} items",
+        "SORT": "Sorteren",
+        "SORT_VALUE": "Waarde",
+        "SORT_QUANTITY": "Aantal",
+        "SORT_NAME": "Naam",
+        "EMPTY": "Er zijn geen resultaten die aan deze filters voldoen",
+        "LOAD_MORE": "Meer laden"
+      },
+      "PRIVATE": {
+        "INVENTORY": "Voorraad",
+        "HIDDEN_BY_OWNER": "Verborgen door de eigenaar",
+        "BADGE": "Privé",
+        "TITLE": "De inventaris van deze gebruiker is privé",
+        "DESCRIPTION": "Ze hebben besloten hun collectie verborgen te houden. Handelsstatistieken blijven openbaar.",
+        "SEARCH_ANOTHER": "Zoek een andere gebruiker",
+        "OPEN_LEADERBOARD": "Open het klassement",
+        "FOOTNOTE": "Je kunt nog steeds met deze speler handelen.",
+        "PLACEHOLDER_ALT": "Verborgen inventarisitem"
+      },
+      "LOCKED": {
+        "INVENTORY": "Voorraad",
+        "LOCKED_BY_OWNER": "Vergrendeld door de eigenaar",
+        "BADGE": "Ontgrendel om te bekijken",
+        "TITLE": "Deze inventaris is beveiligd met een wachtwoord",
+        "DESCRIPTION": "Vraag de eigenaar om het wachtwoord, of open de link die hij of zij met je heeft gedeeld.",
+        "PASSWORD_PLACEHOLDER": "Wachtwoord invoeren",
+        "UNLOCK": "Ontgrendelen",
+        "WRONG_PASSWORD": "Dat wachtwoord klopt niet. Vraag de eigenaar om het huidige wachtwoord.",
+        "FOOTNOTE": "Handelsstatistieken blijven in beide gevallen openbaar."
+      },
+      "YOURS": {
+        "SIGNED_OUT_TITLE": "Log in om je voorraad bij te houden",
+        "SIGNED_OUT_DESCRIPTION": "Log in met je Roblox-account om te zien wat je MM2-inventaris waard is, deze te delen en als afbeelding te exporteren.",
+        "SIGN_IN": "Inloggen",
+        "NO_INVENTORY_TITLE": "Er is nog geen voorraad geïmporteerd",
+        "NO_INVENTORY_DESCRIPTION": "Importeer je MM2-inventaris één keer en deze verschijnt hier met actuele waarden, handelsstatistieken en een deelbare link.",
+        "IMPORT_INVENTORY": "Importeer je inventaris"
+      },
+      "EXPORT": {
+        "BUTTON": "Afbeelding exporteren",
+        "EXPORTING": "Bezig met weergeven...",
+        "FAILED": "De afbeelding van je inventaris kon niet worden geëxporteerd. Probeer het nog eens.",
+        "CARD_INVENTORY_VALUE": "Voorraadwaarde",
+        "CARD_ITEMS": "Items",
+        "CARD_TRADES": "Voltooide transacties",
+        "CARD_WATERMARK": "bloxswaps.com",
+        "CARD_VALUE_TRADED": "Verhandelde waarde"
+      },
+      "INVITE": {
+        "TITLE": "Het lijkt erop dat deze gebruiker zich nog niet heeft aangemeld bij BloxSwaps!",
+        "DESCRIPTION": "Waarom nodig je ze niet uit via je verwijzingslink?",
+        "COPY_LINK": "Tekst van de verwijzingslink",
+        "LINK_COPIED": "Link gekopieerd!",
+        "SIGN_IN_TO_INVITE": "Log in om je link te ontvangen",
+        "CREATE_CODE": "Maak je verwijzingscode aan"
+      },
+      "LEADERBOARD": {
+        "TITLE": "De rijkste BloxSwaps-spelers",
+        "SUBTITLE": "Gerangschikt op basis van de huidige totale voorraadwaarde",
+        "PODIUM_ALT": "Podium voor de drie rijkste inventarissen",
+        "RANGE_ARIA": "Tijdsperiode van het klassement",
+        "RANGE_WEEKLY": "Wekelijks",
+        "RANGE_DAILY": "Dagelijks",
+        "RANGE_ALL": "All Time",
+        "RANK_COLUMN": "Rang",
+        "PLAYER_COLUMN": "Speler",
+        "ITEMS_COLUMN": "Items",
+        "VALUE_COLUMN": "Voorraadwaarde",
+        "ITEM_COUNT": "{count} items",
+        "VIEW_PROFILE": "Profiel bekijken",
+        "MY_PROFILE": "Mijn profiel",
+        "THATS_YOU": "Dat ben jij",
+        "LOAD_MORE": "Meer laden",
+        "SHOWING_COUNT": "{shown} van {total} spelers worden weergegeven"
+      }
     }
   },
   "REFERRAL": {
@@ -1846,8 +2050,7 @@
       "OVERVIEW": "Overzicht",
       "TRANSACTIONS": "Transacties",
       "TRADE_HISTORY": "Tradegeschiedenis",
-      "AFFILIATE": "Affiliate",
-      "SETTINGS": "Instellingen"
+      "AFFILIATE": "Affiliate"
     },
     "HEADER": {
       "AVATAR_ALT": "Avatar",
@@ -1961,13 +2164,6 @@
         "SHOW_OTHER_TRADES_ONE": "Toon {count, number} andere bottrade",
         "SHOW_OTHER_TRADES_MANY": "Toon {count, number} andere bottrades"
       }
-    },
-    "SETTINGS": {
-      "PUBLIC_PROFILE": "Openbaar profiel",
-      "PUBLIC_PROFILE_DESCRIPTION": "Sta anderen toe je profiel, inventaris en tradestatistieken te bekijken.",
-      "SHARE_LINK": "Link delen",
-      "COPY_LINK": "Link kopiëren",
-      "LINK_COPIED": "Link gekopieerd!"
     }
   },
   "PUBLIC_PROFILE": {

@@ -126,7 +126,8 @@
     "CREATOR_CODE": "Kod Pencipta",
     "VALUES": "Nilai",
     "TRADE_CHECKER": "Penyemak Dagangan MM2",
-    "FREE_MM2_ITEMS": "Barangan MM2 Percuma"
+    "FREE_MM2_ITEMS": "Barangan MM2 Percuma",
+    "INVENTORY_TRACKER": "Penjejak Inventori"
   },
   "PAGES": {
     "SEO": {
@@ -1649,6 +1650,209 @@
           "A5": "Ya. BloxSwaps sepenuhnya mesra mudah alih dan berfungsi pada semua peranti, termasuk desktop, tablet, dan mudah alih. Anda boleh menelusuri inventori, mengesahkan akaun anda, dan menyelesaikan dagangan dari mana-mana peranti tanpa sebarang masalah."
         }
       }
+    },
+    "INVENTORY_TRACKER": {
+      "SEO": {
+        "TITLE": "Penjejak Inventori MM2 | Terokai Inventori Pemain",
+        "DESC": "Terokai inventori MM2 di BloxSwaps. Cari mana-mana pemain atau item Roblox, lihat siapa memiliki apa, jejaki nilai inventori anda sendiri, dan panjat papan pendahulu pemain terkaya."
+      },
+      "TITLE": "Terokai inventori MM2",
+      "SUBTITLE": "Cari mana-mana pemain atau item dan lihat siapa yang memiliki apa",
+      "TABS_ARIA": "Bahagian penjejak inventori",
+      "TABS": {
+        "LOOKUP": "Carian Inventori",
+        "PROFILE": "Profil Anda",
+        "LEADERBOARD": "Papan pendahulu"
+      },
+      "SEARCH": {
+        "ARIA": "Cari pemain atau item",
+        "MODE_ARIA": "Cari pengguna atau item",
+        "MODE_USERS": "Pengguna",
+        "MODE_ITEMS": "Item",
+        "PLACEHOLDER_USERS": "Cari nama pengguna Roblox...",
+        "PLACEHOLDER_ITEMS": "Cari nama item...",
+        "SUBMIT": "Carian",
+        "SEARCHING": "Mencari Roblox...",
+        "MATCHING_ITEMS": "Mencocokkan item",
+        "MATCHING_USERS": "Padankan pengguna",
+        "RESULT_COUNT": "{shown} daripada {total} keputusan",
+        "OWNERS": "Pemilik {count}",
+        "NO_ITEMS": "Tiada item yang sepadan dengan nama itu.",
+        "NO_USERS": "Tiada pengguna Roblox yang sepadan dengan nama itu."
+      },
+      "TRENDING": {
+        "TITLE": "Tren sekarang",
+        "RANGE_ARIA": "Julat masa trending",
+        "RANGE_24H": "24 jam",
+        "RANGE_7D": "7d",
+        "RANGE_30D": "30 hari"
+      },
+      "POPULAR": {
+        "TITLE": "Barangan popular",
+        "VIEW_ALL": "Lihat semua nilai MM2",
+        "ALL_ITEMS": "Semua item",
+        "SORT": "Susun",
+        "SORT_OWNERS": "Pemilik",
+        "SORT_VALUE": "Nilai",
+        "SORT_NAME": "Nama",
+        "EMPTY": "Tiada item yang sepadan dengan penapis ini",
+        "LOAD_MORE": "Muat lebih",
+        "TYPE_ARIA": "Tapis item mengikut kategori",
+        "TYPES": {
+          "GUN": "Pistol",
+          "KNIFE": "Pisau",
+          "PET": "Pet"
+        }
+      },
+      "FILTERS": {
+        "RARITY": "Keterjadian",
+        "RARITIES": {
+          "UNIQUE": "Unik",
+          "CHROMA": "Chroma",
+          "VINTAGE": "Vintage",
+          "ANCIENT": "Kuno",
+          "GODLY": "Ilahi",
+          "LEGENDARY": "Legenda",
+          "RARE": "Jarang",
+          "UNCOMMON": "Tidah lazim",
+          "COMMON": "Biasa",
+          "CHRISTMAS": "Krismas",
+          "HALLOWEEN": "Halloween"
+        }
+      },
+      "ITEM_OWNERS": {
+        "BACK": "Kembali ke melayari",
+        "TITLE": "Pemilik item ini",
+        "OWNERS_ON_SITE": "pemilik di BloxSwaps",
+        "CHANGE_24H": "{change}% / 24 jam",
+        "SORT": "Susun",
+        "SORT_OWNED": "Dimiliki",
+        "SORT_VALUE": "Nilai inventori",
+        "SORT_NAME": "Nama",
+        "OWNER_COLUMN": "Pemilik",
+        "OWNS_COLUMN": "Memiliki",
+        "VALUE_COLUMN": "Nilai inventori",
+        "VIEW_PROFILE": "Lihat profil",
+        "NO_OWNERS": "Tiada pemilik awam untuk item ini setakat ini.",
+        "LOAD_MORE": "Muat lebih banyak",
+        "SHOWING": "Menunjukkan {shown} daripada {total} pemilik — hanya pemilik dengan profil awam disenaraikan."
+      },
+      "PROFILE": {
+        "AVATAR_ALT": "Avatar {name}",
+        "INVENTORY_VALUE": "Nilai inventori",
+        "COMPLETED_TRADES": "Perdagangan yang diselesaikan",
+        "VOLUME_TRADED": "Jumlah dagangan",
+        "ITEMS": "Item",
+        "HIDDEN": "Tersembunyi",
+        "BACK_TO_RESULTS": "Kembali ke keputusan",
+        "COPY_PROFILE_LINK": "Salin pautan profil",
+        "LINK_COPIED": "Pautan disalin!"
+      },
+      "VISIBILITY": {
+        "LABEL": "Kelihatan profil",
+        "PUBLIC": "Awam",
+        "PUBLIC_DESC": "Sesiapa sahaja boleh mencari dan membuka inventori anda",
+        "PASSWORD": "Dilindungi kata laluan",
+        "PASSWORD_DESC": "Hanya orang yang mengetahui kata laluan boleh membukanya",
+        "PRIVATE": "Peribadi",
+        "PRIVATE_DESC": "Tiada siapa selain anda boleh melihat inventori anda",
+        "PASSWORD_SHORT": "Kata laluan",
+        "NEW_PASSWORD": "Baharu",
+        "COPY_PASSWORD": "Salin kata laluan",
+        "COPY_LINK_WITH_PASSWORD": "Salin pautan dengan kata laluan",
+        "LINK_COPIED": "Pautan disalin",
+        "PASSWORD_HINT": "Sesiapa yang mempunyai pautan ini boleh membuka inventori anda tanpa menaip apa-apa."
+      },
+      "CHART": {
+        "TITLE": "Nilai inventori dari masa ke masa",
+        "RANGE_ARIA": "Julat masa carta",
+        "RANGE_7D": "7D",
+        "RANGE_30D": "30D",
+        "RANGE_90D": "90D",
+        "RANGE_1Y": "1Y",
+        "RANGE_ALL": "SEMUA",
+        "DELTA": "{amount} / {days} hari",
+        "TOOLTIP_VALUE": "Nilai inventori",
+        "TOOLTIP_ITEMS": "Item",
+        "PLACEHOLDER_NOTICE": "Rupa pratonton — lengkung sebenar diaktifkan setelah tangkapan nilai inventori direkodkan."
+      },
+      "INVENTORY": {
+        "TITLE": "Inventori",
+        "COUNT": "{count} item",
+        "SORT": "Susun",
+        "SORT_VALUE": "Nilai",
+        "SORT_QUANTITY": "Kuantiti",
+        "SORT_NAME": "Nama",
+        "EMPTY": "Tiada item yang sepadan dengan penapis ini",
+        "LOAD_MORE": "Muat lebih banyak"
+      },
+      "PRIVATE": {
+        "INVENTORY": "Inventori",
+        "HIDDEN_BY_OWNER": "Disembunyikan oleh pemilik",
+        "BADGE": "Peribadi",
+        "TITLE": "Inventori pengguna ini adalah peribadi",
+        "DESCRIPTION": "Mereka telah memutuskan untuk menyimpan koleksi mereka tersembunyi. Statistik dagangan kekal awam.",
+        "SEARCH_ANOTHER": "Cari pengguna lain",
+        "OPEN_LEADERBOARD": "Buka papan pendahulu",
+        "FOOTNOTE": "Anda masih boleh berdagang dengan pemain ini.",
+        "PLACEHOLDER_ALT": "Item inventori tersembunyi"
+      },
+      "LOCKED": {
+        "INVENTORY": "Inventori",
+        "LOCKED_BY_OWNER": "Dikunci oleh pemilik",
+        "BADGE": "Buka untuk melihat",
+        "TITLE": "Inventori ini dilindungi kata laluan",
+        "DESCRIPTION": "Tanya pemilik untuk kata laluan, atau buka pautan yang dikongsi dengan anda.",
+        "PASSWORD_PLACEHOLDER": "Masukkan kata laluan",
+        "UNLOCK": "Buka",
+        "WRONG_PASSWORD": "Kata laluan itu tidak sepadan. Tanya pemilik untuk kata laluan semasa.",
+        "FOOTNOTE": "Statistik dagangan kekal awam dalam apa jua keadaan."
+      },
+      "YOURS": {
+        "SIGNED_OUT_TITLE": "Log masuk untuk menjejaki inventori anda",
+        "SIGNED_OUT_DESCRIPTION": "Log masuk dengan akaun Roblox anda untuk melihat nilai inventori MM2 anda, kongsikannya, dan eksport sebagai imej.",
+        "SIGN_IN": "Log masuk",
+        "NO_INVENTORY_TITLE": "Tiada inventori diimport lagi",
+        "NO_INVENTORY_DESCRIPTION": "Import inventori MM2 anda sekali sahaja dan ia akan muncul di sini dengan nilai langsung, statistik dagangan, dan pautan yang boleh dikongsi.",
+        "IMPORT_INVENTORY": "Import inventori anda"
+      },
+      "EXPORT": {
+        "BUTTON": "Eksport imej",
+        "EXPORTING": "Pemprosesan...",
+        "FAILED": "Tidak dapat mengeksport imej inventori anda. Sila cuba lagi.",
+        "CARD_INVENTORY_VALUE": "Nilai inventori",
+        "CARD_ITEMS": "Item",
+        "CARD_TRADES": "Perdagangan yang diselesaikan",
+        "CARD_WATERMARK": "bloxswaps.com",
+        "CARD_VALUE_TRADED": "Nilai dagangan"
+      },
+      "INVITE": {
+        "TITLE": "Nampaknya pengguna ini belum mendaftar dengan BloxSwaps!",
+        "DESCRIPTION": "Mengapa tidak menjemput mereka dengan pautan rujukan anda?",
+        "COPY_LINK": "Salin pautan rujukan",
+        "LINK_COPIED": "Pautan disalin!",
+        "SIGN_IN_TO_INVITE": "Log masuk untuk mendapatkan pautan anda",
+        "CREATE_CODE": "Buat kod rujukan anda"
+      },
+      "LEADERBOARD": {
+        "TITLE": "Pemain BloxSwaps terkaya",
+        "SUBTITLE": "Disenaraikan mengikut nilai inventori keseluruhan semasa",
+        "PODIUM_ALT": "Podium untuk tiga inventori terkaya teratas",
+        "RANGE_ARIA": "Julat masa papan pendahulu",
+        "RANGE_WEEKLY": "Mingguan",
+        "RANGE_DAILY": "Harian",
+        "RANGE_ALL": "Semua Masa",
+        "RANK_COLUMN": "Peringkat",
+        "PLAYER_COLUMN": "Pemain",
+        "ITEMS_COLUMN": "Item",
+        "VALUE_COLUMN": "Nilai inventori",
+        "ITEM_COUNT": "{count} item",
+        "VIEW_PROFILE": "Lihat profil",
+        "MY_PROFILE": "Profil saya",
+        "THATS_YOU": "Itulah Anda",
+        "LOAD_MORE": "Muat lebih",
+        "SHOWING_COUNT": "Menunjukkan {shown} daripada {total} pemain"
+      }
     }
   },
   "REFERRAL": {
@@ -1846,8 +2050,7 @@
       "OVERVIEW": "Gambaran",
       "TRANSACTIONS": "Transaksi",
       "TRADE_HISTORY": "Sejarah Dagangan",
-      "AFFILIATE": "Afiliasi",
-      "SETTINGS": "Tetapan"
+      "AFFILIATE": "Afiliasi"
     },
     "HEADER": {
       "AVATAR_ALT": "Avatar",
@@ -1961,13 +2164,6 @@
         "SHOW_OTHER_TRADES_ONE": "Tunjuk {count, number} dagangan bot lain",
         "SHOW_OTHER_TRADES_MANY": "Tunjuk {count, number} dagangan bot lain"
       }
-    },
-    "SETTINGS": {
-      "PUBLIC_PROFILE": "Profil Awam",
-      "PUBLIC_PROFILE_DESCRIPTION": "Benarkan orang lain melihat profil, inventori, dan statistik dagangan anda.",
-      "SHARE_LINK": "Kongsi Pautan",
-      "COPY_LINK": "Salin Pautan",
-      "LINK_COPIED": "Pautan disalin!"
     }
   },
   "PUBLIC_PROFILE": {

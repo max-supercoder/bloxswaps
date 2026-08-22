@@ -35,7 +35,7 @@ export const user = {
     );
     return response.data.data;
   },
-  updatePublicProfile: async (publicProfile: boolean) => {
+  updatePublicProfile: async (publicProfile: User["publicProfile"]) => {
     const response = await api.patch<ApiResponse<PublicProfileResponseDto>>(
       "/account/profile/public",
       { publicProfile },

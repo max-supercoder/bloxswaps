@@ -126,7 +126,8 @@
     "CREATOR_CODE": "Cod creator",
     "VALUES": "Valori",
     "TRADE_CHECKER": "Verificator schimburi MM2",
-    "FREE_MM2_ITEMS": "Articole MM2 gratuite"
+    "FREE_MM2_ITEMS": "Articole MM2 gratuite",
+    "INVENTORY_TRACKER": "Urmărirea stocurilor"
   },
   "PAGES": {
     "SEO": {
@@ -1649,6 +1650,209 @@
           "A5": "Da. BloxSwaps este complet optimizată pentru dispozitive mobile și funcționează pe toate tipurile de dispozitive, inclusiv pe desktop, tabletă și telefon mobil. Puteți răsfoi inventarul, verifica contul și efectua tranzacții de pe orice dispozitiv fără nicio problemă."
         }
       }
+    },
+    "INVENTORY_TRACKER": {
+      "SEO": {
+        "TITLE": "MM2 Inventory Tracker | Explorează inventarele jucătorilor",
+        "DESC": "Explorați inventarele MM2 pe BloxSwaps. Căutați orice jucător sau obiect din Roblox, vedeți cine deține ce, urmăriți valoarea propriului inventar și urcați în clasamentul celor mai bogați jucători."
+      },
+      "TITLE": "Explorați inventarele MM2",
+      "SUBTITLE": "Căutați orice jucător sau obiect și vedeți cine deține ce",
+      "TABS_ARIA": "Secțiuni de urmărire a stocurilor",
+      "TABS": {
+        "LOOKUP": "Căutare în inventar",
+        "PROFILE": "Profilul tău",
+        "LEADERBOARD": "Clasament"
+      },
+      "SEARCH": {
+        "ARIA": "Căutați jucători sau obiecte",
+        "MODE_ARIA": "Căutați utilizatori sau articole",
+        "MODE_USERS": "Utilizatori",
+        "MODE_ITEMS": "Elemente",
+        "PLACEHOLDER_USERS": "Căutați un nume de utilizator Roblox...",
+        "PLACEHOLDER_ITEMS": "Căutați numele unui articol...",
+        "SUBMIT": "Căutare",
+        "SEARCHING": "Căutare în Roblox...",
+        "MATCHING_ITEMS": "Elemente corespunzătoare",
+        "MATCHING_USERS": "Potrivirea utilizatorilor",
+        "RESULT_COUNT": "{shown} din {total} rezultate",
+        "OWNERS": "{count} proprietari",
+        "NO_ITEMS": "Nu există elemente cu acest nume.",
+        "NO_USERS": "Nu există utilizatori Roblox cu acest nume."
+      },
+      "TRENDING": {
+        "TITLE": "Trenduri actuale",
+        "RANGE_ARIA": "Intervalul de timp al tendințelor",
+        "RANGE_24H": "24 ore",
+        "RANGE_7D": "7 zile",
+        "RANGE_30D": "30 zile"
+      },
+      "POPULAR": {
+        "TITLE": "Articole populare",
+        "VIEW_ALL": "Vizualizați toate valorile MM2",
+        "ALL_ITEMS": "Toate elementele",
+        "SORT": "Sortare",
+        "SORT_OWNERS": "Proprietari",
+        "SORT_VALUE": "Valoare",
+        "SORT_NAME": "Nume",
+        "EMPTY": "Nu există elemente care să corespundă acestor filtre",
+        "LOAD_MORE": "Încărcați mai multe",
+        "TYPE_ARIA": "Filtrează articolele după categorie",
+        "TYPES": {
+          "GUN": "Pistoale",
+          "KNIFE": "Cuțite",
+          "PET": "Pet-uri"
+        }
+      },
+      "FILTERS": {
+        "RARITY": "Raritate",
+        "RARITIES": {
+          "UNIQUE": "Unic",
+          "CHROMA": "Chroma",
+          "VINTAGE": "Stil vintage",
+          "ANCIENT": "Antic",
+          "GODLY": "Godly",
+          "LEGENDARY": "Legendar",
+          "RARE": "Rar",
+          "UNCOMMON": "Neobișnuit",
+          "COMMON": "Generalități",
+          "CHRISTMAS": "Crăciun",
+          "HALLOWEEN": "Halloween"
+        }
+      },
+      "ITEM_OWNERS": {
+        "BACK": "Înapoi la navigare",
+        "TITLE": "Proprietarii acestui element",
+        "OWNERS_ON_SITE": "proprietarii de pe BloxSwaps",
+        "CHANGE_24H": "{change}% / 24h",
+        "SORT": "Sortare",
+        "SORT_OWNED": "Realizat",
+        "SORT_VALUE": "Valoarea stocului",
+        "SORT_NAME": "Nume",
+        "OWNER_COLUMN": "Proprietar",
+        "OWNS_COLUMN": "Deține",
+        "VALUE_COLUMN": "Valoarea stocului",
+        "VIEW_PROFILE": "Vizualizați profilul",
+        "NO_OWNERS": "Nu există încă proprietari publici ai acestui element.",
+        "LOAD_MORE": "Încărcați mai multe",
+        "SHOWING": "Se afișează {shown} din {total} proprietari — sunt afișați doar proprietarii cu profil public."
+      },
+      "PROFILE": {
+        "AVATAR_ALT": "Avatarul lui {name}",
+        "INVENTORY_VALUE": "Valoarea stocului",
+        "COMPLETED_TRADES": "Tranzacții finalizate",
+        "VOLUME_TRADED": "Volumul tranzacționat",
+        "ITEMS": "Elemente",
+        "HIDDEN": "Ascuns",
+        "BACK_TO_RESULTS": "Înapoi la rezultate",
+        "COPY_PROFILE_LINK": "Link către profilul de text",
+        "LINK_COPIED": "Linkul a fost copiat!"
+      },
+      "VISIBILITY": {
+        "LABEL": "Vizibilitatea profilului",
+        "PUBLIC": "Public",
+        "PUBLIC_DESC": "Oricine poate găsi și deschide inventarul tău",
+        "PASSWORD": "Protejat cu parolă",
+        "PASSWORD_DESC": "Doar persoanele care cunosc parola pot deschide fișierul",
+        "PRIVATE": "Privat",
+        "PRIVATE_DESC": "Nimeni în afară de tine nu-ți poate vedea inventarul",
+        "PASSWORD_SHORT": "Parolă",
+        "NEW_PASSWORD": "Nou",
+        "COPY_PASSWORD": "Copiați parola",
+        "COPY_LINK_WITH_PASSWORD": "Copiați linkul cu parola",
+        "LINK_COPIED": "Link copiat",
+        "PASSWORD_HINT": "Oricine accesează acest link îți deschide inventarul fără să fie nevoie să tasteze nimic."
+      },
+      "CHART": {
+        "TITLE": "Evoluția valorii stocului în timp",
+        "RANGE_ARIA": "Intervalul de timp al graficului",
+        "RANGE_7D": "7D",
+        "RANGE_30D": "30D",
+        "RANGE_90D": "90D",
+        "RANGE_1Y": "1 an",
+        "RANGE_ALL": "TOATE",
+        "DELTA": "{amount} / {days} zile",
+        "TOOLTIP_VALUE": "Valoarea stocului",
+        "TOOLTIP_ITEMS": "Elemente",
+        "PLACEHOLDER_NOTICE": "Previzualizarea formei — curba reală se activează odată ce sunt înregistrate instantaneele valorilor stocurilor."
+      },
+      "INVENTORY": {
+        "TITLE": "Inventar",
+        "COUNT": "{count} articole",
+        "SORT": "Sortare",
+        "SORT_VALUE": "Valoare",
+        "SORT_QUANTITY": "Cantitate",
+        "SORT_NAME": "Nume",
+        "EMPTY": "Nu există elemente care să corespundă acestor filtre",
+        "LOAD_MORE": "Încărcați mai multe"
+      },
+      "PRIVATE": {
+        "INVENTORY": "Inventar",
+        "HIDDEN_BY_OWNER": "Ascuns de proprietar",
+        "BADGE": "Privat",
+        "TITLE": "Inventarul acestui utilizator este privat",
+        "DESCRIPTION": "Au decis să-și păstreze colecția ascunsă. Statisticile de tranzacționare rămân publice.",
+        "SEARCH_ANOTHER": "Căutați un alt utilizator",
+        "OPEN_LEADERBOARD": "Deschide clasamentul",
+        "FOOTNOTE": "Încă poți tranzacționa cu acest jucător.",
+        "PLACEHOLDER_ALT": "Obiect ascuns din inventar"
+      },
+      "LOCKED": {
+        "INVENTORY": "Inventar",
+        "LOCKED_BY_OWNER": "Blocat de proprietar",
+        "BADGE": "Deblocați pentru a vizualiza",
+        "TITLE": "Acest inventar este protejat prin parolă",
+        "DESCRIPTION": "Cereți parola proprietarului sau accesați linkul pe care vi l-a trimis.",
+        "PASSWORD_PLACEHOLDER": "Introduceți parola",
+        "UNLOCK": "Deblocați",
+        "WRONG_PASSWORD": "Parola nu corespunde. Cereți-i proprietarului parola actuală.",
+        "FOOTNOTE": "Statisticile de tranzacționare rămân publice în orice caz."
+      },
+      "YOURS": {
+        "SIGNED_OUT_TITLE": "Conectați-vă pentru a vă urmări inventarul",
+        "SIGNED_OUT_DESCRIPTION": "Conectează-te cu contul tău Roblox pentru a vedea cât valorează inventarul tău MM2, pentru a-l partaja și pentru a-l exporta sub formă de imagine.",
+        "SIGN_IN": "Autentificare",
+        "NO_INVENTORY_TITLE": "Nu s-a importat încă niciun inventar",
+        "NO_INVENTORY_DESCRIPTION": "Importați-vă o singură dată inventarul MM2 și acesta va apărea aici cu valori în timp real, statistici de tranzacționare și un link care poate fi partajat.",
+        "IMPORT_INVENTORY": "Importați inventarul"
+      },
+      "EXPORT": {
+        "BUTTON": "Exportați imaginea",
+        "EXPORTING": "Se afișează...",
+        "FAILED": "Nu s-a putut exporta imaginea din inventar. Vă rugăm să încercați din nou.",
+        "CARD_INVENTORY_VALUE": "Valoarea stocului",
+        "CARD_ITEMS": "Elemente",
+        "CARD_TRADES": "Tranzacții finalizate",
+        "CARD_WATERMARK": "bloxswaps.com",
+        "CARD_VALUE_TRADED": "Valoarea tranzacționată"
+      },
+      "INVITE": {
+        "TITLE": "Se pare că acest utilizator nu s-a înregistrat încă pe BloxSwaps!",
+        "DESCRIPTION": "De ce nu îi invitați folosind linkul dvs. de recomandare?",
+        "COPY_LINK": "Copiați linkul de recomandare",
+        "LINK_COPIED": "Linkul a fost copiat!",
+        "SIGN_IN_TO_INVITE": "Conectați-vă pentru a obține linkul",
+        "CREATE_CODE": "Creați-vă codul de recomandare"
+      },
+      "LEADERBOARD": {
+        "TITLE": "Cei mai bogați jucători BloxSwaps",
+        "SUBTITLE": "Clasificare în funcție de valoarea totală actuală a stocului",
+        "PODIUM_ALT": "Podium pentru primele trei inventare cele mai bogate",
+        "RANGE_ARIA": "Intervalul de timp al clasamentului",
+        "RANGE_WEEKLY": "Săptămânal",
+        "RANGE_DAILY": "Zilnic",
+        "RANGE_ALL": "Toate timpurile",
+        "RANK_COLUMN": "Clasament",
+        "PLAYER_COLUMN": "Jucător",
+        "ITEMS_COLUMN": "Elemente",
+        "VALUE_COLUMN": "Valoarea stocului",
+        "ITEM_COUNT": "{count} articole",
+        "VIEW_PROFILE": "Vizualizați profilul",
+        "MY_PROFILE": "Profilul meu",
+        "THATS_YOU": "Tu ești acela",
+        "LOAD_MORE": "Încărcați mai multe",
+        "SHOWING_COUNT": "Se afișează {shown} din {total} jucători"
+      }
     }
   },
   "REFERRAL": {
@@ -1846,8 +2050,7 @@
       "OVERVIEW": "Prezentare generală",
       "TRANSACTIONS": "Tranzacții",
       "TRADE_HISTORY": "Istoric schimburi",
-      "AFFILIATE": "Afiliere",
-      "SETTINGS": "Setări"
+      "AFFILIATE": "Afiliere"
     },
     "HEADER": {
       "AVATAR_ALT": "Avatar",
@@ -1961,13 +2164,6 @@
         "SHOW_OTHER_TRADES_ONE": "Afișează {count, number} alt schimb al botului",
         "SHOW_OTHER_TRADES_MANY": "Afișează {count, number} alte schimburi ale botului"
       }
-    },
-    "SETTINGS": {
-      "PUBLIC_PROFILE": "Profil public",
-      "PUBLIC_PROFILE_DESCRIPTION": "Permite altora să îți vadă profilul, inventarul și statisticile de schimb.",
-      "SHARE_LINK": "Distribuie linkul",
-      "COPY_LINK": "Copiază linkul",
-      "LINK_COPIED": "Link copiat!"
     }
   },
   "PUBLIC_PROFILE": {

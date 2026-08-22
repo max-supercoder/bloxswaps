@@ -126,7 +126,8 @@
     "CREATOR_CODE": "Kreatörskod",
     "VALUES": "Värden",
     "TRADE_CHECKER": "MM2-byteskontroll",
-    "FREE_MM2_ITEMS": "Gratis MM2-föremål"
+    "FREE_MM2_ITEMS": "Gratis MM2-föremål",
+    "INVENTORY_TRACKER": "Lagerbevakning"
   },
   "PAGES": {
     "SEO": {
@@ -1649,6 +1650,209 @@
           "A5": "Ja. BloxSwaps är helt mobilanpassat och fungerar på alla enheter, däribland dator, surfplatta och mobil. Du kan bläddra i inventariet, verifiera kontot och slutföra byten från valfri enhet utan problem."
         }
       }
+    },
+    "INVENTORY_TRACKER": {
+      "SEO": {
+        "TITLE": "MM2 Inventory Tracker | Utforska spelarnas inventarier",
+        "DESC": "Utforska MM2-inventarierna på BloxSwaps. Sök efter valfri Roblox-spelare eller -föremål, se vem som äger vad, håll koll på värdet på ditt eget inventarium och klättra upp på topplistan över de rikaste spelarna."
+      },
+      "TITLE": "Utforska MM2-lager",
+      "SUBTITLE": "Sök efter valfri spelare eller föremål och se vem som äger vad",
+      "TABS_ARIA": "Avsnitt om lageruppföljning",
+      "TABS": {
+        "LOOKUP": "Sök i lager",
+        "PROFILE": "Din profil",
+        "LEADERBOARD": "Topplista"
+      },
+      "SEARCH": {
+        "ARIA": "Sök efter spelare eller föremål",
+        "MODE_ARIA": "Sök efter användare eller objekt",
+        "MODE_USERS": "Användare",
+        "MODE_ITEMS": "Punkter",
+        "PLACEHOLDER_USERS": "Sök efter ett Roblox-användarnamn...",
+        "PLACEHOLDER_ITEMS": "Sök efter ett artikelnamn...",
+        "SUBMIT": "Sök",
+        "SEARCHING": "Söker i Roblox...",
+        "MATCHING_ITEMS": "Matchande objekt",
+        "MATCHING_USERS": "Matchning av användare",
+        "RESULT_COUNT": "{shown} av {total} resultat",
+        "OWNERS": "{count} ägare",
+        "NO_ITEMS": "Inga poster matchar det namnet.",
+        "NO_USERS": "Inga Roblox-användare har det namnet."
+      },
+      "TRENDING": {
+        "TITLE": "Trender just nu",
+        "RANGE_ARIA": "Trendintervall",
+        "RANGE_24H": "24 timmar",
+        "RANGE_7D": "7d",
+        "RANGE_30D": "30d"
+      },
+      "POPULAR": {
+        "TITLE": "Populära artiklar",
+        "VIEW_ALL": "Visa alla MM2-värden",
+        "ALL_ITEMS": "Alla poster",
+        "SORT": "Sortera",
+        "SORT_OWNERS": "Ägare",
+        "SORT_VALUE": "Värde",
+        "SORT_NAME": "Namn",
+        "EMPTY": "Inga objekt matchar dessa filter",
+        "LOAD_MORE": "Ladda mer",
+        "TYPE_ARIA": "Filtrera artiklar efter kategori",
+        "TYPES": {
+          "GUN": "Skjutvapen",
+          "KNIFE": "Knivar",
+          "PET": "Husdjur"
+        }
+      },
+      "FILTERS": {
+        "RARITY": "Sällsynthet",
+        "RARITIES": {
+          "UNIQUE": "Unikt",
+          "CHROMA": "Chroma",
+          "VINTAGE": "Vintage",
+          "ANCIENT": "Forntida",
+          "GODLY": "Godly",
+          "LEGENDARY": "Legendarisk",
+          "RARE": "Sällsynt",
+          "UNCOMMON": "Ovanligt",
+          "COMMON": "Allmänt",
+          "CHRISTMAS": "Jul",
+          "HALLOWEEN": "Halloween"
+        }
+      },
+      "ITEM_OWNERS": {
+        "BACK": "Tillbaka till översikten",
+        "TITLE": "Ägare av denna artikel",
+        "OWNERS_ON_SITE": "ägare på BloxSwaps",
+        "CHANGE_24H": "{change}% / 24h",
+        "SORT": "Sortera",
+        "SORT_OWNED": "Ägs",
+        "SORT_VALUE": "Lagervärde",
+        "SORT_NAME": "Namn",
+        "OWNER_COLUMN": "Ägare",
+        "OWNS_COLUMN": "Äger",
+        "VALUE_COLUMN": "Lagervärde",
+        "VIEW_PROFILE": "Visa profil",
+        "NO_OWNERS": "Inga offentliga ägare av detta objekt ännu.",
+        "LOAD_MORE": "Ladda mer",
+        "SHOWING": "Visar {shown} av {total} ägare — endast ägare med en offentlig profil visas."
+      },
+      "PROFILE": {
+        "AVATAR_ALT": "{name}s avatar",
+        "INVENTORY_VALUE": "Lagervärde",
+        "COMPLETED_TRADES": "Genomförda affärer",
+        "VOLUME_TRADED": "Handelsvolym",
+        "ITEMS": "Punkter",
+        "HIDDEN": "Dold",
+        "BACK_TO_RESULTS": "Tillbaka till resultaten",
+        "COPY_PROFILE_LINK": "Kopiera profillänk",
+        "LINK_COPIED": "Länken har kopierats!"
+      },
+      "VISIBILITY": {
+        "LABEL": "Profilens synlighet",
+        "PUBLIC": "Offentligt",
+        "PUBLIC_DESC": "Vem som helst kan hitta och öppna ditt lager",
+        "PASSWORD": "Lösenordsskyddat",
+        "PASSWORD_DESC": "Endast personer som känner till lösenordet kan öppna den",
+        "PRIVATE": "Privat",
+        "PRIVATE_DESC": "Ingen annan än du kan se ditt lager",
+        "PASSWORD_SHORT": "Lösenord",
+        "NEW_PASSWORD": "Nytt",
+        "COPY_PASSWORD": "Kopiera lösenordet",
+        "COPY_LINK_WITH_PASSWORD": "Kopiera länken med lösenord",
+        "LINK_COPIED": "Länk kopierad",
+        "PASSWORD_HINT": "Den som klickar på den här länken öppnar ditt lager utan att behöva skriva något."
+      },
+      "CHART": {
+        "TITLE": "Inventarievärde över tid",
+        "RANGE_ARIA": "Diagrammets tidsintervall",
+        "RANGE_7D": "7D",
+        "RANGE_30D": "30D",
+        "RANGE_90D": "90D",
+        "RANGE_1Y": "1Y",
+        "RANGE_ALL": "ALLT",
+        "DELTA": "{amount} / {days} dagar",
+        "TOOLTIP_VALUE": "Lagervärde",
+        "TOOLTIP_ITEMS": "Punkter",
+        "PLACEHOLDER_NOTICE": "Förhandsgranskningsform — den verkliga kurvan aktiveras när ögonblicksbilder av lagervärdet har registrerats."
+      },
+      "INVENTORY": {
+        "TITLE": "Inventarium",
+        "COUNT": "{count} objekt",
+        "SORT": "Sortera",
+        "SORT_VALUE": "Värde",
+        "SORT_QUANTITY": "Antal",
+        "SORT_NAME": "Namn",
+        "EMPTY": "Inga objekt matchar dessa filter",
+        "LOAD_MORE": "Ladda mer"
+      },
+      "PRIVATE": {
+        "INVENTORY": "Inventarium",
+        "HIDDEN_BY_OWNER": "Dold av ägaren",
+        "BADGE": "Privat",
+        "TITLE": "Denna användares inventarium är privat",
+        "DESCRIPTION": "De har beslutat att hålla sin samling dold. Handelsstatistiken förblir offentlig.",
+        "SEARCH_ANOTHER": "Sök efter en annan användare",
+        "OPEN_LEADERBOARD": "Öppna topplistan",
+        "FOOTNOTE": "Du kan fortfarande handla med den här spelaren.",
+        "PLACEHOLDER_ALT": "Dold inventariepost"
+      },
+      "LOCKED": {
+        "INVENTORY": "Inventarium",
+        "LOCKED_BY_OWNER": "Låst av ägaren",
+        "BADGE": "Lås upp för att visa",
+        "TITLE": "Denna lista är lösenordsskyddad",
+        "DESCRIPTION": "Be ägaren om lösenordet, eller öppna länken som hen har delat med dig.",
+        "PASSWORD_PLACEHOLDER": "Ange lösenord",
+        "UNLOCK": "Lås upp",
+        "WRONG_PASSWORD": "Det lösenordet stämmer inte. Be ägaren om det aktuella lösenordet.",
+        "FOOTNOTE": "Handelsstatistiken förblir offentlig oavsett vilket."
+      },
+      "YOURS": {
+        "SIGNED_OUT_TITLE": "Logga in för att hålla koll på ditt lager",
+        "SIGNED_OUT_DESCRIPTION": "Logga in med ditt Roblox-konto för att se vad ditt MM2-inventarium är värt, dela det och exportera det som en bild.",
+        "SIGN_IN": "Logga in",
+        "NO_INVENTORY_TITLE": "Inget lager har importerats ännu",
+        "NO_INVENTORY_DESCRIPTION": "Importera ditt MM2-innehav en gång så visas det här med aktuella värden, handelsstatistik och en länk som kan delas.",
+        "IMPORT_INVENTORY": "Importera ditt lager"
+      },
+      "EXPORT": {
+        "BUTTON": "Exportera bild",
+        "EXPORTING": "Rendering...",
+        "FAILED": "Det gick inte att exportera din lagerbild. Försök igen.",
+        "CARD_INVENTORY_VALUE": "Lagervärde",
+        "CARD_ITEMS": "Punkter",
+        "CARD_TRADES": "Genomförda affärer",
+        "CARD_WATERMARK": "bloxswaps.com",
+        "CARD_VALUE_TRADED": "Handelsvolym"
+      },
+      "INVITE": {
+        "TITLE": "Det verkar som om den här användaren inte har registrerat sig på BloxSwaps än!",
+        "DESCRIPTION": "Varför inte bjuda in dem med din rekommendationslänk?",
+        "COPY_LINK": "Kopiera rekommendationslänken",
+        "LINK_COPIED": "Länken har kopierats!",
+        "SIGN_IN_TO_INVITE": "Logga in för att få din länk",
+        "CREATE_CODE": "Skapa din rekommendationskod"
+      },
+      "LEADERBOARD": {
+        "TITLE": "De rikaste BloxSwaps-spelarna",
+        "SUBTITLE": "Rankad efter aktuellt totalt inventarievärde",
+        "PODIUM_ALT": "Podium för de tre rikaste lagerbestånden",
+        "RANGE_ARIA": "Tidsintervall för topplistan",
+        "RANGE_WEEKLY": "Veckovis",
+        "RANGE_DAILY": "Dagligen",
+        "RANGE_ALL": "All tid",
+        "RANK_COLUMN": "Rank",
+        "PLAYER_COLUMN": "Spelare",
+        "ITEMS_COLUMN": "Punkter",
+        "VALUE_COLUMN": "Lagervärde",
+        "ITEM_COUNT": "{count} objekt",
+        "VIEW_PROFILE": "Visa profil",
+        "MY_PROFILE": "Min profil",
+        "THATS_YOU": "Det är du",
+        "LOAD_MORE": "Ladda mer",
+        "SHOWING_COUNT": "Visar {shown} av {total} spelare"
+      }
     }
   },
   "REFERRAL": {
@@ -1846,8 +2050,7 @@
       "OVERVIEW": "Översikt",
       "TRANSACTIONS": "Transaktioner",
       "TRADE_HISTORY": "Byteshistorik",
-      "AFFILIATE": "Partnerprogram",
-      "SETTINGS": "Inställningar"
+      "AFFILIATE": "Partnerprogram"
     },
     "HEADER": {
       "AVATAR_ALT": "Avatar",
@@ -1961,13 +2164,6 @@
         "SHOW_OTHER_TRADES_ONE": "Visa {count, number} annat botbyte",
         "SHOW_OTHER_TRADES_MANY": "Visa {count, number} andra botbyten"
       }
-    },
-    "SETTINGS": {
-      "PUBLIC_PROFILE": "Offentlig profil",
-      "PUBLIC_PROFILE_DESCRIPTION": "Låt andra se din profil, ditt inventarie och din bytesstatistik.",
-      "SHARE_LINK": "Dela länk",
-      "COPY_LINK": "Kopiera länk",
-      "LINK_COPIED": "Länken har kopierats!"
     }
   },
   "PUBLIC_PROFILE": {

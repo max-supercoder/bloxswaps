@@ -1,5 +1,5 @@
 import type {
-  AffiliateCodeRequestDto,
+  AffiliateCodeResponseDto,
   AffiliateProgressResponseDto,
   AffiliateStatsResponseDto,
 } from "@bloxswaps/dto";
@@ -36,9 +36,19 @@ export const affiliate = {
       throw handleError(error, "Failed to claim affiliate income");
     }
   },
-  updateCode: async (code: string) => {
+  getOwnedCode: async () => {
     try {
-      const response = await api.post<{ data: AffiliateCodeRequestDto }>(
+      const response = await api.get<{ data: AffiliateCodeResponseDto }>(
+        "/affiliate/codes/owned",
+      );
+      return response.data.data;
+    } catch (error) {
+      throw handleError(error, "Failed to fetch owned affiliate code");
+    }
+  },
+  updateCode: async (code: AffiliateCodeResponseDto["code"]) => {
+    try {
+      const response = await api.post<{ data: AffiliateCodeResponseDto }>(
         "/affiliate/codes/owned",
         {
           code,
@@ -49,9 +59,9 @@ export const affiliate = {
       throw handleError(error, "Failed to update affiliate code");
     }
   },
-  applyAffiliateCode: async (code: string) => {
+  applyAffiliateCode: async (code: AffiliateCodeResponseDto["code"]) => {
     try {
-      const response = await api.patch<{ data: AffiliateCodeRequestDto }>(
+      const response = await api.patch<{ data: AffiliateCodeResponseDto }>(
         "/affiliate/codes/applied",
         {
           code,
@@ -64,7 +74,7 @@ export const affiliate = {
   },
   getAppliedCode: async () => {
     try {
-      const response = await api.get<{ data: AffiliateCodeRequestDto }>(
+      const response = await api.get<{ data: AffiliateCodeResponseDto }>(
         "/affiliate/codes/applied",
       );
       return response.data.data;

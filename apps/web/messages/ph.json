@@ -126,7 +126,8 @@
     "CREATOR_CODE": "Creator Code",
     "VALUES": "Values",
     "TRADE_CHECKER": "MM2 Trade Checker",
-    "FREE_MM2_ITEMS": "Libreng MM2 na mga item"
+    "FREE_MM2_ITEMS": "Libreng MM2 na mga item",
+    "INVENTORY_TRACKER": "Tagapagsubaybay ng Imbentaryo"
   },
   "PAGES": {
     "SEO": {
@@ -1649,6 +1650,209 @@
           "A5": "Oo. Ang BloxSwaps ay ganap na mobile-friendly at gumagana sa lahat ng aparato, kabilang ang desktop, tablet, at mobile. Maaari mong i-browse ang imbentaryo, i-verify ang iyong account, at tapusin ang mga trade mula sa anumang aparato nang walang problema."
         }
       }
+    },
+    "INVENTORY_TRACKER": {
+      "SEO": {
+        "TITLE": "MM2 Tagasubaybay ng Imbentaryo | Galugarin ang Imbentaryo ng mga Manlalaro",
+        "DESC": "Galugarin ang imbentaryo ng MM2 sa BloxSwaps. Maghanap ng anumang Roblox player o item, tingnan kung sino ang may-ari ng ano, subaybayan ang halaga ng iyong imbentaryo, at umakyat sa leaderboard ng pinakamayamang mga manlalaro."
+      },
+      "TITLE": "Galugarin ang imbentaryo ng MM2",
+      "SUBTITLE": "Maghanap ng anumang manlalaro o bagay at tingnan kung sino ang may-ari ng ano",
+      "TABS_ARIA": "Mga seksyon ng tagasubaybay ng imbentaryo",
+      "TABS": {
+        "LOOKUP": "Paghahanap ng Imbentaryo",
+        "PROFILE": "Ang Iyong Profile",
+        "LEADERBOARD": "Listaan ng mga nangunguna"
+      },
+      "SEARCH": {
+        "ARIA": "Maghanap ng mga manlalaro o mga item",
+        "MODE_ARIA": "Maghanap ng mga gumagamit o mga item",
+        "MODE_USERS": "Mga gumagamit",
+        "MODE_ITEMS": "Mga Bagay",
+        "PLACEHOLDER_USERS": "Maghanap ng Roblox username...",
+        "PLACEHOLDER_ITEMS": "Maghanap ng pangalan ng item...",
+        "SUBMIT": "Maghanap",
+        "SEARCHING": "Nagha-hanap ng Roblox...",
+        "MATCHING_ITEMS": "Mga tumutugmang item",
+        "MATCHING_USERS": "Pagtutugma ng mga gumagamit",
+        "RESULT_COUNT": "{shown} ng {total} na mga resulta",
+        "OWNERS": "{count} mga may-ari",
+        "NO_ITEMS": "Walang mga item na tumutugma sa pangalang iyon.",
+        "NO_USERS": "Walang gumagamit ng Roblox na tumutugma sa pangalang iyon."
+      },
+      "TRENDING": {
+        "TITLE": "Patok ngayon",
+        "RANGE_ARIA": "Trending na saklaw ng oras",
+        "RANGE_24H": "24h",
+        "RANGE_7D": "7d",
+        "RANGE_30D": "30d"
+      },
+      "POPULAR": {
+        "TITLE": "Mga tanyag na item",
+        "VIEW_ALL": "Tingnan ang lahat ng halaga ng MM2",
+        "ALL_ITEMS": "Lahat ng mga item",
+        "SORT": "Ayusin",
+        "SORT_OWNERS": "Mga may-ari",
+        "SORT_VALUE": "Halaga",
+        "SORT_NAME": "Pangalan",
+        "EMPTY": "Walang mga item na tumutugma sa mga filter na ito",
+        "LOAD_MORE": "Mag-load pa",
+        "TYPE_ARIA": "Salain ang mga item ayon sa kategorya",
+        "TYPES": {
+          "GUN": "Mga baril",
+          "KNIFE": "Mga kutsilyo",
+          "PET": "Mga alagang hayop"
+        }
+      },
+      "FILTERS": {
+        "RARITY": "Bihira",
+        "RARITIES": {
+          "UNIQUE": "Natatangi",
+          "CHROMA": "Chroma",
+          "VINTAGE": "Luma",
+          "ANCIENT": "Maluat",
+          "GODLY": "Diyos-diyosan",
+          "LEGENDARY": "Maalamat",
+          "RARE": "Bihira",
+          "UNCOMMON": "Hindi Karaniwan",
+          "COMMON": "Karaniwan",
+          "CHRISTMAS": "Pasko",
+          "HALLOWEEN": "Halloween"
+        }
+      },
+      "ITEM_OWNERS": {
+        "BACK": "Bumalik sa pagba-browse",
+        "TITLE": "Mga may-ari ng item na ito",
+        "OWNERS_ON_SITE": "mga may-ari sa BloxSwaps",
+        "CHANGE_24H": "{change}% / 24h",
+        "SORT": "Ayusin",
+        "SORT_OWNED": "Pag-aari",
+        "SORT_VALUE": "Halaga ng imbentaryo",
+        "SORT_NAME": "Pangalan",
+        "OWNER_COLUMN": "May-ari",
+        "OWNS_COLUMN": "Pag-aari",
+        "VALUE_COLUMN": "Halaga ng imbentaryo",
+        "VIEW_PROFILE": "Tingnan ang profile",
+        "NO_OWNERS": "Walang pampublikong may-ari ng item na ito sa ngayon.",
+        "LOAD_MORE": "Mag-load pa",
+        "SHOWING": "Ipinapakita ang {shown} ng {total} na mga may-ari — tanging ang mga may-ari na may pampublikong profile ang nakalista."
+      },
+      "PROFILE": {
+        "AVATAR_ALT": "Avatar ni {name}",
+        "INVENTORY_VALUE": "Halaga ng imbentaryo",
+        "COMPLETED_TRADES": "Natapos na mga kalakalan",
+        "VOLUME_TRADED": "Dami ng ipinagpalit",
+        "ITEMS": "Mga Bagay",
+        "HIDDEN": "Nakatago",
+        "BACK_TO_RESULTS": "Bumalik sa mga resulta",
+        "COPY_PROFILE_LINK": "Kopya ng link ng profile",
+        "LINK_COPIED": "Nakopya ang link!"
+      },
+      "VISIBILITY": {
+        "LABEL": "Kakayahang makita ng profile",
+        "PUBLIC": "Publiko",
+        "PUBLIC_DESC": "Sinuman ay maaaring makahanap at magbukas ng iyong imbentaryo",
+        "PASSWORD": "Protektado ng password",
+        "PASSWORD_DESC": "Tanging ang mga taong nakakaalam ng password ang makakapagbukas nito",
+        "PRIVATE": "Pribado",
+        "PRIVATE_DESC": "Walang makakakita sa iyong imbentaryo maliban sa iyo",
+        "PASSWORD_SHORT": "Password",
+        "NEW_PASSWORD": "Bago",
+        "COPY_PASSWORD": "Kopya ng password",
+        "COPY_LINK_WITH_PASSWORD": "Kopya ng link na may password",
+        "LINK_COPIED": "Nakopya ang link",
+        "PASSWORD_HINT": "Sinumang may link na ito ay mabubuksan ang iyong imbentaryo nang hindi nagta-type ng kahit ano."
+      },
+      "CHART": {
+        "TITLE": "Halaga ng imbentaryo sa paglipas ng panahon",
+        "RANGE_ARIA": "Saklaw ng oras ng tsart",
+        "RANGE_7D": "7D",
+        "RANGE_30D": "30D",
+        "RANGE_90D": "90D",
+        "RANGE_1Y": "1Y",
+        "RANGE_ALL": "LAHAT",
+        "DELTA": "{amount} / {days} araw",
+        "TOOLTIP_VALUE": "Halaga ng imbentaryo",
+        "TOOLTIP_ITEMS": "Mga Bagay",
+        "PLACEHOLDER_NOTICE": "Paunang anyo — ang aktwal na kurba ay lilitaw kapag naitala na ang mga snapshot ng halaga ng imbentaryo."
+      },
+      "INVENTORY": {
+        "TITLE": "Inventaryo",
+        "COUNT": "{count} mga item",
+        "SORT": "Ayusin",
+        "SORT_VALUE": "Halaga",
+        "SORT_QUANTITY": "Dami",
+        "SORT_NAME": "Pangalan",
+        "EMPTY": "Walang mga item na tumutugma sa mga filter na ito",
+        "LOAD_MORE": "Mag-load pa"
+      },
+      "PRIVATE": {
+        "INVENTORY": "Inventaryo",
+        "HIDDEN_BY_OWNER": "Nakatago ng may-ari",
+        "BADGE": "Pribado",
+        "TITLE": "Pribado ang imbentaryo ng gumagamit na ito",
+        "DESCRIPTION": "Nagpasya silang itago ang kanilang koleksyon. Nanatiling pampubliko ang mga istatistika ng kalakalan.",
+        "SEARCH_ANOTHER": "Maghanap ng ibang gumagamit",
+        "OPEN_LEADERBOARD": "Buksan ang leaderboard",
+        "FOOTNOTE": "Maaari ka pa ring makipagpalitan sa manlalarong ito.",
+        "PLACEHOLDER_ALT": "Nakatagong item sa imbentaryo"
+      },
+      "LOCKED": {
+        "INVENTORY": "Inventaryo",
+        "LOCKED_BY_OWNER": "Naka-lock ng may-ari",
+        "BADGE": "I-unlock upang makita",
+        "TITLE": "Ang imbentaryong ito ay protektado ng password",
+        "DESCRIPTION": "Humiling ng password sa may-ari, o buksan ang link na ibinahagi niya sa iyo.",
+        "PASSWORD_PLACEHOLDER": "Ipasok ang password",
+        "UNLOCK": "I-unlock",
+        "WRONG_PASSWORD": "Hindi tumutugma ang password na iyon. Humiling sa may-ari ng kasalukuyang password.",
+        "FOOTNOTE": "Mananatiling pampubliko ang mga istatistika sa pangangalakal sa alinmang paraan."
+      },
+      "YOURS": {
+        "SIGNED_OUT_TITLE": "Mag-sign in upang subaybayan ang iyong imbentaryo",
+        "SIGNED_OUT_DESCRIPTION": "Mag-log in gamit ang iyong Roblox account para makita kung magkano ang halaga ng iyong MM2 inventory, ibahagi ito, at i-export bilang larawan.",
+        "SIGN_IN": "Mag-sign in",
+        "NO_INVENTORY_TITLE": "Walang imbentaryo ang na-import pa",
+        "NO_INVENTORY_DESCRIPTION": "I-import ang iyong MM2 na imbentaryo nang isang beses at lalabas ito rito na may live na halaga, istatistika ng kalakalan, at isang link na maaaring ibahagi.",
+        "IMPORT_INVENTORY": "I-import ang iyong imbentaryo"
+      },
+      "EXPORT": {
+        "BUTTON": "I-export ang imahe",
+        "EXPORTING": "Pag-render...",
+        "FAILED": "Hindi na-export ang iyong larawan ng imbentaryo. Mangyaring subukan muli.",
+        "CARD_INVENTORY_VALUE": "Halaga ng imbentaryo",
+        "CARD_ITEMS": "Mga Bagay",
+        "CARD_TRADES": "Natapos na mga kalakalan",
+        "CARD_WATERMARK": "bloxswaps.com",
+        "CARD_VALUE_TRADED": "Halagang ipinagpalit"
+      },
+      "INVITE": {
+        "TITLE": "Mukhang hindi pa nakapagparehistro ang gumagamit na ito sa BloxSwaps!",
+        "DESCRIPTION": "Bakit hindi mo sila imbitahan gamit ang iyong referral link?",
+        "COPY_LINK": "Kopya ng referral link",
+        "LINK_COPIED": "Nakopya ang link!",
+        "SIGN_IN_TO_INVITE": "Mag-sign in para makuha ang iyong link",
+        "CREATE_CODE": "Gumawa ng iyong referral code"
+      },
+      "LEADERBOARD": {
+        "TITLE": "Pinakamayamang mga manlalaro ng BloxSwaps",
+        "SUBTITLE": "Iniranggo ayon sa kasalukuyang kabuuang halaga ng imbentaryo",
+        "PODIUM_ALT": "Podium para sa tatlong pinakamayamang imbentaryo",
+        "RANGE_ARIA": "Saklaw ng oras ng leaderboard",
+        "RANGE_WEEKLY": "Lingguhan",
+        "RANGE_DAILY": "Araw-araw",
+        "RANGE_ALL": "Lahat ng Oras",
+        "RANK_COLUMN": "Ranggo",
+        "PLAYER_COLUMN": "Manlalaro",
+        "ITEMS_COLUMN": "Mga Bagay",
+        "VALUE_COLUMN": "Halaga ng imbentaryo",
+        "ITEM_COUNT": "{count} mga item",
+        "VIEW_PROFILE": "Tingnan ang profile",
+        "MY_PROFILE": "Ang aking profile",
+        "THATS_YOU": "Iyon ang Ikaw",
+        "LOAD_MORE": "Mag-load pa",
+        "SHOWING_COUNT": "Ipinapakita ang {shown} sa {total} na mga manlalaro"
+      }
     }
   },
   "REFERRAL": {
@@ -1846,8 +2050,7 @@
       "OVERVIEW": "Overview",
       "TRANSACTIONS": "Transactions",
       "TRADE_HISTORY": "Trade History",
-      "AFFILIATE": "Affiliate",
-      "SETTINGS": "Settings"
+      "AFFILIATE": "Affiliate"
     },
     "HEADER": {
       "AVATAR_ALT": "Avatar",
@@ -1961,13 +2164,6 @@
         "SHOW_OTHER_TRADES_ONE": "Ipakita ang {count, number} pang bot trade",
         "SHOW_OTHER_TRADES_MANY": "Ipakita ang {count, number} pang bot trades"
       }
-    },
-    "SETTINGS": {
-      "PUBLIC_PROFILE": "Public Profile",
-      "PUBLIC_PROFILE_DESCRIPTION": "Payagan ang iba na makita ang profile, inventory, at trade stats mo.",
-      "SHARE_LINK": "I-share ang Link",
-      "COPY_LINK": "Kopyahin ang Link",
-      "LINK_COPIED": "Nakopya ang link!"
     }
   },
   "PUBLIC_PROFILE": {

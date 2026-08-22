@@ -126,7 +126,8 @@
     "CREATOR_CODE": "Código do Criador",
     "VALUES": "Values",
     "TRADE_CHECKER": "MM2 Verificador de Negociação",
-    "FREE_MM2_ITEMS": "Itens MM2 gratuitos"
+    "FREE_MM2_ITEMS": "Itens MM2 gratuitos",
+    "INVENTORY_TRACKER": "Rastreador de inventário"
   },
   "PAGES": {
     "SEO": {
@@ -1649,6 +1650,209 @@
           "A5": "Sim. A BloxSwaps é totalmente compatível com dispositivos móveis e funciona em todos os dispositivos, incluindo computadores, tablets e telemóveis. Pode consultar o inventário, verificar a sua conta e realizar transações a partir de qualquer dispositivo sem quaisquer problemas."
         }
       }
+    },
+    "INVENTORY_TRACKER": {
+      "SEO": {
+        "TITLE": "MM2 Inventory Tracker | Explorar os inventários dos jogadores",
+        "DESC": "Explora os inventários MM2 na BloxSwaps. Procura qualquer jogador ou item do Roblox, vê quem é dono de quê, acompanha o valor do teu próprio inventário e sobe na tabela de classificação dos jogadores mais ricos."
+      },
+      "TITLE": "Explorar os inventários do MM2",
+      "SUBTITLE": "Pesquise qualquer jogador ou item e veja quem é o proprietário de cada um",
+      "TABS_ARIA": "Secções do monitorizador de inventário",
+      "TABS": {
+        "LOOKUP": "Pesquisa de inventário",
+        "PROFILE": "O teu perfil",
+        "LEADERBOARD": "Tabela de classificação"
+      },
+      "SEARCH": {
+        "ARIA": "Pesquisar jogadores ou itens",
+        "MODE_ARIA": "Pesquisar utilizadores ou itens",
+        "MODE_USERS": "Utilizadores",
+        "MODE_ITEMS": "Itens",
+        "PLACEHOLDER_USERS": "Pesquisar um nome de utilizador do Roblox...",
+        "PLACEHOLDER_ITEMS": "Pesquisar o nome de um item...",
+        "SUBMIT": "Pesquisar",
+        "SEARCHING": "A pesquisar no Roblox...",
+        "MATCHING_ITEMS": "Itens correspondentes",
+        "MATCHING_USERS": "Utilizadores compatíveis",
+        "RESULT_COUNT": "{shown} de {total} resultados",
+        "OWNERS": "{count} proprietários",
+        "NO_ITEMS": "Não existem itens com esse nome.",
+        "NO_USERS": "Não há utilizadores do Roblox com esse nome."
+      },
+      "TRENDING": {
+        "TITLE": "Tendências do momento",
+        "RANGE_ARIA": "Intervalo de tempo em destaque",
+        "RANGE_24H": "24h",
+        "RANGE_7D": "7d",
+        "RANGE_30D": "30d"
+      },
+      "POPULAR": {
+        "TITLE": "Artigos populares",
+        "VIEW_ALL": "Ver todos os valores do MM2",
+        "ALL_ITEMS": "Todos os itens",
+        "SORT": "Ordenar",
+        "SORT_OWNERS": "Proprietários",
+        "SORT_VALUE": "Valor",
+        "SORT_NAME": "Nome",
+        "EMPTY": "Não existem itens que correspondam a estes filtros",
+        "LOAD_MORE": "Carregar mais",
+        "TYPE_ARIA": "Filtrar itens por categoria",
+        "TYPES": {
+          "GUN": "Armas",
+          "KNIFE": "Facas",
+          "PET": "Animais de estimação"
+        }
+      },
+      "FILTERS": {
+        "RARITY": "Raridade",
+        "RARITIES": {
+          "UNIQUE": "Exclusivo",
+          "CHROMA": "Chroma",
+          "VINTAGE": "Vintage",
+          "ANCIENT": "Antigo",
+          "GODLY": "Excelente",
+          "LEGENDARY": "Lendário",
+          "RARE": "Raro",
+          "UNCOMMON": "Pouco comum",
+          "COMMON": "Comum",
+          "CHRISTMAS": "Natal",
+          "HALLOWEEN": "Halloween"
+        }
+      },
+      "ITEM_OWNERS": {
+        "BACK": "Voltar à navegação",
+        "TITLE": "Responsáveis por este item",
+        "OWNERS_ON_SITE": "proprietários na BloxSwaps",
+        "CHANGE_24H": "{change}% / 24h",
+        "SORT": "Ordenar",
+        "SORT_OWNED": "Concluído",
+        "SORT_VALUE": "Valor do inventário",
+        "SORT_NAME": "Nome",
+        "OWNER_COLUMN": "Proprietário",
+        "OWNS_COLUMN": "Possui",
+        "VALUE_COLUMN": "Valor do inventário",
+        "VIEW_PROFILE": "Ver perfil",
+        "NO_OWNERS": "Ainda não há proprietários públicos deste item.",
+        "LOAD_MORE": "Carregar mais",
+        "SHOWING": "A apresentar {shown} de {total} proprietários — apenas os proprietários com um perfil público são listados."
+      },
+      "PROFILE": {
+        "AVATAR_ALT": "O avatar de {name}",
+        "INVENTORY_VALUE": "Valor do inventário",
+        "COMPLETED_TRADES": "Operações concluídas",
+        "VOLUME_TRADED": "Volume negociado",
+        "ITEMS": "Itens",
+        "HIDDEN": "Oculto",
+        "BACK_TO_RESULTS": "Voltar aos resultados",
+        "COPY_PROFILE_LINK": "Link do perfil de conteúdo",
+        "LINK_COPIED": "Link copiado!"
+      },
+      "VISIBILITY": {
+        "LABEL": "Visibilidade do perfil",
+        "PUBLIC": "Público",
+        "PUBLIC_DESC": "Qualquer pessoa pode encontrar e abrir o seu inventário",
+        "PASSWORD": "Protegido por palavra-passe",
+        "PASSWORD_DESC": "Apenas quem souber a palavra-passe poderá abri-lo",
+        "PRIVATE": "Privado",
+        "PRIVATE_DESC": "Ninguém além de si pode ver o seu inventário",
+        "PASSWORD_SHORT": "Palavra-passe",
+        "NEW_PASSWORD": "Novo",
+        "COPY_PASSWORD": "Copiar palavra-passe",
+        "COPY_LINK_WITH_PASSWORD": "Copiar link com palavra-passe",
+        "LINK_COPIED": "Link copiado",
+        "PASSWORD_HINT": "Qualquer pessoa com este link abre o teu inventário sem precisar de escrever nada."
+      },
+      "CHART": {
+        "TITLE": "Evolução do valor do inventário ao longo do tempo",
+        "RANGE_ARIA": "Intervalo temporal do gráfico",
+        "RANGE_7D": "7D",
+        "RANGE_30D": "30D",
+        "RANGE_90D": "90D",
+        "RANGE_1Y": "1 ano",
+        "RANGE_ALL": "TUDO",
+        "DELTA": "{amount} / {days} dias",
+        "TOOLTIP_VALUE": "Valor do inventário",
+        "TOOLTIP_ITEMS": "Itens",
+        "PLACEHOLDER_NOTICE": "Forma de pré-visualização — a curva real é ativada assim que forem registados instantâneos do valor do inventário."
+      },
+      "INVENTORY": {
+        "TITLE": "Inventário",
+        "COUNT": "{count} itens",
+        "SORT": "Ordenar",
+        "SORT_VALUE": "Valor",
+        "SORT_QUANTITY": "Quantidade",
+        "SORT_NAME": "Nome",
+        "EMPTY": "Não existem itens que correspondam a estes filtros",
+        "LOAD_MORE": "Carregar mais"
+      },
+      "PRIVATE": {
+        "INVENTORY": "Inventário",
+        "HIDDEN_BY_OWNER": "Ocultado pelo proprietário",
+        "BADGE": "Privado",
+        "TITLE": "O inventário deste utilizador é privado",
+        "DESCRIPTION": "Decidiram manter a sua coleção oculta. As estatísticas de negociação permanecem públicas.",
+        "SEARCH_ANOTHER": "Pesquisar outro utilizador",
+        "OPEN_LEADERBOARD": "Abrir tabela de classificação",
+        "FOOTNOTE": "Ainda pode negociar com este jogador.",
+        "PLACEHOLDER_ALT": "Item de inventário oculto"
+      },
+      "LOCKED": {
+        "INVENTORY": "Inventário",
+        "LOCKED_BY_OWNER": "Bloqueado pelo proprietário",
+        "BADGE": "Desbloqueie para ver",
+        "TITLE": "Este inventário está protegido por palavra-passe",
+        "DESCRIPTION": "Peça a palavra-passe ao proprietário ou abra o link que este partilhou consigo.",
+        "PASSWORD_PLACEHOLDER": "Introduza a palavra-passe",
+        "UNLOCK": "Desbloquear",
+        "WRONG_PASSWORD": "Essa palavra-passe não corresponde. Peça a palavra-passe atual ao proprietário.",
+        "FOOTNOTE": "As estatísticas de negociação permanecem públicas em qualquer dos casos."
+      },
+      "YOURS": {
+        "SIGNED_OUT_TITLE": "Inicie sessão para acompanhar o seu inventário",
+        "SIGNED_OUT_DESCRIPTION": "Inicie sessão com a sua conta Roblox para ver quanto vale o seu inventário MM2, partilhá-lo e exportá-lo como imagem.",
+        "SIGN_IN": "Iniciar sessão",
+        "NO_INVENTORY_TITLE": "Ainda não foi importado nenhum inventário",
+        "NO_INVENTORY_DESCRIPTION": "Importe o seu inventário MM2 uma única vez e este aparecerá aqui com valores em tempo real, estatísticas de negociação e um link partilhável.",
+        "IMPORT_INVENTORY": "Importar o seu inventário"
+      },
+      "EXPORT": {
+        "BUTTON": "Exportar imagem",
+        "EXPORTING": "A renderizar...",
+        "FAILED": "Não foi possível exportar a imagem do seu inventário. Por favor, tente novamente.",
+        "CARD_INVENTORY_VALUE": "Valor do inventário",
+        "CARD_ITEMS": "Itens",
+        "CARD_TRADES": "Operações concluídas",
+        "CARD_WATERMARK": "bloxswaps.com",
+        "CARD_VALUE_TRADED": "Volume negociado"
+      },
+      "INVITE": {
+        "TITLE": "Parece que este utilizador ainda não se registou na BloxSwaps!",
+        "DESCRIPTION": "Porque não os convidar através do seu link de referência?",
+        "COPY_LINK": "Cópia do link de referência",
+        "LINK_COPIED": "Link copiado!",
+        "SIGN_IN_TO_INVITE": "Inicie sessão para obter o seu link",
+        "CREATE_CODE": "Crie o seu código de referência"
+      },
+      "LEADERBOARD": {
+        "TITLE": "Os jogadores mais ricos do BloxSwaps",
+        "SUBTITLE": "Classificado pelo valor total atual do inventário",
+        "PODIUM_ALT": "Pódio para os três inventários mais valiosos",
+        "RANGE_ARIA": "Intervalo de tempo da tabela de classificação",
+        "RANGE_WEEKLY": "Semanal",
+        "RANGE_DAILY": "Diário",
+        "RANGE_ALL": "De sempre",
+        "RANK_COLUMN": "Classificação",
+        "PLAYER_COLUMN": "Jogador",
+        "ITEMS_COLUMN": "Itens",
+        "VALUE_COLUMN": "Valor do inventário",
+        "ITEM_COUNT": "{count} itens",
+        "VIEW_PROFILE": "Ver perfil",
+        "MY_PROFILE": "O meu perfil",
+        "THATS_YOU": "És tu",
+        "LOAD_MORE": "Carregar mais",
+        "SHOWING_COUNT": "A exibir {shown} de {total} jogadores"
+      }
     }
   },
   "REFERRAL": {
@@ -1846,8 +2050,7 @@
       "OVERVIEW": "Visão geral",
       "TRANSACTIONS": "Transacções",
       "TRADE_HISTORY": "Trade History",
-      "AFFILIATE": "Afiliado",
-      "SETTINGS": "Configurações"
+      "AFFILIATE": "Afiliado"
     },
     "HEADER": {
       "AVATAR_ALT": "Avatar",
@@ -1961,13 +2164,6 @@
         "SHOW_OTHER_TRADES_ONE": "Mostrar {count, number} outro bot de negociação",
         "SHOW_OTHER_TRADES_MANY": "Mostrar {count, number} outros negócios de bots"
       }
-    },
-    "SETTINGS": {
-      "PUBLIC_PROFILE": "Perfil Público",
-      "PUBLIC_PROFILE_DESCRIPTION": "Permita que outros vejam seu perfil, inventário e estatísticas de comércio.",
-      "SHARE_LINK": "Partilhar ligação",
-      "COPY_LINK": "Copiar link",
-      "LINK_COPIED": "Link copiado!"
     }
   },
   "PUBLIC_PROFILE": {

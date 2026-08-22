@@ -126,7 +126,8 @@
     "CREATOR_CODE": "İçerik Üretici Kodu",
     "VALUES": "Değerler",
     "TRADE_CHECKER": "MM2 Takas Kontrolü",
-    "FREE_MM2_ITEMS": "Ücretsiz MM2 Eşyaları"
+    "FREE_MM2_ITEMS": "Ücretsiz MM2 Eşyaları",
+    "INVENTORY_TRACKER": "Envanter Takipçisi"
   },
   "PAGES": {
     "SEO": {
@@ -1649,6 +1650,209 @@
           "A5": "Evet. BloxSwaps tamamen mobil uyumludur ve masaüstü, tablet ve mobil dâhil tüm cihazlarda çalışır. Herhangi bir sorun yaşamadan envantere göz atabilir, hesabınızı doğrulayabilir ve takasları tüm cihazlardan tamamlayabilirsiniz."
         }
       }
+    },
+    "INVENTORY_TRACKER": {
+      "SEO": {
+        "TITLE": "MM2 Envanter Takipçisi | Oyuncu Envanterlerini Keşfedin",
+        "DESC": "BloxSwaps'ta MM2 envanterlerini keşfedin. Herhangi bir Roblox oyuncusunu veya öğesini arayın, kimin neye sahip olduğunu görün, kendi envanterinizin değerini takip edin ve en zengin oyuncular sıralamasında yükselin."
+      },
+      "TITLE": "MM2 envanterlerini keşfedin",
+      "SUBTITLE": "Herhangi bir oyuncuyu veya öğeyi arayın ve kimin neye sahip olduğunu görün",
+      "TABS_ARIA": "Envanter takip bölümleri",
+      "TABS": {
+        "LOOKUP": "Envanter Arama",
+        "PROFILE": "Profiliniz",
+        "LEADERBOARD": "Sıralama tablosu"
+      },
+      "SEARCH": {
+        "ARIA": "Oyuncuları veya öğeleri ara",
+        "MODE_ARIA": "Kullanıcıları veya öğeleri arayın",
+        "MODE_USERS": "Kullanıcılar",
+        "MODE_ITEMS": "Öğeler",
+        "PLACEHOLDER_USERS": "Bir Roblox kullanıcı adı arayın...",
+        "PLACEHOLDER_ITEMS": "Bir ürün adı arayın...",
+        "SUBMIT": "Arama",
+        "SEARCHING": "Roblox'ta aranıyor...",
+        "MATCHING_ITEMS": "Eşleşen öğeler",
+        "MATCHING_USERS": "Kullanıcı eşleştirme",
+        "RESULT_COUNT": "{shown} / {total} sonuç",
+        "OWNERS": "{count} sahipleri",
+        "NO_ITEMS": "Bu isimle eşleşen öğe bulunamadı.",
+        "NO_USERS": "Bu isimle eşleşen hiçbir Roblox kullanıcısı bulunmamaktadır."
+      },
+      "TRENDING": {
+        "TITLE": "Şu anda trend olanlar",
+        "RANGE_ARIA": "Popüler zaman aralığı",
+        "RANGE_24H": "24 saat",
+        "RANGE_7D": "7d",
+        "RANGE_30D": "30 gün"
+      },
+      "POPULAR": {
+        "TITLE": "Popüler ürünler",
+        "VIEW_ALL": "Tüm MM2 değerlerini görüntüle",
+        "ALL_ITEMS": "Tüm öğeler",
+        "SORT": "Sırala",
+        "SORT_OWNERS": "Sahipler",
+        "SORT_VALUE": "Değer",
+        "SORT_NAME": "Ad",
+        "EMPTY": "Bu filtrelere uyan hiçbir öğe bulunamadı",
+        "LOAD_MORE": "Daha fazlasını yükle",
+        "TYPE_ARIA": "Öğeleri kategoriye göre filtrele",
+        "TYPES": {
+          "GUN": "Silahlar",
+          "KNIFE": "Bıçaklar",
+          "PET": "Evcil hayvanlar"
+        }
+      },
+      "FILTERS": {
+        "RARITY": "Nadirlik",
+        "RARITIES": {
+          "UNIQUE": "Benzersiz",
+          "CHROMA": "Chroma",
+          "VINTAGE": "Vintage",
+          "ANCIENT": "Antik",
+          "GODLY": "Mükemmel",
+          "LEGENDARY": "Efsanevi",
+          "RARE": "Nadir",
+          "UNCOMMON": "Nadir",
+          "COMMON": "Genel",
+          "CHRISTMAS": "Noel",
+          "HALLOWEEN": "Cadılar Bayramı"
+        }
+      },
+      "ITEM_OWNERS": {
+        "BACK": "Gezinmeye geri dön",
+        "TITLE": "Bu öğenin sahipleri",
+        "OWNERS_ON_SITE": "BloxSwaps'taki sahipler",
+        "CHANGE_24H": "{change}% / 24 saat",
+        "SORT": "Sırala",
+        "SORT_OWNED": "Tamamlandı",
+        "SORT_VALUE": "Envanter değeri",
+        "SORT_NAME": "Ad",
+        "OWNER_COLUMN": "Sahibi",
+        "OWNS_COLUMN": "Sahip olduğu",
+        "VALUE_COLUMN": "Envanter değeri",
+        "VIEW_PROFILE": "Profili görüntüle",
+        "NO_OWNERS": "Bu öğenin henüz kamuya açık sahibi yok.",
+        "LOAD_MORE": "Daha fazlasını yükle",
+        "SHOWING": "{total} sahiplerinden {shown} gösteriliyor — yalnızca herkese açık profili olan sahipler listeleniyor."
+      },
+      "PROFILE": {
+        "AVATAR_ALT": "{name}'nin avatarı",
+        "INVENTORY_VALUE": "Envanter değeri",
+        "COMPLETED_TRADES": "Tamamlanan işlemler",
+        "VOLUME_TRADED": "İşlem hacmi",
+        "ITEMS": "Öğeler",
+        "HIDDEN": "Gizli",
+        "BACK_TO_RESULTS": "Sonuçlara geri dön",
+        "COPY_PROFILE_LINK": "Profil bağlantısını kopyala",
+        "LINK_COPIED": "Bağlantı kopyalandı!"
+      },
+      "VISIBILITY": {
+        "LABEL": "Profil görünürlüğü",
+        "PUBLIC": "Genel",
+        "PUBLIC_DESC": "Herkes envanterinizi bulabilir ve açabilir",
+        "PASSWORD": "Şifre korumalı",
+        "PASSWORD_DESC": "Yalnızca şifreyi bilen kişiler açabilir",
+        "PRIVATE": "Özel",
+        "PRIVATE_DESC": "Envanterinizi sizden başka kimse göremez",
+        "PASSWORD_SHORT": "Şifre",
+        "NEW_PASSWORD": "Yeni",
+        "COPY_PASSWORD": "Şifreyi kopyala",
+        "COPY_LINK_WITH_PASSWORD": "Şifreli bağlantıyı kopyala",
+        "LINK_COPIED": "Bağlantı kopyalandı",
+        "PASSWORD_HINT": "Bu bağlantıya sahip olan herkes, hiçbir şey yazmadan envanterinizi açabilir."
+      },
+      "CHART": {
+        "TITLE": "Zaman içindeki envanter değeri",
+        "RANGE_ARIA": "Grafik zaman aralığı",
+        "RANGE_7D": "7D",
+        "RANGE_30D": "30D",
+        "RANGE_90D": "90D",
+        "RANGE_1Y": "1Y",
+        "RANGE_ALL": "TÜM",
+        "DELTA": "{amount} / {days} gün",
+        "TOOLTIP_VALUE": "Envanter değeri",
+        "TOOLTIP_ITEMS": "Öğeler",
+        "PLACEHOLDER_NOTICE": "Önizleme şekli — envanter değerine ilişkin anlık görüntüler kaydedildiğinde gerçek eğri devreye girer."
+      },
+      "INVENTORY": {
+        "TITLE": "Envanter",
+        "COUNT": "{count} öğe",
+        "SORT": "Sırala",
+        "SORT_VALUE": "Değer",
+        "SORT_QUANTITY": "Miktar",
+        "SORT_NAME": "Ad",
+        "EMPTY": "Bu filtrelere uyan hiçbir öğe bulunamadı",
+        "LOAD_MORE": "Daha fazlasını yükle"
+      },
+      "PRIVATE": {
+        "INVENTORY": "Envanter",
+        "HIDDEN_BY_OWNER": "Sahibi tarafından gizlendi",
+        "BADGE": "Özel",
+        "TITLE": "Bu kullanıcının envanteri gizlidir",
+        "DESCRIPTION": "Koleksiyonlarını gizli tutmaya karar verdiler. İşlem istatistikleri herkese açık kalır.",
+        "SEARCH_ANOTHER": "Başka bir kullanıcıyı ara",
+        "OPEN_LEADERBOARD": "Liderlik tablosunu aç",
+        "FOOTNOTE": "Bu oyuncuyla hâlâ işlem yapabilirsiniz.",
+        "PLACEHOLDER_ALT": "Gizli envanter öğesi"
+      },
+      "LOCKED": {
+        "INVENTORY": "Envanter",
+        "LOCKED_BY_OWNER": "Sahibi tarafından kilitlendi",
+        "BADGE": "Görüntülemek için kilidi açın",
+        "TITLE": "Bu envanter şifre ile korunmaktadır",
+        "DESCRIPTION": "Şifreyi platform sahibinden isteyin veya sizinle paylaştığı bağlantıyı açın.",
+        "PASSWORD_PLACEHOLDER": "Şifre girin",
+        "UNLOCK": "Kilidi aç",
+        "WRONG_PASSWORD": "Bu şifre uyuşmuyor. Güncel şifreyi sahibinden isteyin.",
+        "FOOTNOTE": "Ticaret istatistikleri her durumda herkese açık kalır."
+      },
+      "YOURS": {
+        "SIGNED_OUT_TITLE": "Envanterinizi takip etmek için giriş yapın",
+        "SIGNED_OUT_DESCRIPTION": "Roblox hesabınızla giriş yapın, MM2 envanterinizin değerini görün, paylaşın ve resim olarak dışa aktarın.",
+        "SIGN_IN": "Giriş yapın",
+        "NO_INVENTORY_TITLE": "Henüz hiçbir envanter içe aktarılmadı",
+        "NO_INVENTORY_DESCRIPTION": "MM2 envanterinizi bir kez içe aktarın; burada gerçek zamanlı değerler, işlem istatistikleri ve paylaşılabilir bir bağlantı ile birlikte görüntülenecektir.",
+        "IMPORT_INVENTORY": "Envanterinizi içe aktarın"
+      },
+      "EXPORT": {
+        "BUTTON": "Görüntüyü dışa aktar",
+        "EXPORTING": "İşleniyor...",
+        "FAILED": "Envanter resminizi dışa aktaramadık. Lütfen tekrar deneyin.",
+        "CARD_INVENTORY_VALUE": "Envanter değeri",
+        "CARD_ITEMS": "Öğeler",
+        "CARD_TRADES": "Tamamlanan işlemler",
+        "CARD_WATERMARK": "bloxswaps.com",
+        "CARD_VALUE_TRADED": "İşlem hacmi"
+      },
+      "INVITE": {
+        "TITLE": "Görünüşe göre bu kullanıcı henüz BloxSwaps'a kaydolmamış!",
+        "DESCRIPTION": "Neden onları tavsiye bağlantınızla davet etmiyorsunuz?",
+        "COPY_LINK": "Yönlendirme bağlantısını kopyalayın",
+        "LINK_COPIED": "Bağlantı kopyalandı!",
+        "SIGN_IN_TO_INVITE": "Bağlantınızı almak için giriş yapın",
+        "CREATE_CODE": "Tavsiye kodunuzu oluşturun"
+      },
+      "LEADERBOARD": {
+        "TITLE": "En zengin BloxSwaps oyuncuları",
+        "SUBTITLE": "Mevcut toplam envanter değerine göre sıralanmıştır",
+        "PODIUM_ALT": "En zengin üç envanter için podyum",
+        "RANGE_ARIA": "Liderlik tablosu zaman aralığı",
+        "RANGE_WEEKLY": "Haftalık",
+        "RANGE_DAILY": "Günlük",
+        "RANGE_ALL": "Tüm Zamanlar",
+        "RANK_COLUMN": "Sıra",
+        "PLAYER_COLUMN": "Oyuncu",
+        "ITEMS_COLUMN": "Öğeler",
+        "VALUE_COLUMN": "Envanter değeri",
+        "ITEM_COUNT": "{count} öğe",
+        "VIEW_PROFILE": "Profili görüntüle",
+        "MY_PROFILE": "Profilim",
+        "THATS_YOU": "İşte bu sizsiniz",
+        "LOAD_MORE": "Daha fazlasını yükle",
+        "SHOWING_COUNT": "{total} oyuncunun {shown}'i gösteriliyor"
+      }
     }
   },
   "REFERRAL": {
@@ -1846,8 +2050,7 @@
       "OVERVIEW": "Genel Bakış",
       "TRANSACTIONS": "İşlemler",
       "TRADE_HISTORY": "Takas Geçmişi",
-      "AFFILIATE": "Satış Ortaklığı",
-      "SETTINGS": "Ayarlar"
+      "AFFILIATE": "Satış Ortaklığı"
     },
     "HEADER": {
       "AVATAR_ALT": "Avatar",
@@ -1961,13 +2164,6 @@
         "SHOW_OTHER_TRADES_ONE": "Diğer {count, number} bot takasını göster",
         "SHOW_OTHER_TRADES_MANY": "Diğer {count, number} bot takasını göster"
       }
-    },
-    "SETTINGS": {
-      "PUBLIC_PROFILE": "Herkese Açık Profil",
-      "PUBLIC_PROFILE_DESCRIPTION": "Başkalarının profilinizi, envanterinizi ve takas istatistiklerinizi görüntülemesine izin verin.",
-      "SHARE_LINK": "Bağlantıyı Paylaş",
-      "COPY_LINK": "Bağlantıyı Kopyala",
-      "LINK_COPIED": "Bağlantı kopyalandı!"
     }
   },
   "PUBLIC_PROFILE": {

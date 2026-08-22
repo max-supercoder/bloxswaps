@@ -33,7 +33,6 @@ const PROFILE_TAB_KEYS = new Set<ProfileTab>([
   "transactions",
   "trade-history",
   "affiliate",
-  "settings",
 ]);
 
 function resolveInitialProfileTab(

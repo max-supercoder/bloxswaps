@@ -126,7 +126,8 @@
     "CREATOR_CODE": "Kode Kreator",
     "VALUES": "Nilai",
     "TRADE_CHECKER": "Pemeriksa Trade MM2",
-    "FREE_MM2_ITEMS": "Item MM2 Gratis"
+    "FREE_MM2_ITEMS": "Item MM2 Gratis",
+    "INVENTORY_TRACKER": "Pelacak Inventaris"
   },
   "PAGES": {
     "SEO": {
@@ -1649,6 +1650,209 @@
           "A5": "Ya. BloxSwaps sepenuhnya ramah seluler dan dapat digunakan di semua perangkat, termasuk desktop, tablet, dan ponsel. Anda dapat menelusuri inventaris, memverifikasi akun, dan menyelesaikan transaksi dari perangkat apa pun tanpa masalah."
         }
       }
+    },
+    "INVENTORY_TRACKER": {
+      "SEO": {
+        "TITLE": "Pelacak Inventaris MM2 | Jelajahi Inventaris Pemain",
+        "DESC": "Jelajahi inventaris MM2 di BloxSwaps. Cari pemain atau item Roblox apa pun, lihat siapa yang memiliki apa, lacak nilai inventaris Anda sendiri, dan naik ke papan peringkat pemain terkaya."
+      },
+      "TITLE": "Jelajahi inventaris MM2",
+      "SUBTITLE": "Cari pemain atau item apa pun dan lihat siapa yang memilikinya",
+      "TABS_ARIA": "Bagian pelacak inventaris",
+      "TABS": {
+        "LOOKUP": "Pencarian Inventaris",
+        "PROFILE": "Profil Anda",
+        "LEADERBOARD": "Papan Peringkat"
+      },
+      "SEARCH": {
+        "ARIA": "Cari pemain atau item",
+        "MODE_ARIA": "Cari pengguna atau item",
+        "MODE_USERS": "Pengguna",
+        "MODE_ITEMS": "Item",
+        "PLACEHOLDER_USERS": "Cari nama pengguna Roblox...",
+        "PLACEHOLDER_ITEMS": "Cari nama item...",
+        "SUBMIT": "Cari",
+        "SEARCHING": "Mencari Roblox...",
+        "MATCHING_ITEMS": "Item yang cocok",
+        "MATCHING_USERS": "Mencocokkan pengguna",
+        "RESULT_COUNT": "{shown} dari {total} hasil",
+        "OWNERS": "{count} pemilik",
+        "NO_ITEMS": "Tidak ada item yang sesuai dengan nama tersebut.",
+        "NO_USERS": "Tidak ada pengguna Roblox yang memiliki nama tersebut."
+      },
+      "TRENDING": {
+        "TITLE": "Trending saat ini",
+        "RANGE_ARIA": "Rentang waktu yang sedang tren",
+        "RANGE_24H": "24 jam",
+        "RANGE_7D": "7d",
+        "RANGE_30D": "30 hari"
+      },
+      "POPULAR": {
+        "TITLE": "Item populer",
+        "VIEW_ALL": "Lihat semua nilai MM2",
+        "ALL_ITEMS": "Semua item",
+        "SORT": "Urutkan",
+        "SORT_OWNERS": "Pemilik",
+        "SORT_VALUE": "Nilai",
+        "SORT_NAME": "Nama",
+        "EMPTY": "Tidak ada item yang sesuai dengan filter ini",
+        "LOAD_MORE": "Muat lebih banyak",
+        "TYPE_ARIA": "Saring item berdasarkan kategori",
+        "TYPES": {
+          "GUN": "Pistol",
+          "KNIFE": "Pisau",
+          "PET": "Pet"
+        }
+      },
+      "FILTERS": {
+        "RARITY": "Kelangkaan",
+        "RARITIES": {
+          "UNIQUE": "Unik",
+          "CHROMA": "Chroma",
+          "VINTAGE": "Vintage",
+          "ANCIENT": "Kuno",
+          "GODLY": "Godly",
+          "LEGENDARY": "Legendaris",
+          "RARE": "Langka",
+          "UNCOMMON": "Tidak umum",
+          "COMMON": "Umum",
+          "CHRISTMAS": "Natal",
+          "HALLOWEEN": "Halloween"
+        }
+      },
+      "ITEM_OWNERS": {
+        "BACK": "Kembali ke halaman penelusuran",
+        "TITLE": "Pemilik item ini",
+        "OWNERS_ON_SITE": "pemilik di BloxSwaps",
+        "CHANGE_24H": "{change}% / 24 jam",
+        "SORT": "Urutkan",
+        "SORT_OWNED": "Dimiliki",
+        "SORT_VALUE": "Nilai inventaris",
+        "SORT_NAME": "Nama",
+        "OWNER_COLUMN": "Pemilik",
+        "OWNS_COLUMN": "Memiliki",
+        "VALUE_COLUMN": "Nilai inventaris",
+        "VIEW_PROFILE": "Lihat profil",
+        "NO_OWNERS": "Belum ada pemilik publik untuk item ini.",
+        "LOAD_MORE": "Muat lebih banyak",
+        "SHOWING": "Menampilkan {shown} dari {total} pemilik — hanya pemilik dengan profil publik yang terdaftar."
+      },
+      "PROFILE": {
+        "AVATAR_ALT": "Avatar {name}",
+        "INVENTORY_VALUE": "Nilai inventaris",
+        "COMPLETED_TRADES": "Transaksi yang telah diselesaikan",
+        "VOLUME_TRADED": "Volume perdagangan",
+        "ITEMS": "Item",
+        "HIDDEN": "Tersembunyi",
+        "BACK_TO_RESULTS": "Kembali ke hasil",
+        "COPY_PROFILE_LINK": "Tautan profil teks",
+        "LINK_COPIED": "Tautan telah disalin!"
+      },
+      "VISIBILITY": {
+        "LABEL": "Visibilitas profil",
+        "PUBLIC": "Publik",
+        "PUBLIC_DESC": "Siapa pun dapat menemukan dan membuka inventaris Anda",
+        "PASSWORD": "Dilindungi kata sandi",
+        "PASSWORD_DESC": "Hanya orang yang mengetahui kata sandi yang dapat membukanya",
+        "PRIVATE": "Pribadi",
+        "PRIVATE_DESC": "Hanya Anda yang dapat melihat inventaris Anda",
+        "PASSWORD_SHORT": "Kata sandi",
+        "NEW_PASSWORD": "Baru",
+        "COPY_PASSWORD": "Salin kata sandi",
+        "COPY_LINK_WITH_PASSWORD": "Salin tautan beserta kata sandi",
+        "LINK_COPIED": "Tautan telah disalin",
+        "PASSWORD_HINT": "Siapa pun yang mengklik tautan ini dapat membuka inventaris Anda tanpa perlu mengetik apa pun."
+      },
+      "CHART": {
+        "TITLE": "Nilai inventaris dari waktu ke waktu",
+        "RANGE_ARIA": "Rentang waktu grafik",
+        "RANGE_7D": "7D",
+        "RANGE_30D": "30D",
+        "RANGE_90D": "90D",
+        "RANGE_1Y": "1Y",
+        "RANGE_ALL": "SEMUA",
+        "DELTA": "{amount} / {days} hari",
+        "TOOLTIP_VALUE": "Nilai inventaris",
+        "TOOLTIP_ITEMS": "Item",
+        "PLACEHOLDER_NOTICE": "Bentuk pratinjau — kurva sebenarnya akan aktif setelah snapshot nilai inventaris direkam."
+      },
+      "INVENTORY": {
+        "TITLE": "Inventaris",
+        "COUNT": "{count} item",
+        "SORT": "Urutkan",
+        "SORT_VALUE": "Nilai",
+        "SORT_QUANTITY": "Jumlah",
+        "SORT_NAME": "Nama",
+        "EMPTY": "Tidak ada item yang sesuai dengan filter ini",
+        "LOAD_MORE": "Muat lebih banyak"
+      },
+      "PRIVATE": {
+        "INVENTORY": "Inventaris",
+        "HIDDEN_BY_OWNER": "Disembunyikan oleh pemilik",
+        "BADGE": "Pribadi",
+        "TITLE": "Inventaris pengguna ini bersifat pribadi",
+        "DESCRIPTION": "Mereka telah memutuskan untuk menyembunyikan koleksi mereka. Statistik perdagangan tetap terbuka untuk umum.",
+        "SEARCH_ANOTHER": "Cari pengguna lain",
+        "OPEN_LEADERBOARD": "Buka papan peringkat",
+        "FOOTNOTE": "Anda masih dapat bertransaksi dengan pemain ini.",
+        "PLACEHOLDER_ALT": "Item inventaris tersembunyi"
+      },
+      "LOCKED": {
+        "INVENTORY": "Inventaris",
+        "LOCKED_BY_OWNER": "Dikunci oleh pemilik",
+        "BADGE": "Buka untuk melihat",
+        "TITLE": "Inventaris ini dilindungi dengan kata sandi",
+        "DESCRIPTION": "Mintalah kata sandi kepada pemiliknya, atau buka tautan yang telah dibagikan kepadamu.",
+        "PASSWORD_PLACEHOLDER": "Masukkan kata sandi",
+        "UNLOCK": "Buka",
+        "WRONG_PASSWORD": "Kata sandi tersebut tidak cocok. Silakan minta kata sandi yang terbaru kepada pemiliknya.",
+        "FOOTNOTE": "Statistik perdagangan tetap tersedia untuk umum dalam kedua kasus tersebut."
+      },
+      "YOURS": {
+        "SIGNED_OUT_TITLE": "Masuk untuk melacak inventaris Anda",
+        "SIGNED_OUT_DESCRIPTION": "Masuk menggunakan akun Roblox Anda untuk melihat nilai inventaris MM2 Anda, membagikannya, dan mengekspornya sebagai gambar.",
+        "SIGN_IN": "Masuk",
+        "NO_INVENTORY_TITLE": "Belum ada inventaris yang diimpor",
+        "NO_INVENTORY_DESCRIPTION": "Impor inventaris MM2 Anda sekali saja, dan inventaris tersebut akan muncul di sini dengan nilai real-time, statistik perdagangan, serta tautan yang dapat dibagikan.",
+        "IMPORT_INVENTORY": "Impor inventaris Anda"
+      },
+      "EXPORT": {
+        "BUTTON": "Ekspor gambar",
+        "EXPORTING": "Sedang diproses...",
+        "FAILED": "Tidak dapat mengekspor gambar inventaris Anda. Silakan coba lagi.",
+        "CARD_INVENTORY_VALUE": "Nilai inventaris",
+        "CARD_ITEMS": "Item",
+        "CARD_TRADES": "Transaksi yang telah diselesaikan",
+        "CARD_WATERMARK": "bloxswaps.com",
+        "CARD_VALUE_TRADED": "Nilai yang diperdagangkan"
+      },
+      "INVITE": {
+        "TITLE": "Sepertinya pengguna ini belum mendaftar di BloxSwaps!",
+        "DESCRIPTION": "Mengapa tidak mengundang mereka menggunakan tautan rujukan Anda?",
+        "COPY_LINK": "Salin tautan rujukan",
+        "LINK_COPIED": "Tautan telah disalin!",
+        "SIGN_IN_TO_INVITE": "Masuk untuk mendapatkan tautan Anda",
+        "CREATE_CODE": "Buat kode rujukan Anda"
+      },
+      "LEADERBOARD": {
+        "TITLE": "Pemain BloxSwaps dengan saldo tertinggi",
+        "SUBTITLE": "Diurutkan berdasarkan nilai total inventaris saat ini",
+        "PODIUM_ALT": "Podium untuk tiga inventaris terkaya teratas",
+        "RANGE_ARIA": "Rentang waktu papan peringkat",
+        "RANGE_WEEKLY": "Mingguan",
+        "RANGE_DAILY": "Harian",
+        "RANGE_ALL": "Seluruh Waktu",
+        "RANK_COLUMN": "Peringkat",
+        "PLAYER_COLUMN": "Pemain",
+        "ITEMS_COLUMN": "Item",
+        "VALUE_COLUMN": "Nilai inventaris",
+        "ITEM_COUNT": "{count} item",
+        "VIEW_PROFILE": "Lihat profil",
+        "MY_PROFILE": "Profil saya",
+        "THATS_YOU": "Itu Anda",
+        "LOAD_MORE": "Muat lebih banyak",
+        "SHOWING_COUNT": "Menampilkan {shown} dari {total} pemain"
+      }
     }
   },
   "REFERRAL": {
@@ -1846,8 +2050,7 @@
       "OVERVIEW": "Ringkasan",
       "TRANSACTIONS": "Transaksi",
       "TRADE_HISTORY": "Riwayat Trade",
-      "AFFILIATE": "Afiliasi",
-      "SETTINGS": "Pengaturan"
+      "AFFILIATE": "Afiliasi"
     },
     "HEADER": {
       "AVATAR_ALT": "Avatar",
@@ -1961,13 +2164,6 @@
         "SHOW_OTHER_TRADES_ONE": "Tampilkan {count, number} trade bot lainnya",
         "SHOW_OTHER_TRADES_MANY": "Tampilkan {count, number} trade bot lainnya"
       }
-    },
-    "SETTINGS": {
-      "PUBLIC_PROFILE": "Profil Publik",
-      "PUBLIC_PROFILE_DESCRIPTION": "Izinkan orang lain melihat profil, inventaris, dan statistik trade Anda.",
-      "SHARE_LINK": "Bagikan Link",
-      "COPY_LINK": "Salin Link",
-      "LINK_COPIED": "Link disalin!"
     }
   },
   "PUBLIC_PROFILE": {

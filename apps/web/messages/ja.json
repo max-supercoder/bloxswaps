@@ -126,7 +126,8 @@
     "CREATOR_CODE": "クリエイターコード",
     "VALUES": "相場",
     "TRADE_CHECKER": "MM2取引チェッカー",
-    "FREE_MM2_ITEMS": "無料MM2アイテム"
+    "FREE_MM2_ITEMS": "無料MM2アイテム",
+    "INVENTORY_TRACKER": "インベントリトラッカー"
   },
   "PAGES": {
     "SEO": {
@@ -1649,6 +1650,209 @@
           "A5": "はい。BloxSwapsはモバイルに完全対応しており、デスクトップ、タブレット、スマートフォンを含むすべてのデバイスで動作します。どのデバイスからでも、インベントリの閲覧、アカウント認証、取引の完了を問題なく行えます。"
         }
       }
+    },
+    "INVENTORY_TRACKER": {
+      "SEO": {
+        "TITLE": "MM2 インベントリトラッカー | プレイヤーのインベントリを閲覧",
+        "DESC": "BloxSwapsでMM2のインベントリを探索しましょう。Robloxのプレイヤーやアイテムを自由に検索し、誰が何を所有しているかを確認したり、自分のインベントリの価値を追跡したり、最も裕福なプレイヤーランキングを駆け上がったりできます。"
+      },
+      "TITLE": "MM2の在庫を閲覧する",
+      "SUBTITLE": "プレイヤーやアイテムを検索して、誰が何を所有しているかを確認できます",
+      "TABS_ARIA": "在庫トラッカーの各セクション",
+      "TABS": {
+        "LOOKUP": "在庫検索",
+        "PROFILE": "あなたのプロフィール",
+        "LEADERBOARD": "ランキング"
+      },
+      "SEARCH": {
+        "ARIA": "プレイヤーやアイテムを検索",
+        "MODE_ARIA": "ユーザーやアイテムを検索する",
+        "MODE_USERS": "ユーザー",
+        "MODE_ITEMS": "項目",
+        "PLACEHOLDER_USERS": "Robloxのユーザー名を検索...",
+        "PLACEHOLDER_ITEMS": "アイテム名を検索...",
+        "SUBMIT": "検索",
+        "SEARCHING": "Robloxを検索中...",
+        "MATCHING_ITEMS": "マッチング対象アイテム",
+        "MATCHING_USERS": "マッチング中のユーザー",
+        "RESULT_COUNT": "{shown}件中 {total}件",
+        "OWNERS": "{count} オーナー",
+        "NO_ITEMS": "その名前のアイテムはありません。",
+        "NO_USERS": "その名前のRobloxユーザーはいません。"
+      },
+      "TRENDING": {
+        "TITLE": "今注目のトレンド",
+        "RANGE_ARIA": "トレンドの時間範囲",
+        "RANGE_24H": "24時間",
+        "RANGE_7D": "7d",
+        "RANGE_30D": "30d"
+      },
+      "POPULAR": {
+        "TITLE": "人気商品",
+        "VIEW_ALL": "MM2のすべての値を表示",
+        "ALL_ITEMS": "すべての項目",
+        "SORT": "並べ替え",
+        "SORT_OWNERS": "所有者",
+        "SORT_VALUE": "価値",
+        "SORT_NAME": "名称",
+        "EMPTY": "この条件に一致するアイテムはありません",
+        "LOAD_MORE": "さらに読み込む",
+        "TYPE_ARIA": "カテゴリ別にアイテムをフィルタリング",
+        "TYPES": {
+          "GUN": "銃",
+          "KNIFE": "ナイフ",
+          "PET": "ペット"
+        }
+      },
+      "FILTERS": {
+        "RARITY": "レアリティ",
+        "RARITIES": {
+          "UNIQUE": "ユニーク",
+          "CHROMA": "Chroma",
+          "VINTAGE": "ヴィンテージ",
+          "ANCIENT": "古代",
+          "GODLY": "Godly",
+          "LEGENDARY": "レジェンダリー",
+          "RARE": "レア",
+          "UNCOMMON": "あまり一般的ではない",
+          "COMMON": "共通事項",
+          "CHRISTMAS": "クリスマス",
+          "HALLOWEEN": "ハロウィン"
+        }
+      },
+      "ITEM_OWNERS": {
+        "BACK": "閲覧に戻る",
+        "TITLE": "この項目の担当者",
+        "OWNERS_ON_SITE": "BloxSwapsのオーナー",
+        "CHANGE_24H": "{change}% / 24時間",
+        "SORT": "並べ替え",
+        "SORT_OWNED": "完了",
+        "SORT_VALUE": "在庫価値",
+        "SORT_NAME": "名称",
+        "OWNER_COLUMN": "オーナー",
+        "OWNS_COLUMN": "保有",
+        "VALUE_COLUMN": "在庫価値",
+        "VIEW_PROFILE": "プロフィールを表示",
+        "NO_OWNERS": "このアイテムの公開所有者はまだいません。",
+        "LOAD_MORE": "さらに読み込む",
+        "SHOWING": "{total}人の所有者のうち{shown}人を表示しています — 公開プロファイルを持つ所有者のみがリストされています。"
+      },
+      "PROFILE": {
+        "AVATAR_ALT": "{name}のアバター",
+        "INVENTORY_VALUE": "在庫価値",
+        "COMPLETED_TRADES": "約定済み取引",
+        "VOLUME_TRADED": "取引高",
+        "ITEMS": "項目",
+        "HIDDEN": "非表示",
+        "BACK_TO_RESULTS": "検索結果に戻る",
+        "COPY_PROFILE_LINK": "プロフィールリンクのコピー",
+        "LINK_COPIED": "リンクがコピーされました！"
+      },
+      "VISIBILITY": {
+        "LABEL": "プロフィールの公開設定",
+        "PUBLIC": "公開用",
+        "PUBLIC_DESC": "誰でもあなたのインベントリを見つけて開くことができます",
+        "PASSWORD": "パスワードで保護されています",
+        "PASSWORD_DESC": "パスワードを知っている人だけがこれを開くことができます",
+        "PRIVATE": "非公開",
+        "PRIVATE_DESC": "あなたのインベントリを見ることができるのは、あなただけです",
+        "PASSWORD_SHORT": "パスワード",
+        "NEW_PASSWORD": "新規",
+        "COPY_PASSWORD": "パスワードをコピー",
+        "COPY_LINK_WITH_PASSWORD": "パスワード付きのリンクをコピー",
+        "LINK_COPIED": "リンクをコピーしました",
+        "PASSWORD_HINT": "このリンクをクリックした人は誰でも、何も入力しなくてもあなたのインベントリを開くことができます。"
+      },
+      "CHART": {
+        "TITLE": "経時的な在庫価値",
+        "RANGE_ARIA": "チャートの時間範囲",
+        "RANGE_7D": "7D",
+        "RANGE_30D": "30D",
+        "RANGE_90D": "90D",
+        "RANGE_1Y": "1Y",
+        "RANGE_ALL": "ALL",
+        "DELTA": "{amount} / {days} 日",
+        "TOOLTIP_VALUE": "在庫価値",
+        "TOOLTIP_ITEMS": "項目",
+        "PLACEHOLDER_NOTICE": "プレビュー形状 — 在庫価値のスナップショットが記録されると、実際の曲線が表示されます。"
+      },
+      "INVENTORY": {
+        "TITLE": "インベントリ",
+        "COUNT": "{count} アイテム",
+        "SORT": "並べ替え",
+        "SORT_VALUE": "価値",
+        "SORT_QUANTITY": "数量",
+        "SORT_NAME": "名称",
+        "EMPTY": "この条件に一致するアイテムはありません",
+        "LOAD_MORE": "さらに読み込む"
+      },
+      "PRIVATE": {
+        "INVENTORY": "インベントリ",
+        "HIDDEN_BY_OWNER": "所有者により非表示にされています",
+        "BADGE": "非公開",
+        "TITLE": "このユーザーのインベントリは非公開です",
+        "DESCRIPTION": "コレクションは非公開にすることに決定しました。取引統計は引き続き公開されます。",
+        "SEARCH_ANOTHER": "他のユーザーを検索",
+        "OPEN_LEADERBOARD": "リーダーボードを開く",
+        "FOOTNOTE": "このプレイヤーとは引き続き取引が可能です。",
+        "PLACEHOLDER_ALT": "非表示のインベントリアイテム"
+      },
+      "LOCKED": {
+        "INVENTORY": "インベントリ",
+        "LOCKED_BY_OWNER": "所有者によりロック済み",
+        "BADGE": "ロックを解除して表示",
+        "TITLE": "このリストはパスワードで保護されています",
+        "DESCRIPTION": "オーナーにパスワードを尋ねるか、オーナーから共有されたリンクを開いてください。",
+        "PASSWORD_PLACEHOLDER": "パスワードを入力してください",
+        "UNLOCK": "ロック解除",
+        "WRONG_PASSWORD": "そのパスワードは一致しません。所有者に現在のパスワードを確認してください。",
+        "FOOTNOTE": "いずれの場合も、取引統計は公開されたままとなります。"
+      },
+      "YOURS": {
+        "SIGNED_OUT_TITLE": "ログインして保有資産を確認してください",
+        "SIGNED_OUT_DESCRIPTION": "Robloxアカウントでログインして、MM2のインベントリの価値を確認したり、共有したり、画像としてエクスポートしたりできます。",
+        "SIGN_IN": "ログイン",
+        "NO_INVENTORY_TITLE": "まだ在庫はインポートされていません",
+        "NO_INVENTORY_DESCRIPTION": "MM2の在庫を一度インポートするだけで、リアルタイムの価格、取引統計、共有可能なリンクと共にここに表示されます。",
+        "IMPORT_INVENTORY": "インベントリをインポートする"
+      },
+      "EXPORT": {
+        "BUTTON": "画像をエクスポート",
+        "EXPORTING": "レンダリング中...",
+        "FAILED": "インベントリ画像をエクスポートできませんでした。もう一度お試しください。",
+        "CARD_INVENTORY_VALUE": "在庫価値",
+        "CARD_ITEMS": "項目",
+        "CARD_TRADES": "約定済み取引",
+        "CARD_WATERMARK": "bloxswaps.com",
+        "CARD_VALUE_TRADED": "取引高"
+      },
+      "INVITE": {
+        "TITLE": "このユーザーはまだBloxSwapsに登録していないようです！",
+        "DESCRIPTION": "紹介リンクを使って、彼らを招待してみませんか？",
+        "COPY_LINK": "紹介リンクのコピー",
+        "LINK_COPIED": "リンクをコピーしました！",
+        "SIGN_IN_TO_INVITE": "ログインしてリンクを取得してください",
+        "CREATE_CODE": "紹介コードを作成する"
+      },
+      "LEADERBOARD": {
+        "TITLE": "BloxSwapsで最も資産の多いプレイヤー",
+        "SUBTITLE": "現在の総在庫価値順にランク付け",
+        "PODIUM_ALT": "資産上位3件を表示するポディウム",
+        "RANGE_ARIA": "リーダーボードの期間",
+        "RANGE_WEEKLY": "毎週",
+        "RANGE_DAILY": "毎日",
+        "RANGE_ALL": "全期間",
+        "RANK_COLUMN": "ランク",
+        "PLAYER_COLUMN": "プレイヤー",
+        "ITEMS_COLUMN": "項目",
+        "VALUE_COLUMN": "在庫価値",
+        "ITEM_COUNT": "{count} アイテム",
+        "VIEW_PROFILE": "プロフィールを表示",
+        "MY_PROFILE": "私のプロフィール",
+        "THATS_YOU": "それがあなたです",
+        "LOAD_MORE": "さらに読み込む",
+        "SHOWING_COUNT": "{total}人のプレイヤーのうち、{shown}人を表示中"
+      }
     }
   },
   "REFERRAL": {
@@ -1846,8 +2050,7 @@
       "OVERVIEW": "概要",
       "TRANSACTIONS": "取引明細",
       "TRADE_HISTORY": "取引履歴",
-      "AFFILIATE": "アフィリエイト",
-      "SETTINGS": "設定"
+      "AFFILIATE": "アフィリエイト"
     },
     "HEADER": {
       "AVATAR_ALT": "アバター",
@@ -1961,13 +2164,6 @@
         "SHOW_OTHER_TRADES_ONE": "他のボット取引を{count, number}件表示",
         "SHOW_OTHER_TRADES_MANY": "他のボット取引を{count, number}件表示"
       }
-    },
-    "SETTINGS": {
-      "PUBLIC_PROFILE": "公開プロフィール",
-      "PUBLIC_PROFILE_DESCRIPTION": "他のユーザーがプロフィール、インベントリ、取引統計を閲覧できるようにします。",
-      "SHARE_LINK": "共有リンク",
-      "COPY_LINK": "リンクをコピー",
-      "LINK_COPIED": "リンクをコピーしました！"
     }
   },
   "PUBLIC_PROFILE": {

@@ -126,7 +126,8 @@
     "CREATOR_CODE": "Kód tvůrce",
     "VALUES": "Hodnoty",
     "TRADE_CHECKER": "Kontrola obchodu MM2",
-    "FREE_MM2_ITEMS": "Položky MM2 zdarma"
+    "FREE_MM2_ITEMS": "Položky MM2 zdarma",
+    "INVENTORY_TRACKER": "Sledování zásob"
   },
   "PAGES": {
     "SEO": {
@@ -1649,6 +1650,209 @@
           "A5": "Ano. BloxSwaps je plně optimalizovaný pro mobilní zařízení a funguje na počítačích, tabletech i telefonech. Inventář můžete procházet, účet ověřit a obchody dokončit na libovolném zařízení."
         }
       }
+    },
+    "INVENTORY_TRACKER": {
+      "SEO": {
+        "TITLE": "MM2 Inventory Tracker | Prozkoumejte inventáře hráčů",
+        "DESC": "Prozkoumejte inventáře MM2 na BloxSwaps. Vyhledávejte libovolné hráče nebo předměty v Robloxu, zjistěte, kdo co vlastní, sledujte hodnotu svého vlastního inventáře a šplhejte v žebříčku nejbohatších hráčů."
+      },
+      "TITLE": "Prozkoumejte nabídky MM2",
+      "SUBTITLE": "Vyhledejte libovolného hráče nebo předmět a zjistěte, kdo co vlastní",
+      "TABS_ARIA": "Sekce pro sledování stavu zásob",
+      "TABS": {
+        "LOOKUP": "Vyhledávání v inventáři",
+        "PROFILE": "Váš profil",
+        "LEADERBOARD": "Žebříček"
+      },
+      "SEARCH": {
+        "ARIA": "Vyhledávání hráčů nebo předmětů",
+        "MODE_ARIA": "Vyhledávání uživatelů nebo položek",
+        "MODE_USERS": "Uživatelé",
+        "MODE_ITEMS": "Položky",
+        "PLACEHOLDER_USERS": "Vyhledat uživatelské jméno na Robloxu...",
+        "PLACEHOLDER_ITEMS": "Vyhledat název položky...",
+        "SUBMIT": "Hledat",
+        "SEARCHING": "Vyhledávání na Robloxu...",
+        "MATCHING_ITEMS": "Odpovídající položky",
+        "MATCHING_USERS": "Párování uživatelů",
+        "RESULT_COUNT": "{shown} z {total} výsledků",
+        "OWNERS": "{count} vlastníci",
+        "NO_ITEMS": "Žádná položka neodpovídá tomuto názvu.",
+        "NO_USERS": "Žádný uživatel Robloxu se tímto jménem neshoduje."
+      },
+      "TRENDING": {
+        "TITLE": "Aktuální trendy",
+        "RANGE_ARIA": "Trendové časové období",
+        "RANGE_24H": "24 hodin",
+        "RANGE_7D": "7d",
+        "RANGE_30D": "30d"
+      },
+      "POPULAR": {
+        "TITLE": "Oblíbené položky",
+        "VIEW_ALL": "Zobrazit všechny hodnoty MM2",
+        "ALL_ITEMS": "Všechny položky",
+        "SORT": "Seřadit",
+        "SORT_OWNERS": "Vlastníci",
+        "SORT_VALUE": "Hodnota",
+        "SORT_NAME": "Jméno",
+        "EMPTY": "Žádné položky neodpovídají těmto filtrům",
+        "LOAD_MORE": "Načíst další",
+        "TYPE_ARIA": "Filtrovat položky podle kategorie",
+        "TYPES": {
+          "GUN": "Pistole",
+          "KNIFE": "Nože",
+          "PET": "Mazlíčci"
+        }
+      },
+      "FILTERS": {
+        "RARITY": "Vzácnost",
+        "RARITIES": {
+          "UNIQUE": "Jedinečné",
+          "CHROMA": "Chroma",
+          "VINTAGE": "Vintage",
+          "ANCIENT": "Starověký",
+          "GODLY": "Božské",
+          "LEGENDARY": "Legendární",
+          "RARE": "Vzácné",
+          "UNCOMMON": "Neobvyklé",
+          "COMMON": "Obecné",
+          "CHRISTMAS": "Vánoce",
+          "HALLOWEEN": "Halloween"
+        }
+      },
+      "ITEM_OWNERS": {
+        "BACK": "Zpět k prohlížení",
+        "TITLE": "Majitelé této položky",
+        "OWNERS_ON_SITE": "majitelé na BloxSwaps",
+        "CHANGE_24H": "{change} % / 24 h",
+        "SORT": "Seřadit",
+        "SORT_OWNED": "Hotovo",
+        "SORT_VALUE": "Hodnota inventáře",
+        "SORT_NAME": "Jméno",
+        "OWNER_COLUMN": "Vlastník",
+        "OWNS_COLUMN": "Vlastní",
+        "VALUE_COLUMN": "Hodnota inventáře",
+        "VIEW_PROFILE": "Zobrazit profil",
+        "NO_OWNERS": "Tento prvek zatím nemá žádné veřejné vlastníky.",
+        "LOAD_MORE": "Načíst další",
+        "SHOWING": "Zobrazuje se {shown} z {total} majitelů — jsou uvedeni pouze majitelé s veřejným profilem."
+      },
+      "PROFILE": {
+        "AVATAR_ALT": "Avatar {name}",
+        "INVENTORY_VALUE": "Hodnota inventáře",
+        "COMPLETED_TRADES": "Ukončené obchody",
+        "VOLUME_TRADED": "Objem obchodů",
+        "ITEMS": "Položky",
+        "HIDDEN": "Skryto",
+        "BACK_TO_RESULTS": "Zpět k výsledkům",
+        "COPY_PROFILE_LINK": "Odkaz na profil textu",
+        "LINK_COPIED": "Odkaz zkopírován!"
+      },
+      "VISIBILITY": {
+        "LABEL": "Viditelnost profilu",
+        "PUBLIC": "Veřejné",
+        "PUBLIC_DESC": "Kdokoli může najít a otevřít váš inventář",
+        "PASSWORD": "Chráněno heslem",
+        "PASSWORD_DESC": "Otevřít jej mohou pouze osoby, které znají heslo.",
+        "PRIVATE": "Soukromé",
+        "PRIVATE_DESC": "Váš inventář vidíte pouze vy",
+        "PASSWORD_SHORT": "Heslo",
+        "NEW_PASSWORD": "Nové",
+        "COPY_PASSWORD": "Zkopírujte heslo",
+        "COPY_LINK_WITH_PASSWORD": "Zkopírujte odkaz s heslem",
+        "LINK_COPIED": "Odkaz zkopírován",
+        "PASSWORD_HINT": "Každý, kdo klikne na tento odkaz, otevře váš inventář, aniž by musel cokoliv zadávat."
+      },
+      "CHART": {
+        "TITLE": "Hodnota inventáře v čase",
+        "RANGE_ARIA": "Časový rozsah grafu",
+        "RANGE_7D": "7D",
+        "RANGE_30D": "30D",
+        "RANGE_90D": "90D",
+        "RANGE_1Y": "1Y",
+        "RANGE_ALL": "VŠE",
+        "DELTA": "{amount} / {days} dní",
+        "TOOLTIP_VALUE": "Hodnota inventáře",
+        "TOOLTIP_ITEMS": "Položky",
+        "PLACEHOLDER_NOTICE": "Náhled tvaru — skutečná křivka se aktivuje, jakmile budou zaznamenány snímky hodnot zásob."
+      },
+      "INVENTORY": {
+        "TITLE": "Skladové zásoby",
+        "COUNT": "{count} položek",
+        "SORT": "Seřadit",
+        "SORT_VALUE": "Hodnota",
+        "SORT_QUANTITY": "Množství",
+        "SORT_NAME": "Jméno",
+        "EMPTY": "Žádné položky neodpovídají těmto filtrům",
+        "LOAD_MORE": "Načíst další"
+      },
+      "PRIVATE": {
+        "INVENTORY": "Skladové zásoby",
+        "HIDDEN_BY_OWNER": "Skryto vlastníkem",
+        "BADGE": "Soukromé",
+        "TITLE": "Inventář tohoto uživatele je soukromý",
+        "DESCRIPTION": "Rozhodli se, že svou sbírku ponechají skrytou. Statistiky obchodování zůstávají veřejné.",
+        "SEARCH_ANOTHER": "Vyhledat jiného uživatele",
+        "OPEN_LEADERBOARD": "Otevřít žebříček",
+        "FOOTNOTE": "S tímto hráčem můžete stále obchodovat.",
+        "PLACEHOLDER_ALT": "Skrytá položka inventáře"
+      },
+      "LOCKED": {
+        "INVENTORY": "Skladové zásoby",
+        "LOCKED_BY_OWNER": "Zamčeno vlastníkem",
+        "BADGE": "Odemkněte pro zobrazení",
+        "TITLE": "Tento seznam je chráněn heslem",
+        "DESCRIPTION": "Požádejte majitele o heslo nebo otevřete odkaz, který vám sdílel.",
+        "PASSWORD_PLACEHOLDER": "Zadejte heslo",
+        "UNLOCK": "Odemknout",
+        "WRONG_PASSWORD": "Toto heslo se neshoduje. Požádejte majitele o aktuální heslo.",
+        "FOOTNOTE": "Statistiky obchodování zůstanou v každém případě veřejné."
+      },
+      "YOURS": {
+        "SIGNED_OUT_TITLE": "Přihlaste se a sledujte svůj inventář",
+        "SIGNED_OUT_DESCRIPTION": "Přihlaste se pomocí svého účtu Roblox, abyste zjistili, jakou hodnotu má váš inventář MM2, sdíleli jej a exportovali jako obrázek.",
+        "SIGN_IN": "Přihlásit se",
+        "NO_INVENTORY_TITLE": "Zatím nebyl importován žádný inventář",
+        "NO_INVENTORY_DESCRIPTION": "Stačí jednou importovat svůj inventář MM2 a ten se zde zobrazí s aktuálními hodnotami, statistikami obchodů a odkazem, který lze sdílet.",
+        "IMPORT_INVENTORY": "Načtěte svůj inventář"
+      },
+      "EXPORT": {
+        "BUTTON": "Exportovat obrázek",
+        "EXPORTING": "Zpracovává se...",
+        "FAILED": "Nepodařilo se exportovat obrázek z vašeho inventáře. Zkuste to prosím znovu.",
+        "CARD_INVENTORY_VALUE": "Hodnota inventáře",
+        "CARD_ITEMS": "Položky",
+        "CARD_TRADES": "Ukončené obchody",
+        "CARD_WATERMARK": "bloxswaps.com",
+        "CARD_VALUE_TRADED": "Objem obchodů"
+      },
+      "INVITE": {
+        "TITLE": "Vypadá to, že se tento uživatel ještě nezaregistroval na BloxSwaps!",
+        "DESCRIPTION": "Proč je nepozvat pomocí svého referral odkazu?",
+        "COPY_LINK": "Zkopírujte odkaz pro doporučení",
+        "LINK_COPIED": "Odkaz zkopírován!",
+        "SIGN_IN_TO_INVITE": "Přihlaste se a získejte svůj odkaz",
+        "CREATE_CODE": "Vytvořte si svůj referral kód"
+      },
+      "LEADERBOARD": {
+        "TITLE": "Nejbohatší hráči BloxSwaps",
+        "SUBTITLE": "Seřazeno podle aktuální celkové hodnoty zásob",
+        "PODIUM_ALT": "Pódium pro tři nejbohatší inventáře",
+        "RANGE_ARIA": "Časové rozmezí žebříčku",
+        "RANGE_WEEKLY": "Týdenně",
+        "RANGE_DAILY": "Denně",
+        "RANGE_ALL": "Celkem",
+        "RANK_COLUMN": "Pořadí",
+        "PLAYER_COLUMN": "Hráč",
+        "ITEMS_COLUMN": "Položky",
+        "VALUE_COLUMN": "Hodnota inventáře",
+        "ITEM_COUNT": "{count} položek",
+        "VIEW_PROFILE": "Zobrazit profil",
+        "MY_PROFILE": "Můj profil",
+        "THATS_YOU": "To jste vy",
+        "LOAD_MORE": "Načíst více",
+        "SHOWING_COUNT": "Zobrazuje se {shown} z {total} hráčů"
+      }
     }
   },
   "REFERRAL": {
@@ -1846,8 +2050,7 @@
       "OVERVIEW": "Přehled",
       "TRANSACTIONS": "Transakce",
       "TRADE_HISTORY": "Historie obchodů",
-      "AFFILIATE": "Partnerský program",
-      "SETTINGS": "Nastavení"
+      "AFFILIATE": "Partnerský program"
     },
     "HEADER": {
       "AVATAR_ALT": "Avatar",
@@ -1961,13 +2164,6 @@
         "SHOW_OTHER_TRADES_ONE": "Zobrazit {count, number} další obchod bota",
         "SHOW_OTHER_TRADES_MANY": "Zobrazit dalších {count, number} obchodů bota"
       }
-    },
-    "SETTINGS": {
-      "PUBLIC_PROFILE": "Veřejný profil",
-      "PUBLIC_PROFILE_DESCRIPTION": "Umožnit ostatním zobrazit váš profil, inventář a statistiky obchodů.",
-      "SHARE_LINK": "Odkaz ke sdílení",
-      "COPY_LINK": "Zkopírovat odkaz",
-      "LINK_COPIED": "Odkaz zkopírován!"
     }
   },
   "PUBLIC_PROFILE": {

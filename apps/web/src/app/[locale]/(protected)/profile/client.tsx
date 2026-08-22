@@ -12,7 +12,6 @@ import ProfileSidebar, {
   type ProfileTab,
 } from "./_components/ProfileSidebar";
 import ProfileTabsMobile from "./_components/ProfileTabsMobile";
-import SettingsTab from "./_components/SettingsTab";
 import TradeHistoryTab from "./_components/TradeHistoryTab";
 import TransactionsTab from "./_components/TransactionsTab";
 
@@ -28,8 +27,6 @@ function renderProfileTabContent(tab: ProfileTab, affiliateCode: string) {
       return <TradeHistoryTab />;
     case "affiliate":
       return <AffiliateTab affiliateCode={affiliateCode} />;
-    case "settings":
-      return <SettingsTab />;
     default:
       return null;
   }
