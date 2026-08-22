@@ -10,11 +10,13 @@ import {
   MAX_TRADE_TIMEOUT,
   MM2_PLACE_ID,
   ROBLOX_UNBLOCK_RATE_LIMIT,
+  UNWIRED_BOT_IP,
   WS_HEARTBEAT_INTERVAL,
   WS_MAX_MISSED_PONGS,
 } from "@bloxswaps/common";
 import type { Bot } from "@bloxswaps/database";
 import { CookiesPanel } from "@botops/src/components/bot/cookies-panel";
+import { InventoryPanel } from "@botops/src/components/bot/inventory-panel";
 import { LobbyPanel } from "@botops/src/components/bot/lobby-panel";
 import { TradePanel } from "@botops/src/components/bot/trade-panel";
 import { BotPicker } from "@botops/src/components/emulators/bot-picker";
@@ -915,21 +917,26 @@ function ActionsPanel({
     {
       label: "Unwire emulator",
       icon: LinkBreakIcon,
-      // Writes the bot row, so it needs no live bot and no host — only the roster
+      // Writes the bot row, so it needs no live bot and no host — only the roster. A bot with no port
+      // is still on a host, and taking it off that host is exactly what this is for.
       gate:
         adminGate(isAdmin(role), "Unwiring a bot") ??
-        (bot.adbPort === null
+        (bot.adbPort === null && bot.ip === UNWIRED_BOT_IP
           ? {
               title: "Nothing wired",
-              body: `${bot.name} already points at no emulator`,
+              body: `${bot.name} already has no host and no emulator`,
             }
           : null),
       run: () =>
         openConfirm({
           title: `Unwire ${bot.name}?`,
-          sub: `Clears its adb port, so ${bot.name} stops driving the emulator on ${formatHostPort(host.label, bot.adbPort)} and that instance is free for another bot.`,
+          sub: `Clears the host and the adb port, so ${bot.name} belongs to no emulator and no host until it is wired again.`,
           cta: "Unwire bot",
           impacts: [
+            {
+              text: `Its host goes from ${formatHostPort(host.label, bot.adbPort)} to none, so it drops off that host's board`,
+              severity: "danger",
+            },
             {
               text: "The reconnect loop stops dialling that emulator — the bot cannot come back online until it is wired again",
               severity: "danger",
@@ -1016,14 +1023,12 @@ export function BotDetail({ botId }: { botId: Bot["id"] }) {
   }
 
   const { bot } = data;
-  const host = fleet.hosts.find((entry) => entry.ip === bot.ip);
-  if (!host) {
-    return (
-      <EmptyState
-        message={`${bot.host} is not in this read of the roster, and this bot's diagnosis is written against its host. The next poll will pick it up.`}
-      />
-    );
-  }
+  // Falls back to the bot's own address rather than refusing to render: an unwired bot is on no host
+  // by design, and bailing here hides the very actions that put it back on one.
+  const host = fleet.hosts.find((entry) => entry.ip === bot.ip) ?? {
+    ip: bot.ip,
+    label: bot.host,
+  };
 
   const role = operator?.role ?? "none";
   const status = deriveBotStatus(bot);
@@ -1071,6 +1076,11 @@ export function BotDetail({ botId }: { botId: Bot["id"] }) {
               Lobby
               <Tabs.Indicator />
             </Tabs.Tab>
+            {/* Redis + Postgres, so it reads the same whether the bot is up or not */}
+            <Tabs.Tab id="inventory" isDisabled={!isAdmin(role)}>
+              Inventory
+              <Tabs.Indicator />
+            </Tabs.Tab>
             <Tabs.Tab id="cookies" isDisabled={!isAdmin(role)}>
               Cookies
               <Tabs.Indicator />
@@ -1100,6 +1110,10 @@ export function BotDetail({ botId }: { botId: Bot["id"] }) {
 
         <Tabs.Panel className="pt-3" id="lobby">
           <LobbyPanel bot={bot} host={host} />
+        </Tabs.Panel>
+
+        <Tabs.Panel className="pt-3" id="inventory">
+          <InventoryPanel botId={bot.botId} />
         </Tabs.Panel>
 
         <Tabs.Panel className="pt-3" id="cookies">

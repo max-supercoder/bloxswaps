@@ -4,6 +4,7 @@ export * from "./bot-health";
 export * from "./bot-rotation";
 export * from "./i18n";
 export * from "./impersonation";
+export * from "./item-rarity";
 export * from "./lobby";
 export * from "./messaging";
 export * from "./price";

@@ -30,8 +30,6 @@ type HeaderMode = "compact" | "expanded";
 
 const EXPANDED_SEGMENTS = ["trade-mm2", "admin", "values"];
 
-const HEADER_HEIGHT = "4rem";
-
 const resolveHeaderMode = (pathname: string, locale: string): HeaderMode => {
   const [normalizedPathname = ""] = pathname.split("?");
   const segments = normalizedPathname.split("/").filter(Boolean);
@@ -110,15 +108,6 @@ export default function SiteHeader() {
 
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isAdminPanel]);
-
-  // Publish the header's occupied space so sticky elements can anchor to
-  // --header-offset instead of subscribing to this component's state.
-  useEffect(() => {
-    document.documentElement.style.setProperty(
-      "--header-offset",
-      isHeaderHidden ? "0px" : HEADER_HEIGHT,
-    );
-  }, [isHeaderHidden]);
 
   const handleMenuClose = () => {
     setIsMenuOpen(false);

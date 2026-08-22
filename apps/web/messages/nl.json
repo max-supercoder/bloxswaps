@@ -761,9 +761,12 @@
       },
       "CONTENT": {
         "SUMMARY_LABEL": "Samenvatting van het artikel",
+        "PUBLISHED": "Gepubliceerd",
+        "UPDATED": "Bijgewerkt",
         "DEFAULT_COVER_IMAGE_ALT": "Omslagafbeelding blogpost",
         "FAQ_TITLE": "Veelgestelde <accent>vragen</accent>",
-        "TAGS_LABEL": "Getagd met"
+        "AUTHOR_BIO_LABEL": "Geschreven door",
+        "CATEGORIES_LABEL": "Blader door categorieën"
       },
       "PREVIEW_MODE": {
         "TITLE": "Voorbeeldmodus actief",

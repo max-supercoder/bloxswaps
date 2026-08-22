@@ -9,6 +9,7 @@ import type {
   RelatedPostItem,
   ResolvedArticleCta,
   ResolvedFaqItem,
+  ResolvedPostAuthor,
   ResolvedPostTag,
 } from "./types";
 
@@ -509,6 +510,11 @@ export function getArticleCta(post: BlogPageItem): ResolvedArticleCta | null {
         !!entry.url,
     ) ?? null
   );
+}
+
+export function getPostAuthor(post: BlogPageItem): ResolvedPostAuthor | null {
+  const author = post?.author;
+  return author?.name ? (author as ResolvedPostAuthor) : null;
 }
 
 export function getPostTags(post: BlogPageItem): ResolvedPostTag[] {
