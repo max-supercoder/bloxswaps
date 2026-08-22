@@ -18,6 +18,7 @@ import type {
   AdminTagOption,
 } from "../../../../../lib/admin/posts";
 import { CharacterCount } from "../../../_components/fields";
+import { ImageUploadField } from "../../../_components/ImageUploadField";
 import { StatusBadge } from "../../_components/PostTable";
 import {
   deletePostAction,
@@ -295,34 +296,11 @@ export function PostEditor({
 
           <Card className={SIDEBAR_CARD}>
             <div className={CARD_TITLE}>Featured image</div>
-            {settings.featuredImageUrl ? (
-              // biome-ignore lint/performance/noImgElement: an arbitrary editor-supplied URL
-              <img
-                alt={settings.featuredImageAlt}
-                className="mb-3 aspect-video w-full rounded-md border border-border/40 object-cover"
-                src={settings.featuredImageUrl}
-              />
-            ) : (
-              <div className="mb-3 flex aspect-video w-full flex-col items-center justify-center gap-1 rounded-md border border-border/50 border-dashed text-center">
-                <span className="text-foreground/40 text-xs">
-                  Paste an image URL below
-                </span>
-                <span className="text-[10px] text-foreground/25">
-                  1920×1080 recommended
-                </span>
-              </div>
-            )}
-            {/* Upload lands with the media endpoint; until then a URL can still be pasted, which
-                is how every cover in the migrated content already got here. */}
-            <input
-              aria-label="Featured image URL"
-              className={cn(FIELD_INPUT_CLASS, "mb-3")}
-              onChange={(event) =>
-                setSetting("featuredImageUrl", event.target.value)
-              }
-              placeholder="https://…"
+            <ImageUploadField
+              onChange={(url) => setSetting("featuredImageUrl", url)}
               value={settings.featuredImageUrl}
             />
+            <div className="mb-3" />
             <span className={FIELD_LABEL_CLASS}>Alt text</span>
             <input
               aria-label="Alt text"

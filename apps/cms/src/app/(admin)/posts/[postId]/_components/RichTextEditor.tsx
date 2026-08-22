@@ -2,9 +2,11 @@
 
 import { cn } from "@heroui/react";
 import {
+  ImageIcon,
   LinkIcon,
   ListBulletsIcon,
   ListNumbersIcon,
+  SpinnerIcon,
   TableIcon,
   TextAlignCenterIcon,
   TextAlignLeftIcon,
@@ -13,6 +15,7 @@ import {
   TextItalicIcon,
   TextUnderlineIcon,
 } from "@phosphor-icons/react";
+import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
 import { TableKit } from "@tiptap/extension-table";
 import { TextAlign } from "@tiptap/extension-text-align";
@@ -26,13 +29,15 @@ import {
 // Tiptap v3 moved the menu components to their own subpath export.
 import { BubbleMenu } from "@tiptap/react/menus";
 import StarterKit from "@tiptap/starter-kit";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import type { Prisma } from "../../../../../../generated/client";
 import {
   EDITOR_TEXT_COLORS,
   LINK_REL_OPTIONS,
   type LinkRel,
 } from "../../../../../constants/admin";
+import { MEDIA_ACCEPT_ATTRIBUTE } from "../../../../../constants/media";
+import { uploadImageAction } from "../media-actions";
 
 /// Subheading is h5 — the public renderer already styles five levels, and the mockup's block menu
 /// lists it after H4.
@@ -64,6 +69,8 @@ export function RichTextEditor({
   body: Prisma.JsonValue;
   onChange: (document: Prisma.InputJsonValue) => void;
 }) {
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
   const [isLinkOpen, setIsLinkOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
   const [linkRel, setLinkRel] = useState<LinkRel>("dofollow");
@@ -74,6 +81,7 @@ export function RichTextEditor({
       StarterKit,
       TableKit,
       TextStyleKit,
+      Image,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       // The editor never navigates on click — an editor clicking a link means to edit it.
       Link.configure({ openOnClick: false }),
@@ -140,20 +148,26 @@ export function RichTextEditor({
 
   const applyLink = () => {
     const url = linkUrl.trim();
-    if (!url) {
-      editor.chain().focus().unsetLink().run();
-    } else {
-      editor
-        .chain()
-        .focus()
-        .setLink({
-          href: url,
-          rel: linkRel === "dofollow" ? null : linkRel,
-          target: isNewTab ? "_blank" : null,
-        })
-        .run();
-    }
+    if (!url) return;
 
+    editor
+      .chain()
+      .focus()
+      .setLink({
+        href: url,
+        // A rel of "dofollow" is the absence of a rel, not a value to write.
+        rel: linkRel === "dofollow" ? null : linkRel,
+        target: isNewTab ? "_blank" : null,
+      })
+      .run();
+
+    setIsLinkOpen(false);
+  };
+
+  /// Removing is its own action rather than applying an empty URL — clearing a field is not an
+  /// obvious way to ask for a link to be deleted.
+  const removeLink = () => {
+    editor.chain().focus().unsetLink().run();
     setIsLinkOpen(false);
   };
 
@@ -247,10 +261,45 @@ export function RichTextEditor({
           <span className="font-semibold text-xs">Table</span>
         </ToolbarButton>
 
+        <ToolbarButton
+          label="Insert image"
+          onPress={() => imageInputRef.current?.click()}
+        >
+          {isUploading ? (
+            <SpinnerIcon className="animate-spin" size={15} />
+          ) : (
+            <ImageIcon size={15} />
+          )}
+          <span className="font-semibold text-xs">Image</span>
+        </ToolbarButton>
+
         <Divider />
 
         <ColorPicker editor={editor} />
       </div>
+
+      <input
+        accept={MEDIA_ACCEPT_ATTRIBUTE}
+        className="hidden"
+        onChange={async (event) => {
+          const file = event.target.files?.[0];
+          // Cleared first so re-picking the same file fires change again.
+          event.target.value = "";
+          if (!file) return;
+
+          setIsUploading(true);
+          try {
+            const formData = new FormData();
+            formData.set("file", file);
+            const url = await uploadImageAction(formData);
+            editor.chain().focus().setImage({ src: url }).run();
+          } finally {
+            setIsUploading(false);
+          }
+        }}
+        ref={imageInputRef}
+        type="file"
+      />
 
       <BubbleMenu editor={editor}>
         {/* Above the sticky toolbar's z-10, or a selection near the top of the document opens the
@@ -302,13 +351,30 @@ export function RichTextEditor({
                   New tab
                 </label>
               </div>
-              <button
-                className="self-end rounded-md border border-accent bg-accent px-3 py-1.5 font-bold text-[11px] text-accent-foreground"
-                onClick={applyLink}
-                type="button"
-              >
-                {linkUrl.trim() ? "Apply" : "Remove link"}
-              </button>
+              <div className="flex items-center justify-end gap-2">
+                {active?.link && (
+                  <button
+                    className="rounded-md border border-border/50 px-3 py-1.5 font-bold text-[11px] text-foreground/70 transition-colors hover:border-danger/50 hover:text-danger"
+                    onClick={removeLink}
+                    type="button"
+                  >
+                    Remove link
+                  </button>
+                )}
+                <button
+                  className={cn(
+                    "rounded-md border px-3 py-1.5 font-bold text-[11px] transition-colors",
+                    linkUrl.trim()
+                      ? "border-accent bg-accent text-accent-foreground"
+                      : "cursor-not-allowed border-border/50 text-foreground/30",
+                  )}
+                  disabled={!linkUrl.trim()}
+                  onClick={applyLink}
+                  type="button"
+                >
+                  Apply
+                </button>
+              </div>
             </div>
           )}
         </div>

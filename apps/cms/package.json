@@ -20,6 +20,7 @@
     "schema": "prisma/schema.prisma"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1105.0",
     "@bloxswaps/common": "workspace:^",
     "@heroui/react": "^3.0.1",
     "@heroui/styles": "^3.0.1",
