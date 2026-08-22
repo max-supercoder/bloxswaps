@@ -31,3 +31,8 @@ export const HANDOVER_LOBBY_POLL_MS = 5 * 1000;
 // One in-game transfer: trade request, auto-accept, four OfferItem fires, both accepts. Generous
 // because a missed window costs the whole handover, and the loop below is bounded by it.
 export const TRANSFER_SETTLE_TIMEOUT_MS = 90 * 1000;
+
+// The default gun and knife MM2 hands every account. They are untradeable and present in every
+// inventory, so a handover must never try to move them — offering an untradeable item declines the
+// whole in-game trade. Matched on the in-game name the inventory snapshot carries.
+export const UNTRADEABLE_ITEM_NAMES = new Set(["DefaultGun", "DefaultKnife"]);

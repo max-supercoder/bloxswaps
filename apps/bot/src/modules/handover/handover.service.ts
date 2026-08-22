@@ -15,6 +15,7 @@ import {
   HANDOVER_LOBBY_JOIN_TIMEOUT_MS,
   HANDOVER_LOBBY_POLL_MS,
   TRANSFER_ITEM_TYPES_PER_TRADE,
+  UNTRADEABLE_ITEM_NAMES,
 } from "../../constants/handover.constants";
 import { VIP_SERVER_WEBHOOK } from "../../constants/webhook.constants";
 import type { ItemsMapSchema } from "../../schemas";
@@ -371,6 +372,9 @@ export class HandoverService implements OnModuleInit {
 
     for (const stack of inventory) {
       if (stack.quantity <= 0) continue;
+      // The default gun and knife are in every inventory and cannot be traded — offering one declines
+      // the whole in-game trade, so never plan a transfer for them.
+      if (UNTRADEABLE_ITEM_NAMES.has(stack.inGameName)) continue;
 
       const itemDetailsId = itemDetailsIds.get(
         `${stack.inGameName}:${stack.type}`,
