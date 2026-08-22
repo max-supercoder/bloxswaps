@@ -3,6 +3,7 @@ import {
   listAuthorOptions,
   listCategoryOptions,
   listLocaleOptions,
+  listTagOptions,
 } from "../../../../lib/admin/posts";
 import { getPostForEditor } from "../../../../lib/admin/translations";
 import {
@@ -24,11 +25,12 @@ export default async function EditorPage({
 }: EditorPageProps) {
   const [{ postId }, { locale }] = await Promise.all([params, searchParams]);
 
-  const [post, authors, categories, allLocales] = await Promise.all([
+  const [post, authors, categories, allLocales, tags] = await Promise.all([
     getPostForEditor(postId),
     listAuthorOptions(),
     listCategoryOptions(),
     listLocaleOptions(),
+    listTagOptions(),
   ]);
   if (!post) notFound();
 
@@ -43,6 +45,11 @@ export default async function EditorPage({
     categoryId: post.categoryId,
     authorIds: post.authors.map((author) => author.id),
     isFeatured: post.isFeatured,
+    tagIds: post.tags.map((tag) => tag.id),
+    // `datetime-local` wants `YYYY-MM-DDTHH:mm`, which is what an ISO string is minus the zone.
+    scheduledFor: post.scheduledFor
+      ? post.scheduledFor.toISOString().slice(0, 16)
+      : null,
     featuredImageUrl: post.featuredImageUrl ?? "",
     featuredImageAlt: post.featuredImageAlt ?? "",
     // Every locale the library uses, not only the ones this post has — an editor needs to see
@@ -83,6 +90,7 @@ export default async function EditorPage({
       authors={authors}
       categories={categories}
       post={editorPost}
+      tags={tags}
       translation={translation}
     />
   );

@@ -1,6 +1,7 @@
 "use client";
 
-import { Button, Card, cn } from "@heroui/react";
+import { Button, Card, cn, Modal } from "@heroui/react";
+import { TrashIcon } from "@phosphor-icons/react";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -14,10 +15,12 @@ import {
 import type {
   AdminAuthorOption,
   AdminCategoryOption,
+  AdminTagOption,
 } from "../../../../../lib/admin/posts";
 import { CharacterCount } from "../../../_components/fields";
 import { StatusBadge } from "../../_components/PostTable";
 import {
+  deletePostAction,
   saveTranslationAction,
   updatePostAction,
   updateStatusAction,
@@ -50,6 +53,8 @@ export interface EditorPost {
   categoryId: string;
   authorIds: string[];
   isFeatured: boolean;
+  tagIds: string[];
+  scheduledFor: string | null;
   featuredImageUrl: string;
   featuredImageAlt: string;
   locales: LocaleStatus[];
@@ -66,11 +71,13 @@ export function PostEditor({
   authors,
   categories,
   post,
+  tags,
   translation,
 }: {
   authors: AdminAuthorOption[];
   categories: AdminCategoryOption[];
   post: EditorPost;
+  tags: AdminTagOption[];
   translation: EditorTranslation;
 }) {
   const router = useRouter();
@@ -79,12 +86,14 @@ export function PostEditor({
     categoryId: post.categoryId,
     authorIds: post.authorIds,
     isFeatured: post.isFeatured,
+    tagIds: post.tagIds,
     featuredImageUrl: post.featuredImageUrl,
     featuredImageAlt: post.featuredImageAlt,
   });
   const [body, setBody] = useState<Prisma.InputJsonValue>(
     (translation.body as Prisma.InputJsonValue) ?? { type: "doc", content: [] },
   );
+  const [scheduledFor, setScheduledFor] = useState(post.scheduledFor ?? "");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -196,6 +205,50 @@ export function PostEditor({
               Unpublish
             </Button>
           )}
+          {/* Deleting takes every locale and the revision history with it, so it asks first. */}
+          <Modal>
+            <Modal.Trigger>
+              <Button aria-label="Delete post" size="sm" variant="ghost">
+                <TrashIcon size={14} />
+              </Button>
+            </Modal.Trigger>
+            <Modal.Backdrop className="bg-black/80" variant="opaque">
+              <Modal.Container className="w-full max-w-md" placement="center">
+                <Modal.Dialog>
+                  {({ close }) => (
+                    <>
+                      <Modal.CloseTrigger />
+                      <Modal.Header>
+                        <Modal.Heading className="font-bold text-foreground text-lg">
+                          Delete this post?
+                        </Modal.Heading>
+                      </Modal.Header>
+                      <Modal.Body className="text-foreground/70 text-sm">
+                        “{form.title || "Untitled post"}” and all{" "}
+                        {post.locales.filter((locale) => locale.status).length}{" "}
+                        of its translations will be removed, along with their
+                        revision history. Published URLs will start returning
+                        404s.
+                      </Modal.Body>
+                      <Modal.Footer className="justify-end gap-2">
+                        <Button onPress={close} size="sm" variant="ghost">
+                          Cancel
+                        </Button>
+                        <Button
+                          className="bg-danger text-danger-foreground"
+                          isDisabled={isPending}
+                          onPress={() => run(() => deletePostAction(post.id))}
+                          size="sm"
+                        >
+                          Delete
+                        </Button>
+                      </Modal.Footer>
+                    </>
+                  )}
+                </Modal.Dialog>
+              </Modal.Container>
+            </Modal.Backdrop>
+          </Modal>
         </div>
       </div>
 
@@ -322,7 +375,46 @@ export function PostEditor({
               ))}
             </div>
 
-            <label className="flex items-center gap-2 text-foreground/70 text-xs">
+            <span className={FIELD_LABEL_CLASS}>Tags</span>
+            <div className="mb-2 flex flex-wrap gap-1.5">
+              {settings.tagIds.length === 0 && (
+                <span className="text-[11px] text-foreground/30">No tags</span>
+              )}
+              {settings.tagIds.map((tagId) => (
+                <button
+                  className="flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 font-bold text-[11px] text-accent"
+                  key={tagId}
+                  onClick={() =>
+                    setSetting(
+                      "tagIds",
+                      settings.tagIds.filter((id) => id !== tagId),
+                    )
+                  }
+                  title="Remove tag"
+                  type="button"
+                >
+                  {tags.find((tag) => tag.id === tagId)?.name ?? tagId} ×
+                </button>
+              ))}
+            </div>
+            <div className="mb-4 flex flex-wrap gap-1.5">
+              {tags
+                .filter((tag) => !settings.tagIds.includes(tag.id))
+                .map((tag) => (
+                  <button
+                    className="rounded-full border border-border/50 px-2 py-0.5 font-bold text-[11px] text-foreground/60 transition-colors hover:border-accent/40 hover:text-foreground"
+                    key={tag.id}
+                    onClick={() =>
+                      setSetting("tagIds", [...settings.tagIds, tag.id])
+                    }
+                    type="button"
+                  >
+                    + {tag.name}
+                  </button>
+                ))}
+            </div>
+
+            <label className="mb-4 flex items-center gap-2 text-foreground/70 text-xs">
               <input
                 checked={settings.isFeatured}
                 onChange={(event) =>
@@ -332,6 +424,39 @@ export function PostEditor({
               />
               Feature in the blog carousel
             </label>
+
+            {/* Scheduling is the only way to reach SCHEDULED, and it makes no sense once a post
+                is already live. */}
+            {!isLive && (
+              <>
+                <span className={FIELD_LABEL_CLASS}>Publish at</span>
+                <input
+                  aria-label="Publish at"
+                  className={cn(FIELD_INPUT_CLASS, "mb-2")}
+                  onChange={(event) => setScheduledFor(event.target.value)}
+                  type="datetime-local"
+                  value={scheduledFor}
+                />
+                <Button
+                  className="w-full"
+                  isDisabled={isPending || !scheduledFor}
+                  onPress={() =>
+                    run(async () => {
+                      await saveEverything();
+                      await updateStatusAction(
+                        post.id,
+                        "SCHEDULED",
+                        scheduledFor,
+                      );
+                    })
+                  }
+                  size="sm"
+                  variant="outline"
+                >
+                  Schedule
+                </Button>
+              </>
+            )}
           </Card>
 
           <Card className={SIDEBAR_CARD}>

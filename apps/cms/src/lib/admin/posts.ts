@@ -4,6 +4,7 @@ import type {
   Post,
   PostTranslation,
   Prisma,
+  Tag,
 } from "../../../generated/client";
 import { ContentStatus, TranslationStatus } from "../../../generated/client";
 import { BYLINE_INCLUDE } from "../content/posts";
@@ -162,6 +163,7 @@ export async function createPost({
 }
 
 export interface UpdatePostInput {
+  tagIds?: Tag["id"][];
   categoryId?: Post["categoryId"];
   authorIds?: Author["id"][];
   isFeatured?: Post["isFeatured"];
@@ -172,12 +174,15 @@ export interface UpdatePostInput {
 /// Post-level fields — everything that is the same in every language.
 export async function updatePost(
   postId: Post["id"],
-  { authorIds, ...data }: UpdatePostInput,
+  { authorIds, tagIds, ...data }: UpdatePostInput,
 ) {
   const post = await prisma.post.update({
     where: { id: postId },
     data: {
       ...data,
+      // `set`, not `connect`: the caller sends the post's whole tag list, so a tag the editor
+      // removed has to be detached as well.
+      ...(tagIds ? { tags: { set: tagIds.map((id) => ({ id })) } } : {}),
       // The join rows carry `position`, so the byline is replaced wholesale rather than `set` —
       // that also renumbers, which is how a reorder is saved.
       ...(authorIds
@@ -211,3 +216,52 @@ export async function updatePost(
 
   return post;
 }
+
+/// Takes every locale and the revision history with it, so callers confirm first.
+export async function deletePost(postId: Post["id"]) {
+  const deleted = await prisma.post.delete({
+    where: { id: postId },
+    include: { translations: true },
+  });
+
+  // A live post's URLs must stop being served from cache — they are 404s now.
+  if (deleted.status === ContentStatus.PUBLISHED)
+    await revalidatePosts(
+      deleted.translations
+        .filter(
+          (translation) => translation.status === TranslationStatus.APPROVED,
+        )
+        .map((translation) => ({
+          locale: translation.locale,
+          slug: translation.slug,
+        })),
+    );
+
+  return deleted;
+}
+
+export async function deleteTranslation(
+  postId: Post["id"],
+  locale: PostTranslation["locale"],
+) {
+  if (locale === SOURCE_LOCALE)
+    throw new Error(
+      `The ${SOURCE_LOCALE} source translation cannot be deleted`,
+    );
+
+  const deleted = await prisma.postTranslation.delete({
+    where: { postId_locale: { postId, locale } },
+  });
+
+  await revalidatePosts([{ locale, slug: deleted.slug }]);
+
+  return deleted;
+}
+
+export const listTagOptions = () =>
+  prisma.tag.findMany({
+    orderBy: { name: "asc" },
+    select: { id: true, name: true },
+  });
+
+export type AdminTagOption = Pick<Tag, "id" | "name">;
