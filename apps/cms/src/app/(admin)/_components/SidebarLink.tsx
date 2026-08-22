@@ -5,8 +5,8 @@ import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-/// A section that has not been ported yet renders as inert text rather than a dead link — the
-/// mockup shows six, and hiding the other five would misrepresent what the CMS is meant to cover.
+/// A section that has not been ported yet renders disabled rather than as a dead link — the panel
+/// this replaces shows all of them, and hiding them would misrepresent what the CMS covers.
 export function SidebarLink({
   href,
   label,
@@ -15,30 +15,36 @@ export function SidebarLink({
   label: string;
 }) {
   const pathname = usePathname();
+  const isActive = Boolean(href && pathname.startsWith(href));
 
-  if (!href)
-    return (
+  const content = (
+    <>
+      {isActive && (
+        <span className="absolute top-[10%] left-0 h-[80%] w-1 rounded-r bg-accent" />
+      )}
       <span
-        className="cursor-not-allowed rounded-md px-2 py-1.5 text-sm text-white/25"
-        title="Not built yet"
+        className={cn(
+          "text-sm",
+          isActive ? "font-semibold text-foreground" : "text-foreground/80",
+        )}
       >
         {label}
       </span>
-    );
+    </>
+  );
 
-  const isActive = pathname.startsWith(href);
+  const className = cn(
+    "relative my-1 flex items-center overflow-hidden whitespace-nowrap rounded-md p-3",
+    isActive && "bg-linear-to-r from-accent/20 to-accent/5 shadow-sm",
+    !href && "cursor-not-allowed opacity-50",
+    href && !isActive && "cursor-pointer hover:bg-overlay",
+  );
+
+  if (!href) return <div className={className}>{content}</div>;
 
   return (
-    <Link
-      className={cn(
-        "rounded-md px-2 py-1.5 text-sm transition-colors",
-        isActive
-          ? "bg-white/10 font-medium text-white"
-          : "text-white/60 hover:bg-white/5 hover:text-white",
-      )}
-      href={href}
-    >
-      {label}
+    <Link className={className} href={href}>
+      {content}
     </Link>
   );
 }

@@ -81,10 +81,10 @@ export function RichTextEditor({
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-white/10">
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1.5 border-white/10 border-b bg-neutral-900/95 px-3 py-2 backdrop-blur">
+    <div className="overflow-hidden rounded-xl border border-border bg-surface">
+      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1.5 border-border border-b bg-surface/95 px-3 py-2 backdrop-blur">
         <select
-          className="rounded-md border border-white/10 bg-neutral-950 px-2 py-1.5 font-medium text-xs"
+          className="rounded-md border border-border bg-background px-2 py-1.5 font-medium text-xs"
           onChange={(event) => setBlock(event.target.value)}
           value={active?.block ?? "paragraph"}
         >
@@ -141,7 +141,7 @@ export function RichTextEditor({
   );
 }
 
-const Separator = () => <span className="mx-1 h-5 w-px bg-white/10" />;
+const Separator = () => <span className="mx-1 h-5 w-px bg-surface-tertiary" />;
 
 function ToolbarButton({
   className,

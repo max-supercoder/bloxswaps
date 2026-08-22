@@ -1,4 +1,8 @@
 import { notFound } from "next/navigation";
+import {
+  listAuthorOptions,
+  listCategoryOptions,
+} from "../../../../lib/admin/posts";
 import { getPostForEditor } from "../../../../lib/admin/translations";
 import {
   type EditorPost,
@@ -27,7 +31,11 @@ export default async function EditorPage({
 }: EditorPageProps) {
   const [{ postId }, { locale }] = await Promise.all([params, searchParams]);
 
-  const post = await getPostForEditor(postId);
+  const [post, authors, categories] = await Promise.all([
+    getPostForEditor(postId),
+    listAuthorOptions(),
+    listCategoryOptions(),
+  ]);
   if (!post) notFound();
 
   const target = locale ?? DEFAULT_LOCALE;
@@ -38,8 +46,8 @@ export default async function EditorPage({
   const editorPost: EditorPost = {
     id: post.id,
     status: post.status,
-    category: post.category.game,
-    byline: post.authors.map((author) => author.name).join(", ") || "—",
+    categoryId: post.categoryId,
+    authorIds: post.authors.map((author) => author.id),
     isFeatured: post.isFeatured,
     locales: post.translations.map((translation) => ({
       locale: translation.locale,
@@ -60,5 +68,12 @@ export default async function EditorPage({
     lastSaved: existing ? formatDate(existing.updatedAt) : null,
   };
 
-  return <PostEditor post={editorPost} translation={translation} />;
+  return (
+    <PostEditor
+      authors={authors}
+      categories={categories}
+      post={editorPost}
+      translation={translation}
+    />
+  );
 }

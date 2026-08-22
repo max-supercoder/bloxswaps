@@ -14,37 +14,30 @@ import { type PostRow, PostTable } from "./_components/PostTable";
 
 const DEFAULT_LOCALE = "en";
 
-const formatDate = (value: Date) =>
-  new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(value);
-
 /**
- * Which translation the row speaks for: the one being filtered on, else the English source. A post
- * with neither is an import artefact, so fall through to whatever it does have rather than
- * rendering a blank row.
+ * The list shows the source title; a locale filter narrows which posts appear, not which title is
+ * displayed. A post with no English row is an import artefact, so fall through to whatever it has.
  */
-function toRow(post: AdminPostListItem, locale: string | undefined): PostRow {
+function toRow(post: AdminPostListItem, localeCount: number): PostRow {
   const source =
-    (locale
-      ? post.translations.find((translation) => translation.locale === locale)
-      : undefined) ??
     post.translations.find(
       (translation) => translation.locale === DEFAULT_LOCALE,
-    ) ??
-    post.translations[0];
+    ) ?? post.translations[0];
 
   return {
     id: post.id,
     title: source?.title ?? "Untitled",
     author: post.authors.map((author) => author.name).join(", ") || "—",
     category: post.category.game,
-    locale: source?.locale ?? DEFAULT_LOCALE,
+    approvedLocales: post.translations.filter(
+      (translation) => translation.status === "APPROVED",
+    ).length,
+    totalLocales: localeCount,
+    needsReview: post.translations.some(
+      (translation) => translation.status === "MACHINE_TRANSLATED",
+    ),
     status: post.status,
-    modified: formatDate(post.updatedAt),
-    isFeatured: post.isFeatured,
+    modified: new Date(post.updatedAt).toLocaleDateString("en-GB"),
   };
 }
 
@@ -88,51 +81,50 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h1 className="font-semibold text-2xl">Blog</h1>
-          <p className="mt-1 text-sm text-white/50">
-            {meta.total} post{meta.total === 1 ? "" : "s"}
-            {meta.totalPages > 1 &&
-              ` · page ${meta.page} of ${meta.totalPages}`}
-          </p>
-        </div>
+    <div className="flex flex-col gap-4">
+      <h1 className="font-bold text-2xl">Blog</h1>
 
-        {/* The editor route lands next; typed routes reject a link to one that does not exist. */}
-        <Button isDisabled>New Post</Button>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <PostFilters
+          authors={authors}
+          categories={categories}
+          locales={locales}
+        />
+        <Link
+          className="flex items-center gap-1.5 rounded-md border border-accent bg-accent px-4 py-2.5 font-bold text-accent-foreground text-xs transition-colors hover:bg-accent-hover"
+          href={"/posts/new" as Route}
+        >
+          + New Post
+        </Link>
       </div>
 
-      <PostFilters
-        authors={authors}
-        categories={categories}
-        locales={locales}
-      />
-
-      <PostTable posts={items.map((post) => toRow(post, params.locale))} />
+      <PostTable posts={items.map((post) => toRow(post, locales.length))} />
 
       {meta.totalPages > 1 && (
-        <div className="flex items-center justify-between text-sm">
-          <PageLink
-            disabled={page <= 1}
-            href={pageHref(page - 1)}
-            label="← Previous"
-          />
-          <span className="text-white/50">
-            Page {meta.page} of {meta.totalPages}
+        <div className="flex items-center justify-between text-foreground/60 text-xs">
+          <span>
+            {meta.total} post{meta.total === 1 ? "" : "s"} · page {meta.page} of{" "}
+            {meta.totalPages}
           </span>
-          <PageLink
-            disabled={page >= meta.totalPages}
-            href={pageHref(page + 1)}
-            label="Next →"
-          />
+          <div className="flex gap-2">
+            <PageButton
+              disabled={page <= 1}
+              href={pageHref(page - 1)}
+              label="Previous"
+            />
+            <PageButton
+              disabled={page >= meta.totalPages}
+              href={pageHref(page + 1)}
+              label="Next"
+            />
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-function PageLink({
+function PageButton({
   disabled,
   href,
   label,
@@ -141,10 +133,18 @@ function PageLink({
   href: Route;
   label: string;
 }) {
-  if (disabled) return <span className="text-white/20">{label}</span>;
+  if (disabled)
+    return (
+      <Button isDisabled size="sm" variant="ghost">
+        {label}
+      </Button>
+    );
 
   return (
-    <Link className="text-white/70 hover:text-white" href={href}>
+    <Link
+      className="rounded-md px-3 py-1.5 font-medium text-xs transition-colors hover:bg-surface/50"
+      href={href}
+    >
       {label}
     </Link>
   );

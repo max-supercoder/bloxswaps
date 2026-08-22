@@ -1,13 +1,17 @@
 import type {
   Author,
   Category,
-  ContentStatus,
   Post,
   PostTranslation,
   Prisma,
 } from "../../../generated/client";
+import { ContentStatus, TranslationStatus } from "../../../generated/client";
 import { BYLINE_INCLUDE } from "../content/posts";
+import { revalidatePosts } from "../content/revalidate";
 import { prisma } from "../db";
+
+/// A post starts in English and is translated outward from there.
+const SOURCE_LOCALE = "en";
 
 /// Unlike the public reads, the admin sees every status and every translation — drafts and
 /// unreviewed machine output are exactly what an editor comes here to work on.
@@ -114,3 +118,96 @@ export type AdminPostListItem = Awaited<
 export type AdminPostStatus = ContentStatus;
 export type AdminCategoryOption = Pick<Category, "id" | "game">;
 export type AdminAuthorOption = Pick<Author, "id" | "name">;
+
+export interface CreatePostInput {
+  categoryId: Post["categoryId"];
+  authorIds: Author["id"][];
+  isFeatured?: Post["isFeatured"];
+  featuredImageUrl?: Post["featuredImageUrl"];
+  featuredImageAlt?: Post["featuredImageAlt"];
+  /// The English source. A post starts life in one locale and is translated from it.
+  translation: {
+    slug: PostTranslation["slug"];
+    title: PostTranslation["title"];
+    body: Prisma.InputJsonValue;
+  };
+}
+
+export async function createPost({
+  authorIds,
+  translation,
+  ...data
+}: CreatePostInput) {
+  const post = await prisma.post.create({
+    data: {
+      ...data,
+      // The order sent is the byline order — the first id is the lead author.
+      authors: {
+        create: authorIds.map((authorId, position) => ({
+          authorId,
+          position,
+        })),
+      },
+      translations: {
+        create: {
+          ...translation,
+          locale: SOURCE_LOCALE,
+          status: TranslationStatus.APPROVED,
+        },
+      },
+    },
+  });
+
+  return post;
+}
+
+export interface UpdatePostInput {
+  categoryId?: Post["categoryId"];
+  authorIds?: Author["id"][];
+  isFeatured?: Post["isFeatured"];
+  featuredImageUrl?: Post["featuredImageUrl"];
+  featuredImageAlt?: Post["featuredImageAlt"];
+}
+
+/// Post-level fields — everything that is the same in every language.
+export async function updatePost(
+  postId: Post["id"],
+  { authorIds, ...data }: UpdatePostInput,
+) {
+  const post = await prisma.post.update({
+    where: { id: postId },
+    data: {
+      ...data,
+      // The join rows carry `position`, so the byline is replaced wholesale rather than `set` —
+      // that also renumbers, which is how a reorder is saved.
+      ...(authorIds
+        ? {
+            authors: {
+              deleteMany: {},
+              create: authorIds.map((authorId, position) => ({
+                authorId,
+                position,
+              })),
+            },
+          }
+        : {}),
+    },
+    include: { translations: true },
+  });
+
+  // isFeatured moves a post in and out of the index carousel, and the byline and cover image are
+  // rendered on every card, so a live post's pages have to be refreshed.
+  if (post.status === ContentStatus.PUBLISHED)
+    await revalidatePosts(
+      post.translations
+        .filter(
+          (translation) => translation.status === TranslationStatus.APPROVED,
+        )
+        .map((translation) => ({
+          locale: translation.locale,
+          slug: translation.slug,
+        })),
+    );
+
+  return post;
+}

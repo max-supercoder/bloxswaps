@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { Post, PostTranslation } from "../../../../../generated/client";
+import { type UpdatePostInput, updatePost } from "../../../../lib/admin/posts";
 import { updateStatus } from "../../../../lib/admin/status";
 import {
   saveTranslation,
@@ -37,6 +38,17 @@ export async function updateStatusAction(
 ) {
   await requireSession();
   await updateStatus(postId, status);
+
+  revalidatePath(`/posts/${postId}`);
+  revalidatePath("/posts");
+}
+
+export async function updatePostAction(
+  postId: Post["id"],
+  input: UpdatePostInput,
+) {
+  await requireSession();
+  await updatePost(postId, input);
 
   revalidatePath(`/posts/${postId}`);
   revalidatePath("/posts");

@@ -34,12 +34,12 @@ export default async function AdminLayout({
 
   return (
     <div className="min-h-dvh">
-      <aside className="fixed inset-y-0 left-0 flex w-58 flex-col border-white/10 border-r px-3 py-4">
-        <Link className="px-2 pb-5 font-semibold text-sm" href="/posts">
+      <aside className="fixed inset-y-0 left-0 flex w-58 flex-col border-border/70 border-r bg-black px-2 py-4 shadow-lg">
+        <Link className="px-3 pb-4 font-bold text-sm" href="/posts">
           BloxSwaps CMS
         </Link>
 
-        <nav className="flex flex-col gap-0.5">
+        <nav className="flex flex-1 flex-col">
           {SECTIONS.map((section) => (
             <SidebarLink
               href={section.href}
@@ -49,7 +49,7 @@ export default async function AdminLayout({
           ))}
         </nav>
 
-        <div className="mt-auto flex items-center gap-2.5 border-white/10 border-t pt-3">
+        <div className="mt-auto flex items-center gap-2.5 border-border/70 border-t px-2 pt-3">
           <span className="flex size-8 items-center justify-center rounded-full bg-accent font-bold text-accent-foreground text-xs">
             {initials(session.name)}
           </span>
@@ -57,12 +57,12 @@ export default async function AdminLayout({
             <span className="truncate font-semibold text-xs">
               {session.name}
             </span>
-            <span className="text-[11px] text-white/40">{session.role}</span>
+            <span className="text-[11px] text-muted">{session.role}</span>
           </span>
         </div>
       </aside>
 
-      <main className="ml-58 px-8 py-7">{children}</main>
+      <main className="ml-58 px-6 py-6">{children}</main>
     </div>
   );
 }

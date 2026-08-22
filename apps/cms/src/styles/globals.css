@@ -2,3 +2,45 @@
 @import "@heroui/styles";
 
 @custom-variant dark (&:is(.dark &));
+
+/**
+ * The same token values `apps/web` uses, so the admin components ported out of that app render
+ * exactly as they did there. Defined here rather than imported because the split is the point —
+ * the CMS carries its own theme.
+ */
+[data-theme="dark"] {
+  --background: oklch(13.4% 0.013 263);
+  --foreground: oklch(99.11% 0.003 263);
+
+  --overlay: oklch(16.8% 0.014 263);
+  --overlay-foreground: var(--foreground);
+
+  --surface: oklch(20.7% 0.014 263);
+  --surface-foreground: var(--foreground);
+  --surface-secondary: oklch(23.5% 0.015 263);
+  --surface-secondary-foreground: var(--foreground);
+  --surface-tertiary: oklch(26% 0.017 263);
+  --surface-tertiary-foreground: var(--foreground);
+
+  --default: oklch(27% 0.018 263);
+  --default-foreground: var(--foreground);
+
+  --accent: oklch(61.94% 0.2122 20.1);
+  --accent-foreground: oklch(99.11% 0 0);
+  --accent-soft: oklch(32% 0.1 20.1);
+  --accent-soft-foreground: oklch(99.11% 0 0);
+
+  --success: oklch(73.29% 0.1972 150.81);
+  --success-foreground: oklch(20.7% 0.014 263);
+  --warning: oklch(82.03% 0.1414 76.34);
+  --warning-foreground: oklch(20.7% 0.014 263);
+  --danger: oklch(59.4% 0.1967 24.63);
+  --danger-foreground: oklch(99.11% 0 0);
+
+  --muted: oklch(70.5% 0.014 263);
+  --border: oklch(21% 0.014 263);
+}
+
+body {
+  font-family: var(--font-rubik), system-ui, sans-serif;
+}
