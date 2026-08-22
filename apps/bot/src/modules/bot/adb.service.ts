@@ -291,9 +291,9 @@ export class AdbService {
 
       await new Promise((resolve) => setTimeout(resolve, 3000));
 
-      const fullLink = `"roblox://experiences/start?placeId=${placeId}\\&linkCode=${linkCode}"`;
+      const fullLink = `"roblox://experiences/start?placeId=${placeId}&linkCode=${linkCode}"`;
       await this.executeAdbCommand(
-        `-s ${ip}:${adbPort} shell am start -a android.intent.action.VIEW -d ${fullLink}`,
+        `-s ${ip}:${adbPort} shell am start -a android.intent.action.VIEW -d ${fullLink} -p com.roblox.client`,
       );
     });
   }

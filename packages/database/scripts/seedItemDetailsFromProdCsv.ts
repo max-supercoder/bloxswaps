@@ -2,9 +2,9 @@ import * as fs from "node:fs";
 import path from "node:path";
 import { type ItemRarity, PrismaClient } from "../generated/client";
 
-// One-time seed: load an ItemDetails prod snapshot CSV into an empty DB so the
-// roskins backfill can be dry-run against prod-shape items without touching
-// prod. Point DATABASE_URL at the sim DB before running.
+// Load an ItemDetails prod snapshot CSV. If ItemDetails already has rows,
+// truncates item_details CASCADE then inserts. Point DATABASE_URL at the sim
+// DB before running (not prod).
 
 const prisma = new PrismaClient();
 
@@ -69,10 +69,11 @@ async function main() {
 
   const existing = await prisma.itemDetails.count();
   if (existing > 0) {
-    console.error(
-      `Refusing to seed: ItemDetails already has ${existing} rows. Use an empty DB.`,
+    console.log(
+      `ItemDetails already has ${existing} rows; truncating item_details CASCADE…`,
     );
-    process.exit(1);
+    // Clears ItemDetails and all FK dependents (price, trade_item, etc.).
+    await prisma.$executeRawUnsafe(`TRUNCATE TABLE "item_details" CASCADE`);
   }
 
   const data = rows.map((r) => ({

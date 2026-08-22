@@ -1,0 +1,96 @@
+"""Scene template registry — MuMu shared-folder captures (§24)."""
+
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+# Prefer live MuMu shared folder; fall back to synced copy under agent/templates/.
+DEFAULT_MUMU_TEMPLATE_ROOT = Path(
+    r"C:\Users\AIT\Documents\MuMuSharedFolder\Screenshots\emu frames"
+)
+REPO_TEMPLATE_ROOT = Path(__file__).resolve().parent / "templates"
+MANIFEST_NAME = "manifest.json"
+
+ACCEPT_COOLDOWN_S = 5.0
+
+
+@dataclass(frozen=True)
+class TemplateSpec:
+    id: str
+    path: Path
+    kind: str
+    scene: str | None = None
+    anchor: bool = False
+    transient: bool = False
+    accept_ready: bool | None = None
+    meta: dict[str, Any] | None = None
+
+
+def resolve_template_root(explicit: str | Path | None = None) -> Path:
+    if explicit is not None:
+        root = Path(explicit)
+        if not root.is_dir():
+            raise FileNotFoundError(f"template root not a directory: {root}")
+        return root
+    env = os.environ.get("AGENT_TEMPLATE_ROOT")
+    if env:
+        root = Path(env)
+        if not root.is_dir():
+            raise FileNotFoundError(f"AGENT_TEMPLATE_ROOT not a directory: {root}")
+        return root
+    if DEFAULT_MUMU_TEMPLATE_ROOT.is_dir():
+        return DEFAULT_MUMU_TEMPLATE_ROOT
+    if REPO_TEMPLATE_ROOT.is_dir():
+        return REPO_TEMPLATE_ROOT
+    raise FileNotFoundError(
+        "No template root found; set AGENT_TEMPLATE_ROOT or sync MuMu captures"
+    )
+
+
+def load_manifest(root: Path | None = None) -> dict[str, Any]:
+    """Load manifest.json from repo templates/ (IDs + relative paths)."""
+    manifest_path = REPO_TEMPLATE_ROOT / MANIFEST_NAME
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"missing template manifest: {manifest_path}")
+    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if root is not None:
+        data = dict(data)
+        data["_resolved_root"] = str(root)
+    return data
+
+
+def list_templates(root: Path | None = None) -> dict[str, TemplateSpec]:
+    base = resolve_template_root(root)
+    manifest = load_manifest(base)
+    out: dict[str, TemplateSpec] = {}
+    for tid, entry in (manifest.get("templates") or {}).items():
+        rel = entry["path"].replace("/", os.sep)
+        path = base / rel
+        out[tid] = TemplateSpec(
+            id=tid,
+            path=path,
+            kind=str(entry.get("kind", "full_frame")),
+            scene=entry.get("scene"),
+            anchor=bool(entry.get("anchor", False)),
+            transient=bool(entry.get("transient", False)),
+            accept_ready=entry.get("accept_ready"),
+            meta={k: v for k, v in entry.items() if k not in {
+                "path", "kind", "scene", "anchor", "transient", "accept_ready"
+            }},
+        )
+    return out
+
+
+def require_templates(
+    ids: list[str],
+    root: Path | None = None,
+) -> dict[str, TemplateSpec]:
+    specs = list_templates(root)
+    missing = [i for i in ids if i not in specs or not specs[i].path.is_file()]
+    if missing:
+        raise FileNotFoundError(f"missing templates: {missing}")
+    return {i: specs[i] for i in ids}

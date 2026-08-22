@@ -49,3 +49,14 @@ next-env.d.ts
 .claude/settings.local.json
 # impeccable skill local working state (design cache + session logs)
 .impeccable/
+
+# Python agent local envs
+.venv/
+.venv312/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.egg-info/
+
+# Fetched MM2 item icon library (rebuild with scripts/phase0/build_icon_library.py)
+agent/templates/icons/

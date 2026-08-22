@@ -1,0 +1,8 @@
+# Captured when the live/poll classifier cannot map a frame to a known scene.
+# Soft event: save + continue (do not abort the poll loop). See emu-screen-reader-bot.md §36
+# and agent/unknown_scene.capture_unknown.
+#
+# Live PNGs / sidecars are local artifacts — keep this README; ignore captures below.
+*
+!.gitignore
+!README.md

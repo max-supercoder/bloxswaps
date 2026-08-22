@@ -1,0 +1,179 @@
+{
+  "version": 2,
+  "source": "C:\\Users\\AIT\\Documents\\MuMuSharedFolder\\Screenshots\\emu frames",
+  "environment": {
+    "resolution": "1600x900",
+    "note": "MuMu tablet.1 landscape captures (2026-08-21). Prefer AGENT_TEMPLATE_ROOT → MuMu shared folder; repo agent/templates is a synced copy.",
+    "roblox_version": "unknown"
+  },
+  "semantics": {
+    "your_offer": "Bot-side offer slots in the trade window (left/our side).",
+    "their_offer": "Partner-side offer slots in the trade window (right/their side).",
+    "accept_cooldown_s": 5,
+    "accept_cooldown_reset": "Resets when either side adds or removes an item."
+  },
+  "templates": {
+    "device_select": {
+      "path": "device select/tablet choice.png",
+      "kind": "full_frame",
+      "scene": "BOOTING"
+    },
+    "tablet_button": {
+      "path": "device select/tablet button.png",
+      "kind": "crop",
+      "scene": "BOOTING",
+      "note": "Left Tablet card crop — tap target for device select"
+    },
+    "disconnect": {
+      "path": "disconnect/disconnect1.png",
+      "kind": "full_frame",
+      "scene": "DISCONNECTED"
+    },
+    "loading_1": {
+      "path": "loading/loading1.png",
+      "kind": "full_frame",
+      "scene": "BOOTING",
+      "transient": true
+    },
+    "loading_2": {
+      "path": "loading/loading2.png",
+      "kind": "full_frame",
+      "scene": "BOOTING",
+      "transient": true
+    },
+    "lobby": {
+      "path": "lobby/lobby1.png",
+      "kind": "full_frame",
+      "scene": "IDLE_LOBBY",
+      "anchor": true
+    },
+    "lobby_after_trade": {
+      "path": "lobby/lobby after trade completion.png",
+      "kind": "full_frame",
+      "scene": "TRADE_COMPLETE"
+    },
+    "player_joined": {
+      "path": "lobby/player joined.png",
+      "kind": "full_frame",
+      "scene": "IDLE_LOBBY"
+    },
+    "player_joined_bar": {
+      "path": "lobby/player joined bar.png",
+      "kind": "crop",
+      "scene": "IDLE_LOBBY"
+    },
+    "server_setting_icon": {
+      "path": "lobby/server setting icon.png",
+      "kind": "crop",
+      "scene": "IDLE_LOBBY",
+      "note": "Bottom-bar Server gear — opens settings for lobby mode"
+    },
+    "server_setting_close": {
+      "path": "lobby/server setting close.png",
+      "kind": "crop",
+      "scene": "IDLE_LOBBY",
+      "note": "Red X on Server Settings modal"
+    },
+    "server_setting_before_toggle": {
+      "path": "lobby/server setting before toggle.png",
+      "kind": "full_frame",
+      "scene": "IDLE_LOBBY",
+      "lobby_mode": false
+    },
+    "server_setting_after_toggle": {
+      "path": "lobby/server setting after toggle.png",
+      "kind": "full_frame",
+      "scene": "IDLE_LOBBY",
+      "lobby_mode": true
+    },
+    "lobby_button_before_toggle": {
+      "path": "lobby/lobby button before toggle.png",
+      "kind": "crop",
+      "scene": "IDLE_LOBBY",
+      "lobby_mode": false,
+      "note": "Gray Lobby mode button — color match required"
+    },
+    "lobby_button_after_toggle": {
+      "path": "lobby/lobby button after toggle.png",
+      "kind": "crop",
+      "scene": "IDLE_LOBBY",
+      "lobby_mode": true,
+      "note": "Blue Lobby mode button — selected"
+    },
+    "trade_request": {
+      "path": "trade/trade request/trade request.png",
+      "kind": "full_frame",
+      "scene": "IDLE_LOBBY",
+      "anchor": true
+    },
+    "trade_request_sidebar": {
+      "path": "trade/trade request/trade request sidebar.png",
+      "kind": "crop",
+      "scene": "IDLE_LOBBY"
+    },
+    "trade_request_sender_username": {
+      "path": "trade/trade request/trade request sender username.png",
+      "kind": "crop",
+      "scene": "IDLE_LOBBY"
+    },
+    "trade_request_accept": {
+      "path": "trade/trade request/trade request accept button.png",
+      "kind": "crop",
+      "scene": "IDLE_LOBBY"
+    },
+    "trade_request_decline": {
+      "path": "trade/trade request/trade request decline button.png",
+      "kind": "crop",
+      "scene": "IDLE_LOBBY"
+    },
+    "trade_window_empty": {
+      "path": "trade/trade window/empty trade window.png",
+      "kind": "full_frame",
+      "scene": "TRADE_WINDOW",
+      "anchor": true
+    },
+    "trade_window_filled_cooldown": {
+      "path": "trade/trade window/filled trade window with cooldown.png",
+      "kind": "full_frame",
+      "scene": "TRADE_WINDOW",
+      "accept_ready": false
+    },
+    "trade_window_filled_ready": {
+      "path": "trade/trade window/filled trade window after cooldown.png",
+      "kind": "full_frame",
+      "scene": "TRADE_WINDOW",
+      "accept_ready": true
+    },
+    "trade_window_confirm": {
+      "path": "trade/trade window/are you sure trade window.png",
+      "kind": "full_frame",
+      "scene": "AWAITING_CONFIRM",
+      "anchor": true
+    },
+    "trade_window_search_result": {
+      "path": "trade/trade window/in-trade search result.png",
+      "kind": "full_frame",
+      "scene": "TRADE_WINDOW"
+    },
+    "trade_window_accept": {
+      "path": "trade/trade window/trade window accept button.png",
+      "kind": "crop",
+      "scene": "TRADE_WINDOW"
+    },
+    "trade_window_decline": {
+      "path": "trade/trade window/trade window decline button.png",
+      "kind": "crop",
+      "scene": "TRADE_WINDOW"
+    },
+    "trade_window_are_you_sure": {
+      "path": "trade/trade window/trade window are you sure button.png",
+      "kind": "crop",
+      "scene": "AWAITING_CONFIRM"
+    },
+    "trade_window_partner_username": {
+      "path": "trade/trade window/trade window username trading with.png",
+      "kind": "crop",
+      "scene": "TRADE_WINDOW"
+    }
+  }
+}

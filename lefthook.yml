@@ -1,12 +1,14 @@
 assert_lefthook_installed: true
 
+# Load nvm when it's present; fall back to PATH node on machines without it
+# (e.g. a plain Windows Node install, where $NVM_DIR is unset).
 commit-msg:
   commands:
     commitlint:
-      run: . $NVM_DIR/nvm.sh && nvm use --silent && pnpm commitlint --edit {1}
+      run: if [ -s "$NVM_DIR/nvm.sh" ]; then . "$NVM_DIR/nvm.sh" && nvm use --silent; fi; pnpm commitlint --edit {1}
 
 pre-commit:
   commands:
     biome-check:
-      run: . $NVM_DIR/nvm.sh && nvm use --silent && pnpm biome check --write --staged --no-errors-on-unmatched --files-ignore-unknown=true --colors=off {staged_files}
+      run: if [ -s "$NVM_DIR/nvm.sh" ]; then . "$NVM_DIR/nvm.sh" && nvm use --silent; fi; pnpm biome check --write --staged --no-errors-on-unmatched --files-ignore-unknown=true --colors=off {staged_files}
       stage_fixed: true
