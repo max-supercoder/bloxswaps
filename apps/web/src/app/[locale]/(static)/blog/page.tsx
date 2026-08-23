@@ -27,6 +27,7 @@ import {
   getAllBlogPosts,
   getAllCategories,
   getAllTags,
+  getAuthorHref,
   getFeaturedPosts,
   sortPostsByDate,
 } from "./_utils";
@@ -200,6 +201,8 @@ export default async function BlogIndexPage({
           imageUrl: post.image?.url,
           imageAlt: post.image?.title || post.title || "",
           date: post.sys.firstPublishedAt,
+          authorName: post.author?.name,
+          authorHref: getAuthorHref(post.author?.name, localePrefix),
         }))
       : [];
 
@@ -248,6 +251,8 @@ export default async function BlogIndexPage({
               imageUrl: post.image?.url,
               imageAlt: post.image?.title || post.title || "",
               date: post.sys.firstPublishedAt,
+              authorName: post.author?.name,
+              authorHref: getAuthorHref(post.author?.name, localePrefix),
             }),
           ),
         }))
@@ -442,6 +447,11 @@ export default async function BlogIndexPage({
                             imageUrl={post.image?.url}
                             imageAlt={post.image?.title || post.title || ""}
                             date={post.sys.firstPublishedAt}
+                            authorName={post.author?.name}
+                            authorHref={getAuthorHref(
+                              post.author?.name,
+                              localePrefix,
+                            )}
                             locale={locale}
                           />
                         ))}

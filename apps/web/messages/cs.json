@@ -1372,8 +1372,8 @@
     "SITEMAP": {
       "SUBTITLE": "Seřazeno podle vzácnosti od „Unique“ až po „Common“. Vyberte si úroveň, abyste si ji mohli řádně prohlédnout, nebo přejděte přímo na stránku s hodnotou libovolného předmětu.",
       "SEO": {
-        "TITLE": "Mapa stránek – Všechny položky MM2 podle vzácnosti",
-        "DESC": "Kompletní seznam předmětů BloxSwaps seřazený podle úrovně vzácnosti: Unikátní, Starodávné, Božské, Legendární, Vzácné a další, s přímým odkazem na stránku s aktuální hodnotou každého předmětu MM2."
+        "TITLE": "Mapa stránek BloxSwaps",
+        "DESC": "Prohlédněte si kompletní seznam všech stránek s předměty ve hře Murder Mystery 2, který vám umožní rychlý přístup k jednotlivým stránkám s hodnotami, podrobnostmi o obchodování, vzácností a informacemi o předmětech."
       },
       "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
       "CATEGORY_LINK": "Zobrazit všechny hodnoty {category}",

@@ -1372,8 +1372,8 @@
     "SITEMAP": {
       "SUBTITLE": "Eşyalara, \"Eşsiz\"den \"Yaygın\"a doğru nadirlik derecesine göre sıralanmıştır. Bir seviye seçerek içeriği düzgün bir şekilde inceleyin veya herhangi bir eşyanın değer sayfasına doğrudan gidin.",
       "SEO": {
-        "TITLE": "Site Haritası - Nadirlik Derecesine Göre Tüm MM2 Öğeleri",
-        "DESC": "Nadirlik seviyelerine göre düzenlenmiş eksiksiz BloxSwaps eşya dizini: Eşsiz, Kadim, İlahi, Efsanevi, Nadir ve daha fazlası; her MM2 eşyasının canlı değer sayfasına doğrudan bağlantı içerir."
+        "TITLE": "BloxSwaps Site Haritası",
+        "DESC": "Murder Mystery 2'deki tüm eşya sayfalarının tam listesine göz atın; böylece her bir eşyanın değer sayfasına, takas ayrıntılarına, nadirlik derecesine ve eşya bilgilerine hızlıca erişebilirsiniz."
       },
       "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
       "CATEGORY_LINK": "Tüm {category} değerlerini görüntüle",

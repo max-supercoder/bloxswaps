@@ -21,6 +21,9 @@ query GetFeaturedBlogPosts($limit: Int, $preview: Boolean, $locale: String!) {
             url
             title
           }
+          author {
+            name
+          }
         }
       }
     }

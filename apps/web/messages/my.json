@@ -1372,8 +1372,8 @@
     "SITEMAP": {
       "SUBTITLE": "Disusun mengikut kelangkaan dari Unik hingga Biasa. Pilih tahap untuk menelusuri dengan betul, atau terus ke halaman nilai mana-mana item.",
       "SEO": {
-        "TITLE": "Peta Laman - Setiap Item MM2 mengikut Kelangkaan",
-        "DESC": "Indeks penuh item BloxSwaps, disusun mengikut peringkat kelangkaan: Unik, Purba, Ilahi, Legenda, Jarang dan lain-lain, dengan pautan terus ke halaman nilai langsung setiap item MM2."
+        "TITLE": "Peta Laman BloxSwaps",
+        "DESC": "Layari senarai lengkap setiap halaman item Murder Mystery 2, memberikan anda akses pantas kepada halaman nilai individu, butiran dagangan, kelangkaan, dan maklumat item."
       },
       "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
       "CATEGORY_LINK": "Lihat semua nilai {category}",

@@ -19,7 +19,12 @@ import { getTranslations } from "next-intl/server";
 import BlogPagination from "../../_components/BlogPagination";
 import BlogPostCard from "../../_components/BlogPostCard";
 import NoPostsEmptyState from "../../_components/NoPostsEmptyState";
-import { getTag, getTagPosts, sortPostsByDate } from "../../_utils";
+import {
+  getAuthorHref,
+  getTag,
+  getTagPosts,
+  sortPostsByDate,
+} from "../../_utils";
 import { parsePage } from "../../_utils/pagination";
 
 const POSTS_PER_PAGE = 15;
@@ -277,6 +282,8 @@ export default async function TagPage({
                     t("POSTS_SECTION.DEFAULT_POST_IMAGE_ALT")
                   }
                   date={post.sys.firstPublishedAt}
+                  authorName={post.author?.name}
+                  authorHref={getAuthorHref(post.author?.name, postPrefix)}
                   locale={postLocale}
                 />
               );

@@ -1372,8 +1372,8 @@
     "SITEMAP": {
       "SUBTITLE": "Elementy są uporządkowane według rzadkości, od „Unikalnych” do „Zwykłych”. Wybierz poziom, aby przeglądać go w odpowiedni sposób, lub przejdź bezpośrednio do strony z opisem wartości dowolnego przedmiotu.",
       "SEO": {
-        "TITLE": "Mapa strony – wszystkie przedmioty MM2 według rzadkości",
-        "DESC": "Pełny indeks przedmiotów BloxSwaps, uporządkowany według poziomów rzadkości: Unikalne, Starożytne, Boskie, Legendarne, Rzadkie i inne, wraz z bezpośrednim linkiem do strony z aktualną wartością każdego przedmiotu MM2."
+        "TITLE": "Mapa strony BloxSwaps",
+        "DESC": "Przejrzyj pełną listę wszystkich stron przedmiotów w grze Murder Mystery 2, dzięki czemu uzyskasz szybki dostęp do poszczególnych stron z wartościami, szczegółami handlu, rzadkością i informacjami o przedmiotach."
       },
       "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
       "CATEGORY_LINK": "Wyświetl wszystkie wartości {category}",

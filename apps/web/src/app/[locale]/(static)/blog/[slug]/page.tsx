@@ -32,10 +32,10 @@ import { BlogFAQ, FAQ_HEADING_ID } from "../_components/BlogFAQ";
 import CategoryDropdown from "../_components/CategoryDropdown";
 import { formatPostDate } from "../_components/PublishedDate";
 import {
-  authorNameToSlug,
   getAllBlogPosts,
   getAllCategories,
   getArticleCta,
+  getAuthorHref,
   getBlogPost,
   getFaqItems,
   getPostAuthor,
@@ -227,9 +227,7 @@ export default async function BlogPostPage({
       ? `${image.width} / ${image.height}`
       : "16 / 9";
 
-  const authorHref = author
-    ? (`/${localePrefix}author/${authorNameToSlug(author.name)}` as Route)
-    : null;
+  const authorHref = getAuthorHref(author?.name, localePrefix);
 
   const [relatedPosts, allCategories] = await Promise.all([
     categorySlug ? getRelatedPosts(categorySlug, slug, locale, false) : [],

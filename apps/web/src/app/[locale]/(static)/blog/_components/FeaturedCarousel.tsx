@@ -2,6 +2,8 @@
 
 import { Button, cn } from "@heroui/react";
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
+import type { Author } from "@web/src/lib/contentful/__generated/sdk";
+import type { Route } from "next";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
 import BlogPostCard from "./BlogPostCard";
@@ -14,6 +16,8 @@ export interface FeaturedCarouselItem {
   imageUrl?: string | null;
   imageAlt: string;
   date?: string | null;
+  authorName?: Author["name"];
+  authorHref?: Route | null;
 }
 
 interface FeaturedCarouselProps {
@@ -131,6 +135,8 @@ export default function FeaturedCarousel({
                 imageUrl={item.imageUrl}
                 imageAlt={item.imageAlt}
                 date={item.date}
+                authorName={item.authorName}
+                authorHref={item.authorHref}
                 locale={locale}
               />
             </div>

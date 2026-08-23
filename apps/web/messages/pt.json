@@ -1372,8 +1372,8 @@
     "SITEMAP": {
       "SUBTITLE": "Organizado por raridade, desde «Único» até «Comum». Escolha um nível para navegar adequadamente ou aceda diretamente à página de valor de qualquer item.",
       "SEO": {
-        "TITLE": "Mapa do site - Todos os itens do MM2 por raridade",
-        "DESC": "O índice completo de itens do BloxSwaps, organizado por nível de raridade: Único, Antigo, Divino, Lendário, Raro e muito mais, com uma ligação direta para a página de valor atual de cada item do MM2."
+        "TITLE": "Mapa do site da BloxSwaps",
+        "DESC": "Consulte a lista completa de todas as páginas de itens do Murder Mystery 2, que lhe permite aceder rapidamente às páginas de valor individuais, aos detalhes de troca, à raridade e às informações sobre os itens."
       },
       "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
       "CATEGORY_LINK": "Ver todos os valores {category}",

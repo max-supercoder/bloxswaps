@@ -4259,6 +4259,7 @@ export type GetBlogPostsByCategoryQuery = {
                   | { __typename?: "Locale" }
                   | { __typename?: "Tag" }
                   | null;
+                author?: { __typename?: "Author"; name?: string | null } | null;
               }
             | { __typename?: "BlogFeatured" }
             | { __typename?: "Category" }
@@ -4337,6 +4338,7 @@ export type GetBlogPostsByTagQuery = {
                   | { __typename?: "Locale" }
                   | { __typename?: "Tag" }
                   | null;
+                author?: { __typename?: "Author"; name?: string | null } | null;
               }
             | { __typename?: "BlogFeatured" }
             | { __typename?: "Category" }
@@ -4449,6 +4451,7 @@ export type GetFeaturedBlogPostsQuery = {
             url?: string | null;
             title?: string | null;
           } | null;
+          author?: { __typename?: "Author"; name?: string | null } | null;
         } | null>;
       } | null;
     } | null>;
@@ -4802,6 +4805,9 @@ export const GetBlogPostsByCategoryDocument = gql`
                   }
                 }
               }
+              author {
+                name
+              }
             }
           }
         }
@@ -4854,6 +4860,9 @@ export const GetBlogPostsByTagDocument = gql`
                     code
                   }
                 }
+              }
+              author {
+                name
               }
             }
           }
@@ -4950,6 +4959,9 @@ export const GetFeaturedBlogPostsDocument = gql`
           image {
             url
             title
+          }
+          author {
+            name
           }
         }
       }

@@ -48,6 +48,9 @@ query GetBlogPostsByTag(
                   }
                 }
               }
+              author {
+                name
+              }
             }
           }
         }

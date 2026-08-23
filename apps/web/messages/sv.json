@@ -1372,8 +1372,8 @@
     "SITEMAP": {
       "SUBTITLE": "Sorterat efter sällsynthet, från Unikt till Vanligt. Välj en nivå för att bläddra igenom den ordentligt, eller gå direkt till värdesidan för valfritt föremål.",
       "SEO": {
-        "TITLE": "Sitemap – Alla MM2-föremål efter sällsynthet",
-        "DESC": "Det fullständiga BloxSwaps-föremålsindexet, sorterat efter sällsynthetsnivå: Unikt, Forntida, Gudomligt, Legendariskt, Sällsynt och mer, med en direktlänk till varje MM2-föremåls aktuella värdesida."
+        "TITLE": "BloxSwaps webbplatskarta",
+        "DESC": "Här kan du bläddra igenom en komplett lista över alla föremålssidor i Murder Mystery 2, vilket ger dig snabb åtkomst till enskilda värdesidor, handelsinformation, sällsynthetsgrad och information om föremålen."
       },
       "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
       "CATEGORY_LINK": "Visa alla {category}-värden",

@@ -20,7 +20,12 @@ import { getTranslations } from "next-intl/server";
 import BlogPagination from "../../_components/BlogPagination";
 import BlogPostCard from "../../_components/BlogPostCard";
 import NoPostsEmptyState from "../../_components/NoPostsEmptyState";
-import { getCategory, getCategoryPosts, sortPostsByDate } from "../../_utils";
+import {
+  getAuthorHref,
+  getCategory,
+  getCategoryPosts,
+  sortPostsByDate,
+} from "../../_utils";
 
 const POSTS_PER_PAGE = 15;
 
@@ -266,6 +271,8 @@ export default async function CategoryPage({
                     t("POSTS_SECTION.DEFAULT_POST_IMAGE_ALT")
                   }
                   date={post.sys.firstPublishedAt}
+                  authorName={post.author?.name}
+                  authorHref={getAuthorHref(post.author?.name, postPrefix)}
                   locale={postLocale}
                 />
               );
