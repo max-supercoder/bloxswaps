@@ -18,7 +18,7 @@ const SHAPES = {
   post: `${CARD},alternates,banners,body,metaDescription,metaTitle,tags`,
   meta: "page,pageSize,total,totalPages",
   author: "avatarUrl,bio,id,name,slug,socialLinks,title",
-  category: "featuredImageUrl,game,iconUrl,id,postCount,slug,translations",
+  category: "featuredImageUrl,iconUrl,id,name,postCount,slug,translations",
   categoryTranslation: "locale,metaDescription,metaTitle,name,pageDescription",
   tag: "id,name,postCount,slug",
   tagSummary: "id,name,slug",
@@ -83,7 +83,7 @@ check("card.authors[]", keysOf(firstCard.authors[0] ?? {}), SHAPES.author);
 check(
   "card.category",
   keysOf(firstCard.category),
-  "featuredImageUrl,game,iconUrl,id,slug",
+  "featuredImageUrl,iconUrl,id,name,slug",
 );
 
 const featured = await data("/content/posts/en/featured");
