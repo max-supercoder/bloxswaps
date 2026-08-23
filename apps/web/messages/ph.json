@@ -1372,8 +1372,8 @@
     "SITEMAP": {
       "SUBTITLE": "Inayos ayon sa rarity mula sa Unique hanggang sa Common. Pumili ng antas para maayos itong i-browse, o tumalon nang direkta sa pahina ng halaga ng anumang item.",
       "SEO": {
-        "TITLE": "Mapa ng site - Bawat MM2 na item ayon sa rarity",
-        "DESC": "Ang buong index ng mga item ng BloxSwaps, inayos ayon sa antas ng rarity: Unique, Ancient, Godly, Legendary, Rare at iba pa, na may direktang link sa pahina ng kasalukuyang halaga ng bawat item sa MM2."
+        "TITLE": "Mapas ng Site ng BloxSwaps",
+        "DESC": "Mag-browse ng kumpletong listahan ng bawat pahina ng item sa Murder Mystery 2, na nagbibigay sa iyo ng mabilis na pag-access sa mga indibidwal na pahina ng halaga, mga detalye ng kalakalan, raridad, at impormasyon ng item."
       },
       "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
       "CATEGORY_LINK": "Tingnan ang lahat ng halaga ng {category}",

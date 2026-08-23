@@ -1372,8 +1372,8 @@
     "SITEMAP": {
       "SUBTITLE": "Gerangschikt op zeldzaamheid, van Uniek tot Gewoon. Kies een niveau om het overzicht te bekijken, of ga direct naar de waardepagina van een item.",
       "SEO": {
-        "TITLE": "Sitemap - Alle MM2-items op zeldzaamheid",
-        "DESC": "De volledige BloxSwaps-itemindex, ingedeeld naar zeldzaamheidsniveau: Unique, Ancient, Godly, Legendary, Rare en meer, met een directe link naar de live-waardepagina van elk MM2-item."
+        "TITLE": "BloxSwaps-sitemap",
+        "DESC": "Bekijk een volledige lijst van alle item-pagina's van Murder Mystery 2, zodat je snel toegang hebt tot individuele waardepagina's, ruilgegevens, zeldzaamheid en iteminformatie."
       },
       "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
       "CATEGORY_LINK": "Bekijk alle {category}-waarden",
