@@ -1,6 +1,6 @@
 import { Expose } from "class-transformer";
 
-export class AccessTokenDto {
+export class AccessTokenResponseDto {
   @Expose()
   accessToken: string;
 }
