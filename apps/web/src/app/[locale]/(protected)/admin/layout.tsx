@@ -1,4 +1,4 @@
-import { getSession } from "@web/src/app/actions";
+import { getCurrentUser } from "@web/src/app/actions";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AdminLayoutClient from "./_components/layout/AdminLayoutClient";
@@ -20,9 +20,9 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   try {
-    const session = await getSession();
+    const user = await getCurrentUser();
 
-    if (!session.user || !session.user.roles.length) {
+    if (!user.roles.length) {
       notFound();
     }
   } catch (_error) {

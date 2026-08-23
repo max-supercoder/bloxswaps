@@ -18,6 +18,7 @@ import {
   useAffiliateStats,
   useApplyAffiliateCode,
   useClaimAffiliate,
+  useGetOwnedAffiliateCode,
   useUpdateAffiliateCode,
 } from "@web/src/hooks/user/useAffiliateQueries";
 import { useAuthStore } from "@web/src/stores/auth";
@@ -62,15 +63,13 @@ function StatCard({
   );
 }
 
-export default function AffiliateTab({
-  affiliateCode,
-}: {
-  affiliateCode: string;
-}) {
+export default function AffiliateTab() {
   const t = useTranslations("AFFILIATE");
   const locale = useLocale();
   const { data: stats } = useAffiliateStats();
   const { user } = useAuthStore();
+  // Empty until the query resolves; the effect below re-syncs the input once it arrives
+  const affiliateCode = useGetOwnedAffiliateCode() ?? "";
 
   const { mutate: claim, isPending: isClaiming } = useClaimAffiliate();
   const { mutate: updateCode, isPending: isUpdating } =

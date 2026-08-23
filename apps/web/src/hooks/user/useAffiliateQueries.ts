@@ -7,6 +7,7 @@ const affiliateKeys = {
   stats: () => [...affiliateKeys.all, "stats"] as const,
   progress: () => [...affiliateKeys.all, "progress"] as const,
   appliedCode: () => [...affiliateKeys.all, "appliedCode"] as const,
+  ownedCode: () => [...affiliateKeys.all, "ownedCode"] as const,
 };
 
 export const useAffiliateStats = () => {
@@ -60,6 +61,22 @@ export const useAffiliateProgressQuery = () => {
     refetchOnWindowFocus: false,
     staleTime: 60 * 1000,
   });
+};
+
+// The user's own referral code. Fetched here rather than server-rendered because
+// /affiliate/codes/owned needs the access token, which only exists in the browser.
+export const useGetOwnedAffiliateCode = () => {
+  const { isAuthenticated } = useAuthStore();
+
+  const { data } = useQuery({
+    queryKey: affiliateKeys.ownedCode(),
+    queryFn: affiliate.getOwnedCode,
+    enabled: isAuthenticated,
+    refetchOnWindowFocus: false,
+    staleTime: 60 * 1000,
+  });
+
+  return data?.code;
 };
 
 export const useGetAppliedAffiliateCode = () => {

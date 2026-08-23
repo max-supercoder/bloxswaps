@@ -1,4 +1,7 @@
-import type { RefreshSession } from "@bloxswaps/common";
+import {
+  REFRESH_TOKEN_COOKIE_KEY,
+  type RefreshSession,
+} from "@bloxswaps/common";
 import {
   AccessTokenResponseDto,
   FriendChallengeResponseDto,
@@ -18,10 +21,7 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import type { Request, Response } from "express";
-import {
-  REFRESH_TOKEN_COOKIE_KEY,
-  REFRESH_TOKEN_TTL_MS,
-} from "./auth.constants";
+import { REFRESH_TOKEN_TTL_MS } from "./auth.constants";
 import { AuthService } from "./auth.service";
 import { Public } from "./public.decorator";
 

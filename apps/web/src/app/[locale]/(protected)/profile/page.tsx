@@ -3,7 +3,7 @@ import type { Locale } from "@web/src/i18n/utils";
 import generateSEO from "@web/src/utils/seo";
 import { isAxiosError } from "axios";
 import { unauthorized } from "next/navigation";
-import { getSession, getUserAffiliateCode } from "../../../actions";
+import { getCurrentUser } from "../../../actions";
 import ErrorPage from "../../error";
 import ProfileClient from "./client";
 
@@ -53,13 +53,12 @@ export default async function ProfilePage({ params, searchParams }: PageProps) {
   const query = await searchParams;
   const initialTab = resolveInitialProfileTab(query.tab);
   try {
-    const session = await getSession();
-    if (!session?.user) {
-      return unauthorized();
-    }
+    // Throws when the refresh cookie is missing or expired
+    await getCurrentUser();
   } catch (error) {
     if (isAxiosError(error)) {
-      if (error.response?.status === 403) {
+      const status = error.response?.status;
+      if (status === 401 || status === 403) {
         return unauthorized();
       }
       return (
@@ -72,23 +71,7 @@ export default async function ProfilePage({ params, searchParams }: PageProps) {
     throw error;
   }
 
-  try {
-    const affiliateCode = await getUserAffiliateCode();
-    return (
-      <ProfileClient
-        affiliateCode={affiliateCode || ""}
-        initialTab={initialTab}
-      />
-    );
-  } catch (error) {
-    if (isAxiosError(error)) {
-      return (
-        <ErrorPage
-          error={error}
-          reset={() => redirect({ href: "/", locale })}
-        />
-      );
-    }
-    return <ProfileClient affiliateCode="" initialTab={initialTab} />;
-  }
+  // The affiliate code is fetched client-side: /affiliate/codes/owned needs the access token, which
+  // only exists in the browser
+  return <ProfileClient initialTab={initialTab} />;
 }

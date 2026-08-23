@@ -18,7 +18,7 @@ import TransactionsTab from "./_components/TransactionsTab";
 
 export type { ProfileTab } from "./_components/ProfileSidebar";
 
-function renderProfileTabContent(tab: ProfileTab, affiliateCode: string) {
+function renderProfileTabContent(tab: ProfileTab) {
   switch (tab) {
     case "overview":
       return <OverviewTab />;
@@ -27,7 +27,7 @@ function renderProfileTabContent(tab: ProfileTab, affiliateCode: string) {
     case "trade-history":
       return <TradeHistoryTab />;
     case "affiliate":
-      return <AffiliateTab affiliateCode={affiliateCode} />;
+      return <AffiliateTab />;
     case "settings":
       return <SettingsTab />;
     default:
@@ -55,13 +55,7 @@ const itemVariants = {
   },
 } as const;
 
-function ProfileContent({
-  affiliateCode,
-  initialTab,
-}: {
-  affiliateCode: string;
-  initialTab: ProfileTab;
-}) {
+function ProfileContent({ initialTab }: { initialTab: ProfileTab }) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -118,7 +112,7 @@ function ProfileContent({
           </aside>
 
           <main className="min-w-0 flex-1">
-            {renderProfileTabContent(activeTab, affiliateCode)}
+            {renderProfileTabContent(activeTab)}
           </main>
         </motion.div>
       </motion.div>
@@ -127,15 +121,13 @@ function ProfileContent({
 }
 
 export default function ProfileClient({
-  affiliateCode,
   initialTab,
 }: {
-  affiliateCode: string;
   initialTab: ProfileTab;
 }) {
   return (
     <Suspense>
-      <ProfileContent affiliateCode={affiliateCode} initialTab={initialTab} />
+      <ProfileContent initialTab={initialTab} />
     </Suspense>
   );
 }

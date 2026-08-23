@@ -11,11 +11,11 @@ import {
 import type {
   AuthTokens,
   ChallengeBot,
-  JwtPayload,
 } from "@api/src/modules/auth/auth.types";
 import {
   checkImpersonation,
   DAY_MS,
+  type JwtPayload,
   type RefreshSession,
 } from "@bloxswaps/common";
 import type { User } from "@bloxswaps/database";
@@ -352,6 +352,7 @@ export class AuthService {
   private getAccessToken(user: User) {
     const payload: Partial<JwtPayload> = {
       sub: user.id,
+      robloxUserId: user.robloxUserId,
       roles: user.roles,
       robloxUsername: user.robloxUsername,
       robloxDisplayName: user.robloxDisplayName,

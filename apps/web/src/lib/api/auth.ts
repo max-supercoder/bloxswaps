@@ -1,9 +1,8 @@
+import type { LoginMethod } from "@bloxswaps/common";
 import type {
+  AccessTokenResponseDto,
   FriendChallengeResponseDto,
-  LoginRequestDto,
   RobloxUsernameRequestDto,
-  SessionResponseDto,
-  UserResponseDto,
 } from "@bloxswaps/dto";
 import { api } from "./instance";
 
@@ -11,18 +10,16 @@ type PassphraseResponse = {
   passphrase: string;
 };
 
-type LoginResponse = {
-  user: UserResponseDto;
+// Which endpoint proves ownership of the account. Both return the same token pair.
+const LOGIN_PATH: Record<LoginMethod, string> = {
+  passphrase: "/auth/login/passphrase",
+  friendRequest: "/auth/login/friend-challenge",
 };
 
 export const auth = {
-  getSession: async () => {
-    const response =
-      await api.get<ApiResponse<SessionResponseDto>>("/auth/session");
-    return response.data.data;
-  },
-
-  getPassphrase: async (robloxUsername: string) => {
+  getPassphrase: async (
+    robloxUsername: RobloxUsernameRequestDto["robloxUsername"],
+  ) => {
     const body: RobloxUsernameRequestDto = { robloxUsername };
     const response = await api.post<ApiResponse<PassphraseResponse>>(
       "/auth/passphrase",
@@ -43,15 +40,23 @@ export const auth = {
   },
 
   login: async (
-    robloxUsername: LoginRequestDto["robloxUsername"],
-    loginMethod?: LoginRequestDto["loginMethod"],
+    robloxUsername: RobloxUsernameRequestDto["robloxUsername"],
+    loginMethod: LoginMethod = "passphrase",
   ) => {
-    const body: LoginRequestDto = { robloxUsername, loginMethod };
-    const response = await api.post<ApiResponse<LoginResponse>>(
-      "/auth/login",
+    const body: RobloxUsernameRequestDto = { robloxUsername };
+    const response = await api.post<ApiResponse<AccessTokenResponseDto>>(
+      LOGIN_PATH[loginMethod],
       body,
     );
-    return response.data.data;
+    return response.data.data.accessToken;
+  },
+
+  // Trades the httpOnly refresh cookie for a new access token. The cookie is rotated in the same
+  // response, so only one of these may be in flight at a time.
+  refresh: async () => {
+    const response =
+      await api.post<ApiResponse<AccessTokenResponseDto>>("/auth/refresh");
+    return response.data.data.accessToken;
   },
 
   logout: async () => {

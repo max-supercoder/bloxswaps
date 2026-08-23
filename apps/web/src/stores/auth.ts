@@ -1,6 +1,7 @@
+import type { LoginMethod } from "@bloxswaps/common";
 import type {
   FriendChallengeBotResponseDto,
-  LoginRequestDto,
+  RobloxUsernameRequestDto,
 } from "@bloxswaps/dto";
 import { isAxiosError } from "axios";
 import { create } from "zustand";
@@ -16,12 +17,16 @@ import { affiliate } from "../lib/api/affiliate";
 import { auth } from "../lib/api/auth";
 import { user as userApi } from "../lib/api/user";
 import { getQueryClient } from "../lib/queryClient";
+import { decodeAccessToken } from "../utils/jwt";
 import { fetchRobloxAvatar } from "../utils/roblox";
 import { useInventoryStore } from "./inventory";
 import { getSessionStorage } from "./storage";
 import { useTradeStore } from "./trade";
 
 interface AuthState {
+  // Memory only - deliberately excluded from persist's partialize below. Web storage is readable by
+  // any script on the page, and this token is a bearer credential.
+  accessToken: string | null;
   user: AuthUser | null;
   siteBalance: number;
   avatarUrl?: string;
@@ -45,13 +50,14 @@ interface AuthState {
 interface AuthActions {
   openLoginModal: () => void;
   closeLoginModal: () => void;
+  setAccessToken: (accessToken: string | null) => void;
   getPassphrase: (username: string) => Promise<string>;
   getFriendChallenge: (
-    username: LoginRequestDto["robloxUsername"],
+    username: RobloxUsernameRequestDto["robloxUsername"],
   ) => Promise<FriendChallengeBotResponseDto[]>;
   verifyLogin: (
-    username: string,
-    loginMethod?: LoginRequestDto["loginMethod"],
+    username: RobloxUsernameRequestDto["robloxUsername"],
+    loginMethod?: LoginMethod,
   ) => Promise<boolean>;
   logout: () => Promise<void>;
   setUser: (user: Omit<AuthUser, "avatar"> | null) => void;
@@ -91,6 +97,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
   subscribeWithSelector(
     persist(
       (set, get) => ({
+        accessToken: null,
         user: null,
         siteBalance: 0,
         avatarUrl: undefined,
@@ -108,6 +115,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
 
         openLoginModal: () => set({ isLoginModalOpen: true }),
         closeLoginModal: () => set({ isLoginModalOpen: false }),
+
+        setAccessToken: (accessToken) => set({ accessToken }),
 
         setUser: (user) => {
           if (user) {
@@ -138,6 +147,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
 
         clearUser: () => {
           set({
+            accessToken: null,
             user: null,
             isAuthenticated: false,
             passphrase: null,
@@ -203,25 +213,27 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           }
         },
 
-        verifyLogin: async (username: string, loginMethod) => {
+        verifyLogin: async (username, loginMethod) => {
           set({ isLoading: true, error: null });
           try {
-            const loginData = await auth.login(username, loginMethod);
+            // The refresh cookie is set by the same response; only the access token comes back here
+            const accessToken = await auth.login(username, loginMethod);
+            set({ accessToken });
+
+            const decoded = decodeAccessToken(accessToken);
+            if (!decoded) throw new Error("Login returned an unreadable token");
 
             const [balance, appliedCode] = await Promise.all([
               apiService.user.getBalance(),
               apiService.affiliate.getAppliedCode(),
             ]);
 
-            const userData = loginData.user || {};
-            const avatarUrl = userData.avatarUrl ?? undefined;
+            const avatarUrl = decoded.avatarUrl ?? undefined;
             const user: AuthUser = {
-              id: userData.id,
-              robloxUsername: username,
-              robloxDisplayName: userData.robloxDisplayName || username,
-              robloxUserId: userData.robloxUserId,
+              ...decoded,
+              robloxUsername: decoded.robloxUsername || username,
+              robloxDisplayName: decoded.robloxDisplayName || username,
               avatarUrl,
-              roles: userData.roles || [],
               appliedCode: appliedCode ? appliedCode.code : undefined,
             };
             set({
@@ -323,13 +335,21 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             set({ isLoading: false });
           }
         },
+        // A page load wipes the access token from memory but leaves the refresh cookie, so the
+        // session is rebuilt by spending that cookie once. The token it returns carries the user,
+        // so no separate identity call is needed.
         initializeUser: async () => {
           const isInitialized = get().isInitialized;
           const isClient = typeof window !== "undefined";
 
           if (isInitialized || !isClient) return;
           try {
-            const user = (await auth.getSession()).user;
+            const accessToken = await auth.refresh();
+            set({ accessToken });
+
+            const user = decodeAccessToken(accessToken);
+            if (!user) throw new Error("Refresh returned an unreadable token");
+
             const appliedCodeData = await affiliate.getAppliedCode();
             const balance = await userApi.getBalance();
 
@@ -344,7 +364,9 @@ export const useAuthStore = create<AuthState & AuthActions>()(
               isInitialized: true,
             });
           } catch (e) {
-            if (isAxiosError(e) && e.response?.status === 403) {
+            // 401 is the ordinary "no usable refresh cookie" case - a logged-out visitor, not a fault
+            const status = isAxiosError(e) ? e.response?.status : undefined;
+            if (status === 401 || status === 403) {
               useInventoryStore.getState().resetUserState();
               useTradeStore.getState().clearActiveTrade();
               getQueryClient().removeQueries({ queryKey: ["user-inventory"] });

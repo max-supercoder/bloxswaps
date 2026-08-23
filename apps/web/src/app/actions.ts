@@ -1,24 +1,26 @@
 "use server";
 
-import { SESSION_COOKIE_NAME } from "@bloxswaps/common";
+import { REFRESH_TOKEN_COOKIE_KEY } from "@bloxswaps/common";
 import type {
   AffiliateCodeResponseDto,
   InventoryItemDetailsResponseDto,
   ItemDetailsQuantityResponseDto,
-  SessionResponseDto,
+  UserResponseDto,
 } from "@bloxswaps/dto";
 import env from "@web/env.mts";
 import axios from "axios";
 import { cookies } from "next/headers";
 
+// Server-side requests carry the refresh cookie, not a bearer token - the access token lives in the
+// browser's memory and never reaches the server. Only cookie-authenticated routes work from here.
 axios.interceptors.request.use(async (req) => {
   const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME);
+  const refreshCookie = cookieStore.get(REFRESH_TOKEN_COOKIE_KEY);
 
-  if (sessionCookie?.value) {
+  if (refreshCookie?.value) {
     req.headers.set(
       "Cookie",
-      `${sessionCookie.name}=${sessionCookie.value}`,
+      `${refreshCookie.name}=${refreshCookie.value}`,
       true,
     );
   }
@@ -48,15 +50,16 @@ export async function getUserItems(): Promise<
   return data.data;
 }
 
-export async function getSession() {
-  const { data } =
-    await axios.get<ApiResponse<SessionResponseDto>>("auth/session");
+// Who the refresh cookie belongs to. Throws when there is no usable session, so callers guard with
+// try/catch rather than a null check.
+export async function getCurrentUser(): Promise<UserResponseDto> {
+  const { data } = await axios.get<ApiResponse<UserResponseDto>>("auth/me");
   return data.data;
 }
 
 export async function deleteAuthCookie() {
   const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE_NAME, "", {
+  cookieStore.set(REFRESH_TOKEN_COOKIE_KEY, "", {
     expires: new Date(0),
     maxAge: 0,
   });
@@ -64,7 +67,7 @@ export async function deleteAuthCookie() {
 
 export async function hasAuthCookie(): Promise<boolean> {
   const cookieStore = await cookies();
-  const authCookie = cookieStore.get(SESSION_COOKIE_NAME);
+  const authCookie = cookieStore.get(REFRESH_TOKEN_COOKIE_KEY);
   return !!authCookie?.value;
 }
 
@@ -74,13 +77,6 @@ export async function updateLocaleCookie(locale: string) {
     expires: new Date(Date.now() + 31536000000),
     maxAge: 31536000000,
   });
-}
-
-export async function getUserAffiliateCode() {
-  const { data } = await axios.get<{ data: AffiliateCodeResponseDto }>(
-    "affiliate/codes/owned",
-  );
-  return data.data.code;
 }
 
 export async function getUserAppliedCode() {

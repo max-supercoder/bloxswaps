@@ -1,9 +1,6 @@
 import { DAY_MS } from "@bloxswaps/common";
 import type { Prisma } from "@bloxswaps/database";
 
-// Cookie key
-export const REFRESH_TOKEN_COOKIE_KEY = "linterview.rt";
-
 // Token expiry times
 export const ACCESS_TOKEN_EXPIRES = "15m";
 // How long a refresh token lives. One value: the Redis TTL and the cookie's max age are the same window by definition
