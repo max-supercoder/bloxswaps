@@ -543,6 +543,30 @@ def _name_centre_x(frame: np.ndarray, top: int, bottom: int) -> int:
     return int(LEADERBOARD_X + (span.min() + span.max()) // 2)
 
 
+# The username shown at the top of an open player panel.
+PANEL_NAME_BOX = (468, 15, 176, 28)
+
+
+def panel_username(frame: np.ndarray, reader) -> str:
+    """Who the open player panel is for, or "" if none is open."""
+    from agent.trade_window import Box
+
+    screen = (frame.shape[1], frame.shape[0])
+    return reader.read(Box(*PANEL_NAME_BOX).scaled(screen).crop(frame)).strip()
+
+
+def _await(probe, clock: Clock, timeout_s: float, interval_s: float = 0.35):
+    """Poll ``probe`` until it returns something truthy, or give up."""
+    deadline = clock.now() + timeout_s
+    while True:
+        found = probe()
+        if found:
+            return found
+        if clock.now() >= deadline:
+            return None
+        clock.sleep(interval_s)
+
+
 def send_trade_request(
     driver: FlowDriver,
     reader,
@@ -550,7 +574,7 @@ def send_trade_request(
     *,
     clock: Clock | None = None,
     root: Path | None = None,
-    settle_s: float = 1.5,
+    settle_s: float = 5.0,
 ) -> FlowStepResult:
     """Open a player's panel and press Trade, confirming the request went out.
 
@@ -561,32 +585,109 @@ def send_trade_request(
     clock = clock or SystemClock()
     specs = _specs(root)
 
+    from agent.item_match import score
+
     frame = driver.screenshot()
-    row = find_player_row(frame, reader, username)
-    if row is None:
-        return FlowStepResult(
-            ok=False, action="send_trade_request", detail=f"{username!r} not in the lobby"
-        )
+    taps: list[tuple[int, int]] = []
 
-    driver.tap(*row)
-    clock.sleep(settle_s)
+    # A panel may already be open. Tapping the row it belongs to CLOSES it, so
+    # the row tap is only right when the panel is shut or showing someone else.
+    open_panel = _hit(frame, specs, "player_panel_trade", threshold=0.80)
+    already_correct = (
+        open_panel is not None
+        and score(panel_username(frame, reader), username) >= 0.72
+    )
 
-    button = _hit(driver.screenshot(), specs, "player_panel_trade", threshold=0.80)
+    if not already_correct:
+        row = find_player_row(frame, reader, username)
+        if row is None:
+            return FlowStepResult(
+                ok=False,
+                action="send_trade_request",
+                detail=f"{username!r} not in the lobby",
+            )
+        driver.tap(*row)
+        taps.append(row)
+
+    # Polled, not slept: the panel opens in anything from well under a second to
+    # over two, and a fixed wait either wastes the fast case or fails the slow
+    # one. A single 1.5s sleep here was measured failing against a panel that
+    # was up by 2.5s.
+    button = _await(
+        lambda: _hit(driver.screenshot(), specs, "player_panel_trade", threshold=0.80),
+        clock,
+        settle_s,
+    )
     if button is None:
         return FlowStepResult(
             ok=False, action="send_trade_request", detail="panel_has_no_trade_button",
-            taps=[row],
+            taps=taps,
         )
 
     driver.tap(*button.center)
-    clock.sleep(settle_s)
-
-    if detect_request_pending(driver.screenshot(), root=root) is None:
+    taps.append(button.center)
+    pending = _await(
+        lambda: detect_request_pending(driver.screenshot(), root=root), clock, settle_s
+    )
+    if pending is None:
         return FlowStepResult(
             ok=False, action="send_trade_request", detail="request_did_not_go_out",
-            taps=[row, button.center],
+            taps=taps,
         )
     return FlowStepResult(
-        ok=True, action="send_trade_request", detail="pending",
-        taps=[row, button.center],
+        ok=True, action="send_trade_request", detail="pending", taps=taps
     )
+
+
+def ensure_clean_lobby(
+    driver: FlowDriver,
+    *,
+    clock: Clock | None = None,
+    root: Path | None = None,
+    settle_s: float = 1.5,
+) -> FlowStepResult:
+    """Get back to a lobby that can start a trade.
+
+    A trade window or a pending request left over from a previous attempt
+    swallows every leaderboard tap, so a new request silently does nothing. This
+    clears whichever is in the way. It declines rather than accepts: leftovers
+    belong to a leg that is no longer being tracked.
+    """
+    from agent.trade_flow import (
+        detect_trade_request,
+        detect_trade_window,
+        handle_trade_request,
+    )
+
+    clock = clock or SystemClock()
+    specs = _specs(root)
+    taps: list[tuple[int, int]] = []
+    frame = driver.screenshot()
+
+    if detect_trade_window(frame, root=root) is not None:
+        button = _hit(frame, specs, "tw_decline", threshold=0.80, color=True)
+        if button is None:
+            return FlowStepResult(
+                ok=False, action="clean_lobby", detail="decline_button_not_found"
+            )
+        driver.tap(*button.center)
+        taps.append(button.center)
+        clock.sleep(settle_s)
+        frame = driver.screenshot()
+
+    if detect_claim(frame, root=root) is not None:
+        claim_all(driver, clock=clock, root=root)
+        frame = driver.screenshot()
+
+    if detect_request_pending(frame, root=root) is not None:
+        result = cancel_request(driver, clock=clock, root=root)
+        taps.extend(result.taps)
+        frame = driver.screenshot()
+
+    if detect_trade_request(frame, root=root) is not None:
+        handle_trade_request(driver, policy="decline", clock=clock, root=root, frame=frame)
+        frame = driver.screenshot()
+
+    if not detect_lobby(frame, root=root):
+        return FlowStepResult(ok=False, action="clean_lobby", detail="not_in_lobby", taps=taps)
+    return FlowStepResult(ok=True, action="clean_lobby", detail="clear", taps=taps)
