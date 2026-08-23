@@ -195,7 +195,7 @@ def scroll_gesture(screen: tuple[int, int]) -> tuple[int, int, int, int, int]:
 # a tab that is already selected is harmless, so the tab is simply asserted
 # rather than detected — the active and inactive tabs differ by 0.03, which is
 # too little to threshold reliably.
-TAB_POSITIONS = {"weapons": (88, 172), "pets": (159, 172)}
+TAB_POSITIONS = {"weapons": (88, 182), "pets": (155, 182)}
 
 
 def select_tab(driver, tab: str, *, clock=None, settle_s: float = 0.8) -> None:
@@ -404,9 +404,16 @@ CHROMA_CHIP_DX = 8
 CHROMA_CHIP_DY = -20
 CHROMA_CHIP_W = 32
 CHROMA_CHIP_H = 16
-CHROMA_GREEN_HSV_LO = (35, 90, 70)
-CHROMA_GREEN_HSV_HI = (85, 255, 255)
-CHROMA_MIN_GREEN_FRACTION = 0.08
+# The chip is a RAINBOW gradient with "Chroma" written on it, so what marks it
+# is not a colour but the SPREAD of colours. A green test called Skully chroma
+# because its green skull artwork sits in the chip zone. Counting hue bands
+# separates them outright: measured across a pets inventory, chroma cards span
+# 8-9 of 12 bands and every other card at most 3.
+CHROMA_HUE_BUCKETS = 12
+CHROMA_MIN_SATURATION = 90
+CHROMA_MIN_VALUE = 70
+CHROMA_BAND_MIN_SHARE = 0.04
+CHROMA_MIN_HUE_BANDS = 6
 
 
 
@@ -646,14 +653,23 @@ def row_chroma_chip_box(row_y: int, column: int) -> Box:
     return Box(card.x + CHROMA_CHIP_DX, row_y + CHROMA_CHIP_DY, CHROMA_CHIP_W, CHROMA_CHIP_H)
 
 
-def card_is_chroma_at(frame: np.ndarray, row_y: int, column: int) -> bool:
-    """Chroma chip test for a detected row."""
+def chroma_hue_bands(frame: np.ndarray, row_y: int, column: int) -> int:
+    """How many hue bands the chip zone spans. A rainbow spans many, art few."""
     import cv2
 
     screen = (frame.shape[1], frame.shape[0])
     region = row_chroma_chip_box(row_y, column).scaled(screen).crop(frame)
     if region.size == 0:
-        return False
+        return 0
     hsv = cv2.cvtColor(region, cv2.COLOR_BGR2HSV)
-    green = cv2.inRange(hsv, np.array(CHROMA_GREEN_HSV_LO), np.array(CHROMA_GREEN_HSV_HI))
-    return float(green.mean() / 255) >= CHROMA_MIN_GREEN_FRACTION
+    lit = (hsv[:, :, 1] > CHROMA_MIN_SATURATION) & (hsv[:, :, 2] > CHROMA_MIN_VALUE)
+    hues = hsv[:, :, 0][lit]
+    if hues.size == 0:
+        return 0
+    counts, _edges = np.histogram(hues, bins=CHROMA_HUE_BUCKETS, range=(0, 180))
+    return int((counts / hues.size >= CHROMA_BAND_MIN_SHARE).sum())
+
+
+def card_is_chroma_at(frame: np.ndarray, row_y: int, column: int) -> bool:
+    """Whether this card carries the rainbow Chroma chip."""
+    return chroma_hue_bands(frame, row_y, column) >= CHROMA_MIN_HUE_BANDS

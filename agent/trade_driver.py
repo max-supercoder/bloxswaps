@@ -63,12 +63,16 @@ class TradeDriver:
         *,
         clock: Clock | None = None,
         rarities: dict[str, str] | None = None,
+        tab: str = "weapons",
     ) -> None:
         self.session = session
         self.clock = clock or SystemClock()
         # Rarity per item, from ItemDetails. It is what separates same-named
         # items, so without it an add can pick the wrong one.
         self.rarities = rarities or {}
+        # Which inventory tab the leg's items live on. It sticks between trades,
+        # so it is asserted every time rather than assumed.
+        self.tab = tab
 
     def step(self, driver, reader, frame: np.ndarray | None = None) -> TickOutcome:
         session = self.session
@@ -126,7 +130,7 @@ class TradeDriver:
             return out
 
         try:
-            added = add_plan(driver, reader, plan, clock=self.clock)
+            added = add_plan(driver, reader, plan, clock=self.clock, tab=self.tab)
         except Exception as exc:  # noqa: BLE001 — a failed add is a cancel, not a crash
             self.session.abort(CancelReason.BOT_MISSING_ITEMS, now)
             out.state, out.action, out.detail = self.session.state, "abort", str(exc)
