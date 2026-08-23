@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 import pytest
 
-from agent.hit_targets import HIT_TARGETS, RECONNECT_BUTTON_BBOX, HitTarget
+from agent.hit_targets import HIT_TARGETS, HitTarget
 from agent.templates_registry import list_templates, resolve_template_root
 from agent.vision import match_named
 
@@ -87,26 +87,21 @@ def test_hit_target_on_before_frame(target: HitTarget, specs) -> None:
     assert before_spec.path.is_file(), before_spec.path
     frame = _load_bgr(before_spec.path)
 
-    if target.button_crop_id is not None:
-        crop = specs[target.button_crop_id]
-        assert crop.path.is_file(), crop.path
-        hit = match_named(
-            frame,
-            crop,
-            threshold=MATCH_THRESHOLD,
-            color=target.color_match,
-        )
-        assert hit is not None, f"{target.action_id}: crop {target.button_crop_id} not found"
-        in_box = _point_in_bbox(target.x, target.y, hit.loc_xy, hit.size_wh)
-        near = _point_near_center(target.x, target.y, *hit.center)
-        assert in_box or near, (
-            f"{target.action_id}: ({target.x},{target.y}) outside crop "
-            f"bbox={hit.loc_xy}+{hit.size_wh} center={hit.center}"
-        )
-    else:
-        assert target.action_id == "tap_reconnect"
-        l, t, r, b = RECONNECT_BUTTON_BBOX
-        assert l <= target.x <= r and t <= target.y <= b
+    crop = specs[target.button_crop_id]
+    assert crop.path.is_file(), crop.path
+    hit = match_named(
+        frame,
+        crop,
+        threshold=MATCH_THRESHOLD,
+        color=target.color_match,
+    )
+    assert hit is not None, f"{target.action_id}: crop {target.button_crop_id} not found"
+    in_box = _point_in_bbox(target.x, target.y, hit.loc_xy, hit.size_wh)
+    near = _point_near_center(target.x, target.y, *hit.center)
+    assert in_box or near, (
+        f"{target.action_id}: ({target.x},{target.y}) outside crop "
+        f"bbox={hit.loc_xy}+{hit.size_wh} center={hit.center}"
+    )
 
     after_path: Path | None = None
     if target.after_template_id:
@@ -141,3 +136,32 @@ def test_click_results_readme_and_artifacts(specs) -> None:
         encoding="utf-8",
     )
     assert any(RESULTS_ROOT.rglob("*__before_annotated.png"))
+
+def test_point_defaults_to_reference_frame() -> None:
+    from agent.hit_targets import get_target, point
+
+    t = get_target("tap_tablet")
+    assert point("tap_tablet") == (t.x, t.y)
+
+
+def test_point_scales_to_a_smaller_render() -> None:
+    """Verified live on host 204 at 800x450: (410,450) -> (205,225)."""
+    from agent.hit_targets import point
+
+    assert point("tap_tablet", screen=(800, 450)) == (205, 225)
+    # 581 * 450/900 = 290.5, and round() is banker's rounding
+    assert point("tap_reconnect", screen=(800, 450)) == (470, 290)
+
+
+def test_point_rejects_a_degenerate_screen() -> None:
+    from agent.hit_targets import point
+
+    with pytest.raises(ValueError, match="must be positive"):
+        point("tap_tablet", screen=(0, 450))
+
+
+def test_point_unknown_target_raises() -> None:
+    from agent.hit_targets import point
+
+    with pytest.raises(KeyError, match="unknown hit target"):
+        point("no_such_target")

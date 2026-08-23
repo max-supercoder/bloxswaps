@@ -1,11 +1,9 @@
 "use client";
 
 import {
-  MESSAGE_TEMPLATES,
   MM2_LOBBY_MAX_PLAYERS,
   ROBLOX_BLOCK_RATE_LIMIT,
 } from "@bloxswaps/common";
-import type { User } from "@bloxswaps/database";
 import {
   DataTable,
   DataTableBody,
@@ -13,12 +11,9 @@ import {
   DataTableRow,
 } from "@botops/src/components/ui/data-table";
 import { EmptyState } from "@botops/src/components/ui/empty-state";
-import { Panel } from "@botops/src/components/ui/panel";
 import {
   LOBBY_PLAYER_STATE_LABELS,
   LOBBY_PLAYER_STATE_MARKER,
-  MESSAGE_TEMPLATE_ORDER,
-  OPERATOR_MESSAGE_TYPES,
   robloxProfileUrl,
 } from "@botops/src/constants/lobby";
 import { NOT_REPORTED } from "@botops/src/constants/read-model";
@@ -92,10 +87,6 @@ const ROW_ICON_BUTTON = cn(
 );
 const ROW_DANGER_BUTTON = cn(
   "grid size-[25px] place-items-center rounded-[6px] border border-[color:color-mix(in_oklab,var(--danger)_45%,var(--border))] bg-[color:color-mix(in_oklab,var(--danger)_12%,var(--surface))] text-danger",
-  PRESSABLE,
-);
-const TEMPLATE_BUTTON = cn(
-  "flex max-w-[290px] flex-col items-start gap-[3px] rounded-[7px] border border-border bg-surface px-2.5 py-[7px] text-left",
   PRESSABLE,
 );
 
@@ -380,23 +371,6 @@ function PlayerRow({
         </ActionButton>
 
         <ActionButton
-          action={`Message ${player.username}`}
-          className={ROW_BUTTON}
-          command="sendUserMessage"
-          onRun={() =>
-            runCommand({
-              name: "sendUserMessage",
-              botId: bot.botId,
-              playerName: player.username,
-              messageType: OPERATOR_MESSAGE_TYPES.TRADE_REQUEST,
-            })
-          }
-          title="send_user_message"
-        >
-          Message
-        </ActionButton>
-
-        <ActionButton
           action={`Decline ${player.username}'s trade`}
           className={ROW_BUTTON}
           command="declineTrade"
@@ -459,52 +433,6 @@ function PlayerRow({
   );
 }
 
-function CannedMessages({
-  bot,
-  recipient,
-}: {
-  bot: BotState;
-  recipient: User["robloxUsername"];
-}) {
-  const { mutate: runCommand } = useRunCommand();
-
-  return (
-    <Panel meta={`Sending to ${recipient}`} title="Canned messages">
-      <div className="p-pane">
-        <p className="text-[11px] text-muted">
-          Straight from MESSAGE_TEMPLATES — the bot applies its own
-          anti-censorship variations before sending.
-        </p>
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
-          {MESSAGE_TEMPLATE_ORDER.map((key) => (
-            <ActionButton
-              action={`Send ${key} to ${recipient}`}
-              className={TEMPLATE_BUTTON}
-              command="sendUserMessage"
-              key={key}
-              onRun={() =>
-                runCommand({
-                  name: "sendUserMessage",
-                  botId: bot.botId,
-                  playerName: recipient,
-                  messageType: OPERATOR_MESSAGE_TYPES[key],
-                })
-              }
-              title={OPERATOR_MESSAGE_TYPES[key]}
-            >
-              <span className="font-mono text-[9.5px] text-muted">{key}</span>
-              {/* MISSING_ITEMS keeps a second %s: only a trade knows which items are short */}
-              <span className="text-[11.5px]">
-                {MESSAGE_TEMPLATES[key].replace("%s", recipient)}
-              </span>
-            </ActionButton>
-          ))}
-        </div>
-      </div>
-    </Panel>
-  );
-}
-
 function LobbyBody({ bot }: { bot: BotState }) {
   const { data: lobby, isError } = useLobbyPlayers(bot.botId);
   const { data: blocklist, isError: blocklistFailed } = useBlocklist(bot.botId);
@@ -533,9 +461,6 @@ function LobbyBody({ bot }: { bot: BotState }) {
   const trade = lobby.currentTrade;
   // The ack's elapsedSeconds ages between the 10s polls; startedAt keeps the banner honest
   const tradeElapsed = trade ? secondsSince(trade.startedAt, now) : 0;
-  const recipient =
-    trade?.robloxUsername ??
-    lobby.players.find((player) => !player.isBot)?.username;
 
   return (
     <>
@@ -614,8 +539,6 @@ function LobbyBody({ bot }: { bot: BotState }) {
           </DataTableBody>
         </DataTable>
       )}
-
-      {recipient && <CannedMessages bot={bot} recipient={recipient} />}
     </>
   );
 }

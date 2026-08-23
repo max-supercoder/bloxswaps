@@ -23,7 +23,6 @@ export type BotAction =
   | "update_trade"
   | "cancel_trade"
   | "complete_trade"
-  | "send_user_message"
   | "get_user_inventory"
   | "get_user_game_data"
   | "get_all_players"
@@ -85,9 +84,6 @@ type PreciseBotActionPayloads = {
     itemsAdded: number;
     itemsFailed: number;
     totalItems: number;
-  };
-  send_user_message: {
-    error?: string;
   };
   get_user_inventory: {
     items?: z.infer<typeof ItemsMapSchema>;

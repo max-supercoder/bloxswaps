@@ -37,7 +37,6 @@ import {
   AdbService,
   EmulatorRestartBusyError,
 } from "./adb.service";
-import { MessagingService } from "./messaging.service";
 import { VipServerService } from "./vip-server.service";
 
 // A power-cycle can't be attempted right now (another restart holds the per-device or per-host slot).
@@ -147,7 +146,6 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly prisma: PrismaService,
     private readonly adbService: AdbService,
-    private readonly messagingService: MessagingService,
     private readonly notificationService: NotificationService,
     private readonly vipServerService: VipServerService,
     private readonly redis: RedisService,
@@ -174,13 +172,6 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
    */
   get adb(): AdbService {
     return this.adbService;
-  }
-
-  /**
-   * Public accessor for messaging service
-   */
-  get messaging(): MessagingService {
-    return this.messagingService;
   }
 
   /**
@@ -657,8 +648,11 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
         const cookie = await this.getValidatedCookie(bot);
 
         // Lobby-owner bots host a VIP server — make sure it's joinable before launch.
-        // ensureJoinableForBot resets only when it's disabled or full without the bot in it.
-        if (bot.lobbyOwner) {
+        // Skipped once a linkCode is set: the check resolves the server this bot
+        // OWNS, but a bot can be pointed at a server owned by another account, and
+        // resetting then rotates the wrong server and overwrites a deliberate value.
+        // A bot with no linkCode has nothing to lose, so it still gets healed.
+        if (bot.lobbyOwner && !bot.linkCode) {
           try {
             const { joinCode } =
               await this.vipServerService.ensureJoinableForBot(bot, cookie);
@@ -876,7 +870,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
     await this.adbService.launchRoblox(ip, adbPort, placeId, linkCode);
 
-    await this.adbService.pushLuaScript(ip, adbPort);
+    await this.adbService.pushLuaScript(ip, adbPort, bot.lobbyOwner);
   }
 
   // Tries each in turn: injecting a refused cookie strands the bot on every future reconnect too
@@ -916,6 +910,27 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       VIP_SERVER_WEBHOOK,
     );
     throw new Error(`Roblox refused every cookie on file for bot ${bot.name}`);
+  }
+
+  /**
+   * The trade bots this lobby owner serves. A trade bot joins the owner's VIP server and inherits
+   * its link code, so a shared link code IS the pairing — a null one matches nothing, so an owner
+   * without a link code has no members.
+   */
+  async getTradeBotIds(lobbyOwnerId: Bot["id"]): Promise<Set<Bot["id"]>> {
+    const owner = await this.prisma.bot.findUnique({
+      where: { id: lobbyOwnerId },
+      select: { linkCode: true },
+    });
+    if (!owner?.linkCode) return new Set();
+
+    // Parked bots keep the linkCode of whatever server they last held, so they
+    // match the pairing without being dispatchable.
+    const tradeBots = await this.prisma.bot.findMany({
+      where: { lobbyOwner: false, enabled: true, linkCode: owner.linkCode },
+      select: { id: true },
+    });
+    return new Set(tradeBots.map((tradeBot) => tradeBot.id));
   }
 
   async resetVipServer(

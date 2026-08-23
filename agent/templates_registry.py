@@ -28,6 +28,21 @@ class TemplateSpec:
     transient: bool = False
     accept_ready: bool | None = None
     meta: dict[str, Any] | None = None
+    # Resolution this template was captured at. Matching resizes from here, so a
+    # template captured at the resolution the bot actually renders needs no
+    # resize at all — no fidelity lost, no scale searched.
+    reference: tuple[int, int] = (1600, 900)
+
+
+def parse_resolution(value: Any, fallback: tuple[int, int]) -> tuple[int, int]:
+    """Read a ``"1600x900"`` string; fall back when absent or malformed."""
+    if not isinstance(value, str) or "x" not in value:
+        return fallback
+    width, _, height = value.partition("x")
+    try:
+        return (int(width), int(height))
+    except ValueError:
+        return fallback
 
 
 def resolve_template_root(explicit: str | Path | None = None) -> Path:
@@ -66,6 +81,9 @@ def load_manifest(root: Path | None = None) -> dict[str, Any]:
 def list_templates(root: Path | None = None) -> dict[str, TemplateSpec]:
     base = resolve_template_root(root)
     manifest = load_manifest(base)
+    default_reference = parse_resolution(
+        (manifest.get("environment") or {}).get("resolution"), (1600, 900)
+    )
     out: dict[str, TemplateSpec] = {}
     for tid, entry in (manifest.get("templates") or {}).items():
         rel = entry["path"].replace("/", os.sep)
@@ -78,8 +96,10 @@ def list_templates(root: Path | None = None) -> dict[str, TemplateSpec]:
             anchor=bool(entry.get("anchor", False)),
             transient=bool(entry.get("transient", False)),
             accept_ready=entry.get("accept_ready"),
+            reference=parse_resolution(entry.get("resolution"), default_reference),
             meta={k: v for k, v in entry.items() if k not in {
-                "path", "kind", "scene", "anchor", "transient", "accept_ready"
+                "path", "kind", "scene", "anchor", "transient", "accept_ready",
+                "resolution",
             }},
         )
     return out

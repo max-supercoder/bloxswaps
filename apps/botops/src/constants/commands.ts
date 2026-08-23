@@ -21,7 +21,6 @@ export const IMPLEMENTED_COMMANDS: ReadonlySet<BotCommandName> = new Set([
   "staggeredRestart",
   "blockUserImmediately",
   "clearDelayedBlock",
-  "sendUserMessage",
   "sendTradeRequest",
   "declineTrade",
   "getEmulatorInventory",

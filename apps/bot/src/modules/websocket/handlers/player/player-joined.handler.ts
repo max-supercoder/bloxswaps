@@ -2,10 +2,7 @@ import { checkImpersonationPair } from "@bloxswaps/common";
 import { BotTradeStatus } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { isFirstInWindow } from "../../../../common/utils/discord-notification";
-import {
-  BLOCK_WARN_MESSAGE,
-  IMPERSONATION_ALERT_WINDOW_MS,
-} from "../../../../constants/bot.constants";
+import { IMPERSONATION_ALERT_WINDOW_MS } from "../../../../constants/bot.constants";
 import {
   IMPERSONATION_ALERTS_WEBHOOK,
   PLAYER_STATS_WEBHOOK,
@@ -136,11 +133,19 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
           }),
         );
 
-    const joinedLeg = userTrade?.botTrades.find(
-      (bt) => bt.botId === botId && bt.status === BotTradeStatus.IN_PROGRESS,
-    );
-    if (userTrade && joinedLeg)
-      await this.ctx.tradeService.markBotTradeJoined(userTrade, joinedLeg.id);
+    // Only the lobby owner sees the join, but the joiner's leg sits on whichever bot serving this
+    // lobby holds it — a trade bot shares the owner's VIP server and never reports joins itself.
+    if (userTrade) {
+      const lobbyBotIds = new Set(
+        await this.ctx.botService.getTradeBotIds(botId),
+      ).add(botId);
+      const joinedLeg = userTrade.botTrades.find(
+        (bt) =>
+          lobbyBotIds.has(bt.botId) && bt.status === BotTradeStatus.IN_PROGRESS,
+      );
+      if (joinedLeg)
+        await this.ctx.tradeService.markBotTradeJoined(userTrade, joinedLeg.id);
+    }
 
     if (user && recentRequestId) {
       this.log("info", "Requesting inventory for user", {
@@ -150,32 +155,8 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
       // Fire-and-forget — a slow inventory round-trip must not stall the join.
       // `username` is the live name off this join event, so it is the right one to address in-game.
       void this.fetchAndUpdateUserInventory(botId, user.id, username);
-      if (!userTrade) {
+      if (!userTrade)
         this.robloxBlockQueueService.addDelayedBlock(playerId, botId);
-        setTimeout(() => {
-          this.ctx.gameSessionManager
-            .getAllLobbyPlayers(botId)
-            .then((players) => {
-              if (players.some((player) => player.username === username))
-                this.ctx.gameSessionManager
-                  .sendUserMessage(
-                    botId,
-                    "chat_message",
-                    username,
-                    `Your inventory has been fetched. ${BLOCK_WARN_MESSAGE}`,
-                  )
-                  .catch((err: unknown) =>
-                    this.logger.error(
-                      "Failed to send inventory fetched message",
-                      err,
-                    ),
-                  );
-            })
-            .catch((err: unknown) =>
-              this.logger.error("Failed to get lobby players", err),
-            );
-        }, 10000);
-      }
     }
   }
 

@@ -1,4 +1,3 @@
-import { MESSAGE_TYPES } from "@bloxswaps/common";
 import { type Bot, TradeCancelReason, TradeRole } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { FRAUD_ALERTS_WEBHOOK } from "../../../../constants/webhook.constants";
@@ -50,7 +49,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       ),
     });
     if (
-      await this.notifyItemIssues(
+      this.hasItemIssues(
         botId,
         botTrade,
         tradeState,
@@ -113,11 +112,6 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
     );
     if (!botTrade) {
       await this.rejectTrade(botId, { targetUserId: tradeState.robloxUserId });
-      await this.ctx.gameSessionManager.sendUserMessage(
-        botId,
-        MESSAGE_TYPES.TRADE_CANCELLED,
-        tradeState.robloxUsername,
-      );
       throw new Error(
         `Trade ${tradeState.tradeId} no longer active for bot ${botId}`,
       );
@@ -141,12 +135,12 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
     return { bot, tradeState, botTrade };
   }
 
-  private async notifyItemIssues(
+  private hasItemIssues(
     botId: string,
     botTrade: BotTradeWithAllRelations,
     tradeState: TradeState,
     userItems: TradeItem[],
-  ): Promise<boolean> {
+  ): boolean {
     const expectedUserItems = botTrade.items.filter(
       (item) => item.tradeRole === TradeRole.USER,
     );
@@ -165,12 +159,6 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
           })),
         ),
       });
-      await this.ctx.gameSessionManager.sendUserMessage(
-        botId,
-        MESSAGE_TYPES.ITEMS_NEEDED,
-        tradeState.robloxUsername,
-        this.formatItemList(missingItems),
-      );
       return true;
     }
 
@@ -188,12 +176,6 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
           })),
         ),
       });
-      await this.ctx.gameSessionManager.sendUserMessage(
-        botId,
-        MESSAGE_TYPES.EXTRA_ITEMS,
-        tradeState.robloxUsername,
-        this.formatItemList(extraItems),
-      );
       return true;
     }
 
@@ -262,12 +244,6 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       observedBotItems: this.formatTradeItems(botItems),
     });
 
-    await this.ctx.gameSessionManager.sendUserMessage(
-      botId,
-      MESSAGE_TYPES.TRADE_CANCELLED,
-      tradeState.robloxUsername,
-      "Bot items mismatched",
-    );
     // The bot can't fulfill this leg — cancel just it (a deposit whose credit funds the withdrawals cascades).
     await this.rejectLeg(
       botId,
@@ -279,15 +255,6 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
     throw new Error(
       `Bot items mismatched for trade ${tradeState.tradeId} on bot ${botId}`,
     );
-  }
-
-  private formatItemList(items: { name: string; quantity: number }[]): string {
-    return items
-      .map(
-        (i) =>
-          `${i.quantity}x${this.ctx.itemDetailsCache.getDisplayName(i.name)}`,
-      )
-      .join(", ");
   }
 
   private findMissingItems(

@@ -1,5 +1,4 @@
 import { setTimeout as delay } from "node:timers/promises";
-import type { MessageType } from "@bloxswaps/common";
 import type { Bot, BotTrade, User } from "@bloxswaps/database";
 import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 import {
@@ -8,7 +7,6 @@ import {
   TRADE_ACTION_TIMEOUT_MS,
 } from "../../constants/bot.constants";
 import { SETTLEMENT_REPLAY_DELETE_TIMEOUT_MS } from "../../constants/trade.constants";
-import { MessagingService } from "../bot/messaging.service";
 import { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
 import type { BotStateNotifier } from "./bot-state-publisher.service";
 import type { GameData, TradeItem } from "./schemas";
@@ -58,7 +56,6 @@ export class GameSessionManagerService implements OnModuleInit {
 
   constructor(
     private readonly wsManager: WebSocketManagerService,
-    private readonly messagingService: MessagingService,
     private readonly robloxBlockQueueService: RobloxBlockQueueService,
   ) {}
 
@@ -305,34 +302,6 @@ export class GameSessionManagerService implements OnModuleInit {
       botId,
       "add_items_to_trade",
       { items } as unknown as Record<string, unknown>,
-    );
-  }
-
-  // Fire-and-forget: awaiting the ack stalled the per-bot queue. Keep the envelope — Lua routes on type=="bot_action".
-  async sendUserMessage(
-    botId: Bot["id"],
-    messageType: MessageType,
-    playerName: User["robloxUsername"],
-    extraData?: string,
-  ): Promise<void> {
-    let message: string;
-    try {
-      message = this.messagingService.generateMessage(
-        messageType,
-        playerName,
-        extraData,
-      );
-    } catch (error) {
-      this.logger.error(`Failed to generate message for bot ${botId}:`, error);
-      throw error;
-    }
-
-    await this.wsManager.sendMessage(
-      botId,
-      createBotActionRequest("send_user_message", botId, {
-        message,
-        playerName,
-      }) as unknown as Record<string, unknown>,
     );
   }
 

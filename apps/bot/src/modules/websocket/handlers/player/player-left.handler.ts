@@ -50,39 +50,41 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
 
     this.robloxBlockQueueService.clearDelayedBlock(playerId, botId);
 
-    // Resolve the leaver's in-progress leg on THIS bot from the DB — in-memory currentTrade may have rolled to the next trade (busy-bot case).
+    // Resolve the leaver's in-progress leg from the DB — in-memory currentTrade may have rolled to the next trade (busy-bot case).
+    // Only the lobby owner sees the leave, but the leg sits on whichever bot serving this lobby holds it.
     // Keyed on the roblox id: a user who renamed mid-session used to be unfindable here, so their leg never cancelled on leave.
-    const userTrade = await this.ctx.tradeService.getUserTradeByRobloxUserId(
-      playerId.toString(),
-    );
+    const [userTrade, tradeBotIds] = await Promise.all([
+      this.ctx.tradeService.getUserTradeByRobloxUserId(playerId.toString()),
+      this.ctx.botService.getTradeBotIds(botId),
+    ]);
+    const lobbyBotIds = new Set(tradeBotIds).add(botId);
     const leg = userTrade?.botTrades.find(
-      (bt) => bt.botId === botId && bt.status === BotTradeStatus.IN_PROGRESS,
+      (bt) =>
+        lobbyBotIds.has(bt.botId) && bt.status === BotTradeStatus.IN_PROGRESS,
     );
 
-    // Not their leg — leaving a later bot's lobby is normal multi-bot navigation, not a cancel.
+    // Not their leg — leaving a later lobby is normal multi-bot navigation, not a cancel.
     if (!userTrade || !leg) {
-      this.log(
-        "info",
-        "Player left but this bot isn't their current bot trade",
-        {
-          botId,
-          playerId,
-          username,
-        },
-      );
+      this.log("info", "Player left but no bot in this lobby holds their leg", {
+        botId,
+        playerId,
+        username,
+      });
       return;
     }
 
     // They left this bot's lobby — unblock user-initiated cancellation of this leg.
     await this.ctx.tradeService.clearBotTradeJoined(userTrade, leg.id);
 
-    // Re-read the bot's open window now — the getUserTrade await above could have let it roll to
-    // another leg, and the entry-time snapshot would be stale.
-    const openTrade =
-      this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
+    // Re-read the leg's bot open window now — the getUserTrade await above could have let it roll
+    // to another leg, and the entry-time snapshot would be stale.
+    const openTrade = this.ctx.gameSessionManager.getBotState(
+      leg.botId,
+    )?.currentTrade;
 
     this.log("info", "Player involved in trade left the game", {
       botId,
+      tradeBotId: leg.botId,
       playerId,
       botTradeId: leg.id,
       botOpenTradeId: openTrade?.tradeId ?? null,
@@ -90,23 +92,27 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
       cancellationReason: TradeCancelReason.PLAYER_LEFT,
     });
 
-    // cancel_trade is bot-scoped — only fire it when the bot's open window is this leaver's leg, else we'd decline another user's live trade on this shared bot.
+    // cancel_trade is bot-scoped — fire it at the bot holding the leg, and only when that bot's open window is this leaver's leg, else we'd decline another user's live trade on it.
     if (openTrade?.tradeId === leg.id) {
-      this.ctx.gameSessionManager.updateBotState(botId, {
+      this.ctx.gameSessionManager.updateBotState(leg.botId, {
         currentTrade: {
           ...openTrade,
           cancellationReason: TradeCancelReason.PLAYER_LEFT,
         },
       });
       this.ctx.gameSessionManager
-        .sendBotAction(botId, "cancel_trade")
+        .sendBotAction(leg.botId, "cancel_trade")
         .catch((err: unknown) =>
           this.logger.error("Failed to send cancel_trade action", err),
         );
     }
 
     // Only cancel when they left an actionable bot: leaving a withdraw bot while the deposit is pending is normal navigation, not a cancel.
-    if (!actionableLegs(userTrade.botTrades).some((leg) => leg.botId === botId))
+    if (
+      !actionableLegs(userTrade.botTrades).some(
+        (actionable) => actionable.id === leg.id,
+      )
+    )
       return;
 
     // Deferred so an in-flight completion wins. Leaving the deposit tears down the whole trade only

@@ -1,8 +1,4 @@
-import {
-  depositCancelCascades,
-  isDepositLeg,
-  MESSAGE_TYPES,
-} from "@bloxswaps/common";
+import { depositCancelCascades, isDepositLeg } from "@bloxswaps/common";
 import type { Bot, BotTrade } from "@bloxswaps/database";
 import { BotTradeStatus, TradeCancelReason } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
@@ -435,14 +431,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
   ): Promise<void> {
     const cancellationReason = this.resolveCancellationReason(tradeState);
 
-    await Promise.all([
-      this.cancelDeclinedLeg(botTrade, cancellationReason),
-      this.ctx.gameSessionManager.sendUserMessage(
-        botId,
-        MESSAGE_TYPES.TRADE_CANCELLED,
-        botTrade.trade.user.robloxUsername,
-      ),
-    ]);
+    await this.cancelDeclinedLeg(botTrade, cancellationReason);
 
     this.log("info", "Trade declined and cancelled", {
       botId,
@@ -523,7 +512,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     botTrade: BotTradeWithAllRelations,
     settlementAssessment: TradeSettlementAssessment,
   ): Promise<void> {
-    // Completing this leg is the only critical work. Inventory refresh, "more trades" messaging,
+    // Completing this leg is the only critical work. Inventory refresh, the remaining-legs log,
     // and the integrity alert are side-effects — fire-and-forget so a slow emulator round-trip or
     // rate-limited webhook can't hold the per-bot queue slot.
     await this.ctx.tradeService
@@ -628,14 +617,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       return;
     }
 
-    await Promise.all([
-      this.cancelDeclinedLeg(botTrade, TradeCancelReason.DECLINED_IN_GAME),
-      this.ctx.gameSessionManager.sendUserMessage(
-        botId,
-        MESSAGE_TYPES.TRADE_CANCELLED,
-        user.robloxUsername,
-      ),
-    ]);
+    await this.cancelDeclinedLeg(botTrade, TradeCancelReason.DECLINED_IN_GAME);
 
     this.robloxBlockQueueService.addDelayedBlock(
       Number(user.robloxUserId),

@@ -1,4 +1,4 @@
-import { actionableLegs, isDepositLeg, MESSAGE_TYPES } from "@bloxswaps/common";
+import { actionableLegs, isDepositLeg } from "@bloxswaps/common";
 import {
   type Bot,
   BotTradeStatus,
@@ -114,13 +114,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       timeoutSeconds,
       this.ctx.gameSessionManager,
     );
-    await this.addBotItemsAndNotify(
-      bot,
-      botId,
-      botItemsToReceive,
-      tradeState,
-      message,
-    );
+    await this.addBotItemsToTrade(botId, botItemsToReceive, tradeState);
     this.log(
       "info",
       "Trade setup completed",
@@ -337,7 +331,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     userTrade: TradeWithAllRelations,
     message: TradeStartedMessage,
   ): Promise<void> {
-    const { botId, username } = message;
+    const { botId } = message;
     const actionable = actionableLegs(userTrade.botTrades);
     if (actionable.some((leg) => leg.botId === botId)) return;
 
@@ -360,19 +354,10 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         },
       }),
     );
-    // Fire-and-forget all Lua/API calls, no DB mutation in this path. Decline is
-    // listed first so its WS frame is sent ahead of the chat, closing the gated
-    // window promptly (rejectTrade fire-and-forgets the Lua decline internally).
-    void Promise.all([
-      this.rejectTrade(botId, { targetUserId: message.userId }),
-      this.ctx.gameSessionManager.sendUserMessage(
-        botId,
-        MESSAGE_TYPES.CHAT_MESSAGE,
-        username,
-        `Please deposit your items with ${depositBot?.name} first, then come back to withdraw.`,
-      ),
-    ]).catch((e: unknown) =>
-      this.logger.warn("Fire-and-forget deposit-first rejection failed", e),
+    // Fire-and-forget, no DB mutation in this path (rejectTrade fire-and-forgets the Lua decline internally).
+    void this.rejectTrade(botId, { targetUserId: message.userId }).catch(
+      (e: unknown) =>
+        this.logger.warn("Fire-and-forget deposit-first rejection failed", e),
     );
     throw new Error(`Deposit leg not completed yet for bot ${botId}`);
   }
@@ -540,57 +525,23 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     );
   }
 
-  private async addBotItemsAndNotify(
-    bot: Bot,
+  private async addBotItemsToTrade(
     botId: string,
     botItemsToReceive: BotTradeFromTrade["items"],
     tradeState: TradeState,
-    message: TradeStartedMessage,
   ): Promise<void> {
-    const { username } = message;
+    if (botItemsToReceive.length === 0 || tradeState.botItemsAdded) return;
 
-    if (botItemsToReceive.length > 0) {
-      const botItems = this.toTradeItems(botItemsToReceive);
-
-      if (!tradeState.botItemsAdded)
-        await Promise.all([
-          this.ctx.gameSessionManager.addItemsToTrade(botId, botItems),
-          this.ctx.gameSessionManager.setBotTrade(botId, {
-            ...tradeState,
-            botItemsAdded: true,
-          }),
-        ]);
-    }
-
-    if (tradeState.expectedItems.length > 0) {
-      const itemsNeeded = tradeState.expectedItems
-        .map(
-          (item) =>
-            `${item.quantity}x${this.ctx.itemDetailsCache.getDisplayName(item.name)}`,
-        )
-        .join(", ");
-
-      this.ctx.gameSessionManager
-        .sendUserMessage(
-          botId,
-          MESSAGE_TYPES.ITEMS_NEEDED,
-          username,
-          itemsNeeded,
-        )
-        .catch((err: unknown) =>
-          this.logger.error("Failed to send items needed message", err),
-        );
-    }
-    this.ctx.gameSessionManager
-      .sendUserMessage(
+    await Promise.all([
+      this.ctx.gameSessionManager.addItemsToTrade(
         botId,
-        MESSAGE_TYPES.GENERAL_MESSAGE,
-        bot.name,
-        "is now busy with a trade.",
-      )
-      .catch((err: unknown) =>
-        this.logger.error("Failed to send general message", err),
-      );
+        this.toTradeItems(botItemsToReceive),
+      ),
+      this.ctx.gameSessionManager.setBotTrade(botId, {
+        ...tradeState,
+        botItemsAdded: true,
+      }),
+    ]);
   }
 
   private normalizeInventoryField(value: string): string {
@@ -920,17 +871,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       missingItemsText,
     });
 
-    // Fire-and-forget Lua messages and inventory refresh
-    void this.ctx.gameSessionManager
-      .sendUserMessage(
-        botId,
-        MESSAGE_TYPES.MISSING_ITEMS,
-        userTrade.user.robloxUsername,
-        missingItemsText,
-      )
-      .catch((e: unknown) =>
-        this.logger.warn("Failed to send missing items message", e),
-      );
+    // Fire-and-forget inventory refresh
     void this.fetchAndUpdateUserInventory(
       botId,
       userTrade.user.id,
@@ -972,17 +913,6 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       missingItemsText,
     });
 
-    // Fire-and-forget Lua message
-    void this.ctx.gameSessionManager
-      .sendUserMessage(
-        bot.id,
-        MESSAGE_TYPES.CHAT_MESSAGE,
-        userTrade.user.robloxUsername,
-        `Sorry, I'm missing the following items: ${missingItemsText}`,
-      )
-      .catch((e: unknown) =>
-        this.logger.warn("Failed to send bot missing items message", e),
-      );
     // The bot can't fulfill this leg — cancel just it (a deposit whose credit funds the withdrawals cascades).
     await this.rejectLeg(
       bot.id,
@@ -1076,17 +1006,6 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       },
     );
 
-    // Fire-and-forget Lua message
-    void this.ctx.gameSessionManager
-      .sendUserMessage(
-        bot.id,
-        MESSAGE_TYPES.CHAT_MESSAGE,
-        userTrade.user.robloxUsername,
-        "Sorry, I couldn't verify my inventory right now. Please retry in a moment.",
-      )
-      .catch((e: unknown) =>
-        this.logger.warn("Failed to send inventory unavailable message", e),
-      );
     // Can't verify this bot for the leg — cancel just it (a deposit whose credit funds the withdrawals cascades).
     await this.rejectLeg(
       bot.id,

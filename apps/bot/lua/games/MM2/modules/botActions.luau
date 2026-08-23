@@ -18,7 +18,6 @@ export type BotAction =
 	"cancel_trade"
 	| "accept_trade"
 	| "add_items_to_trade"
-	| "send_user_message"
 	| "get_user_inventory"
 	| "get_user_game_data"
 	| "update_item_details"
@@ -243,26 +242,6 @@ local actionHandlers = {
 		else
 			if getgenv().WebSocketModule then getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] No items provided for add_items_to_trade") end
 			sendResponse(messageId, false, {}, "No items provided for add_items_to_trade")
-		end
-	end,
-
-	send_user_message = function(messageId: string, data: any)
-		if getgenv().MessagingModule and getgenv().MessagingModule.handleSendUserMessage then
-			local success, err = pcall(function()
-				getgenv().MessagingModule.handleSendUserMessage(data)
-			end)
-
-			sendResponse(messageId, success, {
-				action = "send_user_message",
-				error = not success and err or nil,
-			})
-
-			if not success and getgenv().WebSocketModule then
-				getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] Failed to send user message:", tostring(err))
-			end
-		else
-			if getgenv().WebSocketModule then getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] Messaging module not available") end
-			sendResponse(messageId, false, {}, "Messaging module not available")
 		end
 	end,
 

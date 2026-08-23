@@ -3,7 +3,7 @@
 Internal operations console for the Roblox bot fleet. It reads a live snapshot of every
 bot (socket, game session, lobby, emulator, recovery, current trade) and lets an operator
 triage and act on it — restart, drain, reboot the emulator, inject a cookie, block a lobby
-player, send a canned message.
+player, send a trade request.
 
 Read-only against Postgres and Redis. Commands go to the bot gateway over Socket.IO.
 

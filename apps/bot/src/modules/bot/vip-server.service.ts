@@ -76,17 +76,15 @@ export class VipServerService {
     const isFull = ownServer.playing >= ownServer.maxPlayers;
     const botPresent = ownServer.players.some((p) => p.id === robloxUserId);
 
-    // Joinable = enabled and the bot either has room or is already inside
-    if (vipServer.active && (!isFull || botPresent)) {
-      if (!vipServer.joinCode)
-        throw new Error(
-          `VIP server ${ownServer.vipServerId} for bot ${bot.name} is active but returned no joinCode`,
-        );
+    // Joinable = enabled, has a join code, and the bot either has room or is
+    // already inside. A missing join code is a third way to be unusable, not an
+    // error: throwing there left the bot permanently unlaunchable, because the
+    // only thing that mints a new code is the reset below.
+    if (vipServer.active && vipServer.joinCode && (!isFull || botPresent))
       return { joinCode: vipServer.joinCode };
-    }
 
     this.logger.log(
-      `Bot ${bot.name} VIP server not joinable (active=${vipServer.active}, full=${isFull}, botPresent=${botPresent}) — resetting`,
+      `Bot ${bot.name} VIP server not joinable (active=${vipServer.active}, hasJoinCode=${Boolean(vipServer.joinCode)}, full=${isFull}, botPresent=${botPresent}) — resetting`,
     );
     return this.withBotLock(bot.id, () =>
       this.applyReset(bot, ownServer.vipServerId, cookie),
@@ -105,9 +103,21 @@ export class VipServerService {
       vipServerId,
       cookie,
     );
-    await this.prisma.bot.update({
-      where: { id: bot.id },
-      data: { linkCode: joinCode },
+    // A lobby owner's trade bots are paired to it BY the shared linkCode, and they
+    // join its server rather than owning one. Rotating the owner's code without
+    // carrying it across would silently unpair them and strand them in the old
+    // server, so both writes land together.
+    const previousLinkCode = bot.linkCode;
+    await this.prisma.$transaction(async (tx) => {
+      await tx.bot.update({
+        where: { id: bot.id },
+        data: { linkCode: joinCode },
+      });
+      if (!bot.lobbyOwner || !previousLinkCode) return;
+      await tx.bot.updateMany({
+        where: { lobbyOwner: false, linkCode: previousLinkCode },
+        data: { linkCode: joinCode },
+      });
     });
     return { joinCode };
   }

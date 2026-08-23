@@ -1,5 +1,4 @@
 import type { Bot, BotTrade, User } from "@bloxswaps/database";
-import type { OperatorMessageType } from "../constants/lobby";
 import type {
   EmulatorInstance,
   ProvisionJob,
@@ -34,14 +33,6 @@ export type BotCommand =
       name: "clearDelayedBlock";
       botId: Bot["id"];
       userId: LobbyPlayer["userId"];
-    }
-  | {
-      name: "sendUserMessage";
-      botId: Bot["id"];
-      playerName: User["robloxUsername"];
-      messageType: OperatorMessageType;
-      // Fills the trailing %s on templates that carry one, e.g. MISSING_ITEMS
-      extraData?: string;
     }
   | {
       name: "sendTradeRequest";

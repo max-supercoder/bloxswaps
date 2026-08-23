@@ -10,7 +10,6 @@ import {
   JOB_ID_PATTERN,
   MAX_PROVISION_NAMES,
 } from "@botops/src/constants/emulators";
-import { OPERATOR_MESSAGE_TYPES } from "@botops/src/constants/lobby";
 import type {
   BotCommand,
   BotCommandAck,
@@ -97,13 +96,6 @@ const commandSchema = z.discriminatedUnion("name", [
     name: z.literal("clearDelayedBlock"),
     botId: botIdSchema,
     userId: z.number().int(),
-  }),
-  z.object({
-    name: z.literal("sendUserMessage"),
-    botId: botIdSchema,
-    playerName: z.string().min(1),
-    messageType: z.nativeEnum(OPERATOR_MESSAGE_TYPES),
-    extraData: z.string().optional(),
   }),
   z.object({
     name: z.literal("sendTradeRequest"),

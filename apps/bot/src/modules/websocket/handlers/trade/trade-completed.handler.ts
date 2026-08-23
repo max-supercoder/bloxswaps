@@ -102,8 +102,7 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
       // The user is credited, so the witness has done its job. Strictly after completeBotTrade.
       this.deleteSettlementJournal(botId, tradeState.tradeId);
 
-      // User-facing messaging only — runs after completeBotTrade commits but
-      // must not hold the per-bot queue slot for its chat round-trips.
+      // Diagnostic only — two DB reads, so keep them off the per-bot queue slot.
       void this.informIfMoreTrades(tradeState, botId).catch((error: unknown) =>
         this.log("error", "Failed to inform of more trades", { botId, error }),
       );
@@ -311,6 +310,47 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     const expectedBotItems = this.toTradeItems(botTrade.items, TradeRole.APP);
 
     const initialBotInventory = tradeState.gameData.botInventory ?? [];
+
+    // A screen-reading bot has no inventory baseline to diff against — it never
+    // reads its own stock. Its evidence is the trade window itself, observed on
+    // the frame where the partner has accepted and the offer is therefore frozen.
+    // If what it saw on both sides matches the leg, the trade is verified; that
+    // is a different proof from an inventory diff, but it is a real one, and it
+    // beats stranding a leg whose items have already moved.
+    if (initialBotInventory.length === 0 && message.tradeItems) {
+      if (this.itemsMatch(botTrade.items, message.tradeItems)) {
+        this.log("info", "Completion verified from observed trade window", {
+          botId,
+          parentTradeId: botTrade.trade.id,
+          botTradeId: botTrade.id,
+          robloxUsername: tradeState.robloxUsername,
+          observedUserItems: this.formatTradeItems(
+            message.tradeItems.userItems,
+          ),
+          observedBotItems: this.formatTradeItems(message.tradeItems.botItems),
+        });
+        return;
+      }
+
+      await this.ctx.notificationService.sendDiscordNotification(
+        [
+          `**CRITICAL: Observed Trade Window Does Not Match Leg**`,
+          `- **Bot ID:** ${botId}`,
+          `- **Parent Trade ID:** ${botTrade.trade.id}`,
+          `- **Bot Trade ID:** ${botTrade.id}`,
+          `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`,
+          `- **Expected User Items:** ${this.formatTradeItems(expectedUserItems)}`,
+          `- **Expected Bot Items:** ${this.formatTradeItems(expectedBotItems)}`,
+          `- **Observed User Items:** ${this.formatTradeItems(message.tradeItems.userItems)}`,
+          `- **Observed Bot Items:** ${this.formatTradeItems(message.tradeItems.botItems)}`,
+        ].join("\n"),
+        TRADE_INTEGRITY_WEBHOOK,
+      );
+      throw new Error(
+        `Observed trade window does not match bot trade ${botTrade.id}`,
+      );
+    }
+
     if (initialBotInventory.length === 0) {
       await this.ctx.notificationService.sendDiscordNotification(
         [

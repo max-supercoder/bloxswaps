@@ -1,4 +1,3 @@
-import type { MessageType } from "@bloxswaps/common";
 import {
   type Bot,
   type BotTrade,
@@ -37,13 +36,6 @@ interface BotIdData {
 interface LobbyUserData {
   botId?: Bot["id"];
   userId?: number;
-}
-
-interface SendUserMessageData {
-  botId?: Bot["id"];
-  playerName?: User["robloxUsername"];
-  messageType?: MessageType;
-  extraData?: string;
 }
 
 interface SendTradeRequestData {
@@ -915,43 +907,6 @@ export class BotSocketIoHandler {
         callback({
           success: false,
           message: `Error clearing delayed block: ${error instanceof Error ? error.message : "Unknown error"}`,
-        });
-    }
-  };
-
-  sendUserMessage = async (
-    data: SendUserMessageData | undefined,
-    callback: (data: BotResponse) => void,
-  ): Promise<void> => {
-    try {
-      if (!data?.botId) throw new Error("botId is required");
-      if (!data.playerName) throw new Error("playerName is required");
-      if (!data.messageType) throw new Error("messageType is required");
-      this.logger.log(
-        `Operator message ${data.messageType} requested for ${data.playerName} on bot ${data.botId}`,
-      );
-
-      await this.gameSessionManager.sendUserMessage(
-        data.botId,
-        data.messageType,
-        data.playerName,
-        data.extraData,
-      );
-
-      if (callback)
-        callback({
-          success: true,
-          message: `Sent ${data.messageType} to ${data.playerName}`,
-        });
-    } catch (error) {
-      this.logger.error(
-        `Error sending message to ${data?.playerName} on bot ${data?.botId}:`,
-        error,
-      );
-      if (callback)
-        callback({
-          success: false,
-          message: `Error sending message: ${error instanceof Error ? error.message : "Unknown error"}`,
         });
     }
   };

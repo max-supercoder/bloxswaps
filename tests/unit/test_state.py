@@ -88,20 +88,16 @@ def test_tick_device_select_taps_tablet(specs) -> None:
     assert driver.taps == [point("tap_tablet")]
 
 
-def test_tick_lobby_ensures_mode(specs) -> None:
+def test_tick_lobby_is_idle_and_taps_nothing(specs) -> None:
+    """Server Settings render only for the VIP server's owner, and this agent is
+    never the owner, so the lobby is an idle scene rather than a gear to tap."""
     lobby = _bgr(specs["lobby"].path)
-    before = _bgr(specs["server_setting_before_toggle"].path)
-    after = _bgr(specs["server_setting_after_toggle"].path)
-    clock = FakeClock()
-    # ScriptedDriver holds frame until tap: tick + ensure_lobby_mode share
-    # the first lobby frame, then open_server → before → toggle → after.
-    driver = ScriptedDriver([lobby, before, after, lobby])
-    result = tick(driver, clock=clock)
+    driver = ScriptedDriver([lobby])
+    result = tick(driver, clock=FakeClock())
     assert result.scene == Scene.LOBBY
     assert result.ok
-    assert result.action == "lobby_mode"
-    assert point("open_server") in result.taps
-    assert point("toggle_lobby") in result.taps
+    assert result.action == "lobby"
+    assert result.taps == []
 
 
 def test_tick_loading_waits(specs) -> None:

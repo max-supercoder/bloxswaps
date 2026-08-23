@@ -5,7 +5,6 @@ export * from "./i18n";
 export * from "./impersonation";
 export * from "./item-rarity";
 export * from "./lobby";
-export * from "./messaging";
 export * from "./price";
 export * from "./realtime";
 export * from "./sse";

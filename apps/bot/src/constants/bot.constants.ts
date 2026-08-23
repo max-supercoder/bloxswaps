@@ -95,5 +95,3 @@ export const LOBBY_CLEANING_INTERVAL = 10000;
 // per bot until they leave - one alert per impersonator per bot per 30 minutes instead, so a block
 // that failed stays readable in the channel rather than buried under repeats of the same sighting.
 export const IMPERSONATION_ALERT_WINDOW_MS = 30 * MIN_MS;
-
-export const BLOCK_WARN_MESSAGE = `Please leave to avoid getting blocked, you have ${SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED} seconds`;

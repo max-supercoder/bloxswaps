@@ -11,7 +11,6 @@ const MODERATOR_COMMANDS = new Set<BotCommandName>([
   "clearLobby",
   "blockUserImmediately",
   "clearDelayedBlock",
-  "sendUserMessage",
   "sendTradeRequest",
   "declineTrade",
   "syncBotInventory",

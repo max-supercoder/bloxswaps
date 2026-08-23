@@ -11,8 +11,12 @@ import numpy as np
 
 from agent.clock import Clock, SystemClock
 from agent.cooldown import AcceptCooldown
-from agent.hit_targets import point
 from agent.templates_registry import list_templates, resolve_template_root
+from agent.trade_window import (
+    ACCEPT_READY_GREEN_FRACTION,
+    green_fraction,
+    offer_count,
+)
 from agent.vision import TemplateMatch, detect_accept_ready, match_named
 
 logger = logging.getLogger(__name__)
@@ -21,7 +25,14 @@ DEFAULT_THRESHOLD = 0.85
 POLL_S = 0.35
 
 TradePolicy = Literal["accept", "decline"]
-TradeWindowKind = Literal["empty", "filled_cooldown", "filled_ready", "confirm"]
+TradeWindowKind = Literal[
+    "open",
+    "empty",
+    "filled_cooldown",
+    "filled_ready",
+    "bot_accepted",
+    "confirm",
+]
 TradeSceneKind = Literal["request", "window", "disconnect", "none"]
 
 
@@ -69,36 +80,96 @@ def detect_trade_request(
     )
 
 
+def detect_trade_window_open(frame: np.ndarray, *, root: Path | None = None) -> bool:
+    """Whether a trade window is on screen at all.
+
+    Anchored on the "YOUR OFFER" heading, which is present in every state of the
+    window. The 1600x900 full-frame captures cannot do this at 800x450: a live
+    trade window scored 0.35 against them and classify_scene called it ``lobby``
+    while a real trade was open on screen.
+    """
+    return _hit(frame, _specs(root), "tw_your_offer", threshold=0.80) is not None
+
+
 def detect_trade_window(
     frame: np.ndarray, *, root: Path | None = None
 ) -> TradeWindowKind | None:
     """Classify trade-window UI.
 
-    Full-frame ``trade_window_confirm`` collides with ``filled_ready`` (~0.99).
-    Confirm is therefore gated on the ``are you sure`` button crop.
+    Presence is decided by the native "YOUR OFFER" anchor, and state by the
+    button, in that order. The three full-frame captures this used to try first
+    are 1600x900 and score ~0.2 against an 800x450 render, so they could only
+    ever fail — 80ms of guaranteed-miss template matching on every tick, against
+    the 4.6ms the anchor costs.
+
+    Returns ``"open"`` when the window is present but its state is not one this
+    can name. Callers must treat that as "observe, do not act": naming a state
+    that was not actually read is how a bot accepts a window it never saw.
     """
     specs = _specs(root)
-    if _hit(frame, specs, "trade_window_are_you_sure", threshold=0.85) is not None:
-        return "confirm"
+    if not detect_trade_window_open(frame, root=root):
+        return None
 
-    ready = _hit(frame, specs, "trade_window_filled_ready", threshold=0.85)
-    cool = _hit(frame, specs, "trade_window_filled_cooldown", threshold=0.85)
-    if ready is not None and cool is not None:
-        return "filled_ready" if ready.score >= cool.score else "filled_cooldown"
-    if ready is not None:
-        return "filled_ready"
-    if cool is not None:
+    # Commit prompt first: it replaces the button entirely, so it must be tested
+    # before anything that reads the button's colour.
+    # ARE YOU SURE? is green and sits in the ACCEPT button's exact box, so the
+    # colour test cannot separate them — mistaking one for the other taps a
+    # COMMIT while believing it is an accept. The native capture scores 1.000;
+    # the 1600x900 crop managed only 0.744 here, six thousandths under its own
+    # threshold, so it is kept as a fallback and not relied on.
+    if (
+        _hit(frame, specs, "tw_are_you_sure", threshold=0.80) is not None
+        or _hit(frame, specs, "trade_window_are_you_sure", threshold=0.75) is not None
+    ):
+        return "confirm"
+    # Cooldown two ways. The notice itself is definitive where a native capture
+    # exists (1.000 against 0.29-0.35 elsewhere). Absence of a button is the
+    # fallback that needs no template: while the countdown runs, "Please wait (N)
+    # before accepting." replaces the ACCEPT button outright, so there is nothing
+    # to locate. Measured green inside the located button — empty 0.000, ready
+    # 0.90-0.93 — separates the rest.
+    # This bot has already accepted and is waiting on the partner. Worth its own
+    # state rather than falling through to "open": the button here is CANCEL, in
+    # the same box as ACCEPT, and an agent that restarted mid-trade would
+    # otherwise have no way to know it must not accept again.
+    if _hit(frame, specs, "tw_cancel", threshold=0.80, color=True) is not None:
+        return "bot_accepted"
+    if _hit(frame, specs, "tw_cooldown", threshold=0.80) is not None:
         return "filled_cooldown"
-    if _hit(frame, specs, "trade_window_empty", threshold=0.80) is not None:
+    button = _hit(frame, specs, "tw_accept_ready", threshold=0.60, color=True) or _hit(
+        frame, specs, "tw_accept", threshold=0.60, color=True
+    )
+    if button is None:
+        return "filled_cooldown"
+    x, y = button.loc_xy
+    width, height = button.size_wh
+    if green_fraction(frame[y : y + height, x : x + width]) >= ACCEPT_READY_GREEN_FRACTION:
+        return "filled_ready"
+    # Nothing on either side is a state worth naming, and it is read from the
+    # slots rather than a whole-frame template, so it holds at any resolution.
+    if offer_count(frame, "bot") == 0 and offer_count(frame, "partner") == 0:
         return "empty"
-    return None
+    # Window is up, items are in it, but the button is neither green nor
+    # counting down — a state with no native capture yet (CANCEL after this bot
+    # accepted). Naming it would be a guess.
+    return "open"
 
 
 def detect_disconnect(
     frame: np.ndarray, *, root: Path | None = None
 ) -> TemplateMatch | None:
+    """Detect the Disconnected modal by its Reconnect button.
+
+    The full-frame ``disconnect`` capture carries the game world behind the
+    modal, so it only matches when that background matches too — 0.08 against a
+    live disconnect on another map. The button crop is the invariant part.
+    """
     specs = _specs(root)
-    return _hit(frame, specs, "disconnect", threshold=0.80)
+    # The corpus is captured at 1600x900 and matched against an 800x450 render,
+    # and resampling costs fidelity: the button peaks at 0.81, not the ~0.99 of
+    # a native match. Measured on a live idle-kick frame against 15 modal-free
+    # frames, whose best was 0.355.
+    return _hit(frame, specs, "reconnect_button", threshold=0.75)
 
 
 def classify_trade_scene(
@@ -131,12 +202,26 @@ def handle_trade_request(
 
     if frame is None:
         frame = driver.screenshot()
+    specs = _specs(root)
     hit = detect_trade_request(frame, root=root)
     if hit is None:
         return FlowStepResult(ok=True, action="trade_request", detail="not_shown")
 
-    action_id = "accept_request" if policy == "accept" else "decline_request"
-    x, y = point(action_id)
+    # Tap the button where it was found. A static coordinate is scaled by the
+    # frame's resolution ratio, and Roblox does not scale its UI that way: the
+    # same construction put the Reconnect tap 20px past its button. Refuse
+    # rather than tap a guessed point — a stray tap in the trade UI is not free.
+    button = _hit(
+        frame,
+        specs,
+        "trade_request_accept" if policy == "accept" else "trade_request_decline",
+        threshold=0.75,
+    )
+    if button is None:
+        return FlowStepResult(
+            ok=False, action="trade_request", detail=f"{policy}_button_not_found"
+        )
+    x, y = button.center
     driver.tap(x, y)
     taps = [(x, y)]
     clock.sleep(settle_s)
@@ -208,6 +293,7 @@ def handle_trade_window(
     are tolerated up to ``max_misses`` before ``not_in_window``.
     """
     clock = clock or SystemClock()
+    specs = _specs(root)
     taps: list[tuple[int, int]] = []
     deadline = clock.now() + timeout_s
     last_kind: TradeWindowKind | None = None
@@ -241,7 +327,20 @@ def handle_trade_window(
         misses = 0
 
         if kind == "confirm":
-            cx, cy = point("confirm_trade")
+            # Tap the button where it was found. The static coordinate scaled
+            # linearly to (577,356) at 800x450, while ARE YOU SURE? occupies
+            # y313-345 and DECLINE starts at y355 — the tap lands past the
+            # confirm button and on DECLINE, cancelling the trade the bot just
+            # accepted while still reporting "confirmed".
+            button = _hit(frame, specs, "trade_window_are_you_sure", threshold=0.75)
+            if button is None:
+                return FlowStepResult(
+                    ok=False,
+                    action="trade_window",
+                    detail="confirm_button_not_found",
+                    taps=taps,
+                )
+            cx, cy = button.center
             driver.tap(cx, cy)
             taps.append((cx, cy))
             clock.sleep(POLL_S)
@@ -251,6 +350,14 @@ def handle_trade_window(
 
         _note_filled_transition(cooldown, kind=kind, last_kind=last_kind)
         last_kind = kind
+
+        if kind == "bot_accepted":
+            # Observed, not remembered: an agent that restarted mid-trade has no
+            # `accepted` flag, and CANCEL sits in the same box ACCEPT did, so
+            # without this it would tap again and withdraw its own acceptance.
+            accepted = True
+            clock.sleep(POLL_S)
+            continue
 
         if accepted:
             clock.sleep(POLL_S)
@@ -275,7 +382,14 @@ def handle_trade_window(
 
         # kind == filled_ready, visual ready, cooldown clear
         if kind == "filled_ready" and visual_ready is True and cooldown.can_accept():
-            ax, ay = point("accept_trade")
+            # Same reason as confirm: never tap a linearly scaled point in the
+            # trade UI. The green ACCEPT is the only acceptable target, and if it
+            # cannot be located the bot must not tap at all.
+            button = _hit(frame, specs, "tw_accept_ready", threshold=0.80, color=True)
+            if button is None:
+                clock.sleep(POLL_S)
+                continue
+            ax, ay = button.center
             driver.tap(ax, ay)
             taps.append((ax, ay))
             accepted = True
@@ -304,7 +418,11 @@ def ensure_reconnect(
     if hit is None:
         return FlowStepResult(ok=True, action="reconnect", detail="not_shown")
 
-    x, y = point("tap_reconnect")
+    # Tap where the button was actually found, not where a static target says it
+    # should be. The static coordinate is scaled by the frame's resolution ratio,
+    # but Roblox scales its UI on its own steps: at 800x450 that put the tap 20px
+    # low, just past the button's bottom edge, and the modal never cleared.
+    x, y = hit.center
     driver.tap(x, y)
     clock.sleep(settle_s)
     return FlowStepResult(

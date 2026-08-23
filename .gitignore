@@ -60,3 +60,7 @@ __pycache__/
 
 # Fetched MM2 item icon library (rebuild with scripts/phase0/build_icon_library.py)
 agent/templates/icons/
+
+# Generated per-device Lua staging config (carries the bot auth token)
+apps/bot/lua/config.lua
+apps/bot/lua/config.*.lua

@@ -291,7 +291,11 @@ export class AdbService {
 
       await new Promise((resolve) => setTimeout(resolve, 3000));
 
-      const fullLink = `"roblox://experiences/start?placeId=${placeId}&linkCode=${linkCode}"`;
+      // The & must reach the device shell escaped. executeAdbCommand strips the
+      // surrounding quotes before execFile, so adb passes the raw URL through and
+      // an unescaped & splits the command there: the linkCode is dropped and the
+      // remainder is run as a second command ("/system/bin/sh: -p: inaccessible").
+      const fullLink = `"roblox://experiences/start?placeId=${placeId}\\&linkCode=${linkCode}"`;
       await this.executeAdbCommand(
         `-s ${ip}:${adbPort} shell am start -a android.intent.action.VIEW -d ${fullLink} -p com.roblox.client`,
       );
@@ -390,13 +394,15 @@ export class AdbService {
   async pushLuaScript(
     ip: Bot["ip"],
     adbPort: NonNullable<Bot["adbPort"]>,
+    lobbyOwner: Bot["lobbyOwner"],
   ): Promise<void> {
     return this.withDeviceLock(ip, adbPort, async () => {
       // Inject config before pushing
-      const configScript = this.luaConfigService.getBotConfig();
+      const configScript = this.luaConfigService.getBotConfig(lobbyOwner);
 
-      // Write config to a separate file
-      const configFile = join(this.luaBasePath, `config.lua`);
+      // Per-device filename: the device lock does not serialise two bots writing
+      // this staging file, and their configs now differ by role.
+      const configFile = join(this.luaBasePath, `config.${ip}.${adbPort}.lua`);
       await writeFile(configFile, configScript);
 
       // Push modular bot files
@@ -407,10 +413,6 @@ export class AdbService {
       const tradeHandlerModule = join(
         this.luaBasePath,
         "games/MM2/modules/tradeHandler.luau",
-      );
-      const messagingModule = join(
-        this.luaBasePath,
-        "games/MM2/modules/messaging.luau",
       );
       const playerEventsModule = join(
         this.luaBasePath,
@@ -441,11 +443,12 @@ export class AdbService {
       await this.executeAdbCommand(
         `-s ${ip}:${adbPort} push "${websocketModule}" ${DEST}/websocket.luau`,
       );
+      // Pushed to both roles despite the name: the lobby actions get_user_inventory
+      // and get_inventory_quantities are implemented through this module's
+      // getUserInventoryFromGame. index.luau still withholds the trade bootstrap
+      // from a lobby bot, so the module loads without wiring any trade handling.
       await this.executeAdbCommand(
         `-s ${ip}:${adbPort} push "${tradeHandlerModule}" ${DEST}/tradeHandler.luau`,
-      );
-      await this.executeAdbCommand(
-        `-s ${ip}:${adbPort} push "${messagingModule}" ${DEST}/messaging.luau`,
       );
       await this.executeAdbCommand(
         `-s ${ip}:${adbPort} push "${playerEventsModule}" ${DEST}/playerEvents.luau`,
@@ -459,9 +462,10 @@ export class AdbService {
       await this.executeAdbCommand(
         `-s ${ip}:${adbPort} push "${debugHooksModule}" ${DEST}/debugHooks.luau`,
       );
-      await this.executeAdbCommand(
-        `-s ${ip}:${adbPort} push "${settlementJournalModule}" ${DEST}/settlementJournal.luau`,
-      );
+      if (!lobbyOwner)
+        await this.executeAdbCommand(
+          `-s ${ip}:${adbPort} push "${settlementJournalModule}" ${DEST}/settlementJournal.luau`,
+        );
       await this.executeAdbCommand(
         `-s ${ip}:${adbPort} push "${mainScript}" ${DEST}/index.luau`,
       );

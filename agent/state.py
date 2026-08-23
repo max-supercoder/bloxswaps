@@ -18,8 +18,9 @@ from agent.clock import Clock, SystemClock
 from agent.cooldown import AcceptCooldown
 from agent.lobby_flow import (
     detect_device_select,
+    detect_join_prompt,
     detect_lobby,
-    ensure_lobby_mode,
+    dismiss_join_prompt,
     tap_tablet_choice,
 )
 from agent.templates_registry import list_templates, resolve_template_root
@@ -47,6 +48,7 @@ class Scene(str, Enum):
     TRADE_WINDOW = "trade_window"
     TRADE_REQUEST = "trade_request"
     DEVICE_SELECT = "device_select"
+    JOIN_PROMPT = "join_prompt"
     LOADING = "loading"
     LOBBY = "lobby"
     UNKNOWN = "unknown"
@@ -61,6 +63,7 @@ ALLOWED_NEXT: dict[Scene, frozenset[Scene]] = {
             Scene.TRADE_REQUEST,
             Scene.TRADE_WINDOW,
             Scene.DEVICE_SELECT,
+            Scene.JOIN_PROMPT,
             Scene.LOADING,
         }
     ),
@@ -81,6 +84,15 @@ ALLOWED_NEXT: dict[Scene, frozenset[Scene]] = {
     ),
     Scene.DEVICE_SELECT: frozenset(
         {
+            Scene.DEVICE_SELECT,
+            Scene.JOIN_PROMPT,
+            Scene.LOADING,
+            Scene.LOBBY,
+        }
+    ),
+    Scene.JOIN_PROMPT: frozenset(
+        {
+            Scene.JOIN_PROMPT,
             Scene.DEVICE_SELECT,
             Scene.LOADING,
             Scene.LOBBY,
@@ -233,8 +245,8 @@ def detect_loading(frame: np.ndarray, *, root: Path | None = None) -> TemplateMa
 def classify_scene(frame: np.ndarray, *, root: Path | None = None) -> Scene:
     """Pick the highest-priority scene for one frame.
 
-    Priority: disconnect → trade window → trade request → device select →
-    loading → lobby → unknown.
+    Priority: disconnect → trade window → trade request → join prompt →
+    device select → loading → lobby → unknown.
     """
     if detect_disconnect(frame, root=root) is not None:
         return Scene.DISCONNECT
@@ -242,6 +254,8 @@ def classify_scene(frame: np.ndarray, *, root: Path | None = None) -> Scene:
         return Scene.TRADE_WINDOW
     if detect_trade_request(frame, root=root) is not None:
         return Scene.TRADE_REQUEST
+    if detect_join_prompt(frame, root=root) is not None:
+        return Scene.JOIN_PROMPT
     if detect_device_select(frame, root=root) is not None:
         return Scene.DEVICE_SELECT
     if detect_loading(frame, root=root) is not None:
@@ -260,7 +274,6 @@ def tick(
     root: Path | None = None,
     window_timeout_s: float = 60.0,
     request_timeout_s: float = 15.0,
-    lobby_timeout_s: float = 20.0,
     unknown_dir: Path | str | None = None,
     serial: str | None = None,
     sm: StateMachine | None = None,
@@ -335,15 +348,26 @@ def tick(
         )
         return _from_step(scene, step, from_scene=from_scene)
 
+    if scene == Scene.JOIN_PROMPT:
+        step = dismiss_join_prompt(driver, clock=clock, root=root)
+        return _from_step(scene, step, from_scene=from_scene)
+
     if scene == Scene.DEVICE_SELECT:
         step = tap_tablet_choice(driver, clock=clock, root=root)
         return _from_step(scene, step, from_scene=from_scene)
 
     if scene == Scene.LOBBY:
-        step = ensure_lobby_mode(
-            driver, clock=clock, root=root, timeout_s=lobby_timeout_s
+        # Idle. Server Settings only render for the VIP server's owner, and this
+        # agent is never the owner — the lobby bot is, and it drives lobby mode
+        # through its own executor. Tapping the gear here would hit empty space.
+        logger.info("tick_outcome action=lobby detail=idle ok=True")
+        return TickResult(
+            ok=True,
+            scene=scene,
+            action="lobby",
+            detail="idle",
+            from_scene=from_scene,
         )
-        return _from_step(scene, step, from_scene=from_scene)
 
     if scene == Scene.LOADING:
         logger.info("tick_outcome action=loading detail=wait ok=True")
@@ -402,8 +426,9 @@ SCENE_HANDLERS = {
     Scene.DISCONNECT: "ensure_reconnect",
     Scene.TRADE_REQUEST: "handle_trade_request",
     Scene.TRADE_WINDOW: "handle_trade_window",
+    Scene.JOIN_PROMPT: "dismiss_join_prompt",
     Scene.DEVICE_SELECT: "tap_tablet_choice",
-    Scene.LOBBY: "ensure_lobby_mode",
+    Scene.LOBBY: "wait",
     Scene.LOADING: "wait",
     Scene.UNKNOWN: "capture_unknown",
 }

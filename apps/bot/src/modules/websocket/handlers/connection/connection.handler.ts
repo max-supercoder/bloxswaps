@@ -130,9 +130,15 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         return;
       }
 
-      const players =
-        await this.ctx.gameSessionManager.getAllLobbyPlayers(botId);
+      const [players, tradeBotIds] = await Promise.all([
+        this.ctx.gameSessionManager.getAllLobbyPlayers(botId),
+        this.ctx.botService.getTradeBotIds(botId),
+      ]);
       this.syncLobbyCount(botId, players.length);
+
+      // Every bot serving this lobby: the owner that read the roster plus the trade bots sharing
+      // its VIP server. A leg can sit on any of them, so leg tests address the set, not the owner.
+      const lobbyBotIds = new Set(tradeBotIds).add(botId);
 
       const statuses = await Promise.all(
         players.map(async (player) => {
@@ -158,13 +164,12 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
       await Promise.all([
         this.detectImpersonators(botId, statuses),
         this.syncPendingInventories(botId, statuses),
-        this.clearIdlePlayers(botId, statuses),
-        this.markJoinedTrades(botId, statuses),
+        this.syncTradeBotInventories(botId, statuses, tradeBotIds),
+        this.clearIdlePlayers(botId, statuses, lobbyBotIds),
+        this.markJoinedTrades(statuses, lobbyBotIds),
       ]);
 
-      const currentState = this.ctx.gameSessionManager.getBotState(botId);
-      if (!currentState?.currentTrade)
-        await this.sendTradeRequests(botId, statuses);
+      await this.sendTradeRequests(botId, statuses, lobbyBotIds);
     } catch (e) {
       this.logger.error("Lobby check error", e);
     } finally {
@@ -240,9 +245,41 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     }
   }
 
+  // A screen-reader trade bot cannot report its own stock, so the lobby owner reads it as an
+  // ordinary player standing in the same server. This is also the only periodic resync
+  // bot:*:inventory gets — it is otherwise seeded once on connect and left to drift.
+  private async syncTradeBotInventories(
+    botId: Bot["id"],
+    statuses: PlayerWithTradeStatus[],
+    tradeBotIds: Set<Bot["id"]>,
+  ) {
+    const present = statuses.filter((player) =>
+      tradeBotIds.has(player.userId.toString()),
+    );
+
+    await Promise.all(
+      present.map(async (player) => {
+        const tradeBot = await this.ctx.prisma.bot.findUnique({
+          where: { id: player.userId.toString() },
+        });
+        if (!tradeBot) return;
+
+        // One unreadable trade bot must not abort the lobby check for the rest.
+        await this.updateBotInventory(tradeBot, botId).catch((error: unknown) =>
+          this.log("info", "Failed to scan trade bot inventory", {
+            botId,
+            tradeBotId: tradeBot.id,
+            error: error instanceof Error ? error.message : String(error),
+          }),
+        );
+      }),
+    );
+  }
+
   private async clearIdlePlayers(
     botId: Bot["id"],
     statuses: PlayerWithTradeStatus[],
+    lobbyBotIds: Set<Bot["id"]>,
   ) {
     const idleSightings = this.getIdleSightings(botId);
     const currentPlayerIds = new Set(statuses.map((p) => p.userId));
@@ -256,12 +293,13 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         continue;
       }
 
-      // Player has a trade with a different bot — wrong lobby, kick them
+      // Player has a trade with a bot outside this lobby — wrong lobby, kick them
       if (
         player.userTrade &&
         !player.userTrade.botTrades.some(
           (bt) =>
-            bt.botId === botId && bt.status === BotTradeStatus.IN_PROGRESS,
+            lobbyBotIds.has(bt.botId) &&
+            bt.status === BotTradeStatus.IN_PROGRESS,
         )
       ) {
         this.clearIdleSighting(botId, player.userId);
@@ -308,14 +346,15 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
   // were already in the lobby when they created the trade, so player_joined fired
   // before the trade existed and never recorded the join.
   private async markJoinedTrades(
-    botId: Bot["id"],
     statuses: PlayerWithTradeStatus[],
+    lobbyBotIds: Set<Bot["id"]>,
   ) {
     const joins: Promise<void>[] = [];
     for (const player of statuses) {
       const trade = player.userTrade;
       const leg = trade?.botTrades.find(
-        (bt) => bt.botId === botId && bt.status === BotTradeStatus.IN_PROGRESS,
+        (bt) =>
+          lobbyBotIds.has(bt.botId) && bt.status === BotTradeStatus.IN_PROGRESS,
       );
       if (trade && leg)
         joins.push(this.ctx.tradeService.markBotTradeJoined(trade, leg.id));
@@ -323,33 +362,63 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     await Promise.all(joins);
   }
 
+  // `botId` is the lobby owner that read the roster; the bot that must open the window is the one
+  // holding the player's actionable leg. Block state stays on the owner — it is the account doing
+  // the blocking — while the state read and the request itself address the leg's bot.
   private async sendTradeRequests(
     botId: Bot["id"],
     statuses: PlayerWithTradeStatus[],
+    lobbyBotIds: Set<Bot["id"]>,
   ) {
-    const waiting = statuses.filter(
-      (p) =>
-        actionableLegs(p.userTrade?.botTrades ?? []).some(
-          (leg) => leg.botId === botId,
-        ) && !this.robloxBlockQueueService.hasDelayedBlock(p.userId, botId),
-    );
+    const waiting = statuses.flatMap((player) => {
+      if (this.robloxBlockQueueService.hasDelayedBlock(player.userId, botId))
+        return [];
+
+      const leg = actionableLegs(player.userTrade?.botTrades ?? []).find((bt) =>
+        lobbyBotIds.has(bt.botId),
+      );
+      if (!leg) return [];
+
+      return [{ player, tradeBotId: leg.botId }];
+    });
 
     // Read from players already holding a leg here, so an idle admin can never hold the bot open
-    const admins = waiting.filter((p) => p.user?.roles.includes(Role.ADMIN));
+    const admins = waiting.filter((w) =>
+      w.player.user?.roles.includes(Role.ADMIN),
+    );
     const serving = admins.length > 0 ? admins : waiting;
 
-    const uniqueUsernames = Array.from(new Set(serving.map((p) => p.username)));
+    const requested = new Set<PlayerWithTradeStatus["username"]>();
 
-    for (const username of uniqueUsernames) {
+    for (const { player, tradeBotId } of serving) {
+      if (requested.has(player.username)) continue;
+      requested.add(player.username);
+
+      // A busy trade bot only takes itself out of this round — its peers stay eligible.
+      if (this.ctx.gameSessionManager.getBotState(tradeBotId)?.currentTrade)
+        continue;
+
+      // An empty inventory hash means never scanned, not "owns nothing". Allocation and the
+      // screen reader's grid positions both read it, so dispatching before it is populated
+      // would target items from a stale or absent snapshot.
+      if ((await this.redis.botInventorySize(tradeBotId)) === 0) {
+        this.log("info", "Trade bot not ready, inventory unscanned", {
+          botId,
+          tradeBotId,
+        });
+        continue;
+      }
+
       try {
-        const botState = this.ctx.gameSessionManager.getBotState(botId);
-        if (botState?.currentTrade) break;
-        await this.ctx.gameSessionManager.sendTradeRequest(botId, username);
+        await this.ctx.gameSessionManager.sendTradeRequest(
+          tradeBotId,
+          player.username,
+        );
         await new Promise((resolve) => setTimeout(resolve, 4000));
       } catch (error) {
         this.log("info", "Failed to send trade request", {
-          botId,
-          username,
+          botId: tradeBotId,
+          username: player.username,
           error: error instanceof Error ? error.message : String(error),
         });
       }
@@ -414,21 +483,25 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
       // Trigger inventory sync immediately upon successful authentication
       this.triggerInventorySync(botId);
 
-      this.lobbyCheck(botId).catch((err: unknown) =>
-        this.logger.error("Lobby check failed", err),
-      );
-      const existingInterval = this.lobbyCheckIntervals.get(botId);
-      if (existingInterval) clearInterval(existingInterval);
-      this.lobbyCheckIntervals.set(
-        botId,
-        setInterval(
-          () =>
-            this.lobbyCheck(botId).catch((err: unknown) =>
-              this.logger.error("Periodic lobby check failed", err),
-            ),
-          LOBBY_CLEANING_INTERVAL,
-        ),
-      );
+      // Lobby duties belong to the lobby owner alone. A trade bot shares the VIP server but never
+      // reads its roster, so it must not schedule a check at all.
+      if (bot.lobbyOwner) {
+        this.lobbyCheck(botId).catch((err: unknown) =>
+          this.logger.error("Lobby check failed", err),
+        );
+        const existingInterval = this.lobbyCheckIntervals.get(botId);
+        if (existingInterval) clearInterval(existingInterval);
+        this.lobbyCheckIntervals.set(
+          botId,
+          setInterval(
+            () =>
+              this.lobbyCheck(botId).catch((err: unknown) =>
+                this.logger.error("Periodic lobby check failed", err),
+              ),
+            LOBBY_CLEANING_INTERVAL,
+          ),
+        );
+      }
 
       this.log("info", "Bot connected successfully", {
         botId,

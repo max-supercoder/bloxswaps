@@ -2,7 +2,6 @@ import {
   actionableLegs,
   depositCancelCascades,
   isDepositLeg,
-  MESSAGE_TYPES,
 } from "@bloxswaps/common";
 import type {
   Bot,
@@ -16,7 +15,6 @@ import type {
 } from "@bloxswaps/database";
 import { Logger } from "@nestjs/common";
 import type { BotWebSocket } from "../../../common/types/connection.types";
-import { BLOCK_WARN_MESSAGE } from "../../../constants/bot.constants";
 import type { EventType, TradeItem, WebSocketMessage } from "../schemas";
 import {
   buildMessageLogContext,
@@ -99,9 +97,18 @@ export abstract class BaseEventHandler<
       });
   }
 
-  public async updateBotInventory(bot: Bot): Promise<void> {
+  /**
+   * ``readerBotId`` is the bot whose executor performs the read. It defaults to
+   * the bot itself, which is right for an executor bot reading its own stock.
+   * A screen-reader trade bot cannot answer, so its lobby owner reads it as an
+   * ordinary player in the same server.
+   */
+  public async updateBotInventory(
+    bot: Bot,
+    readerBotId: Bot["id"] = bot.id,
+  ): Promise<void> {
     const inventoryResponse =
-      await this.ctx.gameSessionManager.getUserInventory(bot.id, bot.name);
+      await this.ctx.gameSessionManager.getUserInventory(readerBotId, bot.name);
 
     if (!inventoryResponse.success) {
       throw new Error(
@@ -166,40 +173,11 @@ export abstract class BaseEventHandler<
       });
       return;
     }
-    const remainingLegs = actionableLegs(parentTrade.botTrades);
-
     this.log("info", "Remaining actionable legs", {
-      remainingBotIds: remainingLegs.map((leg) => leg.botId),
+      remainingBotIds: actionableLegs(parentTrade.botTrades).map(
+        (leg) => leg.botId,
+      ),
     });
-
-    const username =
-      parentTrade.user.robloxUsername ?? parentTrade.user.robloxDisplayName;
-
-    if (remainingLegs.length > 0) {
-      const remainingBots = await this.ctx.prisma.bot.findMany({
-        where: { id: { in: remainingLegs.map((leg) => leg.botId) } },
-      });
-      const names = remainingBots.map((bot) => bot.name).join(", ");
-      await this.ctx.gameSessionManager.sendUserMessage(
-        botId,
-        MESSAGE_TYPES.CHAT_MESSAGE,
-        username,
-        `You can now trade with ${names} in any order.`,
-      );
-    } else {
-      await this.ctx.gameSessionManager.sendUserMessage(
-        botId,
-        MESSAGE_TYPES.CHAT_MESSAGE,
-        username,
-        "The trade sequence is complete. Thank you for using BloxSwaps!",
-      );
-    }
-    await this.ctx.gameSessionManager.sendUserMessage(
-      botId,
-      MESSAGE_TYPES.CHAT_MESSAGE,
-      username,
-      BLOCK_WARN_MESSAGE,
-    );
   }
 
   protected async rejectTrade(

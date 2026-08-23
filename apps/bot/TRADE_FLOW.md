@@ -256,13 +256,15 @@ If any guard fails, `initTradeState` never runs. No in-memory state to clean up.
 
 ### Rejection paths are non-blocking
 
-When a guard fails, `rejectTrade` fire-and-forgets the Lua `declineTrade` (don't block the queue for a 30s WebSocket ack) but still awaits `cancelEntireTrade` when a `cancelTradeId` is provided (DB mutation must commit before the next queued handler reads state). Informational Lua/API calls (`sendUserMessage`, `sendFriendRequest`) in `assertExecutionOrder`, `handleMissingItems`, `handleBotMissingItems`, and `handleBotInventoryUnavailable` are also fire-and-forget — they're best-effort UX, not correctness-critical.
+When a guard fails, `rejectTrade` fire-and-forgets the Lua `declineTrade` (don't block the queue for a 30s WebSocket ack) but still awaits `cancelEntireTrade` when a `cancelTradeId` is provided (DB mutation must commit before the next queued handler reads state). The inventory refresh in `handleMissingItems` is also fire-and-forget — best-effort, not correctness-critical.
+
+The bot never messages the user in game. Everything the user learns about a rejected trade comes from the website.
 
 This keeps rejected-trade handler time at ~100ms (DB lookup + cancel) instead of 30-60s (waiting for Lua ack + Roblox API), preventing queue stalls that cascade into `trade_id_timeout` for legitimate trades.
 
 ### completeBotTrade before informIfMoreTrades
 
-The user must NOT be told to go to the next bot until the DB confirms completion. These run sequentially:
+`informIfMoreTrades` logs which legs are still actionable, so it must read a DB the completion has already committed to. These run sequentially:
 
 ```ts
 await Promise.all([fetchAndUpdateUserInventory, completeBotTrade]);  // parallel (independent)
@@ -361,7 +363,7 @@ Parent Trade (IN_PROGRESS)
 
 1. User completes trade with bot A
 2. `completeBotTrade` marks bot trade 1 as COMPLETED, settles balance for that leg
-3. `informIfMoreTrades` (runs AFTER completion confirmed) tells user "next trade is with bot B"
+3. `informIfMoreTrades` (runs AFTER completion confirmed) logs the remaining actionable legs — the website is what tells the user to go to bot B
 4. User goes to bot B, trade_started fires, execution order check passes
 5. Repeat until all legs complete
 6. When last leg completes, `completeBotTrade` sees `incompleteBotTradesCount === 0` → marks parent as COMPLETED
@@ -374,7 +376,7 @@ If the user goes to bot B before bot A:
 trade_started on bot B
   → resolveTradeContext finds parent trade
   → assertExecutionOrder: nextPending is bot A, current is bot B → MISMATCH
-  → fire-and-forget: declineTrade + sendUserMessage + sendFriendRequest (best-effort UX)
+  → fire-and-forget: declineTrade (best-effort UX)
   → throws BEFORE sendStateUpdate
   → Lua has no botTradeId → trade_cancelled sent with nil botTradeId
   → Cancelled handler: no botTradeId → does nothing

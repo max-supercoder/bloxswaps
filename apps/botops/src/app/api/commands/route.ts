@@ -8,7 +8,7 @@ export const POST = (request: Request) =>
     const command = parseCommand(await request.json());
     assertCanRun(operator, command.name);
 
-    // The payload stays out — sendUserMessage and blockUserImmediately carry player identity
+    // The payload stays out — blockUserImmediately and sendTradeRequest carry player identity
     console.info("botops command", {
       actorEmail: operator.email,
       role: operator.role,

@@ -1,12 +1,22 @@
-"""Pinned UI tap coordinates @ 1600x900 (MuMu tablet landscape).
+"""Pinned UI tap coordinates, stored against a 1600x900 reference frame.
 
 Seeded from button-crop centers on ``emu frames`` full frames, then pinned.
 Scene detection stays template-based; taps should use ``point(action_id)``.
+
+MM2 scales its UI with the render size, so a target resolves to any resolution
+by ratio. Verified live at 800x450: ``tap_tablet`` (410,450) halved to (205,225)
+landed inside the Tablet button, 2x6 px off its measured centre.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+
+import numpy as np
+
+# The frame size the coordinates below were measured against.
+REFERENCE_WIDTH = 1600
+REFERENCE_HEIGHT = 900
 
 
 @dataclass(frozen=True)
@@ -104,28 +114,95 @@ HIT_TARGETS: tuple[HitTarget, ...] = (
         after_template_id="lobby_after_trade",
         button_crop_id="trade_window_are_you_sure",
     ),
+    # Idle keepalive. MM2 drops a player after 20 minutes idle (error 278), so an
+    # otherwise-inactive bot respawns periodically. Measured at 800x450 and stored
+    # doubled, like every other target here.
+    HitTarget(
+        action_id="open_roblox_menu",
+        case_group="roblox_menu",
+        x=46,
+        y=40,
+        before_template_id="lobby",
+        after_template_id="roblox_menu",
+        button_crop_id="roblox_logo",
+        note="Leftmost of six top-left icons; chat is the third, not this one",
+    ),
+    HitTarget(
+        action_id="menu_respawn",
+        case_group="roblox_menu",
+        x=800,
+        y=790,
+        before_template_id="roblox_menu",
+        after_template_id="respawn_confirm",
+        button_crop_id="menu_respawn",
+    ),
+    HitTarget(
+        action_id="menu_resume",
+        case_group="roblox_menu",
+        x=1120,
+        y=792,
+        before_template_id="roblox_menu",
+        after_template_id="lobby",
+        button_crop_id="menu_resume",
+        after_optional=True,
+        note="Closes the menu without respawning",
+    ),
+    HitTarget(
+        action_id="confirm_respawn",
+        case_group="roblox_menu",
+        x=668,
+        y=438,
+        before_template_id="respawn_confirm",
+        after_template_id="lobby",
+        button_crop_id="confirm_respawn_button",
+        after_optional=True,
+        note="Left button, so a miss lands on Don't Respawn",
+    ),
     HitTarget(
         action_id="tap_reconnect",
         case_group="reconnect",
-        x=893,
+        x=939,
         y=581,
         before_template_id="disconnect",
         after_template_id="loading_1",
-        button_crop_id=None,
+        button_crop_id="reconnect_button",
         after_optional=True,
-        note="Reconnect on Disconnected modal (no crop; pinned from bright button band)",
+        note="Reconnect on Disconnected modal; button measured at (808,554)-(1070,608)",
     ),
 )
 
-# Manual bbox for reconnect (no crop template): left, top, right, bottom.
-RECONNECT_BUTTON_BBOX = (808, 555, 979, 607)
+
+def point(
+    action_id: str, screen: tuple[int, int] | None = None
+) -> tuple[int, int]:
+    """Tap coordinate for ``action_id``, scaled to ``screen`` (width, height).
+
+    ``screen`` defaults to the reference frame, so existing callers are
+    unchanged. Pass the live frame size when the emulator renders at anything
+    other than 1600x900.
+    """
+    target = get_target(action_id)
+    if screen is None:
+        return (target.x, target.y)
+
+    width, height = screen
+    if width <= 0 or height <= 0:
+        raise ValueError(f"screen must be positive, got {screen}")
+    return (
+        round(target.x * width / REFERENCE_WIDTH),
+        round(target.y * height / REFERENCE_HEIGHT),
+    )
 
 
-def point(action_id: str) -> tuple[int, int]:
-    for t in HIT_TARGETS:
-        if t.action_id == action_id:
-            return (t.x, t.y)
-    raise KeyError(f"unknown hit target action_id: {action_id!r}")
+def point_for(action_id: str, frame: np.ndarray) -> tuple[int, int]:
+    """Tap coordinate for ``action_id``, scaled to the frame it was decided from.
+
+    Flow handlers already hold the frame they classified, so this keeps the tap
+    in the same coordinate space as the observation. Calling ``point`` without a
+    screen emits reference coordinates, which land in the wrong place on any
+    render other than 1600x900.
+    """
+    return point(action_id, screen=(frame.shape[1], frame.shape[0]))
 
 
 def get_target(action_id: str) -> HitTarget:

@@ -1,4 +1,3 @@
-import { MESSAGE_TYPES } from "@bloxswaps/common";
 import type { BotStatus } from "../types/bot-status";
 import type { LobbyPlayer, LobbyPlayerState } from "../types/lobby-player";
 
@@ -28,30 +27,6 @@ export const LOBBY_PLAYER_STATE_MARKER: Record<LobbyPlayerState, BotStatus> = {
   blockUnknown: "unknown",
   idle: "idle",
 };
-
-// An object, not a subset type — the command route nativeEnums it
-export const OPERATOR_MESSAGE_TYPES = {
-  TRADE_REQUEST: MESSAGE_TYPES.TRADE_REQUEST,
-  BOT_BUSY: MESSAGE_TYPES.BOT_BUSY,
-  INVENTORY_COMPLETE: MESSAGE_TYPES.INVENTORY_COMPLETE,
-  MISSING_ITEMS: MESSAGE_TYPES.MISSING_ITEMS,
-  LEVEL_REQUIREMENT: MESSAGE_TYPES.LEVEL_REQUIREMENT,
-  THANK_YOU: MESSAGE_TYPES.THANK_YOU,
-} as const;
-
-export type OperatorMessageKey = keyof typeof OPERATOR_MESSAGE_TYPES;
-export type OperatorMessageType =
-  (typeof OPERATOR_MESSAGE_TYPES)[OperatorMessageKey];
-
-// Not Object.keys() — that widens the keys to string, and the buttons key into MESSAGE_TEMPLATES
-export const MESSAGE_TEMPLATE_ORDER = [
-  "TRADE_REQUEST",
-  "BOT_BUSY",
-  "INVENTORY_COMPLETE",
-  "MISSING_ITEMS",
-  "LEVEL_REQUIREMENT",
-  "THANK_YOU",
-] as const satisfies readonly OperatorMessageKey[];
 
 export const robloxProfileUrl = (userId: LobbyPlayer["userId"]) =>
   `https://www.roblox.com/users/${userId}/profile`;

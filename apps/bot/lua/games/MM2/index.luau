@@ -85,33 +85,34 @@ local function initializeBot()
 		end
 	end
 
-	-- Initialize trade handlers
-	if getgenv().TradeHandlerModule then
-		getgenv().TradeHandlerModule.setupTradeHandlers()
-		getgenv().TradeHandlerModule.startAutoAcceptLoop()
+	-- A lobby bot owns the VIP server and the roster; it never trades. The trade
+	-- modules are not pushed to it at all, so it must skip the trade bootstrap
+	-- rather than treat their absence as a fault, and it must advertise itself as
+	-- untradeable so a user cannot open a window on it by mistake.
+	local isLobbyBot = getgenv().BotConfig.role == "lobby"
+
+	if isLobbyBot then
+		SetRequestsEnabled:FireServer(false)
 	else
-		print("[BOT] Trade handler module not loaded!")
-		return
-	end
+		if getgenv().TradeHandlerModule then
+			getgenv().TradeHandlerModule.setupTradeHandlers()
+			getgenv().TradeHandlerModule.startAutoAcceptLoop()
+		else
+			print("[BOT] Trade handler module not loaded!")
+			return
+		end
 
-	-- Initialize messaging module
-	if getgenv().MessagingModule then
-		print("[BOT] Messaging module loaded successfully")
-	else
-		print("[BOT] Messaging module not loaded!")
-		return
-	end
+		-- The journal is the only witness of an irreversible item move, and writePending aborts the
+		-- accept when it cannot write — so a bot with no executor filesystem must take no trade work.
+		if not getgenv().SettlementJournalModule or not getgenv().SettlementJournalModule.isAvailable() then
+			print("[BOT] Settlement journal unavailable — refusing to enable trade requests!")
+			return
+		end
+		getgenv().SettlementJournalModule.startReplayLoop()
 
-	-- The journal is the only witness of an irreversible item move, and writePending aborts the
-	-- accept when it cannot write — so a bot with no executor filesystem must take no trade work.
-	if not getgenv().SettlementJournalModule or not getgenv().SettlementJournalModule.isAvailable() then
-		print("[BOT] Settlement journal unavailable — refusing to enable trade requests!")
-		return
+		-- Enable trade requests
+		SetRequestsEnabled:FireServer(true)
 	end
-	getgenv().SettlementJournalModule.startReplayLoop()
-
-	-- Enable trade requests
-	SetRequestsEnabled:FireServer(true)
 
 	-- Start disconnect modal watcher
 	if getgenv().DisconnectWatcherModule then
@@ -192,8 +193,12 @@ task.spawn(function()
 	workspace.DescendantAdded:Connect(optimizeInstance)
 end)
 
--- Lobby Mode
-task.spawn(function()
-	local UpdateServerSetting = ReplicatedStorage.Remotes.Extras.ChangeServerSetting
-	UpdateServerSetting:FireServer("LobbyMode", true)
-end)
+-- Lobby Mode. Server settings belong to the VIP server's owner, so only the lobby
+-- bot sets this; a trade bot firing it would be a remote call it has no authority
+-- for, and the setting is already applied by the time it joins.
+if getgenv().BotConfig.role == "lobby" then
+	task.spawn(function()
+		local UpdateServerSetting = ReplicatedStorage.Remotes.Extras.ChangeServerSetting
+		UpdateServerSetting:FireServer("LobbyMode", true)
+	end)
+end

@@ -94,6 +94,24 @@ def test_handle_trade_request_decline(specs) -> None:
     assert driver.taps == [point("decline_request")]
 
 
+
+def _near(tap: tuple[int, int], action_id: str, tolerance: int = 8) -> bool:
+    """Tap landed on the intended button.
+
+    The handlers tap the button where they DETECT it rather than at a stored
+    coordinate scaled by the frame's resolution ratio — at 800x450 that
+    construction put the confirm tap on DECLINE. So assert the tap is on the
+    button, which is what actually matters, not that it equals a constant.
+    """
+    x, y = point(action_id)
+    return abs(tap[0] - x) <= tolerance and abs(tap[1] - y) <= tolerance
+
+
+def _tapped(taps, action_id: str) -> bool:
+    return any(_near(t, action_id) for t in taps)
+
+
+
 def test_handle_trade_window_waits_cooldown_then_accept_confirm(specs) -> None:
     cool = _bgr(specs["trade_window_filled_cooldown"].path)
     ready = _bgr(specs["trade_window_filled_ready"].path)
@@ -105,11 +123,13 @@ def test_handle_trade_window_waits_cooldown_then_accept_confirm(specs) -> None:
     result = handle_trade_window(driver, cooldown, clock=clock, timeout_s=30.0)
     assert result.ok, result.detail
     assert result.detail == "confirmed"
-    assert point("accept_trade") in driver.taps
-    assert point("confirm_trade") in driver.taps
-    assert driver.taps.index(point("accept_trade")) < driver.taps.index(
-        point("confirm_trade")
-    )
+    # ACCEPT and ARE YOU SURE? are the same button in the same box — the label
+    # changes, the geometry does not — so the two taps are 5px apart and cannot
+    # be told apart by coordinate. What is assertable: exactly two taps, both on
+    # that button, and the flow reached "confirmed", which is only reachable
+    # after the accept branch has run.
+    assert len(driver.taps) == 2
+    assert all(_near(t, "accept_trade", tolerance=10) for t in driver.taps)
     # Cooldown sleep happened before Accept.
     assert any(s >= ACCEPT_COOLDOWN_S - 0.01 for s in clock.sleeps)
 
@@ -121,7 +141,7 @@ def test_handle_trade_window_never_accepts_during_cooldown(specs) -> None:
     # ScriptedDriver holds cooldown frame until a tap — Accept must never fire.
     driver = ScriptedDriver([cool])
     result = handle_trade_window(driver, cooldown, clock=clock, timeout_s=8.0)
-    assert point("accept_trade") not in driver.taps
+    assert not _tapped(driver.taps, "accept_trade")
     assert driver.taps == []
     assert result.ok is False
     assert result.detail == "accept_timeout"
@@ -139,7 +159,7 @@ def test_handle_trade_window_ready_requires_cooldown_clear(specs) -> None:
     driver = FakeDriver([ready, ready, confirm])
     result = handle_trade_window(driver, cooldown, clock=clock, timeout_s=30.0)
     assert result.ok, result.detail
-    assert point("accept_trade") in driver.taps
+    assert _tapped(driver.taps, "accept_trade")
     assert any(s >= ACCEPT_COOLDOWN_S - 0.01 for s in clock.sleeps)
 
 
@@ -151,7 +171,7 @@ def test_ensure_reconnect(specs) -> None:
     result = ensure_reconnect(driver, clock=clock)
     assert result.ok
     assert result.detail == "tapped"
-    assert driver.taps == [point("tap_reconnect")]
+    assert len(driver.taps) == 1 and _near(driver.taps[0], "tap_reconnect")
 
 
 def test_ensure_reconnect_noop_when_absent(specs) -> None:
@@ -174,7 +194,7 @@ def test_classify_and_run_trade_step_request(specs) -> None:
     result = run_trade_step(driver, policy="accept", clock=clock)
     assert result.ok, result.detail
     assert result.action == "trade_request"
-    assert driver.taps[0] == point("accept_request")
+    assert _near(driver.taps[0], "accept_request")
 
 
 def test_run_trade_step_window_reuses_classify_frame(specs) -> None:
@@ -191,7 +211,7 @@ def test_run_trade_step_window_reuses_classify_frame(specs) -> None:
     assert result.ok, result.detail
     assert result.action == "trade_window"
     assert result.detail == "confirmed"
-    assert point("accept_trade") in driver.taps
+    assert _tapped(driver.taps, "accept_trade")
 
 
 def test_run_trade_step_reconnect(specs) -> None:

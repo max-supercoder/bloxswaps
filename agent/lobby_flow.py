@@ -10,7 +10,7 @@ from typing import Protocol
 import numpy as np
 
 from agent.clock import Clock, SystemClock
-from agent.hit_targets import point
+from agent.hit_targets import point_for
 from agent.templates_registry import list_templates, resolve_template_root
 from agent.vision import TemplateMatch, match_named
 
@@ -67,22 +67,64 @@ def _hit(
 def detect_device_select(frame: np.ndarray, *, root: Path | None = None) -> TemplateMatch | None:
     """True when Choose-Your-Device / tablet-choice UI is visible."""
     specs = _specs(root)
-    # Prefer the Tablet card crop; fall back to full-frame.
-    return _hit(frame, specs, "tablet_button", threshold=0.75) or _hit(
+    # The Tablet card crop needs the standard threshold, not a loose one: at 0.75
+    # it also fires on the respawn-confirmation dialog (0.764), which would have
+    # the agent tap the Tablet card on a modal. Measured live at 800x450 —
+    # true positive 0.943, respawn dialog 0.764, Roblox menu 0.611.
+    # The full-frame fallback stays loose; it is 0.772 true and negative on all
+    # three of those, so it separates with far more room.
+    return _hit(frame, specs, "tablet_button") or _hit(
         frame, specs, "device_select", threshold=0.75
     )
 
 
-def detect_lobby(frame: np.ndarray, *, root: Path | None = None) -> bool:
-    """Lobby chrome present (idle lobby or settings-over-lobby)."""
+def detect_join_prompt(frame: np.ndarray, *, root: Path | None = None) -> TemplateMatch | None:
+    """True when Roblox's "Joining a friend?" launch prompt is blocking the join.
+
+    Anchored on the heading rather than the Play button: the button is a plain
+    blue rounded rect that Roblox reuses, while the heading is unique to this
+    prompt. Captured natively at 800x450, so it matches at 1.000.
+    """
     specs = _specs(root)
-    if _hit(frame, specs, "server_setting_icon", threshold=0.85):
-        return True
-    if _hit(frame, specs, "lobby", threshold=0.70):
-        return True
-    if _hit(frame, specs, "player_joined", threshold=0.70):
-        return True
-    return False
+    return _hit(frame, specs, "join_prompt_title")
+
+
+def dismiss_join_prompt(
+    driver: FlowDriver,
+    *,
+    clock: Clock | None = None,
+    root: Path | None = None,
+    settle_s: float = 1.0,
+) -> FlowStepResult:
+    """Tap Play to get past the join prompt; no-op success when it is absent."""
+    clock = clock or SystemClock()
+    frame = driver.screenshot()
+    if detect_join_prompt(frame, root=root) is None:
+        return FlowStepResult(ok=True, action="join_prompt", detail="not_shown")
+
+    # Play, not the Join beside a friend's name: the bot reaches its own server
+    # through its deeplink, and joining whoever happens to be listed would put
+    # it in the wrong game.
+    play = _hit(frame, _specs(root), "join_prompt_play")
+    if play is None:
+        return FlowStepResult(ok=False, action="join_prompt", detail="play_not_found")
+
+    x, y = play.center
+    driver.tap(x, y)
+    clock.sleep(settle_s)
+    return FlowStepResult(ok=True, action="join_prompt", detail="tapped_play", taps=[(x, y)])
+
+
+def detect_lobby(frame: np.ndarray, *, root: Path | None = None) -> bool:
+    """Lobby chrome present (idle lobby or settings-over-lobby).
+
+    Detected on the INVENTORY/SHOP/SPECTATE rail, which is fixed chrome. The
+    full-frame ``lobby`` capture cannot do this: the camera and other players
+    move, so live lobby frames score 0.30-0.91 against each other and 0.41
+    against the template. The rail holds 0.953-0.966 across the same frames.
+    """
+    specs = _specs(root)
+    return _hit(frame, specs, "lobby_sidebar") is not None
 
 
 def detect_lobby_mode_active(frame: np.ndarray, *, root: Path | None = None) -> bool | None:
@@ -136,7 +178,7 @@ def tap_tablet_choice(
     hit = detect_device_select(frame, root=root)
     if hit is None:
         return FlowStepResult(ok=True, action="tablet_choice", detail="not_shown")
-    x, y = point("tap_tablet")
+    x, y = point_for("tap_tablet", frame)
     driver.tap(x, y)
     clock.sleep(settle_s)
     return FlowStepResult(
@@ -189,7 +231,7 @@ def ensure_lobby_mode(
 
     # Open Server Settings if Lobby button not visible.
     if state is None:
-        gx, gy = point("open_server")
+        gx, gy = point_for("open_server", frame)
         driver.tap(gx, gy)
         taps.append((gx, gy))
         clock.sleep(0.6)
@@ -223,7 +265,7 @@ def ensure_lobby_mode(
             return FlowStepResult(
                 ok=False, action="lobby_mode", detail="lobby_button_missing", taps=taps
             )
-        lx, ly = point("toggle_lobby")
+        lx, ly = point_for("toggle_lobby", frame)
         driver.tap(lx, ly)
         taps.append((lx, ly))
         clock.sleep(0.5)

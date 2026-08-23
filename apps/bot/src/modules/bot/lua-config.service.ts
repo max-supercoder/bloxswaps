@@ -1,3 +1,4 @@
+import type { Bot } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
@@ -5,7 +6,10 @@ import { ConfigService } from "@nestjs/config";
 export class LuaConfigService {
   constructor(private readonly configService: ConfigService) {}
 
-  getBotConfig(): string {
+  // `role` tells index.luau which half of the bot to start. A lobby bot never
+  // loads the trade modules, so it must not run the trade bootstrap or advertise
+  // itself as tradeable.
+  getBotConfig(lobbyOwner: Bot["lobbyOwner"]): string {
     const botWsUrl = this.configService.getOrThrow<string>("BOT_WS_URL");
     const botAuthToken = this.configService.get<string>("BOT_AUTH_TOKEN");
 
@@ -13,6 +17,7 @@ export class LuaConfigService {
     const config = {
       socketUrl: botWsUrl,
       authToken: botAuthToken,
+      role: lobbyOwner ? "lobby" : "trade",
     };
 
     // This would be injected into the Lua environment

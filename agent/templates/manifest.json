@@ -27,7 +27,14 @@
     "disconnect": {
       "path": "disconnect/disconnect1.png",
       "kind": "full_frame",
-      "scene": "DISCONNECTED"
+      "scene": "DISCONNECTED",
+      "note": "Reference capture only — the background varies per map, so full-frame matching scores ~0.08 live. Detect via reconnect_button."
+    },
+    "reconnect_button": {
+      "path": "disconnect/reconnect button.png",
+      "kind": "crop",
+      "scene": "DISCONNECTED",
+      "note": "Reconnect button — the invariant part of the Disconnected modal, and the tap target"
     },
     "loading_1": {
       "path": "loading/loading1.png",
@@ -45,7 +52,15 @@
       "path": "lobby/lobby1.png",
       "kind": "full_frame",
       "scene": "IDLE_LOBBY",
-      "anchor": true
+      "anchor": true,
+      "note": "Reference capture only — the camera and other players move, so live lobby frames score 0.30-0.91 against each other and 0.41 against this. Detect via lobby_sidebar."
+    },
+    "lobby_sidebar": {
+      "path": "lobby/lobby sidebar.png",
+      "kind": "crop",
+      "scene": "IDLE_LOBBY",
+      "anchor": true,
+      "note": "INVENTORY/SHOP/SPECTATE rail — fixed chrome, present in the idle lobby and with settings open over it. 0.953-0.966 across 8 live frames."
     },
     "lobby_after_trade": {
       "path": "lobby/lobby after trade completion.png",
@@ -99,6 +114,50 @@
       "scene": "IDLE_LOBBY",
       "lobby_mode": true,
       "note": "Blue Lobby mode button — selected"
+    },
+    "roblox_menu": {
+      "path": "roblox menu/roblox menu.png",
+      "kind": "full_frame",
+      "scene": "ROBLOX_MENU",
+      "anchor": true,
+      "note": "Roblox in-game menu. Opened by the Roblox logo at (23,20)@800x450. Carries the 'In this server' roster and the Leave/Respawn/Resume row."
+    },
+    "roblox_menu_tabs": {
+      "path": "roblox menu/menu tabs.png",
+      "kind": "crop",
+      "scene": "ROBLOX_MENU",
+      "anchor": true,
+      "note": "People/Settings/Gallery/Report/Help strip — fixed Roblox chrome, so it anchors the menu regardless of the game behind it"
+    },
+    "roblox_logo": {
+      "path": "roblox menu/roblox logo.png",
+      "kind": "crop",
+      "scene": "IDLE_LOBBY",
+      "note": "Top-left Roblox logo — opens the menu. Leftmost of six icons; chat is the third at x~82."
+    },
+    "menu_respawn": {
+      "path": "roblox menu/menu respawn.png",
+      "kind": "crop",
+      "scene": "ROBLOX_MENU",
+      "note": "Middle of the bottom row, between Leave and Resume"
+    },
+    "menu_resume": {
+      "path": "roblox menu/menu resume.png",
+      "kind": "crop",
+      "scene": "ROBLOX_MENU",
+      "note": "Closes the menu without respawning"
+    },
+    "respawn_confirm": {
+      "path": "roblox menu/respawn confirm.png",
+      "kind": "full_frame",
+      "scene": "RESPAWN_CONFIRM",
+      "anchor": true
+    },
+    "confirm_respawn_button": {
+      "path": "roblox menu/confirm respawn.png",
+      "kind": "crop",
+      "scene": "RESPAWN_CONFIRM",
+      "note": "Blue Respawn in 'Are you sure you want to respawn your character?'. Left button, so a miss lands on Don't Respawn."
     },
     "trade_request": {
       "path": "trade/trade request/trade request.png",
@@ -174,6 +233,112 @@
       "path": "trade/trade window/trade window username trading with.png",
       "kind": "crop",
       "scene": "TRADE_WINDOW"
+    },
+    "join_prompt_title": {
+      "path": "join prompt/join prompt title.png",
+      "kind": "crop",
+      "scene": "JOIN_PROMPT",
+      "anchor": true,
+      "resolution": "800x450",
+      "note": "'Joining a friend?' heading — the invariant part of the launch prompt"
+    },
+    "join_prompt_play": {
+      "path": "join prompt/join prompt play button.png",
+      "kind": "crop",
+      "scene": "JOIN_PROMPT",
+      "resolution": "800x450",
+      "note": "Play button — dismisses the prompt and continues the launch"
+    },
+    "player_panel_trade": {
+      "path": "player panel/player panel trade button.png",
+      "kind": "crop",
+      "scene": "LOBBY",
+      "resolution": "800x450",
+      "note": "Trade button in the leaderboard player panel — sends a trade request"
+    },
+    "trade_request_pending": {
+      "path": "trade request pending/trade request pending header.png",
+      "kind": "crop",
+      "scene": "LOBBY",
+      "resolution": "800x450",
+      "note": "'TRADE REQUEST PENDING' header — proof this bot's outgoing request was sent"
+    },
+    "trade_request_pending_cancel": {
+      "path": "trade request pending/trade request pending cancel.png",
+      "kind": "crop",
+      "scene": "LOBBY",
+      "resolution": "800x450",
+      "note": "Cancel under the pending header — withdraws this bot's own outgoing request"
+    },
+    "tw_your_offer": {
+      "path": "trade window native/your offer header.png",
+      "kind": "crop",
+      "scene": "TRADE_WINDOW",
+      "resolution": "800x450",
+      "note": "'YOUR OFFER' heading — present in every trade-window state, so it anchors the scene"
+    },
+    "tw_their_offer": {
+      "path": "trade window native/their offer header.png",
+      "kind": "crop",
+      "scene": "TRADE_WINDOW",
+      "resolution": "800x450",
+      "note": "'THEIR OFFER' heading; the partner name sits to its right and is read by OCR, not matched"
+    },
+    "tw_decline": {
+      "path": "trade window native/decline button.png",
+      "kind": "crop",
+      "scene": "TRADE_WINDOW",
+      "resolution": "800x450",
+      "note": "Red DECLINE button"
+    },
+    "tw_accept": {
+      "path": "trade window native/accept button.png",
+      "kind": "crop",
+      "scene": "TRADE_WINDOW",
+      "resolution": "800x450",
+      "note": "ACCEPT button"
+    },
+    "tw_weapons_tab": {
+      "path": "trade window native/weapons tab.png",
+      "kind": "crop",
+      "scene": "TRADE_WINDOW",
+      "resolution": "800x450",
+      "note": "Weapons tab of the inventory grid"
+    },
+    "tw_accept_ready": {
+      "path": "trade window native/accept ready.png",
+      "kind": "crop",
+      "scene": "TRADE_WINDOW",
+      "resolution": "800x450",
+      "note": "Green ACCEPT — the only state in which accepting is possible"
+    },
+    "tw_cooldown": {
+      "path": "trade window native/cooldown notice.png",
+      "kind": "crop",
+      "scene": "TRADE_WINDOW",
+      "resolution": "800x450",
+      "note": "'before accepting.' — the invariant half of the cooldown notice; the (N) counter is excluded"
+    },
+    "tw_are_you_sure": {
+      "path": "trade window native/are you sure.png",
+      "kind": "crop",
+      "scene": "TRADE_WINDOW",
+      "resolution": "800x450",
+      "note": "ARE YOU SURE? - the commit button. Green like ACCEPT and in the same box, so colour alone cannot tell them apart; this is what does."
+    },
+    "tw_cancel": {
+      "path": "trade window native/cancel button.png",
+      "kind": "crop",
+      "scene": "TRADE_WINDOW",
+      "resolution": "800x450",
+      "note": "CANCEL - offered only after THIS bot accepted; withdraws that acceptance"
+    },
+    "tw_you_have_accepted": {
+      "path": "trade window native/you have accepted.png",
+      "kind": "crop",
+      "scene": "TRADE_WINDOW",
+      "resolution": "800x450",
+      "note": "'YOU HAVE ACCEPTED.' - drawn over the accepting side's offer row, obscuring its icons but not its name plates"
     }
   }
 }

@@ -176,7 +176,6 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
       this.botSocketIoHandler.blockUserImmediately,
     );
     socket.on("clearDelayedBlock", this.botSocketIoHandler.clearDelayedBlock);
-    socket.on("sendUserMessage", this.botSocketIoHandler.sendUserMessage);
     socket.on("sendTradeRequest", this.botSocketIoHandler.sendTradeRequest);
     socket.on("declineTrade", this.botSocketIoHandler.declineTrade);
 

@@ -172,6 +172,15 @@ export class RedisClient {
   }
 
   /**
+   * How many distinct items the bot's inventory hash holds. Zero means it has
+   * never been scanned, which is not the same as owning nothing: a bot whose
+   * stock is unknown must not be handed a trade.
+   */
+  async botInventorySize(botId: Bot["id"]): Promise<number> {
+    return this.readClient.hLen(`bot:${botId}:inventory`);
+  }
+
+  /**
    * Replace the bot's inventory hash with the given snapshot via diff-and-apply
    * inside a single multi/exec, so the hash is never temporarily empty —
    * stock-limit reads racing the sync window never see a zeroed bot.
