@@ -45,7 +45,7 @@ export class AuthController {
     return this.authService.createFriendChallenge(args.robloxUsername);
   }
 
-  @Post()
+  @Post("login")
   @Public()
   @SerializeOptions({ type: AccessTokenResponseDto })
   async login(
@@ -60,7 +60,7 @@ export class AuthController {
     return tokens;
   }
 
-  @Post()
+  @Post("logout")
   @Public()
   async logout(@Req() request: Request, @Res() response: Response) {
     const refreshToken = this.getRefreshTokenCookie(request);
@@ -69,7 +69,7 @@ export class AuthController {
     this.deleteRefreshTokenCookie(response);
   }
 
-  @Post()
+  @Post("refresh")
   @Public()
   @SerializeOptions({ type: AccessTokenResponseDto })
   async refreshTokens(@Req() request: Request, @Res() response: Response) {
