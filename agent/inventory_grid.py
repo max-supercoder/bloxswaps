@@ -253,15 +253,17 @@ def read_visible_cards(frame: np.ndarray, reader) -> list[tuple[int, int, str]]:
     cards: list[tuple[int, int, str]] = []
     for row_y in detect_row_ys(frame):
         for column in range(len(COLUMNS_X)):
-            box = row_label_box(row_y, column).scaled(screen)
-            cards.append((row_y, column, reader.read(box.crop(frame)).strip()))
+            cards.append((row_y, column, read_row_label(frame, reader, row_y, column)))
     return cards
 
 
 def read_row_label(frame: np.ndarray, reader, row_y: int, column: int) -> str:
     """One card's label at a detected row. A single crop, ~20ms."""
+    from agent.item_match import looks_like_item_name
+
     screen = (frame.shape[1], frame.shape[0])
-    return reader.read(row_label_box(row_y, column).scaled(screen).crop(frame)).strip()
+    text = reader.read(row_label_box(row_y, column).scaled(screen).crop(frame)).strip()
+    return text if looks_like_item_name(text) else ""
 
 
 def find_card(frame: np.ndarray, reader, name: str) -> tuple[int, int] | None:
@@ -506,6 +508,27 @@ def add_plan(
 
     if outstanding:
         raise GridReadError(f"never found in the grid: {outstanding}")
+
+    # Every tap was believed to have landed, but "the card changed" is not the
+    # same claim as "the item is in the offer". Seen live: add_plan reported
+    # adding Sandy and the offer did not contain it, which the trade only caught
+    # later because the partner's side is validated before accepting. Check the
+    # thing that actually matters, here, where it is still recoverable.
+    from agent.item_match import normalize
+    from agent.trade_window import read_offer
+
+    in_offer: dict[str, int] = {}
+    for label, quantity in read_offer(driver.screenshot(), reader, "bot"):
+        in_offer[normalize(label)] = in_offer.get(normalize(label), 0) + quantity
+    short = {
+        name: count
+        for name, count in added.items()
+        if in_offer.get(normalize(name), 0) < count
+    }
+    if short:
+        raise GridReadError(
+            f"tapped but not in the offer: {short} (offer holds {in_offer})"
+        )
     return added
 
 
@@ -578,6 +601,21 @@ def detect_row_ys(frame: np.ndarray) -> list[int]:
 def row_label_box(row_y: int, column: int) -> Box:
     """Label crop for a detected row, padded the way OCR needs."""
     return Box(COLUMNS_X[column], row_y + LABEL_GAP, CARD_W, LABEL_H)
+
+
+def row_badge_box(row_y: int, column: int) -> Box:
+    """Owned-quantity badge for a detected row, top-right of the card."""
+    card = row_card_box(row_y, column)
+    return Box(card.x + CARD_W - BADGE_W, card.y + 1, BADGE_W, BADGE_H)
+
+
+def read_row_quantity(frame: np.ndarray, reader, row_y: int, column: int) -> int:
+    """How many of this item the inventory holds. No badge means one."""
+    from agent.trade_window import quantity_from_badge
+
+    screen = (frame.shape[1], frame.shape[0])
+    text = reader.read(row_badge_box(row_y, column).scaled(screen).crop(frame)).strip()
+    return quantity_from_badge(text)
 
 
 def row_card_box(row_y: int, column: int) -> Box:

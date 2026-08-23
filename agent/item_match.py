@@ -81,3 +81,26 @@ def match_item_name(ocr_text: str, candidates: list[str]) -> str:
             f"and {ranked[1][1]!r} ({runner_up:.2f})"
         )
     return best
+
+
+def looks_like_item_name(text: str) -> bool:
+    """Whether OCR text can be an item name at all.
+
+    A grid row whose position is slightly off reads the quantity badge on the
+    card instead of the name plate, which comes back as "x2", "4" or "Cx2".
+    No MM2 item is called that. Requiring letters rejects those without needing
+    the row geometry to be perfect, which on a scrolling grid it never quite is.
+    """
+    stripped = text.strip()
+    if not stripped:
+        return False
+    letters = [c for c in stripped if c.isalpha()]
+    if len(letters) < 2:
+        return False
+    # A badge that OCR garnished with a stray letter ("Cx2") still passes a bare
+    # letter count. A real name that contains a digit ("Glitch2") always carries
+    # a real word with it, so require one.
+    if any(c.isdigit() for c in stripped) and len(letters) < 4:
+        return False
+    digits = sum(c.isdigit() for c in stripped)
+    return digits <= len(letters)
