@@ -189,6 +189,26 @@ def scroll_gesture(screen: tuple[int, int]) -> tuple[int, int, int, int, int]:
     return (start.x, start.y, end.x, end.y, SCROLL_DURATION_MS)
 
 
+# The inventory has two tabs and the selection STICKS between trades: a window
+# opened after someone last looked at Pets shows Pets, and a weapons scan then
+# reads an empty grid and reports the items missing. Seen exactly that. Tapping
+# a tab that is already selected is harmless, so the tab is simply asserted
+# rather than detected — the active and inactive tabs differ by 0.03, which is
+# too little to threshold reliably.
+TAB_POSITIONS = {"weapons": (88, 172), "pets": (159, 172)}
+
+
+def select_tab(driver, tab: str, *, clock=None, settle_s: float = 0.8) -> None:
+    """Put the inventory on ``tab``. Idempotent."""
+    from agent.clock import SystemClock
+
+    if tab not in TAB_POSITIONS:
+        raise GridReadError(f"unknown inventory tab {tab!r}")
+    clock = clock or SystemClock()
+    driver.tap(*TAB_POSITIONS[tab])
+    clock.sleep(settle_s)
+
+
 # The first two cards are always Default Knife and Default Gun, which cannot be
 # traded, so a positional add starts past them.
 FIRST_TRADEABLE_COLUMN = 2
@@ -376,37 +396,18 @@ def _scroll_to_card(driver, reader, name: str, clock, max_scrolls: int):
 # card screenshot rather than a live frame, so the band is deliberately wide
 # and the test is a colour run rather than an exact box.
 # UNVALIDATED against a live chroma card in this fleet's grid.
-CHROMA_CHIP_H = 28
-CHROMA_CHIP_W_FRACTION = 0.6
+# Measured against a real Chroma Sweet: the chip is a ~13x13 blob, so a loose
+# box dilutes it. Scanning a whole inventory, this box reads 0.184 on the chroma
+# card and at most 0.014 on every other card; the original 46x28 box read 0.093
+# against 0.057, which is not a margin worth betting an item on.
+CHROMA_CHIP_DX = 8
+CHROMA_CHIP_DY = -20
+CHROMA_CHIP_W = 32
+CHROMA_CHIP_H = 16
 CHROMA_GREEN_HSV_LO = (35, 90, 70)
 CHROMA_GREEN_HSV_HI = (85, 255, 255)
-CHROMA_MIN_GREEN_FRACTION = 0.18
+CHROMA_MIN_GREEN_FRACTION = 0.08
 
-
-def chroma_chip_box(row: int, column: int) -> Box:
-    """Band just above the name plate where the Chroma chip is drawn."""
-    card = card_box(row, column)
-    return Box(
-        card.x,
-        card.y + CARD_H - CHROMA_CHIP_H,
-        max(1, int(CARD_W * CHROMA_CHIP_W_FRACTION)),
-        CHROMA_CHIP_H,
-    )
-
-
-def card_is_chroma(frame: np.ndarray, row: int, column: int) -> bool:
-    """Whether this card carries the green Chroma chip."""
-    import cv2
-
-    screen = (frame.shape[1], frame.shape[0])
-    region = chroma_chip_box(row, column).scaled(screen).crop(frame)
-    if region.size == 0:
-        return False
-    hsv = cv2.cvtColor(region, cv2.COLOR_BGR2HSV)
-    green = cv2.inRange(
-        hsv, np.array(CHROMA_GREEN_HSV_LO), np.array(CHROMA_GREEN_HSV_HI)
-    )
-    return float(green.mean() / 255) >= CHROMA_MIN_GREEN_FRACTION
 
 
 def add_plan(
@@ -415,10 +416,16 @@ def add_plan(
     plan: list,
     *,
     clock=None,
-    settle_s: float = 0.45,
+    settle_s: float = 0.22,
     max_scrolls: int = 40,
+    tab: str = "weapons",
 ) -> dict:
     """Add a whole plan in ONE pass down the grid.
+
+    ``settle_s`` is deliberately short. It used to be the only thing standing
+    between a tap and the belief it worked, so it had to be generous; now the
+    offer itself is checked before this returns, so a tap the UI swallowed is
+    caught for certain rather than waited out on the off chance.
 
     The grid is sorted by rarity then display name, so every planned item is met
     exactly once on a single top-to-bottom walk. Adding item by item instead
@@ -433,6 +440,7 @@ def add_plan(
     from agent.trade_plan import best_match, matches
 
     clock = clock or SystemClock()
+    select_tab(driver, tab, clock=clock)
     scroll_to_top(driver, clock=clock)
     outstanding = {item.display_name: item.quantity for item in plan}
     by_name = {item.display_name: item for item in plan}
@@ -632,15 +640,18 @@ def row_card_box(row_y: int, column: int) -> Box:
     return Box(COLUMNS_X[column], row_y - CARD_H, CARD_W, CARD_H)
 
 
+def row_chroma_chip_box(row_y: int, column: int) -> Box:
+    """Where the Chroma chip sits on a card, for a detected row."""
+    card = row_card_box(row_y, column)
+    return Box(card.x + CHROMA_CHIP_DX, row_y + CHROMA_CHIP_DY, CHROMA_CHIP_W, CHROMA_CHIP_H)
+
+
 def card_is_chroma_at(frame: np.ndarray, row_y: int, column: int) -> bool:
     """Chroma chip test for a detected row."""
     import cv2
 
     screen = (frame.shape[1], frame.shape[0])
-    card = row_card_box(row_y, column)
-    box = Box(card.x, card.y + CARD_H - CHROMA_CHIP_H,
-              max(1, int(CARD_W * CHROMA_CHIP_W_FRACTION)), CHROMA_CHIP_H)
-    region = box.scaled(screen).crop(frame)
+    region = row_chroma_chip_box(row_y, column).scaled(screen).crop(frame)
     if region.size == 0:
         return False
     hsv = cv2.cvtColor(region, cv2.COLOR_BGR2HSV)

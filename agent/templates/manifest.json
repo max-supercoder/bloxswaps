@@ -591,6 +591,50 @@
         374
       ],
       "note": "Resume - closes the menu without respawning"
+    },
+    "tab_weapons_active": {
+      "path": "tabs/weapons active.png",
+      "kind": "crop",
+      "scene": "TRADE_WINDOW",
+      "resolution": "800x450",
+      "at": [
+        48,
+        154
+      ],
+      "note": "Weapons tab, selected"
+    },
+    "tab_weapons_inactive": {
+      "path": "tabs/weapons inactive.png",
+      "kind": "crop",
+      "scene": "TRADE_WINDOW",
+      "resolution": "800x450",
+      "at": [
+        48,
+        154
+      ],
+      "note": "Weapons tab, not selected"
+    },
+    "tab_pets_active": {
+      "path": "tabs/pets active.png",
+      "kind": "crop",
+      "scene": "TRADE_WINDOW",
+      "resolution": "800x450",
+      "at": [
+        128,
+        154
+      ],
+      "note": "Pets tab, selected"
+    },
+    "tab_pets_inactive": {
+      "path": "tabs/pets inactive.png",
+      "kind": "crop",
+      "scene": "TRADE_WINDOW",
+      "resolution": "800x450",
+      "at": [
+        128,
+        154
+      ],
+      "note": "Pets tab, not selected"
     }
   }
 }
