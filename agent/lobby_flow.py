@@ -691,3 +691,68 @@ def ensure_clean_lobby(
     if not detect_lobby(frame, root=root):
         return FlowStepResult(ok=False, action="clean_lobby", detail="not_in_lobby", taps=taps)
     return FlowStepResult(ok=True, action="clean_lobby", detail="clear", taps=taps)
+
+
+# Roblox kicks an idle client after 20 minutes; the bot sat through exactly that
+# once and lost its session ("You were disconnected for being idle 20 minutes").
+# Respawning resets the timer, and is safe to do only when nothing is in flight.
+IDLE_RESPAWN_INTERVAL_S = 30.0
+ROBLOX_MENU_ICON = (28, 22)
+
+
+def detect_roblox_menu(frame: np.ndarray, *, root: Path | None = None) -> TemplateMatch | None:
+    """The Roblox in-game menu is open."""
+    return _hit(frame, _specs(root), "menu_tabs", threshold=0.80)
+
+
+def respawn(
+    driver: FlowDriver,
+    *,
+    clock: Clock | None = None,
+    root: Path | None = None,
+    timeout_s: float = 6.0,
+) -> FlowStepResult:
+    """Open the Roblox menu and respawn, to clear the idle timer.
+
+    Every step is confirmed on screen rather than assumed: if the menu does not
+    open, or Respawn is not where it should be, this backs out through Resume
+    rather than leaving the menu open over the game.
+    """
+    clock = clock or SystemClock()
+    specs = _specs(root)
+    taps: list[tuple[int, int]] = []
+
+    if detect_roblox_menu(driver.screenshot(), root=root) is None:
+        driver.tap(*ROBLOX_MENU_ICON)
+        taps.append(ROBLOX_MENU_ICON)
+        if _await(lambda: detect_roblox_menu(driver.screenshot(), root=root), clock, timeout_s) is None:
+            return FlowStepResult(ok=False, action="respawn", detail="menu_did_not_open", taps=taps)
+
+    frame = driver.screenshot()
+    button = _hit(frame, specs, "menu_respawn_native", threshold=0.80)
+    if button is None:
+        resume = _hit(frame, specs, "menu_resume_native", threshold=0.80)
+        if resume is not None:
+            driver.tap(*resume.center)
+            taps.append(resume.center)
+        return FlowStepResult(ok=False, action="respawn", detail="no_respawn_button", taps=taps)
+
+    driver.tap(*button.center)
+    taps.append(button.center)
+    clock.sleep(1.0)
+
+    # A confirmation may appear; if it does, take it.
+    frame = driver.screenshot()
+    confirm = _hit(frame, specs, "confirm_respawn_button", threshold=0.80)
+    if confirm is not None:
+        driver.tap(*confirm.center)
+        taps.append(confirm.center)
+        clock.sleep(1.0)
+
+    gone = _await(
+        lambda: detect_roblox_menu(driver.screenshot(), root=root) is None, clock, timeout_s
+    )
+    return FlowStepResult(
+        ok=bool(gone), action="respawn",
+        detail="respawned" if gone else "menu_still_open", taps=taps,
+    )

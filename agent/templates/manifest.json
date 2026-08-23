@@ -558,6 +558,39 @@
         308,
         348
       ]
+    },
+    "menu_tabs": {
+      "path": "roblox menu native/menu tabs.png",
+      "kind": "crop",
+      "scene": "ROBLOX_MENU",
+      "resolution": "800x450",
+      "at": [
+        120,
+        55
+      ],
+      "note": "People/Settings/Gallery/Report strip - anchors the Roblox in-game menu"
+    },
+    "menu_respawn_native": {
+      "path": "roblox menu native/respawn.png",
+      "kind": "crop",
+      "scene": "ROBLOX_MENU",
+      "resolution": "800x450",
+      "at": [
+        340,
+        374
+      ],
+      "note": "Respawn in the Roblox menu - resets the character, which clears the AFK timer"
+    },
+    "menu_resume_native": {
+      "path": "roblox menu native/resume.png",
+      "kind": "crop",
+      "scene": "ROBLOX_MENU",
+      "resolution": "800x450",
+      "at": [
+        545,
+        374
+      ],
+      "note": "Resume - closes the menu without respawning"
     }
   }
 }
