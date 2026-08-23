@@ -28,7 +28,13 @@ const publicWhere = (
   locale: PostTranslation["locale"],
 ): Prisma.PostWhereInput => ({
   status: ContentStatus.PUBLISHED,
-  translations: { some: { locale, status: PUBLIC_TRANSLATION_STATUS } },
+  // Both locales — an English-only post still belongs in the list; `pick` chooses between them.
+  translations: {
+    some: {
+      locale: { in: [locale, defaultLocale] },
+      status: PUBLIC_TRANSLATION_STATUS,
+    },
+  },
 });
 
 /**
@@ -40,7 +46,10 @@ const publicCardInclude = (locale: PostTranslation["locale"]) => ({
   authors: BYLINE_INCLUDE,
   category: true,
   translations: {
-    where: { locale, status: PUBLIC_TRANSLATION_STATUS },
+    where: {
+      locale: { in: [locale, defaultLocale] },
+      status: PUBLIC_TRANSLATION_STATUS,
+    },
     select: { locale: true, slug: true, title: true, excerpt: true },
   },
 });
@@ -90,7 +99,7 @@ const cardFields = (
   category: toCategorySummary(post.category),
 });
 
-/// Flattens a post onto one locale for a blog card. Null when it has no copy in that locale.
+/// Flattens a post onto one locale for a blog card. Null when it has no copy in that locale or English.
 function toPublicPostCard(post: PostCard, locale: PostTranslation["locale"]) {
   const translation = pick(post.translations, locale);
   if (!translation) return null;
