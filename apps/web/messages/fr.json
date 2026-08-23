@@ -1470,21 +1470,16 @@
         "DESC": "Retrouvez tous les serveurs de trading MM2 actifs en un seul endroit. Rejoignez les communautés de trading qui vous correspondent et effectuez des transactions sécurisées et automatisées sur BloxSwaps."
       },
       "HERO": {
-        "EYEBROW": "BloxSwaps · Serveurs MM2",
         "TITLE": "MM2 <accent>Serveurs de trading</accent>",
-        "SUBTITLE": "Il peut être difficile de trouver des joueurs qui souhaitent réellement faire du trading. Nous avons répertorié tous les serveurs de trading MM2 actifs afin que vous puissiez rejoindre directement un serveur regorgeant de traders.",
-        "TAG_DEVICES": "Fonctionne sur mobile, tablette et PC",
-        "TAG_ACTIVE": "Traders actifs",
-        "TAG_FREE": "Inscription gratuite"
+        "SUBTITLE": "Il peut être difficile de trouver des joueurs qui souhaitent réellement faire du trading. Nous avons répertorié tous les serveurs de trading MM2 actifs afin que vous puissiez rejoindre directement un serveur regorgeant de traders."
       },
       "FEATURED": {
-        "BADGE": "Serveur officiel de BloxSwaps",
         "NAME": "Serveur de trading BloxSwaps",
-        "DESCRIPTION": "Notre propre serveur MM2 modéré. Rejoignez-nous pour trader en toute sécurité avec la communauté BloxSwaps, conçue pour des échanges rapides et équitables.",
-        "STAT_MODERATED": "Modéré"
+        "DESCRIPTION": "Notre propre serveur MM2 modéré. Rejoignez-nous pour trader en toute sécurité avec la communauté BloxSwaps, conçue pour des échanges rapides et équitables."
       },
-      "SERVERS_HEADING": "Serveurs de trading communautaires MM2",
+      "SERVERS_HEADING": "<accent>Serveurs de trading</accent> communautaires",
       "SERVERS_SUBHEADING": "Choisissez l'un des serveurs ci-dessous pour vous connecter. Si l'un d'entre eux est complet, essayez-en simplement un autre.",
+      "SERVER_LABEL": "Serveur {number}",
       "SERVER_NAME": "Serveur de trading {number}",
       "JOIN": "Rejoindre le serveur",
       "COPY": "Texte",

@@ -1470,21 +1470,16 @@
         "DESC": "Trova tutti i server di trading MM2 attivi in un unico posto. Entra in contatto con le comunità di trading giuste ed effettua operazioni sicure e automatizzate su BloxSwaps."
       },
       "HERO": {
-        "EYEBROW": "BloxSwaps · Server MM2",
         "TITLE": "MM2 <accent>Server di trading</accent>",
-        "SUBTITLE": "Trovare giocatori che vogliano davvero fare trading può essere difficile. Abbiamo raccolto tutti i server di trading MM2 attivi, così potrai entrare direttamente in un server pieno di trader.",
-        "TAG_DEVICES": "Funziona su dispositivi mobili, tablet e PC",
-        "TAG_ACTIVE": "Trader attivi",
-        "TAG_FREE": "Iscrizione gratuita"
+        "SUBTITLE": "Trovare giocatori che vogliano davvero fare trading può essere difficile. Abbiamo raccolto tutti i server di trading MM2 attivi, così potrai entrare direttamente in un server pieno di trader."
       },
       "FEATURED": {
-        "BADGE": "Server ufficiale di BloxSwaps",
         "NAME": "Server di trading BloxSwaps",
-        "DESCRIPTION": "Il nostro server MM2 moderato. Unisciti alla community di BloxSwaps per fare trading in tutta sicurezza, in un ambiente pensato per scambi rapidi ed equi.",
-        "STAT_MODERATED": "Moderato"
+        "DESCRIPTION": "Il nostro server MM2 moderato. Unisciti alla community di BloxSwaps per fare trading in tutta sicurezza, in un ambiente pensato per scambi rapidi ed equi."
       },
-      "SERVERS_HEADING": "Server di trading MM2 della community",
+      "SERVERS_HEADING": "<accent>Server di trading</accent> della community",
       "SERVERS_SUBHEADING": "Scegli uno dei server qui sotto per collegarti. Se uno è pieno, provane semplicemente un altro.",
+      "SERVER_LABEL": "Server {number}",
       "SERVER_NAME": "Server di trading {number}",
       "JOIN": "Entra nel server",
       "COPY": "Testo",

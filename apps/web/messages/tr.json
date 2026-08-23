@@ -1470,21 +1470,16 @@
         "DESC": "Tüm aktif MM2 takas sunucularını tek yerde bulun. Doğru takas topluluklarıyla bağlantı kurun ve BloxSwaps'te güvenli, otomatik takaslar yapın."
       },
       "HERO": {
-        "EYEBROW": "BloxSwaps · MM2 sunucuları",
         "TITLE": "MM2 <accent>Takas Sunucuları</accent>",
-        "SUBTITLE": "Gerçekten takas yapmak isteyen oyuncuları bulmak zor olabilir. Aktif tüm MM2 takas sunucularını bir araya getirdik; böylece doğrudan takasçılarla dolu bir sunucuya katılabilirsiniz.",
-        "TAG_DEVICES": "Mobil, Tablet ve PC'de Çalışır",
-        "TAG_ACTIVE": "Aktif takasçılar",
-        "TAG_FREE": "Ücretsiz katılım"
+        "SUBTITLE": "Gerçekten takas yapmak isteyen oyuncuları bulmak zor olabilir. Aktif tüm MM2 takas sunucularını bir araya getirdik; böylece doğrudan takasçılarla dolu bir sunucuya katılabilirsiniz."
       },
       "FEATURED": {
-        "BADGE": "Resmî BloxSwaps Sunucusu",
         "NAME": "BloxSwaps Takas Sunucusu",
-        "DESCRIPTION": "Kendi moderasyonlu MM2 sunucumuz. Hızlı ve adil takaslar için oluşturulan BloxSwaps topluluğuyla güvenli biçimde takas yapmak üzere katılın.",
-        "STAT_MODERATED": "Moderasyonlu"
+        "DESCRIPTION": "Kendi moderasyonlu MM2 sunucumuz. Hızlı ve adil takaslar için oluşturulan BloxSwaps topluluğuyla güvenli biçimde takas yapmak üzere katılın."
       },
-      "SERVERS_HEADING": "Topluluk MM2 Takas Sunucuları",
+      "SERVERS_HEADING": "Topluluk <accent>Takas Sunucuları</accent>",
       "SERVERS_SUBHEADING": "Katılmak için aşağıdaki sunuculardan birini seçin. Biri doluysa başka birini deneyin.",
+      "SERVER_LABEL": "Sunucu {number}",
       "SERVER_NAME": "Takas Sunucusu {number}",
       "JOIN": "Sunucuya katıl",
       "COPY": "Kopyala",

@@ -1470,21 +1470,16 @@
         "DESC": "Hitta alla aktiva MM2-handelsservrar på ett ställe. Anslut till rätt handelsgemenskaper och genomför säkra, automatiserade byten på BloxSwaps."
       },
       "HERO": {
-        "EYEBROW": "BloxSwaps · MM2-servrar",
         "TITLE": "MM2-<accent>handelsservrar</accent>",
-        "SUBTITLE": "Det kan vara svårt att hitta spelare som faktiskt vill byta. Vi har samlat alla aktiva MM2-handelsservrar så att du kan gå direkt till en server full av handlare.",
-        "TAG_DEVICES": "Fungerar på mobil, surfplatta och dator",
-        "TAG_ACTIVE": "Aktiva handlare",
-        "TAG_FREE": "Gratis att gå med"
+        "SUBTITLE": "Det kan vara svårt att hitta spelare som faktiskt vill byta. Vi har samlat alla aktiva MM2-handelsservrar så att du kan gå direkt till en server full av handlare."
       },
       "FEATURED": {
-        "BADGE": "BloxSwaps officiella server",
         "NAME": "BloxSwaps handelsserver",
-        "DESCRIPTION": "Vår egen modererade MM2-server. Gå med och handla säkert med BloxSwaps-communityn, utformad för snabba och rättvisa byten.",
-        "STAT_MODERATED": "Modererad"
+        "DESCRIPTION": "Vår egen modererade MM2-server. Gå med och handla säkert med BloxSwaps-communityn, utformad för snabba och rättvisa byten."
       },
-      "SERVERS_HEADING": "Communitydrivna MM2-handelsservrar",
+      "SERVERS_HEADING": "Communitydrivna <accent>handelsservrar</accent>",
       "SERVERS_SUBHEADING": "Välj valfri server nedan. Prova en annan om den är full.",
+      "SERVER_LABEL": "Server {number}",
       "SERVER_NAME": "Handelsserver {number}",
       "JOIN": "Gå med på servern",
       "COPY": "Kopiera",

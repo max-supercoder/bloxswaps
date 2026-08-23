@@ -1470,21 +1470,16 @@
         "DESC": "Vind alle actieve MM2-handelsservers op één plek. Sluit je aan bij de juiste handelsgemeenschappen en voer veilige, geautomatiseerde transacties uit op BloxSwaps."
       },
       "HERO": {
-        "EYEBROW": "BloxSwaps · MM2-servers",
         "TITLE": "MM2 <accent>Handelsservers</accent>",
-        "SUBTITLE": "Het kan lastig zijn om spelers te vinden die daadwerkelijk willen handelen. We hebben alle actieve MM2-handelsservers verzameld, zodat je direct terechtkomt op een server vol handelaren.",
-        "TAG_DEVICES": "Werkt op mobiel, tablet en pc",
-        "TAG_ACTIVE": "Actieve handelaren",
-        "TAG_FREE": "Gratis lid worden"
+        "SUBTITLE": "Het kan lastig zijn om spelers te vinden die daadwerkelijk willen handelen. We hebben alle actieve MM2-handelsservers verzameld, zodat je direct terechtkomt op een server vol handelaren."
       },
       "FEATURED": {
-        "BADGE": "Officiële server van BloxSwaps",
         "NAME": "BloxSwaps-handelsserver",
-        "DESCRIPTION": "Onze eigen gemodereerde MM2-server. Doe mee en handel veilig met de BloxSwaps-community, die is opgezet voor snelle, eerlijke swaps.",
-        "STAT_MODERATED": "Gemodereerd"
+        "DESCRIPTION": "Onze eigen gemodereerde MM2-server. Doe mee en handel veilig met de BloxSwaps-community, die is opgezet voor snelle, eerlijke swaps."
       },
-      "SERVERS_HEADING": "MM2-handelsservers voor de community",
+      "SERVERS_HEADING": "<accent>Handelsservers</accent> voor de community",
       "SERVERS_SUBHEADING": "Kies een van de onderstaande servers om mee te doen. Als er een vol is, probeer dan gewoon een andere.",
+      "SERVER_LABEL": "Server {number}",
       "SERVER_NAME": "Handelsserver {number}",
       "JOIN": "Word lid van de server",
       "COPY": "Tekst",

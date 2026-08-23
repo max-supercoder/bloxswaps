@@ -1470,21 +1470,16 @@
         "DESC": "활성 MM2 거래 서버를 한곳에서 확인하세요. 적합한 거래 커뮤니티와 연결하고 BloxSwaps에서 안전한 자동 거래를 진행할 수 있습니다."
       },
       "HERO": {
-        "EYEBROW": "BloxSwaps · MM2 서버",
         "TITLE": "MM2 <accent>거래 서버</accent>",
-        "SUBTITLE": "실제로 거래하려는 플레이어를 찾기는 쉽지 않습니다. 활성 MM2 거래 서버를 모두 모아 두었으므로 거래자로 가득한 서버에 바로 참여할 수 있습니다.",
-        "TAG_DEVICES": "모바일, 태블릿 및 PC 지원",
-        "TAG_ACTIVE": "활성 거래자",
-        "TAG_FREE": "무료 참여"
+        "SUBTITLE": "실제로 거래하려는 플레이어를 찾기는 쉽지 않습니다. 활성 MM2 거래 서버를 모두 모아 두었으므로 거래자로 가득한 서버에 바로 참여할 수 있습니다."
       },
       "FEATURED": {
-        "BADGE": "BloxSwaps 공식 서버",
         "NAME": "BloxSwaps 거래 서버",
-        "DESCRIPTION": "BloxSwaps 커뮤니티와 안전하게 거래할 수 있도록 직접 관리하는 MM2 서버입니다. 빠르고 공정한 교환을 위해 만들어졌습니다.",
-        "STAT_MODERATED": "관리됨"
+        "DESCRIPTION": "BloxSwaps 커뮤니티와 안전하게 거래할 수 있도록 직접 관리하는 MM2 서버입니다. 빠르고 공정한 교환을 위해 만들어졌습니다."
       },
-      "SERVERS_HEADING": "커뮤니티 MM2 거래 서버",
+      "SERVERS_HEADING": "커뮤니티 <accent>거래 서버</accent>",
       "SERVERS_SUBHEADING": "아래에서 원하는 서버를 선택해 참여하세요. 서버가 가득 찼다면 다른 서버를 시도하세요.",
+      "SERVER_LABEL": "서버 {number}",
       "SERVER_NAME": "거래 서버 {number}",
       "JOIN": "서버 참여",
       "COPY": "복사",
