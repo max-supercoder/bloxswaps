@@ -228,6 +228,10 @@ class TickResult:
     unknown_path: Path | None = None
     from_scene: Scene | None = None
     transition_accepted: bool = True
+    # What a claim actually paid out. This is the receiving side's only
+    # first-hand record of a completed trade, so it is carried out of the tick
+    # rather than logged and dropped.
+    claimed: list[tuple[str, int]] = field(default_factory=list)
 
 
 def _specs(root: Path | None = None):
@@ -292,6 +296,7 @@ def tick(
     unknown_dir: Path | str | None = None,
     serial: str | None = None,
     sm: StateMachine | None = None,
+    reader=None,
 ) -> TickResult:
     """Screenshot once, classify, guard legality, dispatch or soft-capture.
 
@@ -370,6 +375,24 @@ def tick(
     if scene == Scene.DEVICE_SELECT:
         step = tap_tablet_choice(driver, clock=clock, root=root)
         return _from_step(scene, step, from_scene=from_scene)
+
+    if scene == Scene.CLAIM:
+        # A completed trade does not deposit anything: it shows one modal per
+        # received item, and the items are not in the inventory until each is
+        # claimed. Without this branch the modal is classified, captured as an
+        # unknown scene, and never dismissed — so it blocks the screen forever
+        # and the whole payout of every completed trade is stranded.
+        claimed = claim_all(driver, clock=clock, root=root, reader=reader)
+        logger.info("tick_outcome action=claim detail=%d ok=True", len(claimed))
+        return TickResult(
+            ok=True,
+            scene=scene,
+            action="claim",
+            detail=f"claimed={len(claimed)}",
+            from_scene=from_scene,
+            transition_accepted=True,
+            claimed=claimed,
+        )
 
     if scene == Scene.LOBBY:
         # Idle. Server Settings only render for the VIP server's owner, and this

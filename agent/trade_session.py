@@ -48,7 +48,10 @@ MAX_SLOTS_PER_SIDE = 4
 LEG_BIND_TIMEOUT_S = 5.0
 PARTNER_TIMEOUT_S = 30.0
 USER_ITEMS_TIMEOUT_S = 120.0
-CONFIRM_TIMEOUT_S = 15.0
+# Once this bot has committed, its items are locked in and the only outcomes are
+# completion or the game closing the window. The partner may still be adding, so
+# this is deliberately generous: aborting early does not un-commit anything.
+CONFIRM_TIMEOUT_S = 180.0
 
 
 @dataclass(frozen=True)

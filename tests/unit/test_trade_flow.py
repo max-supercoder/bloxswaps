@@ -112,26 +112,24 @@ def _tapped(taps, action_id: str) -> bool:
 
 
 
-def test_handle_trade_window_waits_cooldown_then_accept_confirm(specs) -> None:
-    cool = _bgr(specs["trade_window_filled_cooldown"].path)
+def test_handle_trade_window_refuses_to_act_without_a_leg(specs) -> None:
+    """No expectations means nothing to verify the window against.
+
+    Both taps in this window are real: the first arms the bot's side, the second
+    commits it irreversibly. With no leg there is nothing that says the items on
+    screen are the right ones, so the only safe move is not to tap. The tapping
+    path is exercised in test_trade_driver.py against live 800x450 frames.
+    """
     ready = _bgr(specs["trade_window_filled_ready"].path)
-    confirm = _bgr(specs["trade_window_confirm"].path)
     clock = FakeClock()
     cooldown = AcceptCooldown(clock=clock, duration_s=ACCEPT_COOLDOWN_S)
-    # FakeDriver advances per screenshot — cooldown → ready → confirm.
-    driver = FakeDriver([cool, ready, confirm])
+    driver = FakeDriver([ready, ready, ready])
+
     result = handle_trade_window(driver, cooldown, clock=clock, timeout_s=30.0)
-    assert result.ok, result.detail
-    assert result.detail == "confirmed"
-    # ACCEPT and ARE YOU SURE? are the same button in the same box — the label
-    # changes, the geometry does not — so the two taps are 5px apart and cannot
-    # be told apart by coordinate. What is assertable: exactly two taps, both on
-    # that button, and the flow reached "confirmed", which is only reachable
-    # after the accept branch has run.
-    assert len(driver.taps) == 2
-    assert all(_near(t, "accept_trade", tolerance=10) for t in driver.taps)
-    # Cooldown sleep happened before Accept.
-    assert any(s >= ACCEPT_COOLDOWN_S - 0.01 for s in clock.sleeps)
+
+    assert result.ok is False
+    assert "no leg" in result.detail
+    assert driver.taps == []
 
 
 def test_handle_trade_window_never_accepts_during_cooldown(specs) -> None:
@@ -147,20 +145,18 @@ def test_handle_trade_window_never_accepts_during_cooldown(specs) -> None:
     assert result.detail == "accept_timeout"
 
 
-def test_handle_trade_window_ready_requires_cooldown_clear(specs) -> None:
-    """Even if frame looks ready, AcceptCooldown can still block the tap."""
-    ready = _bgr(specs["trade_window_filled_ready"].path)
+def test_handle_trade_window_refuses_to_commit_without_a_leg(specs) -> None:
+    """Same rule at the commit prompt, where the tap cannot be taken back."""
     confirm = _bgr(specs["trade_window_confirm"].path)
     clock = FakeClock()
     cooldown = AcceptCooldown(clock=clock, duration_s=ACCEPT_COOLDOWN_S)
-    cooldown.note_offer_change(side="either")
-    assert not cooldown.can_accept()
-    # First shots stay ready while cooldown elapses via wait_until_ready.
-    driver = FakeDriver([ready, ready, confirm])
+    driver = FakeDriver([confirm, confirm])
+
     result = handle_trade_window(driver, cooldown, clock=clock, timeout_s=30.0)
-    assert result.ok, result.detail
-    assert _tapped(driver.taps, "accept_trade")
-    assert any(s >= ACCEPT_COOLDOWN_S - 0.01 for s in clock.sleeps)
+
+    assert result.ok is False
+    assert "no leg" in result.detail
+    assert driver.taps == []
 
 
 def test_ensure_reconnect(specs) -> None:
@@ -198,20 +194,22 @@ def test_classify_and_run_trade_step_request(specs) -> None:
 
 
 def test_run_trade_step_window_reuses_classify_frame(specs) -> None:
-    """Live race: classify sees window, next ADB frame is lobby — must still act."""
+    """Live race: classify sees the window, the next frame is the lobby.
+
+    The handler must still act on the frame classification was done from. It
+    refuses to tap because no leg was supplied, but the refusal proves it looked
+    at the window rather than the lobby frame behind it.
+    """
     empty = _bgr(specs["trade_window_empty"].path)
     ready = _bgr(specs["trade_window_filled_ready"].path)
-    confirm = _bgr(specs["trade_window_confirm"].path)
     lobby = _bgr(specs["lobby"].path)
     clock = FakeClock()
-    # FakeDriver: classify consumes empty; without frame reuse, handler would see lobby.
-    # With reuse: empty → ready → confirm; lobby never used as first handler frame.
-    driver = FakeDriver([empty, ready, confirm, lobby])
+    driver = FakeDriver([empty, ready, lobby])
+
     result = run_trade_step(driver, clock=clock, window_timeout_s=30.0)
-    assert result.ok, result.detail
+
     assert result.action == "trade_window"
-    assert result.detail == "confirmed"
-    assert _tapped(driver.taps, "accept_trade")
+    assert driver.taps == []
 
 
 def test_run_trade_step_reconnect(specs) -> None:

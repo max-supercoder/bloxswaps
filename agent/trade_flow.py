@@ -267,6 +267,27 @@ def handle_trade_request(
     )
 
 
+def _verify_against_leg(frame, reader, expected_bot, expected_partner) -> str | None:
+    """Refusal reason if the window is not exactly the leg, else None.
+
+    With no leg and no reader there is nothing to check against, and a tap here
+    either arms or commits a real trade. So the absence of expectations is a
+    refusal, not a free pass: this function is called immediately before both
+    taps precisely because the partner can edit until the moment they commit.
+    """
+    from agent.trade_validation import offer_mismatch
+    from agent.trade_window import read_offer
+
+    if expected_bot is None or expected_partner is None or reader is None:
+        return "no leg to verify the window against"
+
+    for side, expected in (("bot", expected_bot), ("partner", expected_partner)):
+        problem = offer_mismatch(read_offer(frame, reader, side), expected)
+        if problem is not None:
+            return f"{side} offer does not match the leg: {problem}"
+    return None
+
+
 def _note_filled_transition(
     cooldown: AcceptCooldown,
     *,
@@ -287,6 +308,9 @@ def handle_trade_window(
     timeout_s: float = 60.0,
     frame: np.ndarray | None = None,
     max_misses: int = 5,
+    reader=None,
+    expected_bot: list[tuple[str, int]] | None = None,
+    expected_partner: list[tuple[str, int]] | None = None,
 ) -> FlowStepResult:
     """Wait through Accept cooldown, tap Accept when ready, then confirm.
 
@@ -316,10 +340,15 @@ def handle_trade_window(
 
         if kind is None:
             if accepted:
+                # The window closed after this bot armed ACCEPT but before it
+                # ever reached the commit prompt. Nothing was committed, so this
+                # is not a completed trade and must not be reported as one — a
+                # caller that settles on ok=True would credit a trade that never
+                # happened.
                 return FlowStepResult(
-                    ok=True,
+                    ok=False,
                     action="trade_window",
-                    detail="completed_no_confirm",
+                    detail="closed_before_commit",
                     taps=taps,
                 )
             misses += 1
@@ -332,12 +361,24 @@ def handle_trade_window(
         misses = 0
 
         if kind == "confirm":
+            refusal = _verify_against_leg(
+                frame, reader, expected_bot, expected_partner
+            )
+            if refusal is not None:
+                return FlowStepResult(
+                    ok=False, action="trade_window", detail=refusal, taps=taps
+                )
             # Tap the button where it was found. The static coordinate scaled
             # linearly to (577,356) at 800x450, while ARE YOU SURE? occupies
             # y313-345 and DECLINE starts at y355 — the tap lands past the
             # confirm button and on DECLINE, cancelling the trade the bot just
             # accepted while still reporting "confirmed".
-            button = _hit(frame, specs, "trade_window_are_you_sure", threshold=0.75)
+            # Native capture first. The 1600x900 crop scores 0.715 on a real
+            # 800x450 confirm frame, under its own 0.75 gate, so on its own the
+            # commit is unreachable and the bot strands itself half-accepted.
+            button = _hit(frame, specs, "tw_are_you_sure", threshold=0.80, color=True) or _hit(
+                frame, specs, "trade_window_are_you_sure", threshold=0.75
+            )
             if button is None:
                 return FlowStepResult(
                     ok=False,
@@ -387,6 +428,13 @@ def handle_trade_window(
 
         # kind == filled_ready, visual ready, cooldown clear
         if kind == "filled_ready" and visual_ready is True and cooldown.can_accept():
+            refusal = _verify_against_leg(
+                frame, reader, expected_bot, expected_partner
+            )
+            if refusal is not None:
+                return FlowStepResult(
+                    ok=False, action="trade_window", detail=refusal, taps=taps
+                )
             # Same reason as confirm: never tap a linearly scaled point in the
             # trade UI. The green ACCEPT is the only acceptable target, and if it
             # cannot be located the bot must not tap at all.

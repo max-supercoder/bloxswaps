@@ -149,3 +149,37 @@ def validate_offer(
                 f"{item_details_id} over: want {quantity}, on screen {seen}",
                 CancelReason.BOT_ITEMS_MISMATCHED,
             )
+
+
+def offer_mismatch(
+    observed: list[tuple[str, int]], expected: list[tuple[str, int]]
+) -> str | None:
+    """Why an observed offer is not the expected one, or None if it is.
+
+    Compares OCR'd labels to expected names after the same normalisation used
+    everywhere else, so a label the reader mangled still resolves. An occupied
+    slot whose label could not be read at all arrives here as an empty name and
+    is reported as unidentified rather than skipped: something is in the trade,
+    and not knowing what it is disqualifies the trade.
+    """
+    from agent.item_match import normalize
+
+    want: dict[str, int] = {}
+    for name, quantity in expected:
+        want[normalize(name)] = want.get(normalize(name), 0) + quantity
+
+    got: dict[str, int] = {}
+    for label, quantity in observed:
+        key = normalize(label)
+        if not key:
+            return "a slot holds something whose name could not be read"
+        got[key] = got.get(key, 0) + quantity
+
+    for key, quantity in want.items():
+        seen = got.get(key, 0)
+        if seen != quantity:
+            return f"{key!r}: leg wants {quantity}, screen shows {seen}"
+    for key in got:
+        if key not in want:
+            return f"{key!r} is on screen but not part of the leg"
+    return None

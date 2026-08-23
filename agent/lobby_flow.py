@@ -455,3 +455,138 @@ def cancel_request(
     return FlowStepResult(
         ok=True, action="cancel_request", detail="cancelled", taps=[button.center]
     )
+
+
+# The leaderboard panel, measured at 800x450 dpi 120. Names occupy the left of
+# it; the score column on the right is excluded so a two-digit score cannot be
+# read as part of a username.
+LEADERBOARD_X = 628
+LEADERBOARD_W = 132
+LEADERBOARD_TOP = 8
+LEADERBOARD_BOTTOM = 112
+LEADERBOARD_ROW_MIN_H = 6
+LEADERBOARD_ROW_MAX_H = 16
+LEADERBOARD_TEXT_MIN = 165
+
+
+def leaderboard_rows(frame: np.ndarray) -> list[tuple[int, int]]:
+    """(top, bottom) of each text band in the leaderboard, top to bottom.
+
+    Rows are found rather than assumed: players join and leave, so a row's
+    position is a function of how many people are above it.
+    """
+    import cv2
+
+    region = frame[LEADERBOARD_TOP:LEADERBOARD_BOTTOM,
+                   LEADERBOARD_X:LEADERBOARD_X + LEADERBOARD_W]
+    if region.size == 0:
+        return []
+    grey = cv2.cvtColor(region, cv2.COLOR_BGR2GRAY)
+    lit = (grey > LEADERBOARD_TEXT_MIN).sum(axis=1)
+
+    bands: list[tuple[int, int]] = []
+    start = None
+    for index, count in enumerate(lit):
+        if count > 2 and start is None:
+            start = index
+        elif count <= 2 and start is not None:
+            bands.append((start, index - 1))
+            start = None
+    if start is not None:
+        bands.append((start, len(lit) - 1))
+
+    return [
+        (LEADERBOARD_TOP + a, LEADERBOARD_TOP + b)
+        for a, b in bands
+        if LEADERBOARD_ROW_MIN_H <= (b - a + 1) <= LEADERBOARD_ROW_MAX_H
+    ]
+
+
+def find_player_row(frame: np.ndarray, reader, username: str) -> tuple[int, int] | None:
+    """Tap point for a player's leaderboard row, found by reading the names."""
+    from agent.item_match import normalize, score
+    from agent.trade_window import Box
+
+    screen = (frame.shape[1], frame.shape[0])
+    best = None
+    for top, bottom in leaderboard_rows(frame):
+        box = Box(LEADERBOARD_X, top - 2, LEADERBOARD_W, bottom - top + 5)
+        text = reader.read(box.scaled(screen).crop(frame)).strip()
+        if not normalize(text):
+            continue
+        hit = score(text, username)
+        if best is None or hit > best[0]:
+            best = (hit, (_name_centre_x(frame, top, bottom), (top + bottom) // 2))
+    if best is None or best[0] < 0.72:
+        return None
+    return best[1]
+
+
+def _name_centre_x(frame: np.ndarray, top: int, bottom: int) -> int:
+    """Middle of the name TEXT, not of the row.
+
+    The row box spans the panel, whose right end is the score column: its centre
+    lands on the score, and tapping there opens nothing.
+    """
+    import cv2
+
+    band = frame[top : bottom + 1, LEADERBOARD_X : LEADERBOARD_X + LEADERBOARD_W]
+    if band.size == 0:
+        return LEADERBOARD_X + LEADERBOARD_W // 2
+    grey = cv2.cvtColor(band, cv2.COLOR_BGR2GRAY)
+    lit = np.where((grey > LEADERBOARD_TEXT_MIN).any(axis=0))[0]
+    if lit.size == 0:
+        return LEADERBOARD_X + LEADERBOARD_W // 2
+    # Names are left-aligned and the score is far right; keep the left run only.
+    left = lit[lit < LEADERBOARD_W * 0.7]
+    span = left if left.size else lit
+    return int(LEADERBOARD_X + (span.min() + span.max()) // 2)
+
+
+def send_trade_request(
+    driver: FlowDriver,
+    reader,
+    username: str,
+    *,
+    clock: Clock | None = None,
+    root: Path | None = None,
+    settle_s: float = 1.5,
+) -> FlowStepResult:
+    """Open a player's panel and press Trade, confirming the request went out.
+
+    Success is the PENDING panel appearing, not the tap landing: tapping Trade
+    on a player who has trade requests disabled, or who left between the read
+    and the tap, does nothing at all.
+    """
+    clock = clock or SystemClock()
+    specs = _specs(root)
+
+    frame = driver.screenshot()
+    row = find_player_row(frame, reader, username)
+    if row is None:
+        return FlowStepResult(
+            ok=False, action="send_trade_request", detail=f"{username!r} not in the lobby"
+        )
+
+    driver.tap(*row)
+    clock.sleep(settle_s)
+
+    button = _hit(driver.screenshot(), specs, "player_panel_trade", threshold=0.80)
+    if button is None:
+        return FlowStepResult(
+            ok=False, action="send_trade_request", detail="panel_has_no_trade_button",
+            taps=[row],
+        )
+
+    driver.tap(*button.center)
+    clock.sleep(settle_s)
+
+    if detect_request_pending(driver.screenshot(), root=root) is None:
+        return FlowStepResult(
+            ok=False, action="send_trade_request", detail="request_did_not_go_out",
+            taps=[row, button.center],
+        )
+    return FlowStepResult(
+        ok=True, action="send_trade_request", detail="pending",
+        taps=[row, button.center],
+    )
