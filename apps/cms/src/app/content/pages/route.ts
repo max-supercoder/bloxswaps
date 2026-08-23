@@ -1,10 +1,10 @@
-import type { NextRequest } from "next/server";
-import { getPublicPage } from "../../../lib/content/pages";
+import { getPublicPage } from "@cms/lib/content/pages";
 import {
   badRequest,
   contentJson,
   contentNotFound,
-} from "../../../lib/content/response";
+} from "@cms/lib/content/response";
+import type { NextRequest } from "next/server";
 
 const DEFAULT_LOCALE = "en";
 

@@ -1,10 +1,5 @@
-import type {
-  Author,
-  Category,
-  Redirect,
-  Tag,
-} from "../../../generated/client";
-import { prisma } from "../db";
+import type { Author, Category, Redirect, Tag } from "@cms/generated/client";
+import { prisma } from "@cms/lib/db";
 import { toAuthor, toCategory, toRedirect, toTag } from "./mappers";
 
 // Categories and tags carry every locale's translation, so one cached response serves all 21

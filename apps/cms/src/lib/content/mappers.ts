@@ -5,7 +5,7 @@ import type {
   CategoryTranslation,
   Redirect,
   Tag,
-} from "../../../generated/client";
+} from "@cms/generated/client";
 
 // This app has no serializer stripping columns for it, so every public shape is hand-listed here.
 // Adding a column to a model must not silently widen the public contract.

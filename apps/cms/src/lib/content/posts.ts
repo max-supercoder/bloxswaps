@@ -4,13 +4,13 @@ import type {
   Post,
   PostTranslation,
   Tag,
-} from "../../../generated/client";
+} from "@cms/generated/client";
 import {
   ContentStatus,
   type Prisma,
   TranslationStatus,
-} from "../../../generated/client";
-import { prisma } from "../db";
+} from "@cms/generated/client";
+import { prisma } from "@cms/lib/db";
 import { toAuthor, toBanner, toCategorySummary, toTagSummary } from "./mappers";
 
 // Translations safe to serve publicly — machine output must be approved first.

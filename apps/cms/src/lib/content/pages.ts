@@ -3,9 +3,9 @@ import type {
   FaqTranslation,
   Page,
   PageTranslation,
-} from "../../../generated/client";
-import { ContentStatus } from "../../../generated/client";
-import { prisma } from "../db";
+} from "@cms/generated/client";
+import { ContentStatus } from "@cms/generated/client";
+import { prisma } from "@cms/lib/db";
 import { getContentSetting } from "./settings";
 
 const DEFAULT_LOCALE = "en";

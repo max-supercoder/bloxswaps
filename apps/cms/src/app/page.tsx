@@ -1,6 +1,6 @@
+import { getSession } from "@cms/lib/auth/session";
+import { prisma } from "@cms/lib/db";
 import { redirect } from "next/navigation";
-import { getSession } from "../lib/auth/session";
-import { prisma } from "../lib/db";
 
 // Scaffold landing page: proves the two seams the rest of the port sits on — its own database and
 // one session function. Replaced by the dashboard.

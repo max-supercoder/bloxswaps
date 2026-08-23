@@ -1,7 +1,7 @@
-import type { PostTranslation } from "../../../../../../generated/client";
-import { FEATURED_POSTS_LIMIT } from "../../../../../constants/content";
-import { listFeaturedPosts } from "../../../../../lib/content/posts";
-import { contentJson } from "../../../../../lib/content/response";
+import { FEATURED_POSTS_LIMIT } from "@cms/constants/content";
+import type { PostTranslation } from "@cms/generated/client";
+import { listFeaturedPosts } from "@cms/lib/content/posts";
+import { contentJson } from "@cms/lib/content/response";
 
 /// Posts flagged `isFeatured`, capped at FEATURED_POSTS_LIMIT. Returns a bare array.
 export async function GET(

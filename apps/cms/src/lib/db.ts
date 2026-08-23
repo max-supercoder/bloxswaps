@@ -1,4 +1,4 @@
-import { PrismaClient } from "../../generated/client";
+import { PrismaClient } from "@cms/generated/client";
 
 // Next's dev server re-evaluates modules on every change, and each evaluation would otherwise open
 // a new pool until Postgres refuses connections.

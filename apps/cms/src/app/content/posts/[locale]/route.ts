@@ -1,12 +1,12 @@
-import type { NextRequest } from "next/server";
-import { z } from "zod";
-import type { PostTranslation } from "../../../../../generated/client";
-import { listPublishedPosts } from "../../../../lib/content/posts";
+import type { PostTranslation } from "@cms/generated/client";
+import { listPublishedPosts } from "@cms/lib/content/posts";
 import {
   badRequest,
   contentJson,
   parsePagination,
-} from "../../../../lib/content/response";
+} from "@cms/lib/content/response";
+import type { NextRequest } from "next/server";
+import { z } from "zod";
 
 /// Published posts for a locale, newest first, with approved translations only.
 export async function GET(

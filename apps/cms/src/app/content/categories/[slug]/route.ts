@@ -1,6 +1,6 @@
-import type { Category } from "../../../../../generated/client";
-import { contentJson, contentNotFound } from "../../../../lib/content/response";
-import { getCategoryBySlug } from "../../../../lib/content/taxonomy";
+import type { Category } from "@cms/generated/client";
+import { contentJson, contentNotFound } from "@cms/lib/content/response";
+import { getCategoryBySlug } from "@cms/lib/content/taxonomy";
 
 export async function GET(
   _request: Request,
