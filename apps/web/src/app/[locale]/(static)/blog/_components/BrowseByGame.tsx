@@ -1,7 +1,9 @@
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
+import type { Author } from "@web/src/lib/contentful/__generated/sdk";
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { PostByline } from "./PostByline";
 
 export interface BrowseByGamePost {
   id: string;
@@ -11,6 +13,8 @@ export interface BrowseByGamePost {
   imageUrl?: string | null;
   imageAlt: string;
   date?: string | null;
+  authorName?: Author["name"];
+  authorHref?: Route | null;
 }
 
 export interface BrowseByGameGroup {
@@ -77,10 +81,9 @@ export default function BrowseByGame({
             </Link>
 
             {group.posts.map((post) => (
-              <Link
+              <article
                 key={post.id}
-                href={post.href as Route}
-                className="group flex gap-4 p-3 rounded-xl bg-dark-blue-two/60 border border-blueGrey/10 hover:border-accent/20 transition-colors duration-200"
+                className="group relative flex gap-4 p-3 rounded-xl bg-dark-blue-two/60 border border-blueGrey/10 hover:border-accent/20 transition-colors duration-200"
               >
                 <span className="relative shrink-0 h-[72px] w-28 rounded-lg overflow-hidden bg-black/30">
                   {post.imageUrl ? (
@@ -96,28 +99,30 @@ export default function BrowseByGame({
                     <span className="absolute inset-0 bg-dark-blue-two" />
                   )}
                 </span>
-                <span className="min-w-0 flex flex-col">
-                  <span className="font-bold text-sm text-white leading-snug line-clamp-2 group-hover:text-accent-hover transition-colors duration-200 truncate">
-                    {post.title}
-                  </span>
+                <div className="min-w-0 flex flex-col">
+                  {/* Stretched link: the anchor text is the title only, but the whole card is clickable */}
+                  <p className="font-bold text-sm text-white leading-snug line-clamp-2 truncate">
+                    <Link
+                      href={post.href as Route}
+                      className="group-hover:text-accent-hover transition-colors duration-200 after:absolute after:inset-0 after:z-20"
+                    >
+                      {post.title}
+                    </Link>
+                  </p>
                   {post.description && (
-                    <span className="mt-1 text-xs text-white/55 leading-snug line-clamp-2">
+                    <p className="mt-1 text-xs text-white/55 leading-snug line-clamp-2">
                       {post.description}
-                    </span>
+                    </p>
                   )}
-                  {post.date && (
-                    <span className="mt-auto pt-1 text-[11px] text-accent-hover font-medium">
-                      <time dateTime={post.date}>
-                        {new Date(post.date).toLocaleDateString(locale, {
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        })}
-                      </time>
-                    </span>
-                  )}
-                </span>
-              </Link>
+                  <PostByline
+                    authorHref={post.authorHref}
+                    authorName={post.authorName}
+                    className="mt-auto pt-1 text-[11px]"
+                    date={post.date}
+                    locale={locale}
+                  />
+                </div>
+              </article>
             ))}
           </div>
         ))}

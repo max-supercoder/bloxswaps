@@ -1,6 +1,8 @@
 import { routing } from "@web/src/i18n/routing";
+import type { Author } from "@web/src/lib/contentful/__generated/sdk";
 import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
 import { ClientError } from "graphql-request";
+import type { Route } from "next";
 import { unstable_cache } from "next/cache";
 import type {
   BlogCollectionItem,
@@ -261,6 +263,10 @@ async function fetchAuthors(locale: string) {
 
 const REVALIDATE_PERIOD = 86400;
 
+// The Data Cache outlives deploys, so a cached entry keeps the selection it was
+// written with. Bump this whenever a cached query asks Contentful for new fields.
+const QUERY_VERSION = "2";
+
 const cachedGetAllBlogPosts = unstable_cache(
   (locale: string) => fetchAllBlogPosts(locale, false),
   ["contentful-all-blog-posts"],
@@ -281,7 +287,7 @@ const cachedGetLatestPosts = unstable_cache(
 
 const cachedGetFeaturedPosts = unstable_cache(
   (locale: string, limit: number) => fetchFeaturedPosts(locale, limit, false),
-  ["contentful-featured-posts"],
+  ["contentful-featured-posts", QUERY_VERSION],
   { tags: ["contentful-blog-list"], revalidate: REVALIDATE_PERIOD },
 );
 
@@ -305,7 +311,7 @@ const cachedGetCategory = unstable_cache(
 const cachedGetCategoryPostItems = unstable_cache(
   (categorySlug: string, locale: string) =>
     fetchCategoryPostItems(categorySlug, locale, false),
-  ["contentful-category-post-items"],
+  ["contentful-category-post-items", QUERY_VERSION],
   {
     tags: ["contentful-blog-list", "contentful-categories"],
     revalidate: REVALIDATE_PERIOD,
@@ -325,7 +331,7 @@ const cachedGetTag = unstable_cache(fetchTag, ["contentful-tag"], {
 const cachedGetTagPostItems = unstable_cache(
   (tagSlug: string, locale: string) =>
     fetchTagPostItems(tagSlug, locale, false),
-  ["contentful-tag-post-items"],
+  ["contentful-tag-post-items", QUERY_VERSION],
   {
     tags: ["contentful-blog-list", "contentful-tags"],
     revalidate: REVALIDATE_PERIOD,
@@ -529,6 +535,15 @@ export function authorNameToSlug(name: string): string {
     .trim()
     .replace(/\s+/g, "-")
     .replace(/[^a-z0-9-]/g, "");
+}
+
+export function getAuthorHref(
+  name: Author["name"],
+  localePrefix: string,
+): Route | null {
+  return name
+    ? (`/${localePrefix}author/${authorNameToSlug(name)}` as Route)
+    : null;
 }
 
 export function sortPostsByDate<

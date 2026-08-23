@@ -1,6 +1,8 @@
+import type { Author } from "@web/src/lib/contentful/__generated/sdk";
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { PostByline } from "./PostByline";
 
 interface BlogPostCardProps {
   href: string;
@@ -12,6 +14,8 @@ interface BlogPostCardProps {
   imageObjectFit?: "object-cover" | "object-contain";
   badge?: string;
   date?: string | null;
+  authorName?: Author["name"];
+  authorHref?: Route | null;
   locale: string;
   showDescription?: boolean;
   sizes?: string;
@@ -27,6 +31,8 @@ export default function BlogPostCard({
   imageObjectFit = "object-cover",
   badge,
   date,
+  authorName,
+  authorHref,
   locale,
   showDescription = true,
   sizes = "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw",
@@ -56,17 +62,13 @@ export default function BlogPostCard({
         </div>
       )}
       <div className="grow p-5 flex flex-col">
-        {date && (
-          <p className="text-xs text-accent-hover mb-2 font-medium">
-            <time dateTime={date}>
-              {new Date(date).toLocaleDateString(locale, {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
-            </time>
-          </p>
-        )}
+        <PostByline
+          authorHref={authorHref}
+          authorName={authorName}
+          className="mb-2"
+          date={date}
+          locale={locale}
+        />
         <h2 className="text-lg font-bold">
           <Link
             className="line-clamp-2 text-white group-hover:text-accent-hover transition-colors duration-300 after:absolute after:inset-0 after:z-20"
