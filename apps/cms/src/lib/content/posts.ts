@@ -1,4 +1,4 @@
-import { defaultLocale } from "@bloxswaps/common";
+import { defaultLocale, pickByLocale } from "@bloxswaps/common";
 import type {
   Author,
   Category,
@@ -28,7 +28,7 @@ const publicWhere = (
   locale: PostTranslation["locale"],
 ): Prisma.PostWhereInput => ({
   status: ContentStatus.PUBLISHED,
-  // Both locales — an English-only post still belongs in the list; `pick` chooses between them.
+  // Both locales — an English-only post still belongs in the list; `pickByLocale` chooses between them.
   translations: {
     some: {
       locale: { in: [locale, defaultLocale] },
@@ -61,11 +61,6 @@ const publicCardInclude = (locale: PostTranslation["locale"]) => ({
 function flattenByline<T extends { authors: { author: Author }[] }>(post: T) {
   return { ...post, authors: post.authors.map(({ author }) => author) };
 }
-
-/// Prefers the requested locale, falling back to the English source.
-const pick = <T extends { locale: string }>(rows: T[], locale: string) =>
-  rows.find((row) => row.locale === locale) ??
-  rows.find((row) => row.locale === defaultLocale);
 
 type CardTranslation = Pick<
   PostTranslation,
@@ -101,7 +96,7 @@ const cardFields = (
 
 /// Flattens a post onto one locale for a blog card. Null when it has no copy in that locale or English.
 function toPublicPostCard(post: PostCard, locale: PostTranslation["locale"]) {
-  const translation = pick(post.translations, locale);
+  const translation = pickByLocale(post.translations, locale);
   if (!translation) return null;
 
   return cardFields(post, translation);
@@ -193,7 +188,7 @@ export async function getPublishedPost(
   });
 
   const flattened = flattenByline(post);
-  const translation = pick(flattened.translations, locale);
+  const translation = pickByLocale(flattened.translations, locale);
   if (!translation) return null;
 
   return {

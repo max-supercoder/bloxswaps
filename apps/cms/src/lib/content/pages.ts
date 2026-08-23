@@ -1,4 +1,4 @@
-import { defaultLocale } from "@bloxswaps/common";
+import { defaultLocale, pickByLocale } from "@bloxswaps/common";
 import type {
   Faq,
   FaqTranslation,
@@ -8,10 +8,6 @@ import type {
 import { ContentStatus } from "@cms/generated/client";
 import { prisma } from "@cms/lib/db";
 import { getContentSetting } from "./settings";
-
-const pick = <T extends { locale: string }>(rows: T[], locale: string) =>
-  rows.find((row) => row.locale === locale) ??
-  rows.find((row) => row.locale === defaultLocale);
 
 type PageWithRelations = Page & {
   translations: PageTranslation[];
@@ -23,7 +19,7 @@ const toPublicPage = (
   locale: PageTranslation["locale"],
   faqSchema: boolean,
 ) => {
-  const translation = pick(page.translations, locale);
+  const translation = pickByLocale(page.translations, locale);
 
   return {
     path: page.path,
@@ -33,7 +29,7 @@ const toPublicPage = (
     metaTitle: translation?.metaTitle ?? null,
     metaDescription: translation?.metaDescription ?? null,
     faqs: page.faqs.flatMap((faq) => {
-      const faqTranslation = pick(faq.translations, locale);
+      const faqTranslation = pickByLocale(faq.translations, locale);
       if (!faqTranslation) return [];
 
       return [
