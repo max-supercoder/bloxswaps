@@ -34,6 +34,11 @@ SCALE_CONFIDENT_SCORE = 0.95
 # Below this a resized template is too small to carry a usable signature.
 MIN_TEMPLATE_EDGE = 8
 
+# How far from its recorded origin a template is searched. Wide enough to absorb
+# a scaled position being a few px out, narrow enough that the search is a small
+# fraction of the frame.
+ORIGIN_SEARCH_MARGIN = 44
+
 # Factors already measured live, keyed (frame_w, frame_h, reference_w, reference_h).
 # Without a seed the band is only escaped once something matches, and on a frame
 # where nothing does — the launch prompt, an unrecognised screen — every tick pays
@@ -182,6 +187,30 @@ def _search_factors(
     return factors
 
 
+def _search_window(frame, spec, factor, tmpl_shape):
+    """The slice of the frame to look in, and where it starts.
+
+    Falls back to the whole frame when the template records no origin, so an
+    unmeasured template still works, just slower.
+    """
+    if spec.origin is None:
+        return frame, (0, 0)
+
+    frame_h, frame_w = frame.shape[:2]
+    ref_w, ref_h = spec.reference
+    scale_x, scale_y = frame_w / ref_w, frame_h / ref_h
+    x = round(spec.origin[0] * scale_x)
+    y = round(spec.origin[1] * scale_y)
+
+    left = max(0, x - ORIGIN_SEARCH_MARGIN)
+    top = max(0, y - ORIGIN_SEARCH_MARGIN)
+    right = min(frame_w, x + tmpl_shape[1] + ORIGIN_SEARCH_MARGIN)
+    bottom = min(frame_h, y + tmpl_shape[0] + ORIGIN_SEARCH_MARGIN)
+    if right - left < tmpl_shape[1] or bottom - top < tmpl_shape[0]:
+        return frame, (0, 0)
+    return frame[top:bottom, left:right], (left, top)
+
+
 def match_named(
     frame: np.ndarray,
     spec: TemplateSpec,
@@ -189,9 +218,20 @@ def match_named(
     threshold: float = DEFAULT_TEMPLATE_THRESHOLD,
     color: bool = False,
 ) -> TemplateMatch | None:
+    frame_h, frame_w = frame.shape[:2]
+    full_frame = spec.kind == "full_frame"
+    if full_frame and (frame_w, frame_h) != spec.reference:
+        # A whole-screen capture can only match the resolution it was taken at.
+        # Its interior UI is drawn at a different scale on any other render, so
+        # resizing the frame's worth of pixels cannot bring it into agreement —
+        # measured ~0.2 for every one of them at 800x450. Skipping is not an
+        # optimisation of a working path, it is declining to do arithmetic whose
+        # answer is already known: these were 50-77ms EACH, ~250ms per lobby
+        # tick, and the lobby is where the bot spends most of its life.
+        return None
+
     raw = _load_bgr(spec.path)
     key = _scale_key(frame, spec.reference)
-    full_frame = spec.kind == "full_frame"
 
     best: TemplateMatch | None = None
     best_factor = 1.0
@@ -199,11 +239,20 @@ def match_named(
         tmpl = _resized(raw, factor)
         if tmpl is None:
             continue
+
+        window, offset = _search_window(frame, spec, factor, tmpl.shape[:2])
         # Ask for every score, not just passing ones: the band is a search, and
         # the winner is only known after comparing candidates.
-        hit = match_template(frame, tmpl, threshold=-1.0, color=color)
+        hit = match_template(window, tmpl, threshold=-1.0, color=color)
         if hit is None:
             continue
+        if offset != (0, 0):
+            hit = TemplateMatch(
+                template_id=hit.template_id,
+                score=hit.score,
+                loc_xy=(hit.loc_xy[0] + offset[0], hit.loc_xy[1] + offset[1]),
+                size_wh=hit.size_wh,
+            )
         if best is None or hit.score > best.score:
             best, best_factor = hit, factor
         if best.score >= SCALE_CONFIDENT_SCORE:

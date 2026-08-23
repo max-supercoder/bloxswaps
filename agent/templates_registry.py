@@ -32,6 +32,20 @@ class TemplateSpec:
     # template captured at the resolution the bot actually renders needs no
     # resize at all — no fidelity lost, no scale searched.
     reference: tuple[int, int] = (1600, 900)
+    # Where this crop was taken from, in reference coordinates. UI elements do
+    # not wander, so a match only has to be looked for near here; scanning the
+    # whole frame for something whose position is known is most of a tick.
+    origin: tuple[int, int] | None = None
+
+
+def parse_point(value: Any) -> tuple[int, int] | None:
+    """Read an ``[x, y]`` origin; None when the manifest does not give one."""
+    if not isinstance(value, (list, tuple)) or len(value) != 2:
+        return None
+    try:
+        return (int(value[0]), int(value[1]))
+    except (TypeError, ValueError):
+        return None
 
 
 def parse_resolution(value: Any, fallback: tuple[int, int]) -> tuple[int, int]:
@@ -97,9 +111,10 @@ def list_templates(root: Path | None = None) -> dict[str, TemplateSpec]:
             transient=bool(entry.get("transient", False)),
             accept_ready=entry.get("accept_ready"),
             reference=parse_resolution(entry.get("resolution"), default_reference),
+            origin=parse_point(entry.get("at")),
             meta={k: v for k, v in entry.items() if k not in {
                 "path", "kind", "scene", "anchor", "transient", "accept_ready",
-                "resolution",
+                "resolution", "at",
             }},
         )
     return out
