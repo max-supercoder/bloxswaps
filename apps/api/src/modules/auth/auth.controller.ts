@@ -8,12 +8,14 @@ import {
   Body,
   Controller,
   Post,
+  Req,
   Res,
   SerializeOptions,
+  UnauthorizedException,
   ValidationPipe,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import type { Response } from "express";
+import type { Request, Response } from "express";
 import {
   REFRESH_TOKEN_COOKIE_KEY,
   REFRESH_TOKEN_COOKIE_MAX_AGE,
@@ -56,6 +58,23 @@ export class AuthController {
     );
     this.setRefreshTokenCookie(response, tokens.refreshToken);
     return tokens;
+  }
+
+  @Post()
+  @Public()
+  @SerializeOptions({ type: AccessTokenResponseDto })
+  async refreshTokens(@Req() request: Request, @Res() response: Response) {
+    const refreshToken = this.getRefreshTokenCookie(request);
+    if (!refreshToken) throw new UnauthorizedException("Session expired");
+    try {
+      const tokens = await this.authService.refreshTokens(refreshToken);
+      this.setRefreshTokenCookie(response, tokens.refreshToken);
+      return tokens;
+    } catch (e) {
+      if (e instanceof UnauthorizedException)
+        this.deleteRefreshTokenCookie(response);
+      throw e;
+    }
   }
 
   private setRefreshTokenCookie(response: Response, refreshToken: string) {
