@@ -191,6 +191,19 @@ def classify_trade_scene(
     return "none"
 
 
+# The sender's name on an incoming request, directly under the header. This is
+# NOT the trade window's partner header — a different panel in a different place.
+INCOMING_SENDER_BOX = (620, 106, 150, 26)
+
+
+def incoming_request_sender(frame: np.ndarray, reader) -> str:
+    """Who sent the incoming trade request, or "" if unreadable."""
+    from agent.trade_window import Box
+
+    screen = (frame.shape[1], frame.shape[0])
+    return reader.read(Box(*INCOMING_SENDER_BOX).scaled(screen).crop(frame)).strip()
+
+
 def handle_trade_request(
     driver: FlowDriver,
     *,
@@ -200,8 +213,17 @@ def handle_trade_request(
     timeout_s: float = 15.0,
     settle_s: float = 0.5,
     frame: np.ndarray | None = None,
+    reader=None,
+    expected_sender: str | None = None,
 ) -> FlowStepResult:
-    """Accept or decline a visible trade request via pinned hit targets."""
+    """Accept or decline a visible trade request.
+
+    ``expected_sender`` is who the bot is waiting on. Anyone else's request is
+    declined rather than accepted: opening a window with the wrong player takes
+    the bot out of the lobby and puts it in a trade the backend knows nothing
+    about. An unreadable name is not treated as a mismatch — it is left alone
+    for a later frame, because OCR failing is not evidence of an impostor.
+    """
     clock = clock or SystemClock()
     if policy not in ("accept", "decline"):
         raise ValueError(f"policy must be accept|decline, got {policy!r}")
@@ -217,6 +239,17 @@ def handle_trade_request(
     # frame's resolution ratio, and Roblox does not scale its UI that way: the
     # same construction put the Reconnect tap 20px past its button. Refuse
     # rather than tap a guessed point — a stray tap in the trade UI is not free.
+    if policy == "accept" and expected_sender is not None and reader is not None:
+        sender = incoming_request_sender(frame, reader)
+        if sender:
+            from agent.item_match import score
+
+            if score(sender, expected_sender) < 0.72:
+                policy = "decline"
+                logger.info(
+                    "declining request from %r, waiting on %r", sender, expected_sender
+                )
+
     native = "tr_incoming_accept" if policy == "accept" else "tr_incoming_decline"
     legacy = "trade_request_accept" if policy == "accept" else "trade_request_decline"
     button = _hit(frame, specs, native, threshold=0.80, color=True) or _hit(

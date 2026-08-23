@@ -428,7 +428,7 @@ def add_plan(
     because a partially filled offer is worse than a refused one.
     """
     from agent.clock import SystemClock
-    from agent.trade_plan import matches
+    from agent.trade_plan import best_match, matches
 
     clock = clock or SystemClock()
     scroll_to_top(driver, clock=clock)
@@ -452,21 +452,20 @@ def add_plan(
                     continue
                 chroma = card_is_chroma_at(frame, row_y, column)
                 rarity = rarity_from_plate(frame, row_label_box(row_y, column))
-                hit = next(
-                    (
-                        n
-                        for n in outstanding
-                        if matches(
-                            label,
-                            by_name[n],
-                            card_is_chroma=chroma,
-                            card_rarity=rarity,
-                        )
-                    ),
-                    None,
+                # best_match, not the first that matches: with 575 of 1080
+                # items sharing a display name, several plan lines can match one
+                # label, and first-past-the-post picks by dict order rather than
+                # by which item this card actually is. best_match also refuses a
+                # tie outright instead of guessing.
+                candidate = best_match(
+                    label,
+                    [by_name[n] for n in outstanding],
+                    card_is_chroma=chroma,
+                    card_rarity=rarity,
                 )
-                if hit is None:
+                if candidate is None:
                     continue
+                hit = candidate.display_name
                 wanted = outstanding.pop(hit)
                 card = row_card_box(row_y, column)
                 x, y = card.x + CARD_W // 2, card.y + CARD_H // 2
