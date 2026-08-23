@@ -26,7 +26,7 @@ export const toAuthor = (author: Author) => ({
 export const toCategorySummary = (category: Category) => ({
   id: category.id,
   slug: category.slug,
-  game: category.game,
+  name: category.name,
   featuredImageUrl: category.featuredImageUrl,
   iconUrl: category.iconUrl,
 });

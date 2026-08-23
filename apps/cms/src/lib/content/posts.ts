@@ -1,3 +1,4 @@
+import { defaultLocale } from "@bloxswaps/common";
 import type {
   Author,
   Category,
@@ -17,8 +18,6 @@ import { toAuthor, toBanner, toCategorySummary, toTagSummary } from "./mappers";
 const PUBLIC_TRANSLATION_STATUS = TranslationStatus.APPROVED;
 
 /// Every post has an English source; other locales fall back to it rather than 404.
-const DEFAULT_LOCALE = "en";
-
 // The byline is ordered by `position`, 0 being the lead author.
 const BYLINE_INCLUDE = {
   orderBy: { position: "asc" },
@@ -57,7 +56,7 @@ function flattenByline<T extends { authors: { author: Author }[] }>(post: T) {
 /// Prefers the requested locale, falling back to the English source.
 const pick = <T extends { locale: string }>(rows: T[], locale: string) =>
   rows.find((row) => row.locale === locale) ??
-  rows.find((row) => row.locale === DEFAULT_LOCALE);
+  rows.find((row) => row.locale === defaultLocale);
 
 type CardTranslation = Pick<
   PostTranslation,

@@ -1,3 +1,4 @@
+import { defaultLocale } from "@bloxswaps/common";
 import type {
   Faq,
   FaqTranslation,
@@ -8,11 +9,9 @@ import { ContentStatus } from "@cms/generated/client";
 import { prisma } from "@cms/lib/db";
 import { getContentSetting } from "./settings";
 
-const DEFAULT_LOCALE = "en";
-
 const pick = <T extends { locale: string }>(rows: T[], locale: string) =>
   rows.find((row) => row.locale === locale) ??
-  rows.find((row) => row.locale === DEFAULT_LOCALE);
+  rows.find((row) => row.locale === defaultLocale);
 
 type PageWithRelations = Page & {
   translations: PageTranslation[];
@@ -59,12 +58,12 @@ export async function getPublicPage(
     prisma.page.findFirst({
       where: { path, status: ContentStatus.PUBLISHED },
       include: {
-        translations: { where: { locale: { in: [locale, DEFAULT_LOCALE] } } },
+        translations: { where: { locale: { in: [locale, defaultLocale] } } },
         faqs: {
           orderBy: { order: "asc" },
           include: {
             translations: {
-              where: { locale: { in: [locale, DEFAULT_LOCALE] } },
+              where: { locale: { in: [locale, defaultLocale] } },
             },
           },
         },
