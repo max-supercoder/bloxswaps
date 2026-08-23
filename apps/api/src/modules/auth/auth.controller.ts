@@ -1,9 +1,8 @@
 import {
+  AccessTokenResponseDto,
   FriendChallengeResponseDto,
-  LoginRequestDto,
   RobloxUsernameRequestDto,
 } from "@bloxswaps/dto";
-import { AccessTokenResponseDto } from "@bloxswaps/dto/src/dtos/auth/access-token-response.dto";
 import {
   Body,
   Controller,
@@ -45,16 +44,29 @@ export class AuthController {
     return this.authService.createFriendChallenge(args.robloxUsername);
   }
 
-  @Post("login")
+  @Post("login/passphrase")
   @Public()
   @SerializeOptions({ type: AccessTokenResponseDto })
-  async login(
-    @Body(new ValidationPipe()) args: LoginRequestDto,
+  async loginPassphrase(
+    @Body(new ValidationPipe()) args: RobloxUsernameRequestDto,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const tokens = await this.authService.verifyLogin(
+    const tokens = await this.authService.verifyPassphraseLogin(
       args.robloxUsername,
-      args.loginMethod,
+    );
+    this.setRefreshTokenCookie(response, tokens.refreshToken);
+    return tokens;
+  }
+
+  @Post("login/friend-challenge")
+  @Public()
+  @SerializeOptions({ type: AccessTokenResponseDto })
+  async loginFriendRequest(
+    @Body(new ValidationPipe()) args: RobloxUsernameRequestDto,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const tokens = await this.authService.verifyFriendChallengeLogin(
+      args.robloxUsername,
     );
     this.setRefreshTokenCookie(response, tokens.refreshToken);
     return tokens;
@@ -62,7 +74,10 @@ export class AuthController {
 
   @Post("logout")
   @Public()
-  async logout(@Req() request: Request, @Res() response: Response) {
+  async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
     const refreshToken = this.getRefreshTokenCookie(request);
     if (!refreshToken) return;
     await this.authService.logout(refreshToken);
@@ -72,9 +87,12 @@ export class AuthController {
   @Post("refresh")
   @Public()
   @SerializeOptions({ type: AccessTokenResponseDto })
-  async refreshTokens(@Req() request: Request, @Res() response: Response) {
+  async refreshTokens(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
     const refreshToken = this.getRefreshTokenCookie(request);
-    if (!refreshToken) throw new UnauthorizedException("Session expired");
+    if (!refreshToken) throw new UnauthorizedException();
     try {
       const tokens = await this.authService.refreshTokens(refreshToken);
       this.setRefreshTokenCookie(response, tokens.refreshToken);

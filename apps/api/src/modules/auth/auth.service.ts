@@ -14,7 +14,7 @@ import type {
   ChallengeBot,
   JwtPayload,
 } from "@api/src/modules/auth/auth.types";
-import { checkImpersonation, DAY_MS, LoginMethod } from "@bloxswaps/common";
+import { checkImpersonation, DAY_MS } from "@bloxswaps/common";
 import type { User } from "@bloxswaps/database";
 import { PrismaService, RedisService } from "@bloxswaps/nest";
 import { RobloxClient } from "@bloxswaps/roblox";
@@ -91,32 +91,9 @@ export class AuthService {
     };
   }
 
-  async verifyLogin(
+  async verifyPassphraseLogin(
     robloxUsername: User["robloxUsername"],
-    loginMethod: LoginMethod = LoginMethod.Passphrase,
   ): Promise<AuthTokens> {
-    const user =
-      loginMethod === LoginMethod.FriendRequest
-        ? await this.verifyFriendRequestLogin(robloxUsername)
-        : await this.verifyPassphraseLogin(robloxUsername);
-
-    return this.getTokens(user.id);
-  }
-
-  private async verifyFriendRequestLogin(
-    robloxUsername: User["robloxUsername"],
-  ): Promise<User> {
-    // The partial lookup skips the profile read, which restricted accounts cannot serve
-    const robloxUser =
-      await this.userService.getPartialRobloxUserByUsername(robloxUsername);
-    this.blockImpersonators(robloxUser);
-    await this.verifyFriendChallenge(robloxUser.id.toString());
-    return this.findOrCreateUser(robloxUser);
-  }
-
-  private async verifyPassphraseLogin(
-    robloxUsername: User["robloxUsername"],
-  ): Promise<User> {
     // Get their passphrase and check if it is expired
     const passphrase = await this.prisma.passphrase.findUnique({
       where: {
@@ -144,7 +121,20 @@ export class AuthService {
         "Login failed. Check that the passphrase is in your bio",
       );
 
-    return this.findOrCreateUser(robloxUser);
+    const user = await this.findOrCreateUser(robloxUser);
+    return this.getTokens(user.id);
+  }
+
+  async verifyFriendChallengeLogin(
+    robloxUsername: User["robloxUsername"],
+  ): Promise<AuthTokens> {
+    // The partial lookup skips the profile read, which restricted accounts cannot serve
+    const robloxUser =
+      await this.userService.getPartialRobloxUserByUsername(robloxUsername);
+    this.blockImpersonators(robloxUser);
+    await this.verifyFriendChallenge(robloxUser.id.toString());
+    const user = await this.findOrCreateUser(robloxUser);
+    return this.getTokens(user.id);
   }
 
   private async verifyFriendChallenge(robloxUserId: User["robloxUserId"]) {
@@ -357,6 +347,7 @@ export class AuthService {
       roles: user.roles,
       robloxUsername: user.robloxUsername,
       robloxDisplayName: user.robloxDisplayName,
+      avatarUrl: user.avatarUrl,
     };
 
     const accessToken = await this.jwtService.signAsync(payload, {
