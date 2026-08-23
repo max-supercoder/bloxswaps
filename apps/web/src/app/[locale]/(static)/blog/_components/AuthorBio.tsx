@@ -25,17 +25,17 @@ export function AuthorBio({ author, href, label }: AuthorBioProps) {
           {label}
         </p>
 
-        <Link
-          className="group mt-2 flex flex-wrap items-baseline gap-x-2"
-          href={href}
-        >
-          <span className="font-semibold text-foreground transition-colors duration-200 group-hover:text-accent-hover">
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+          <Link
+            className="font-semibold text-foreground transition-colors duration-200 hover:text-accent-hover"
+            href={href}
+          >
             {author.name}
-          </span>
+          </Link>
           {author.jobTitle && (
             <span className="text-sm text-muted">{author.jobTitle}</span>
           )}
-        </Link>
+        </div>
 
         {author.bio && (
           <p className="mt-2.5 text-[0.9375rem] leading-[1.75] text-foreground/75">
