@@ -97,3 +97,22 @@ consumers and read the number as "posts a visitor can reach", which is what they
 
 Raised by CodeRabbit on PR #785. Accepted as a change to the frozen contract rather than a port bug,
 because the old behaviour was deliberate-looking but wrong on a public surface.
+
+### 3. A non-English post listing includes English-only posts
+
+The old API fell back to English for **pages** (`page.service.ts`, `locale: { in: [locale, defaultLocale] }`)
+but not for **posts** (`post.service.ts`, `translations: { some: { locale, status } }`). A post with
+approved English copy and nothing in the requested locale was dropped from `/content/posts/:locale`
+and `/content/posts/:locale/featured` entirely.
+
+The port copied both faithfully, asymmetry included. CodeRabbit flagged the post half as a bug on
+PR #785 and it was changed to match pages — an English-only post now appears in every locale's
+listing, rendered from its English source.
+
+**This one is worth a second look before merge.** It is defensible as consistency with pages and
+with the file's own stated intent, but the asymmetry may have been a product decision: a page must
+exist in every locale, whereas a blog index arguably should show only what has been translated.
+Reverting is one commit (`065ec62a`).
+
+`getPublishedPost` is deliberately **not** changed. It looks up by slug, so falling back would mean
+deciding whether an English slug resolves under `/fr/` — a canonical-URL question, not a query fix.

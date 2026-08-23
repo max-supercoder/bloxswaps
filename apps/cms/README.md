@@ -52,7 +52,7 @@ The stronger check compares it against the API it replaces. Start the old one fr
 node apps/cms/scripts/diff-against-api.mjs http://localhost:3000
 ```
 
-Both read the same source content, so any difference is the port changing behaviour. Two are
+Both read the same source content, so any difference is the port changing behaviour. Three are
 expected — see the deviations recorded in `docs/cms-port-decisions.md`.
 
 ## Layout
