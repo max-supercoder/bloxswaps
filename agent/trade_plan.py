@@ -112,7 +112,20 @@ def matches(
         return False
     if item.rarity is not None and card_rarity != item.rarity:
         return False
-    return score(label, base_name(item.display_name)) >= minimum
+
+    wanted = base_name(item.display_name)
+    # A shorter name is a high-scoring match for a longer one that contains it:
+    # "Rainbow Gun" scores 0.82 against "Rainbow", over any sane threshold. Seen
+    # live — a tap meant for Rainbow landed on Rainbow Gun once the grid
+    # reflowed. Extra letters on the card mean it is a DIFFERENT item, and MM2
+    # has many such pairs (Flowerwood/FlowerwoodGun, Rainbow/Rainbow Gun).
+    seen, want = normalize(label), normalize(wanted)
+    if seen and want and seen != want:
+        longer, shorter = (seen, want) if len(seen) > len(want) else (want, seen)
+        if longer.startswith(shorter) and len(longer) - len(shorter) >= 3:
+            return False
+
+    return score(label, wanted) >= minimum
 
 
 def best_match(

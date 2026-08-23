@@ -469,26 +469,35 @@ def add_plan(
                     continue
                 hit = candidate.display_name
                 wanted = outstanding.pop(hit)
+                # How many the card holds decides whether it can survive the
+                # taps. Taking fewer than are owned cannot exhaust the stack, so
+                # the card cannot move, so there is nothing to re-check between
+                # taps — which saves a screenshot and an OCR pass per unit. Only
+                # a stack being emptied makes the grid reflow.
+                owned = read_row_quantity(frame, reader, row_y, column)
                 card = row_card_box(row_y, column)
                 x, y = card.x + CARD_W // 2, card.y + CARD_H // 2
+                may_exhaust = owned <= wanted
+
                 for unit in range(wanted):
                     driver.tap(x, y)
                     clock.sleep(settle_s)
                     added[hit] = added.get(hit, 0) + 1
-                    if unit + 1 < wanted:
-                        frame = driver.screenshot()
-                        still = read_row_label(frame, reader, row_y, column)
-                        if not matches(
-                            still,
-                            by_name[hit],
-                            card_is_chroma=card_is_chroma_at(frame, row_y, column),
-                            card_rarity=rarity_from_plate(
-                                frame, row_label_box(row_y, column)
-                            ),
-                        ):
-                            # Stack exhausted; the grid closed the gap.
-                            outstanding[hit] = wanted - unit - 1
-                            break
+                    if not may_exhaust or unit + 1 >= wanted:
+                        continue
+                    frame = driver.screenshot()
+                    still = read_row_label(frame, reader, row_y, column)
+                    if not matches(
+                        still,
+                        by_name[hit],
+                        card_is_chroma=card_is_chroma_at(frame, row_y, column),
+                        card_rarity=rarity_from_plate(
+                            frame, row_label_box(row_y, column)
+                        ),
+                    ):
+                        # Stack exhausted; the grid closed the gap.
+                        outstanding[hit] = wanted - unit - 1
+                        break
                 frame = driver.screenshot()
 
         if not outstanding:
