@@ -56,13 +56,13 @@ export function AuthorSocialLinks({
         return (
           <a
             key={url}
-            aria-label={label}
             className="text-white/40 transition-colors duration-200 hover:text-accent-hover"
             href={url}
             rel="noopener noreferrer"
             target="_blank"
           >
             <Icon className={cn("size-5", iconClassName)} />
+            <span className="sr-only">{label}</span>
           </a>
         );
       })}
