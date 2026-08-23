@@ -7,8 +7,9 @@
  * The old API must be running from the feat/admin-cms worktree against the BloxSwaps database, and
  * the CMS against its own copy of the same content.
  *
- * Known and intended: a post card's `category.postCount` exists on the old side only. See
- * docs/cms-port-decisions.md.
+ * Two known and intended differences, both in docs/cms-port-decisions.md: a post card's
+ * `category.postCount` exists on the old side only, and taxonomy `postCount` now counts published
+ * posts where the old API counted drafts too.
  */
 
 const OLD = process.argv[2];
@@ -21,11 +22,22 @@ if (!OLD) {
 }
 
 /**
- * The one intended difference, recorded in docs/cms-port-decisions.md: the old API shipped
- * postCount on a post card, derived from a _count the post query never loaded, so it was always 0.
- * Ignored by path suffix so a real difference anywhere else still fails the run.
+ * Deviation 1: the old API shipped postCount on a post card, derived from a _count the post query
+ * never loaded, so it was always 0. The port omits the field there. Matched by path suffix so a
+ * real difference anywhere else still fails the run.
  */
-const isExpectedDeviation = (path) => path.endsWith(".category.postCount");
+const isCardCountDeviation = (path) => path.endsWith(".category.postCount");
+
+/**
+ * Deviation 2: taxonomy postCount counts published posts only, where the old API counted drafts and
+ * scheduled posts too. Expected only when the new count is lower — a higher one is a real bug.
+ */
+const isTaxonomyCountDeviation = (path, a, b) =>
+  path.endsWith(".postCount") &&
+  !isCardCountDeviation(path) &&
+  typeof a === "number" &&
+  typeof b === "number" &&
+  b <= a;
 
 let differences = 0;
 let expected = 0;
@@ -41,6 +53,11 @@ const get = async (base, path) => {
 /** Walks both payloads and reports every leaf that disagrees, rather than dumping two blobs. */
 function compare(path, a, b) {
   if (a === b) return;
+
+  if (isTaxonomyCountDeviation(path, a, b)) {
+    expected++;
+    return;
+  }
 
   if (
     a === null ||
@@ -66,7 +83,7 @@ function compare(path, a, b) {
 
   for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
     const childPath = `${path}.${key}`;
-    if (isExpectedDeviation(childPath) && !(key in b)) {
+    if (isCardCountDeviation(childPath) && !(key in b)) {
       expected++;
       continue;
     }

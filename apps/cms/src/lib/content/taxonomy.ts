@@ -1,15 +1,21 @@
 import type { Author, Category, Redirect, Tag } from "@cms/generated/client";
+import { ContentStatus } from "@cms/generated/client";
 import { prisma } from "@cms/lib/db";
 import { toAuthor, toCategory, toRedirect, toTag } from "./mappers";
 
-// Categories and tags carry every locale's translation, so one cached response serves all 21
-// instead of 21 near-identical ones.
-const CATEGORY_INCLUDE = {
-  translations: true,
-  _count: { select: { posts: true } },
+// Published posts only. These endpoints are public, so a draft must not be visible even as a
+// number, and the count has to agree with what the post endpoints return for the same slug.
+const PUBLISHED_POSTS = {
+  select: { posts: { where: { status: ContentStatus.PUBLISHED } } },
 } as const;
 
-const TAG_INCLUDE = { _count: { select: { posts: true } } } as const;
+// Every locale's translation, so one cached response serves all 21 instead of 21 near-identical ones.
+const CATEGORY_INCLUDE = {
+  translations: true,
+  _count: PUBLISHED_POSTS,
+} as const;
+
+const TAG_INCLUDE = { _count: PUBLISHED_POSTS } as const;
 
 export async function listCategories() {
   const categories = await prisma.category.findMany({

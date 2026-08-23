@@ -73,7 +73,9 @@ review, which is already settled.
 
 ---
 
-## One deliberate deviation from the frozen contract
+## Deliberate deviations from the frozen contract
+
+### 1. `postCount` is gone from a post card's category
 
 A post card's nested `category` used to ship `postCount: 0`. That zero was an artifact, not data:
 `CategoryResponseDto` derives the field from `_count`, the public post query never loads `_count`,
@@ -82,3 +84,16 @@ it only where it is real — `/content/categories` and `/content/categories/:slu
 
 Nothing on the public site read it; the only consumers are the admin's `ManageCategories` and
 `ManageTags` screens, which call the counted endpoints.
+
+### 2. Taxonomy `postCount` counts published posts only
+
+`/content/categories` and `/content/tags` counted every post, drafts and scheduled ones included —
+the old API's `_count: { select: { posts: true } }`, carried over unchanged by the port. Both are
+public, unauthenticated endpoints, so that published a draft's existence as a number, and the count
+disagreed with what `/content/posts` returns for the same slug.
+
+The counts now filter on `ContentStatus.PUBLISHED`. `ManageCategories` and `ManageTags` are the only
+consumers and read the number as "posts a visitor can reach", which is what they now get.
+
+Raised by CodeRabbit on PR #785. Accepted as a change to the frozen contract rather than a port bug,
+because the old behaviour was deliberate-looking but wrong on a public surface.
