@@ -2,6 +2,7 @@ import type { Server } from "node:http";
 import { ClassSerializerInterceptor } from "@nestjs/common";
 import { NestFactory, Reflector } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
+import cookieParser from "cookie-parser";
 import "reflect-metadata";
 import { AppModule } from "./app.module";
 import {
@@ -27,6 +28,9 @@ async function bootstrap() {
       "pragma",
     ],
   });
+
+  // Populates req.cookies, which is where the auth controller reads the refresh token from
+  app.use(cookieParser());
 
   // Avoids applying this annotation to every endpoint
   app.useGlobalInterceptors(

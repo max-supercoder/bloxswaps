@@ -17,7 +17,7 @@ import { ConfigService } from "@nestjs/config";
 import type { Request, Response } from "express";
 import {
   REFRESH_TOKEN_COOKIE_KEY,
-  REFRESH_TOKEN_COOKIE_MAX_AGE,
+  REFRESH_TOKEN_TTL_MS,
 } from "./auth.constants";
 import { AuthService } from "./auth.service";
 import { Public } from "./public.decorator";
@@ -79,9 +79,10 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ) {
     const refreshToken = this.getRefreshTokenCookie(request);
+    // Clear first - a caller with a cookie we can no longer resolve still needs it gone
+    this.deleteRefreshTokenCookie(response);
     if (!refreshToken) return;
     await this.authService.logout(refreshToken);
-    this.deleteRefreshTokenCookie(response);
   }
 
   @Post("refresh")
@@ -109,7 +110,7 @@ export class AuthController {
       httpOnly: true,
       secure: this.configService.get("NODE_ENV") !== "development",
       sameSite: "strict",
-      maxAge: REFRESH_TOKEN_COOKIE_MAX_AGE,
+      maxAge: REFRESH_TOKEN_TTL_MS,
     });
   }
 

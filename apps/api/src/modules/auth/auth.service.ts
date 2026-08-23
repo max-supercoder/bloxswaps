@@ -1,6 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
 import {
-  ACCESS_TOKEN_EXPIRES,
   CHALLENGE_BOT_SELECT,
   FRIEND_CHALLENGE_BOT_COUNT,
   FRIEND_CHALLENGE_TTL,
@@ -23,9 +22,9 @@ import {
   Injectable,
   InternalServerErrorException,
   Logger,
+  NotFoundException,
   UnauthorizedException,
 } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import { addMilliseconds } from "date-fns";
 import { UserService } from "../user/user.service";
@@ -35,7 +34,6 @@ export class AuthService {
   private readonly logger = new Logger(AuthService.name);
 
   constructor(
-    private configService: ConfigService,
     private jwtService: JwtService,
     private redis: RedisService,
     private prisma: PrismaService,
@@ -334,13 +332,12 @@ export class AuthService {
   /**
    * Generate an access token for a user
    * @param userId User's id
-   * @param email User's email
    * @returns Access token
    */
   private async getAccessToken(userId: User["id"]) {
-    const user = await this.prisma.user.findFirst({ where: { id: userId } });
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
 
-    if (!user) throw new Error("User not found");
+    if (!user) throw new NotFoundException(`User ${userId} not found`);
 
     const payload: Partial<JwtPayload> = {
       sub: userId,
@@ -350,12 +347,7 @@ export class AuthService {
       avatarUrl: user.avatarUrl,
     };
 
-    const accessToken = await this.jwtService.signAsync(payload, {
-      secret: this.configService.get("JWT_ACCESS_SECRET"),
-      expiresIn: ACCESS_TOKEN_EXPIRES,
-    });
-
-    return accessToken;
+    return this.jwtService.signAsync(payload);
   }
 
   /**
@@ -392,7 +384,6 @@ export class AuthService {
   /**
    * Get new access and refresh tokens for a user
    * @param userId User's id
-   * @param email User's email
    * @returns Access and refresh tokens
    */
   private async getTokens(userId: User["id"]): Promise<AuthTokens> {
