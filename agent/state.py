@@ -17,6 +17,8 @@ import numpy as np
 from agent.clock import Clock, SystemClock
 from agent.cooldown import AcceptCooldown
 from agent.lobby_flow import (
+    claim_all,
+    detect_claim,
     detect_device_select,
     detect_join_prompt,
     detect_lobby,
@@ -49,6 +51,7 @@ class Scene(str, Enum):
     TRADE_REQUEST = "trade_request"
     DEVICE_SELECT = "device_select"
     JOIN_PROMPT = "join_prompt"
+    CLAIM = "claim"
     LOADING = "loading"
     LOBBY = "lobby"
     UNKNOWN = "unknown"
@@ -64,6 +67,7 @@ ALLOWED_NEXT: dict[Scene, frozenset[Scene]] = {
             Scene.TRADE_WINDOW,
             Scene.DEVICE_SELECT,
             Scene.JOIN_PROMPT,
+            Scene.CLAIM,
             Scene.LOADING,
         }
     ),
@@ -79,6 +83,7 @@ ALLOWED_NEXT: dict[Scene, frozenset[Scene]] = {
         {
             Scene.TRADE_WINDOW,
             Scene.LOBBY,
+            Scene.CLAIM,
             Scene.LOADING,
         }
     ),
@@ -88,6 +93,14 @@ ALLOWED_NEXT: dict[Scene, frozenset[Scene]] = {
             Scene.JOIN_PROMPT,
             Scene.LOADING,
             Scene.LOBBY,
+        }
+    ),
+    Scene.CLAIM: frozenset(
+        {
+            Scene.CLAIM,
+            Scene.LOBBY,
+            Scene.TRADE_REQUEST,
+            Scene.LOADING,
         }
     ),
     Scene.JOIN_PROMPT: frozenset(
@@ -254,6 +267,8 @@ def classify_scene(frame: np.ndarray, *, root: Path | None = None) -> Scene:
         return Scene.TRADE_WINDOW
     if detect_trade_request(frame, root=root) is not None:
         return Scene.TRADE_REQUEST
+    if detect_claim(frame, root=root) is not None:
+        return Scene.CLAIM
     if detect_join_prompt(frame, root=root) is not None:
         return Scene.JOIN_PROMPT
     if detect_device_select(frame, root=root) is not None:
@@ -426,6 +441,7 @@ SCENE_HANDLERS = {
     Scene.DISCONNECT: "ensure_reconnect",
     Scene.TRADE_REQUEST: "handle_trade_request",
     Scene.TRADE_WINDOW: "handle_trade_window",
+    Scene.CLAIM: "claim_all",
     Scene.JOIN_PROMPT: "dismiss_join_prompt",
     Scene.DEVICE_SELECT: "tap_tablet_choice",
     Scene.LOBBY: "wait",

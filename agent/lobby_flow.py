@@ -124,7 +124,12 @@ def detect_lobby(frame: np.ndarray, *, root: Path | None = None) -> bool:
     against the template. The rail holds 0.953-0.966 across the same frames.
     """
     specs = _specs(root)
-    return _hit(frame, specs, "lobby_sidebar") is not None
+    # Native dpi-120 capture first; the 1600x900 rail is kept as a fallback for
+    # frames captured before the density change.
+    return (
+        _hit(frame, specs, "lobby_rail", threshold=0.80) is not None
+        or _hit(frame, specs, "lobby_sidebar") is not None
+    )
 
 
 def detect_lobby_mode_active(frame: np.ndarray, *, root: Path | None = None) -> bool | None:
@@ -348,3 +353,105 @@ def run_join_entry(
         timeout.ok,
     )
     return JoinEntryResult(tablet=tablet, lobby_mode=timeout)
+
+
+# The claim modal, measured live at 800x450 dpi 120. The item icon sits above a
+# rarity plate, the quantity badge top-right, the Claim button below.
+CLAIM_ITEM_BOX = (302, 118, 196, 176)
+CLAIM_LABEL_BOX = (302, 298, 196, 36)
+CLAIM_BADGE_BOX = (430, 128, 68, 40)
+
+
+def detect_claim(frame: np.ndarray, *, root: Path | None = None) -> TemplateMatch | None:
+    """The post-trade claim modal is up.
+
+    A completed trade does not put the received items straight into the
+    inventory: it shows one modal per item with "Claim (n/N)". Until they are
+    claimed the payout is stranded, and the modal is NOT the lobby — a
+    classifier that calls it lobby leaves a real trade half-settled.
+    """
+    # Two labels, one meaning: "Claim (n/N)" for a multi-item receipt and a plain
+    # "Claim" when only one item came back. They do not match each other, and
+    # matching only the first left every single-item payout unclaimed.
+    specs = _specs(root)
+    return _hit(frame, specs, "claim_button", threshold=0.80) or _hit(
+        frame, specs, "claim_button_single", threshold=0.80
+    )
+
+
+def read_claim(frame: np.ndarray, reader, *, root: Path | None = None):
+    """(item label, quantity) of the item currently offered for claiming."""
+    from agent.trade_window import Box, quantity_from_badge
+
+    screen = (frame.shape[1], frame.shape[0])
+    label = reader.read(Box(*CLAIM_LABEL_BOX).scaled(screen).crop(frame)).strip()
+    badge = reader.read(Box(*CLAIM_BADGE_BOX).scaled(screen).crop(frame)).strip()
+    return label, quantity_from_badge(badge) if label else 0
+
+
+def claim_all(
+    driver: FlowDriver,
+    *,
+    clock: Clock | None = None,
+    root: Path | None = None,
+    reader=None,
+    settle_s: float = 1.2,
+    max_items: int = 8,
+) -> list[tuple[str, int]]:
+    """Claim every pending item, returning what was claimed.
+
+    What it returns is the bot's own evidence of what a completed trade actually
+    paid out, which is the only first-hand record of the receiving side.
+    """
+    clock = clock or SystemClock()
+    claimed: list[tuple[str, int]] = []
+
+    for _ in range(max_items):
+        frame = driver.screenshot()
+        button = detect_claim(frame, root=root)
+        if button is None:
+            break
+        if reader is not None:
+            claimed.append(read_claim(frame, reader, root=root))
+        driver.tap(*button.center)
+        clock.sleep(settle_s)
+    return claimed
+
+
+def detect_request_pending(frame: np.ndarray, *, root: Path | None = None) -> TemplateMatch | None:
+    """This bot's OWN outgoing trade request is still waiting.
+
+    Distinct from an incoming request. This is the sender's only signal: it
+    appears when the request is sent and vanishes when the other side declines,
+    accepts, or it expires — so its disappearance alone does not say which.
+    """
+    return _hit(frame, _specs(root), "tr_pending_header", threshold=0.80)
+
+
+def cancel_request(
+    driver: FlowDriver,
+    *,
+    clock: Clock | None = None,
+    root: Path | None = None,
+    settle_s: float = 1.2,
+) -> FlowStepResult:
+    """Withdraw this bot's outgoing request. No-op success if none is pending."""
+    clock = clock or SystemClock()
+    frame = driver.screenshot()
+    if detect_request_pending(frame, root=root) is None:
+        return FlowStepResult(ok=True, action="cancel_request", detail="not_pending")
+
+    button = _hit(frame, _specs(root), "tr_pending_cancel", threshold=0.80)
+    if button is None:
+        return FlowStepResult(
+            ok=False, action="cancel_request", detail="cancel_button_not_found"
+        )
+    driver.tap(*button.center)
+    clock.sleep(settle_s)
+    if detect_request_pending(driver.screenshot(), root=root) is not None:
+        return FlowStepResult(
+            ok=False, action="cancel_request", detail="still_pending", taps=[button.center]
+        )
+    return FlowStepResult(
+        ok=True, action="cancel_request", detail="cancelled", taps=[button.center]
+    )

@@ -339,6 +339,65 @@
       "scene": "TRADE_WINDOW",
       "resolution": "800x450",
       "note": "'YOU HAVE ACCEPTED.' - drawn over the accepting side's offer row, obscuring its icons but not its name plates"
+    },
+    "lobby_rail": {
+      "path": "lobby native/lobby rail.png",
+      "kind": "crop",
+      "scene": "LOBBY",
+      "anchor": true,
+      "resolution": "800x450",
+      "note": "SHOP icon on the left rail. The rail is semi-transparent, so most of it shows the moving world through it - this block measured 0.11 mean difference between two independent lobby frames while the wider rail measured 10-34."
+    },
+    "tr_incoming_header": {
+      "path": "trade request native/incoming header.png",
+      "kind": "crop",
+      "scene": "TRADE_REQUEST",
+      "resolution": "800x450",
+      "note": "'NEW TRADE REQUEST FROM:' - an INCOMING request; the sender's name is below it and is read by OCR"
+    },
+    "tr_incoming_accept": {
+      "path": "trade request native/incoming accept.png",
+      "kind": "crop",
+      "scene": "TRADE_REQUEST",
+      "resolution": "800x450",
+      "note": "Green Accept on an incoming trade request"
+    },
+    "tr_incoming_decline": {
+      "path": "trade request native/incoming decline.png",
+      "kind": "crop",
+      "scene": "TRADE_REQUEST",
+      "resolution": "800x450",
+      "note": "Red Decline on an incoming trade request"
+    },
+    "claim_button": {
+      "path": "claim/claim button.png",
+      "kind": "crop",
+      "scene": "CLAIM",
+      "anchor": true,
+      "resolution": "800x450",
+      "note": "'Claim (n/N)' - shown once per received item after a trade completes. Items are NOT in the inventory until claimed, and the modal is not the lobby, so a classifier that calls it lobby leaves the payout stranded."
+    },
+    "tr_pending_header": {
+      "path": "trade request native/pending header.png",
+      "kind": "crop",
+      "scene": "LOBBY",
+      "resolution": "800x450",
+      "note": "'TRADE REQUEST PENDING' - THIS bot's outgoing request is still waiting. Its disappearance is how the sender learns the request was declined or expired."
+    },
+    "tr_pending_cancel": {
+      "path": "trade request native/pending cancel.png",
+      "kind": "crop",
+      "scene": "LOBBY",
+      "resolution": "800x450",
+      "note": "Cancel under the pending header - withdraws this bot's own outgoing request"
+    },
+    "claim_button_single": {
+      "path": "claim/claim button single.png",
+      "kind": "crop",
+      "scene": "CLAIM",
+      "anchor": true,
+      "resolution": "800x450",
+      "note": "Plain 'Claim' - the label when only ONE item was received. Multi-item receipts read 'Claim (n/N)' instead, and one template does not match the other."
     }
   }
 }

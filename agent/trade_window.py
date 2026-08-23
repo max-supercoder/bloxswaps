@@ -235,10 +235,11 @@ def read_offer(frame: np.ndarray, reader, side: str) -> list[tuple[str, int]]:
 # gradient and the status text that can overlay it, so it is not used.
 # Grey plates carry no hue at all, which is itself the COMMON signal.
 RARITY_PLATE_HUE = {
+    "UNIQUE": 18,
     "RARE": 60,
     "UNCOMMON": 90,
     "ANCIENT": 132,
-    "GODLY": 155,
+    "GODLY": 157,
 }
 RARITY_HUE_TOLERANCE = 12
 # Below this saturation a plate has no colour, which is what COMMON looks like.
@@ -246,7 +247,7 @@ RARITY_GREY_MAX_SATURATION = 40
 # Rarities with no measured plate yet. Reading one of these returns None rather
 # than the nearest guess: LEGENDARY sits near GODLY in the wheel, and guessing
 # between them picks the wrong item.
-RARITY_UNMEASURED = ("LEGENDARY", "VINTAGE", "UNIQUE", "HALLOWEEN", "CHRISTMAS")
+RARITY_UNMEASURED = ("LEGENDARY", "VINTAGE", "HALLOWEEN", "CHRISTMAS")
 
 
 def plate_colour(frame: np.ndarray, box: Box) -> tuple[int, int] | None:

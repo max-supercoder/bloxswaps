@@ -71,10 +71,16 @@ def _hit(
 def detect_trade_request(
     frame: np.ndarray, *, root: Path | None = None
 ) -> TemplateMatch | None:
-    """Trade-request sidebar / full frame visible."""
+    """An INCOMING trade request is on screen.
+
+    Anchored on the "NEW TRADE REQUEST FROM:" header, captured natively. The
+    1600x900 captures are kept behind it only for frames from before the density
+    change; on a live dpi-120 frame they score ~0.3.
+    """
     specs = _specs(root)
     return (
-        _hit(frame, specs, "trade_request", threshold=0.80)
+        _hit(frame, specs, "tr_incoming_header", threshold=0.80)
+        or _hit(frame, specs, "trade_request", threshold=0.80)
         or _hit(frame, specs, "trade_request_accept", threshold=0.85)
         or _hit(frame, specs, "trade_request_sidebar", threshold=0.70)
     )
@@ -211,11 +217,10 @@ def handle_trade_request(
     # frame's resolution ratio, and Roblox does not scale its UI that way: the
     # same construction put the Reconnect tap 20px past its button. Refuse
     # rather than tap a guessed point — a stray tap in the trade UI is not free.
-    button = _hit(
-        frame,
-        specs,
-        "trade_request_accept" if policy == "accept" else "trade_request_decline",
-        threshold=0.75,
+    native = "tr_incoming_accept" if policy == "accept" else "tr_incoming_decline"
+    legacy = "trade_request_accept" if policy == "accept" else "trade_request_decline"
+    button = _hit(frame, specs, native, threshold=0.80, color=True) or _hit(
+        frame, specs, legacy, threshold=0.75
     )
     if button is None:
         return FlowStepResult(

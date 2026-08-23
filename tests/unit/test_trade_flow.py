@@ -91,7 +91,7 @@ def test_handle_trade_request_decline(specs) -> None:
     result = handle_trade_request(driver, policy="decline", clock=clock)
     assert result.ok, result.detail
     assert result.detail == "declined"
-    assert driver.taps == [point("decline_request")]
+    assert len(driver.taps) == 1 and _near(driver.taps[0], "decline_request")
 
 
 
