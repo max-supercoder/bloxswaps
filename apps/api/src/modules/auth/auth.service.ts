@@ -13,7 +13,11 @@ import type {
   ChallengeBot,
   JwtPayload,
 } from "@api/src/modules/auth/auth.types";
-import { checkImpersonation, DAY_MS } from "@bloxswaps/common";
+import {
+  checkImpersonation,
+  DAY_MS,
+  type RefreshSession,
+} from "@bloxswaps/common";
 import type { User } from "@bloxswaps/database";
 import { PrismaService, RedisService } from "@bloxswaps/nest";
 import { RobloxClient } from "@bloxswaps/roblox";
@@ -324,6 +328,17 @@ export class AuthService {
     return shuffled.slice(0, count).join(" ");
   }
 
+  // Resolves the refresh cookie to its session without spending it, so a server render can
+  // identify the user without triggering the rotation a full refresh would
+  async getRefreshSession(refreshToken: string): Promise<RefreshSession> {
+    const session = await this.redis.getRefreshSession(
+      this.hashRefreshToken(refreshToken),
+    );
+    if (!session) throw new UnauthorizedException("Session expired");
+
+    return session;
+  }
+
   async logout(refreshToken: string) {
     const tokenHash = this.hashRefreshToken(refreshToken);
     await this.redis.deleteRefreshToken(tokenHash);
@@ -331,16 +346,12 @@ export class AuthService {
 
   /**
    * Generate an access token for a user
-   * @param userId User's id
+   * @param user User the token identifies
    * @returns Access token
    */
-  private async getAccessToken(userId: User["id"]) {
-    const user = await this.prisma.user.findUnique({ where: { id: userId } });
-
-    if (!user) throw new NotFoundException(`User ${userId} not found`);
-
+  private getAccessToken(user: User) {
     const payload: Partial<JwtPayload> = {
-      sub: userId,
+      sub: user.id,
       roles: user.roles,
       robloxUsername: user.robloxUsername,
       robloxDisplayName: user.robloxDisplayName,
@@ -352,14 +363,23 @@ export class AuthService {
 
   /**
    * Generate a refresh token for a user, add it to redis
-   * @param userId User's id
+   * @param user User whose session is cached beside the token
    * @returns Refresh token
    */
-  private async getRefreshToken(userId: User["id"]) {
+  private async getRefreshToken(user: User) {
     const refreshToken = randomBytes(64).toString("hex");
     const tokenHash = this.hashRefreshToken(refreshToken);
 
-    await this.redis.setRefreshToken(tokenHash, userId, REFRESH_TOKEN_TTL_MS);
+    const session: RefreshSession = {
+      id: user.id,
+      robloxUserId: user.robloxUserId,
+      robloxUsername: user.robloxUsername,
+      robloxDisplayName: user.robloxDisplayName,
+      avatarUrl: user.avatarUrl,
+      roles: user.roles,
+    };
+
+    await this.redis.setRefreshToken(tokenHash, session, REFRESH_TOKEN_TTL_MS);
 
     return refreshToken;
   }
@@ -372,13 +392,12 @@ export class AuthService {
   async refreshTokens(refreshToken: string): Promise<AuthTokens> {
     const tokenHash = this.hashRefreshToken(refreshToken);
 
-    const refreshTokenUserId =
-      await this.redis.getRefreshTokenUserId(tokenHash);
+    const session = await this.redis.getRefreshSession(tokenHash);
     // If the hashed refresh token doesn't exist in redis, the session never existed or has expired
-    if (!refreshTokenUserId) throw new UnauthorizedException("Session expired");
+    if (!session) throw new UnauthorizedException("Session expired");
     // This token exists, so it is a valid refresh token, so we can delete it and give them new tokens
     await this.redis.deleteRefreshToken(tokenHash);
-    return this.getTokens(refreshTokenUserId);
+    return this.getTokens(session.id);
   }
 
   /**
@@ -387,9 +406,15 @@ export class AuthService {
    * @returns Access and refresh tokens
    */
   private async getTokens(userId: User["id"]): Promise<AuthTokens> {
+    // Read once and hand the user to both - the refresh session caches the same fields the access
+    // token carries, and re-reading for each would double the query
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+
+    if (!user) throw new NotFoundException(`User ${userId} not found`);
+
     const [accessToken, refreshToken] = await Promise.all([
-      this.getAccessToken(userId),
-      this.getRefreshToken(userId),
+      this.getAccessToken(user),
+      this.getRefreshToken(user),
     ]);
 
     return {

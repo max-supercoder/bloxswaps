@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { BotStateSnapshot } from "@bloxswaps/common";
-import type { Bot, BotTrade, ItemDetails, User } from "@bloxswaps/database";
+import type { BotStateSnapshot, RefreshSession } from "@bloxswaps/common";
+import type { Bot, BotTrade, ItemDetails } from "@bloxswaps/database";
 import { type CommandParser, createClient, defineScript } from "redis";
 import { redisAllocationResultSchema } from "./schemas";
 import type {
@@ -382,20 +382,26 @@ export class RedisClient {
   }
 
   /**
-   * Get the value of a refresh token (the user's ID), if it exists, otherwise null
+   * The session behind a refresh token, or null if it never existed or has expired. Written
+   * whenever tokens are minted, so it carries the same user data - and the same staleness - as
+   * the access token issued alongside it.
    */
-  async getRefreshTokenUserId(tokenHash: string) {
-    return this.client.get(`refresh-token:${tokenHash}`);
+  async getRefreshSession(tokenHash: string): Promise<RefreshSession | null> {
+    const session = await this.client.get(`refresh-token:${tokenHash}`);
+    return session ? (JSON.parse(session) as RefreshSession) : null;
   }
 
-  /**
-   * Set a new refresh token with the user id that the session corresponds to. Auto dies
-   * after ttlMs.
-   */
-  async setRefreshToken(tokenHash: string, userId: User["id"], ttlMs: number) {
-    await this.client.set(`refresh-token:${tokenHash}`, userId, {
-      PX: ttlMs,
-    });
+  /** Store a refresh token's session. Auto dies after ttlMs. */
+  async setRefreshToken(
+    tokenHash: string,
+    session: RefreshSession,
+    ttlMs: number,
+  ) {
+    await this.client.set(
+      `refresh-token:${tokenHash}`,
+      JSON.stringify(session),
+      { PX: ttlMs },
+    );
   }
 
   /**

@@ -1,11 +1,14 @@
+import type { RefreshSession } from "@bloxswaps/common";
 import {
   AccessTokenResponseDto,
   FriendChallengeResponseDto,
   RobloxUsernameRequestDto,
+  UserResponseDto,
 } from "@bloxswaps/dto";
 import {
   Body,
   Controller,
+  Get,
   Post,
   Req,
   Res,
@@ -83,6 +86,18 @@ export class AuthController {
     this.deleteRefreshTokenCookie(response);
     if (!refreshToken) return;
     await this.authService.logout(refreshToken);
+  }
+
+  // Authenticated by the refresh cookie rather than a bearer token, so a server render - which
+  // cannot see the in-memory access token - can still resolve the user. Deliberately does not
+  // rotate: an RSC render has no way to return the replacement cookie to the browser.
+  @Get("me")
+  @Public()
+  @SerializeOptions({ type: UserResponseDto })
+  getCurrentUser(@Req() request: Request): Promise<RefreshSession> {
+    const refreshToken = this.getRefreshTokenCookie(request);
+    if (!refreshToken) throw new UnauthorizedException();
+    return this.authService.getRefreshSession(refreshToken);
   }
 
   @Post("refresh")
