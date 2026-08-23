@@ -112,6 +112,7 @@ def deadline_for(state: TradeState) -> float | None:
         TradeState.AWAITING_PARTNER: PARTNER_TIMEOUT_S,
         TradeState.WINDOW_OPEN: LEG_BIND_TIMEOUT_S,
         TradeState.AWAITING_USER: USER_ITEMS_TIMEOUT_S,
+        TradeState.READY: USER_ITEMS_TIMEOUT_S,
         TradeState.CONFIRMING: CONFIRM_TIMEOUT_S,
     }.get(state)
 
@@ -122,5 +123,6 @@ def timeout_reason(state: TradeState) -> CancelReason:
         TradeState.AWAITING_PARTNER: CancelReason.PLAYER_LEFT,
         TradeState.WINDOW_OPEN: CancelReason.BOT_TIMEOUT,
         TradeState.AWAITING_USER: CancelReason.USER_MISSING_ITEMS,
+        TradeState.READY: CancelReason.USER_MISSING_ITEMS,
         TradeState.CONFIRMING: CancelReason.BOT_TIMEOUT,
     }[state]

@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from agent.clock import FakeClock
-from agent.trade_driver import STALE_READY_LIMIT_S, TradeDriver
+from agent.trade_driver import TradeDriver
 from agent.trade_session import CancelReason, ExpectedItem, TradeSession, TradeState
 
 FRAMES = {
@@ -175,16 +175,21 @@ def test_window_closing_before_commit_is_a_cancel(frames) -> None:
     assert any(name == "trade_cancelled" for name, _ in out.events)
 
 
-def test_a_ready_window_that_never_moves_is_treated_as_a_departed_partner(frames) -> None:
-    """Their items stay on screen for 20-40s after their client dies."""
+def test_a_partner_taking_their_time_is_not_treated_as_gone(frames) -> None:
+    """A partner still choosing items looks exactly like one who left.
+
+    The game resolves it: it closes the window itself 20-40s after a client
+    dies. A timer here would only abort trades that were going to succeed.
+    """
     clock = FakeClock()
-    session = _session(TradeState.READY, clock)
-    clock.sleep(STALE_READY_LIMIT_S + 1)
+    session = _ready_session(clock)
+    clock.sleep(30)
     driver = Recorder(frames["ready"])
-    out = TradeDriver(session, clock=clock).step(driver, NullReader())
-    assert driver.taps == []
-    assert session.cancel_reason is CancelReason.PLAYER_LEFT
-    assert any(name == "trade_cancelled" for name, _ in out.events)
+
+    out = TradeDriver(session, clock=clock).step(driver, ScriptedReader(*READY_BOT))
+
+    assert out.action == "accept"
+    assert session.cancel_reason is None
 
 
 def test_request_that_stops_pending_without_a_window_is_a_decline(frames) -> None:

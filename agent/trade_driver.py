@@ -40,12 +40,6 @@ from agent.item_match import normalize
 from agent.trade_plan import PlanItem
 from agent.trade_window import SLOTS_PER_SIDE, read_offer
 
-# A partner whose client dies leaves their items on screen for 20-40s before the
-# game closes the window, so a stale "ready" can outlive the partner. Nothing
-# may sit in a committable state longer than this without the offers changing.
-STALE_READY_LIMIT_S = 25.0
-
-
 @dataclass
 class TickOutcome:
     """What one tick did, and what the backend should be told."""
@@ -147,19 +141,19 @@ class TradeDriver:
         return out
 
     def _in_ready(self, driver, reader, frame, out, now) -> TickOutcome:
-        """Both offers are in. Verify, then tap ACCEPT — the first of two taps."""
+        """Both offers are in. Verify, then tap ACCEPT — the first of two taps.
+
+        There is no "the partner has been quiet too long" rule here. A partner
+        still choosing items looks exactly like one who has left, and the game
+        already resolves the difference: it closes the window itself 20-40s
+        after a client dies, which arrives as ``_window_vanished``. A timer on
+        this state only aborts trades that were going to succeed. The state's
+        own deadline covers a partner who never finishes.
+        """
         kind = detect_trade_window(frame)
         if kind is None:
             return self._window_vanished(out, now)
         if kind != "filled_ready":
-            return out
-
-        if self.session.elapsed(now) > STALE_READY_LIMIT_S:
-            # Ready for this long without either side moving is what a departed
-            # partner looks like: their items linger on screen after they go.
-            self.session.abort(CancelReason.PLAYER_LEFT, now)
-            out.state, out.action, out.detail = self.session.state, "abort", "stale_ready"
-            out.event("trade_cancelled", reason=CancelReason.PLAYER_LEFT.value)
             return out
 
         mine = read_offer(frame, reader, "bot")
