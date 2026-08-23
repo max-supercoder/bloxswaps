@@ -31,7 +31,7 @@ export default function ArticleCta({
         <>
           <Image
             fill
-            alt=""
+            alt={cta.image?.title || title}
             className="-z-10 object-cover"
             sizes="(min-width: 1280px) 368px, 100vw"
             src={imageUrl}
