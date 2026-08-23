@@ -62,6 +62,15 @@ export class AuthController {
 
   @Post()
   @Public()
+  async logout(@Req() request: Request, @Res() response: Response) {
+    const refreshToken = this.getRefreshTokenCookie(request);
+    if (!refreshToken) return;
+    await this.authService.logout(refreshToken);
+    this.deleteRefreshTokenCookie(response);
+  }
+
+  @Post()
+  @Public()
   @SerializeOptions({ type: AccessTokenResponseDto })
   async refreshTokens(@Req() request: Request, @Res() response: Response) {
     const refreshToken = this.getRefreshTokenCookie(request);
