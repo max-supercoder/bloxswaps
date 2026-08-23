@@ -7,6 +7,7 @@ import {
 import { Reflector } from "@nestjs/core";
 import { JwtService } from "@nestjs/jwt";
 import type { Request } from "express";
+import type { JwtPayload } from "./auth.types";
 import { IS_PUBLIC_KEY } from "./public.decorator";
 
 @Injectable()
@@ -30,7 +31,7 @@ export class AuthGuard implements CanActivate {
     if (!token) throw new UnauthorizedException();
 
     try {
-      request.jwtPayload = await this.jwtService.verifyAsync(token);
+      request.jwtPayload = await this.jwtService.verifyAsync<JwtPayload>(token);
     } catch {
       throw new UnauthorizedException();
     }

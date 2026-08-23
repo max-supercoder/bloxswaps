@@ -1,4 +1,5 @@
-import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
+import type { AuthenticatedUser } from "@api/src/modules/auth/auth.types";
+import { CurrentUser } from "@api/src/modules/auth/current-user.decorator";
 import {
   OwnProfileResponseDto,
   PublicProfileResponseDto,
@@ -11,7 +12,6 @@ import {
   Get,
   Patch,
   SerializeOptions,
-  Session,
   ValidationPipe,
 } from "@nestjs/common";
 import { UserService } from "./user.service";
@@ -22,33 +22,33 @@ export class AccountController {
 
   @Get("balance")
   @SerializeOptions({ type: UserBalanceResponseDto })
-  async getUserSiteBalance(@Session() session: AuthenticatedSession) {
+  async getUserSiteBalance(@CurrentUser() user: AuthenticatedUser) {
     return {
-      siteBalance: await this.userService.getUserSiteBalance(session.user.id),
+      siteBalance: await this.userService.getUserSiteBalance(user.id),
     };
   }
 
   @Get("profile/public")
   @SerializeOptions({ type: PublicProfileResponseDto })
-  async getPublicProfileSetting(@Session() session: AuthenticatedSession) {
-    return await this.userService.getPublicProfileSettings(session.user.id);
+  async getPublicProfileSetting(@CurrentUser() user: AuthenticatedUser) {
+    return await this.userService.getPublicProfileSettings(user.id);
   }
 
   @Patch("profile/public")
   @SerializeOptions({ type: PublicProfileResponseDto })
   async updatePublicProfile(
-    @Session() session: AuthenticatedSession,
+    @CurrentUser() user: AuthenticatedUser,
     @Body(ValidationPipe) body: UpdatePublicProfileRequestDto,
   ) {
     return await this.userService.updatePublicProfile(
-      session.user.id,
+      user.id,
       body.publicProfile,
     );
   }
 
   @Get("profile")
   @SerializeOptions({ type: OwnProfileResponseDto })
-  async getOwnProfile(@Session() session: AuthenticatedSession) {
-    return await this.userService.getOwnProfileData(session.user);
+  async getOwnProfile(@CurrentUser() user: AuthenticatedUser) {
+    return await this.userService.getOwnProfileData(user.id);
   }
 }

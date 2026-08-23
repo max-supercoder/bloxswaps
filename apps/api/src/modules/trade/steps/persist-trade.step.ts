@@ -25,7 +25,7 @@ export class PersistTradeStep extends TradeStep<
 
   async execute(
     input: PersistTradeInput,
-    { session }: TradeStepContext,
+    { user }: TradeStepContext,
   ): Promise<PersistTradeInput & { trade: CreatedTrade }> {
     const { allocation, values, items } = input;
 
@@ -43,7 +43,7 @@ export class PersistTradeStep extends TradeStep<
     try {
       const trade = await this.prisma.trade.create({
         data: {
-          user: { connect: { id: session.user.id } },
+          user: { connect: { id: user.id } },
           userItemsValue: values.userItemsValue,
           appItemsValue: values.appItemsValue,
           netValue: values.netValue,

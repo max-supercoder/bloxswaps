@@ -1,4 +1,5 @@
-import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
+import type { AuthenticatedUser } from "@api/src/modules/auth/auth.types";
+import { CurrentUser } from "@api/src/modules/auth/current-user.decorator";
 import { BotTrade } from "@bloxswaps/database";
 import {
   CancelOngoingTradesResponseDto,
@@ -18,7 +19,6 @@ import {
   Post,
   Query,
   SerializeOptions,
-  Session,
   ValidationPipe,
 } from "@nestjs/common";
 import { TradeService } from "./trade.service";
@@ -35,19 +35,19 @@ export class TradeController {
   @SerializeOptions({ type: TradeResponseDto })
   async createTrade(
     @Body(new ValidationPipe()) args: CreateTradeRequestDto,
-    @Session() session: AuthenticatedSession,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<TradeResponseDto> {
-    return await this.tradeService.createTrade(args, session);
+    return await this.tradeService.createTrade(args, user);
   }
 
   @Delete()
   @SerializeOptions({ type: CancelOngoingTradesResponseDto })
   async cancelOngoingTrades(
-    @Session() session: AuthenticatedSession,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<CancelOngoingTradesResponseDto> {
-    await this.tradeService.cancelOngoingTrades(session.user.id);
+    await this.tradeService.cancelOngoingTrades(user.id);
     const cooldownExpiresAt =
-      await this.tradeCooldownService.getCooldownExpiresAt(session.user.id);
+      await this.tradeCooldownService.getCooldownExpiresAt(user.id);
     return { cooldownExpiresAt };
   }
 
@@ -55,16 +55,16 @@ export class TradeController {
   @SerializeOptions({ type: CancelOngoingTradesResponseDto })
   async cancelBotTrade(
     @Param("botTradeId", ParseIntPipe) botTradeId: BotTrade["id"],
-    @Session() session: AuthenticatedSession,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<CancelOngoingTradesResponseDto> {
     const tradeEnded = await this.tradeService.cancelBotTrade(
-      session.user.id,
+      user.id,
       botTradeId,
     );
     // A leg cancel only triggers a cooldown when it ends the whole trade — while the trade
     // keeps running the user isn't creating a new one, so there is nothing to report.
     const cooldownExpiresAt = tradeEnded
-      ? await this.tradeCooldownService.getCooldownExpiresAt(session.user.id)
+      ? await this.tradeCooldownService.getCooldownExpiresAt(user.id)
       : null;
     return { cooldownExpiresAt };
   }
@@ -72,42 +72,37 @@ export class TradeController {
   @Get("active")
   @SerializeOptions({ type: TradeResponseDto })
   async getActiveTrade(
-    @Session() session: AuthenticatedSession,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<TradeResponseDto> {
-    return await this.tradeService.getUserActiveTrade(session.user.id);
+    return await this.tradeService.getUserActiveTrade(user.id);
   }
 
   @Get("next-cancellation-cooldown")
   @SerializeOptions({ type: TradeNextCancellationCooldownResponseDto })
   async getNextCancellationCooldown(
-    @Session() session: AuthenticatedSession,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<TradeNextCancellationCooldownResponseDto> {
     const cooldownSeconds =
-      await this.tradeCooldownService.getNextCancellationCooldown(
-        session.user.id,
-      );
+      await this.tradeCooldownService.getNextCancellationCooldown(user.id);
     return { cooldownSeconds };
   }
 
   @Get("past")
   @SerializeOptions({ type: OffsetPaginatedTradesResponseDto })
   async getUserPastTrades(
-    @Session() session: AuthenticatedSession,
+    @CurrentUser() user: AuthenticatedUser,
     @Query(new ValidationPipe({ transform: true }))
     pagination: OffsetPaginationQueryDto,
   ): Promise<OffsetPaginatedTradesResponseDto> {
-    return await this.tradeService.getUserPastTrades(
-      session.user.id,
-      pagination,
-    );
+    return await this.tradeService.getUserPastTrades(user.id, pagination);
   }
 
   @Get(":tradeId")
   @SerializeOptions({ type: TradeResponseDto })
   async getUserTrade(
     @Param("tradeId") tradeId: string,
-    @Session() session: AuthenticatedSession,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<TradeResponseDto> {
-    return await this.tradeService.getUserTrade(tradeId, session.user.id);
+    return await this.tradeService.getUserTrade(tradeId, user.id);
   }
 }

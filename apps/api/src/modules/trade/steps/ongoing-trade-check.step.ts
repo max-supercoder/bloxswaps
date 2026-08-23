@@ -18,9 +18,9 @@ export class OngoingTradeCheckStep extends TradeStep<
 
   async execute(
     input: CreateTradeRequestDto,
-    { session }: TradeStepContext,
+    { user }: TradeStepContext,
   ): Promise<CreateTradeRequestDto> {
-    if (await this.hasOngoingTrade(session.user.id))
+    if (await this.hasOngoingTrade(user.id))
       throw new BadRequestException(
         "There is already a trade in progress. Cancel it to create a new trade",
       );

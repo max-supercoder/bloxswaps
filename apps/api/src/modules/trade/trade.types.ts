@@ -4,7 +4,7 @@ import { TradeItemRequestDto } from "@bloxswaps/dto";
 import { Job } from "bullmq";
 import Decimal from "decimal.js";
 import { z } from "zod";
-import { AuthenticatedSession } from "../auth/auth.types";
+import type { AuthenticatedUser } from "../auth/auth.types";
 import {
   botAllocationItemSchema,
   botAllocationSchema,
@@ -16,7 +16,7 @@ export type PricedItemDetails = Prisma.ItemDetailsGetPayload<{
 }>;
 
 export interface TradeStepContext {
-  session: AuthenticatedSession;
+  user: AuthenticatedUser;
 }
 
 export interface TradeValues {

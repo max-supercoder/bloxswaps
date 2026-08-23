@@ -1,6 +1,7 @@
-import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
+import type { AuthenticatedUser } from "@api/src/modules/auth/auth.types";
+import { CurrentUser } from "@api/src/modules/auth/current-user.decorator";
 import { TransactionResponseDto } from "@bloxswaps/dto";
-import { Controller, Get, SerializeOptions, Session } from "@nestjs/common";
+import { Controller, Get, SerializeOptions } from "@nestjs/common";
 import { TransactionService } from "./transaction.service";
 
 @Controller("transactions")
@@ -9,7 +10,7 @@ export class TransactionController {
 
   @Get()
   @SerializeOptions({ type: TransactionResponseDto })
-  async getUserTransactions(@Session() session: AuthenticatedSession) {
-    return await this.transactionService.getUserTransactions(session.user.id);
+  async getUserTransactions(@CurrentUser() user: AuthenticatedUser) {
+    return await this.transactionService.getUserTransactions(user.id);
   }
 }

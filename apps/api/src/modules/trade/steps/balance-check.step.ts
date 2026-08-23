@@ -14,14 +14,12 @@ export class BalanceCheckStep extends TradeStep<
 
   async execute(
     input: EnrichedTradeInput,
-    { session }: TradeStepContext,
+    { user }: TradeStepContext,
   ): Promise<EnrichedTradeInput> {
     const {
       values: { netValue },
     } = input;
-    const siteBalance = await this.userService.getUserSiteBalance(
-      session.user.id,
-    );
+    const siteBalance = await this.userService.getUserSiteBalance(user.id);
     const balanceAfter = siteBalance.plus(netValue);
 
     if (balanceAfter.lessThan(0))
