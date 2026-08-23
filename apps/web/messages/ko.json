@@ -1369,6 +1369,29 @@
         "OWNED_COLUMN": "보유 수량"
       }
     },
+    "SITEMAP": {
+      "SUBTITLE": "희귀도 순서대로 유니크부터 커먼까지 정리되어 있습니다. 등급을 선택하여 해당 등급의 아이템을 확인하거나, 원하는 아이템의 가치 페이지로 바로 이동하세요.",
+      "SEO": {
+        "TITLE": "사이트맵 - 희귀도별 모든 MM2 아이템",
+        "DESC": "희귀도 등급(유니크, 앤션트, 고들리, 레전더리, 레어 등)별로 정리된 BloxSwaps 전체 아이템 목록으로, 각 MM2 아이템의 실시간 시세 페이지로 바로 연결되는 링크가 포함되어 있습니다."
+      },
+      "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
+      "CATEGORY_LINK": "모든 {category} 값 보기",
+      "BREADCRUMBS": {
+        "HOME": "홈",
+        "SITEMAP": "사이트맵"
+      },
+      "EMPTY": "현재 해당 항목 목록을 확인할 수 없습니다. 잠시 후 다시 시도해 주십시오.",
+      "TITLE": "사이트맵",
+      "BROWSE_BY_TIER": "등급별 둘러보기",
+      "SEARCH_LABEL": "이름별로 항목 필터링",
+      "SEARCH_PLACEHOLDER": "항목 필터링: “Seer”를 사용해 보세요.",
+      "MATCH_TOTAL": "{total, number}개 항목",
+      "MATCH_FILTERED": "{shown, number}개의 항목이 {total, number}개 중 일치합니다.",
+      "CLEAR": "명확하게",
+      "NO_RESULTS_TITLE": "해당 필터에 맞는 항목이 없습니다.",
+      "NO_RESULTS_BODY": "철자를 확인하거나 필터를 해제하여 모든 등급을 다시 확인하십시오."
+    },
     "TRADE_CHECKER": {
       "SEO": {
         "TITLE": "MM2 거래 검사기 | WFL 계산기",
@@ -1717,7 +1740,8 @@
       "AFFILIATE": "제휴",
       "TRADE_CHECKER": "MM2 거래 검사기",
       "FREE_MM2_ITEMS": "무료 MM2 아이템",
-      "TRADING_SERVERS": "MM2 거래 서버"
+      "TRADING_SERVERS": "MM2 거래 서버",
+      "SITEMAP": "사이트맵"
     },
     "SOCIALS": {
       "TITLE": "소셜 미디어",

@@ -1369,6 +1369,29 @@
         "OWNED_COLUMN": "Realizat"
       }
     },
+    "SITEMAP": {
+      "SUBTITLE": "Elementele sunt ordonate în funcție de raritate, de la „Unic” până la „Comun”. Alegeți un nivel pentru a-l parcurge corespunzător sau accesați direct pagina cu detalii despre orice element.",
+      "SEO": {
+        "TITLE": "Harta site-ului – Toate obiectele MM2 în funcție de raritate",
+        "DESC": "Indexul complet al obiectelor din BloxSwaps, organizat pe niveluri de raritate: Unic, Antic, Divin, Legendar, Rar și altele, cu un link direct către pagina cu valoarea actuală a fiecărui obiect MM2."
+      },
+      "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
+      "CATEGORY_LINK": "Vizualizați toate valorile {category}",
+      "BREADCRUMBS": {
+        "HOME": "Acasă",
+        "SITEMAP": "Harta site-ului"
+      },
+      "EMPTY": "Indexul de articole nu este disponibil în acest moment. Vă rugăm să încercați din nou peste câteva momente.",
+      "TITLE": "Harta site-ului",
+      "BROWSE_BY_TIER": "Răsfoiți după nivel",
+      "SEARCH_LABEL": "Filtrează elementele după nume",
+      "SEARCH_PLACEHOLDER": "Filtrează elementele, încearcă „Seer”",
+      "MATCH_TOTAL": "{total, number} articole",
+      "MATCH_FILTERED": "{shown, number} din {total, number} elemente corespund",
+      "CLEAR": "Clar",
+      "NO_RESULTS_TITLE": "Nu există elemente care să corespundă acestui filtru",
+      "NO_RESULTS_BODY": "Verificați ortografia sau dezactivați filtrul pentru a vedea din nou toate nivelurile."
+    },
     "TRADE_CHECKER": {
       "SEO": {
         "TITLE": "MM2 Trade Checker | Calculator WFL",
@@ -1717,7 +1740,8 @@
       "AFFILIATE": "Afiliere",
       "TRADE_CHECKER": "Verificator schimburi MM2",
       "FREE_MM2_ITEMS": "Articole MM2 gratuite",
-      "TRADING_SERVERS": "Servere de tranzacționare MM2"
+      "TRADING_SERVERS": "Servere de tranzacționare MM2",
+      "SITEMAP": "Harta site-ului"
     },
     "SOCIALS": {
       "TITLE": "Social media",

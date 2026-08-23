@@ -1369,6 +1369,29 @@
         "OWNED_COLUMN": "Concluído"
       }
     },
+    "SITEMAP": {
+      "SUBTITLE": "Organizado por raridade, desde «Único» até «Comum». Escolha um nível para navegar adequadamente ou aceda diretamente à página de valor de qualquer item.",
+      "SEO": {
+        "TITLE": "Mapa do site - Todos os itens do MM2 por raridade",
+        "DESC": "O índice completo de itens do BloxSwaps, organizado por nível de raridade: Único, Antigo, Divino, Lendário, Raro e muito mais, com uma ligação direta para a página de valor atual de cada item do MM2."
+      },
+      "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
+      "CATEGORY_LINK": "Ver todos os valores {category}",
+      "BREADCRUMBS": {
+        "HOME": "Página inicial",
+        "SITEMAP": "Mapa do site"
+      },
+      "EMPTY": "O índice de itens não está disponível neste momento. Por favor, tente novamente daqui a pouco.",
+      "TITLE": "Mapa do site",
+      "BROWSE_BY_TIER": "Navegar por nível",
+      "SEARCH_LABEL": "Filtrar itens por nome",
+      "SEARCH_PLACEHOLDER": "Filtrar itens, experimente «Seer»",
+      "MATCH_TOTAL": "{total, number} itens",
+      "MATCH_FILTERED": "{shown, number} de {total, number} itens correspondem",
+      "CLEAR": "Claro",
+      "NO_RESULTS_TITLE": "Não existem itens que correspondam a esse filtro",
+      "NO_RESULTS_BODY": "Verifique a ortografia ou desative o filtro para ver novamente todos os níveis."
+    },
     "TRADE_CHECKER": {
       "SEO": {
         "TITLE": "Verificador de Negociações MM2 | Calculadora WFL",
@@ -1717,7 +1740,8 @@
       "AFFILIATE": "Filial",
       "TRADE_CHECKER": "MM2 Verificador de Negociação",
       "FREE_MM2_ITEMS": "Itens MM2 gratuitos",
-      "TRADING_SERVERS": "Servidores de negociação MM2"
+      "TRADING_SERVERS": "Servidores de negociação MM2",
+      "SITEMAP": "Mapa do site"
     },
     "SOCIALS": {
       "TITLE": "Mídia Social",

@@ -71,7 +71,10 @@ export default function FooterItems() {
     },
     {
       colLabel: t("RESOURCES"),
-      items: [{ kind: "internal", href: "/blog", label: t("ROUTES.BLOG") }],
+      items: [
+        { kind: "internal", href: "/blog", label: t("ROUTES.BLOG") },
+        { kind: "internal", href: "/sitemap", label: t("ROUTES.SITEMAP") },
+      ],
     },
     {
       colLabel: t("SUPPORT"),

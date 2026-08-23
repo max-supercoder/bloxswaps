@@ -1369,6 +1369,29 @@
         "OWNED_COLUMN": "Completato"
       }
     },
+    "SITEMAP": {
+      "SUBTITLE": "Elencati in ordine di rarità, da Unico a Comune. Scegli un livello per sfogliarlo correttamente, oppure vai direttamente alla pagina del valore di qualsiasi oggetto.",
+      "SEO": {
+        "TITLE": "Mappa del sito - Tutti gli oggetti MM2 ordinati per rarità",
+        "DESC": "L'indice completo degli oggetti di BloxSwaps, organizzato per livello di rarità: Unico, Antico, Divino, Leggendario, Raro e altri, con un link diretto alla pagina del valore in tempo reale di ogni oggetto MM2."
+      },
+      "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
+      "CATEGORY_LINK": "Visualizza tutti i valori {category}",
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "SITEMAP": "Mappa del sito"
+      },
+      "EMPTY": "L'indice degli articoli non è disponibile al momento. Riprovare tra qualche istante.",
+      "TITLE": "Mappa del sito",
+      "BROWSE_BY_TIER": "Sfoglia per livello",
+      "SEARCH_LABEL": "Filtra gli elementi per nome",
+      "SEARCH_PLACEHOLDER": "Filtra gli elementi, prova \"Seer\"",
+      "MATCH_TOTAL": "{total, number} articoli",
+      "MATCH_FILTERED": "{shown, number} degli {total, number} articoli corrispondono",
+      "CLEAR": "Chiaro",
+      "NO_RESULTS_TITLE": "Nessun elemento corrisponde a quel filtro",
+      "NO_RESULTS_BODY": "Controllare l'ortografia oppure disattivare il filtro per visualizzare nuovamente tutti i livelli."
+    },
     "TRADE_CHECKER": {
       "SEO": {
         "TITLE": "MM2 Trade Checker | Calcolatore WFL",
@@ -1717,7 +1740,8 @@
       "AFFILIATE": "Affiliato",
       "TRADE_CHECKER": "Controllo scambi MM2",
       "FREE_MM2_ITEMS": "Oggetti MM2 gratuiti",
-      "TRADING_SERVERS": "Server di trading MM2"
+      "TRADING_SERVERS": "Server di trading MM2",
+      "SITEMAP": "Mappa del sito"
     },
     "SOCIALS": {
       "TITLE": "Social media",

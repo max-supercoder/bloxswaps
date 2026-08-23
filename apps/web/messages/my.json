@@ -1369,6 +1369,29 @@
         "OWNED_COLUMN": "Dimiliki"
       }
     },
+    "SITEMAP": {
+      "SUBTITLE": "Disusun mengikut kelangkaan dari Unik hingga Biasa. Pilih tahap untuk menelusuri dengan betul, atau terus ke halaman nilai mana-mana item.",
+      "SEO": {
+        "TITLE": "Peta Laman - Setiap Item MM2 mengikut Kelangkaan",
+        "DESC": "Indeks penuh item BloxSwaps, disusun mengikut peringkat kelangkaan: Unik, Purba, Ilahi, Legenda, Jarang dan lain-lain, dengan pautan terus ke halaman nilai langsung setiap item MM2."
+      },
+      "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
+      "CATEGORY_LINK": "Lihat semua nilai {category}",
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "SITEMAP": "Peta laman"
+      },
+      "EMPTY": "Indeks item tidak tersedia buat masa ini. Sila cuba lagi sebentar lagi.",
+      "TITLE": "Peta laman",
+      "BROWSE_BY_TIER": "Layari mengikut peringkat",
+      "SEARCH_LABEL": "Tapis item mengikut nama",
+      "SEARCH_PLACEHOLDER": "Penapis item, cuba \"Seer\"",
+      "MATCH_TOTAL": "{total, number} item",
+      "MATCH_FILTERED": "{shown, number} daripada {total, number} item sepadan",
+      "CLEAR": "Jelas",
+      "NO_RESULTS_TITLE": "Tiada item yang sepadan dengan penapis tersebut",
+      "NO_RESULTS_BODY": "Semak ejaan, atau nyahpilih penapis untuk melihat setiap peringkat semula."
+    },
     "TRADE_CHECKER": {
       "SEO": {
         "TITLE": "Pememeriksa Dagangan MM2 | Pengira WFL",
@@ -1717,7 +1740,8 @@
       "AFFILIATE": "Afiliasi",
       "TRADE_CHECKER": "Penyemak Dagangan MM2",
       "FREE_MM2_ITEMS": "Barangan MM2 Percuma",
-      "TRADING_SERVERS": "Pelayan Perdagangan MM2"
+      "TRADING_SERVERS": "Pelayan Perdagangan MM2",
+      "SITEMAP": "Peta laman"
     },
     "SOCIALS": {
       "TITLE": "Media Sosial",

@@ -1369,6 +1369,29 @@
         "OWNED_COLUMN": "所有数"
       }
     },
+    "SITEMAP": {
+      "SUBTITLE": "レア度順（ユニークからコモンまで）に並べられています。各ティアを選択して閲覧するか、任意のアイテムの価格ページに直接移動してください。",
+      "SEO": {
+        "TITLE": "サイトマップ - レアリティ別 MM2アイテム一覧",
+        "DESC": "レアリティ階層（ユニーク、アンシエント、ゴッドリー、レジェンダリー、レアなど）別に整理されたBloxSwapsの全アイテムインデックス。各MM2アイテムのリアルタイム価格ページへの直接リンク付き。"
+      },
+      "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
+      "CATEGORY_LINK": "{category}の値をすべて表示",
+      "BREADCRUMBS": {
+        "HOME": "ホーム",
+        "SITEMAP": "サイトマップ"
+      },
+      "EMPTY": "現在、アイテムインデックスは利用できません。しばらくしてから再度お試しください。",
+      "TITLE": "サイトマップ",
+      "BROWSE_BY_TIER": "ティア別で閲覧",
+      "SEARCH_LABEL": "名前でアイテムを絞り込む",
+      "SEARCH_PLACEHOLDER": "アイテムのフィルタリングには、「Seer」を試してみてください",
+      "MATCH_TOTAL": "{total, number}件のアイテム",
+      "MATCH_FILTERED": "{total, number}件中 {shown, number}件が一致しました",
+      "CLEAR": "明確",
+      "NO_RESULTS_TITLE": "その条件に一致する項目はありません",
+      "NO_RESULTS_BODY": "スペルをチェックするか、フィルターを解除してすべてのティアを再度表示してください。"
+    },
     "TRADE_CHECKER": {
       "SEO": {
         "TITLE": "MM2取引チェッカー | WFL計算ツール",
@@ -1717,7 +1740,8 @@
       "AFFILIATE": "アフィリエイト",
       "TRADE_CHECKER": "MM2取引チェッカー",
       "FREE_MM2_ITEMS": "無料MM2アイテム",
-      "TRADING_SERVERS": "MM2取引サーバー"
+      "TRADING_SERVERS": "MM2取引サーバー",
+      "SITEMAP": "サイトマップ"
     },
     "SOCIALS": {
       "TITLE": "ソーシャルメディア",

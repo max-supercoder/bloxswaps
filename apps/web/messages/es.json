@@ -1369,6 +1369,29 @@
         "OWNED_COLUMN": "Realizado"
       }
     },
+    "SITEMAP": {
+      "SUBTITLE": "Ordenados por rareza, desde «Único» hasta «Común». Elige un nivel para explorarlo o ve directamente a la página de valor de cualquier objeto.",
+      "SEO": {
+        "TITLE": "Mapa del sitio: todos los objetos de MM2 ordenados por rareza",
+        "DESC": "El índice completo de objetos de BloxSwaps, organizado por niveles de rareza: Único, Antiguo, Godly, Legendario, Raro y más, con un enlace directo a la página de valor en tiempo real de cada objeto de MM2."
+      },
+      "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
+      "CATEGORY_LINK": "Ver todos los valores {category}",
+      "BREADCRUMBS": {
+        "HOME": "Inicio",
+        "SITEMAP": "Mapa del sitio"
+      },
+      "EMPTY": "El índice de artículos no está disponible en este momento. Inténtalo de nuevo dentro de un momento.",
+      "TITLE": "Mapa del sitio",
+      "BROWSE_BY_TIER": "Explorar por nivel",
+      "SEARCH_LABEL": "Filtrar elementos por nombre",
+      "SEARCH_PLACEHOLDER": "Filtrar elementos, prueba con «Seer»",
+      "MATCH_TOTAL": "{total, number} artículos",
+      "MATCH_FILTERED": "{shown, number} de {total, number} elementos coinciden",
+      "CLEAR": "Claro",
+      "NO_RESULTS_TITLE": "No hay elementos que se ajusten a ese filtro",
+      "NO_RESULTS_BODY": "Comprueba la ortografía o desactiva el filtro para volver a ver todos los niveles."
+    },
     "TRADE_CHECKER": {
       "SEO": {
         "TITLE": "Verificador de operaciones MM2 | Calculadora WFL",
@@ -1717,7 +1740,8 @@
       "AFFILIATE": "Afiliado",
       "TRADE_CHECKER": "MM2 Comprobador de operaciones",
       "FREE_MM2_ITEMS": "Artículos MM2 gratuitos",
-      "TRADING_SERVERS": "Servidores de operaciones MM2"
+      "TRADING_SERVERS": "Servidores de operaciones MM2",
+      "SITEMAP": "Mapa del sitio"
     },
     "SOCIALS": {
       "TITLE": "Redes Sociales",

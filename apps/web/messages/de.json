@@ -1369,6 +1369,29 @@
         "OWNED_COLUMN": "Erledigt"
       }
     },
+    "SITEMAP": {
+      "SUBTITLE": "Sortiert nach Seltenheit, von „Einzigartig“ bis „Gewöhnlich“. Wählen Sie eine Stufe aus, um die entsprechenden Inhalte anzusehen, oder springen Sie direkt zur Wertangabe eines beliebigen Gegenstands.",
+      "SEO": {
+        "TITLE": "Sitemap – Alle MM2-Gegenstände nach Seltenheit",
+        "DESC": "Der vollständige BloxSwaps-Gegenstandsindex, sortiert nach Seltenheitsstufen: Einzigartig, Uralt, Godly, Legendär, Selten und mehr, mit einem direkten Link zur Live-Wertseite jedes MM2-Gegenstands."
+      },
+      "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
+      "CATEGORY_LINK": "Alle {category}-Werte anzeigen",
+      "BREADCRUMBS": {
+        "HOME": "Startseite",
+        "SITEMAP": "Sitemap"
+      },
+      "EMPTY": "Der Artikelindex ist derzeit nicht verfügbar. Bitte versuchen Sie es in Kürze erneut.",
+      "TITLE": "Sitemap",
+      "BROWSE_BY_TIER": "Nach Stufe durchsuchen",
+      "SEARCH_LABEL": "Elemente nach Namen filtern",
+      "SEARCH_PLACEHOLDER": "Filterelemente, versuchen Sie es mit „Seer“",
+      "MATCH_TOTAL": "{total, number} Artikel",
+      "MATCH_FILTERED": "{shown, number} von {total, number} Artikeln passen",
+      "CLEAR": "Klar",
+      "NO_RESULTS_TITLE": "Es wurden keine Einträge gefunden, die diesem Filter entsprechen.",
+      "NO_RESULTS_BODY": "Überprüfen Sie die Rechtschreibung oder löschen Sie den Filter, um alle Stufen erneut anzuzeigen."
+    },
     "TRADE_CHECKER": {
       "SEO": {
         "TITLE": "MM2 Trade Checker | WFL-Rechner",
@@ -1717,7 +1740,8 @@
       "AFFILIATE": "Tochtergesellschaft",
       "TRADE_CHECKER": "MM2 Trade Checker",
       "FREE_MM2_ITEMS": "Kostenlose MM2-Gegenstände",
-      "TRADING_SERVERS": "MM2-Handelsserver"
+      "TRADING_SERVERS": "MM2-Handelsserver",
+      "SITEMAP": "Sitemap"
     },
     "SOCIALS": {
       "TITLE": "Soziale Medien",

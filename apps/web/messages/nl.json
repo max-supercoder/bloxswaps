@@ -1369,6 +1369,29 @@
         "OWNED_COLUMN": "In bezit"
       }
     },
+    "SITEMAP": {
+      "SUBTITLE": "Gerangschikt op zeldzaamheid, van Uniek tot Gewoon. Kies een niveau om het overzicht te bekijken, of ga direct naar de waardepagina van een item.",
+      "SEO": {
+        "TITLE": "Sitemap - Alle MM2-items op zeldzaamheid",
+        "DESC": "De volledige BloxSwaps-itemindex, ingedeeld naar zeldzaamheidsniveau: Unique, Ancient, Godly, Legendary, Rare en meer, met een directe link naar de live-waardepagina van elk MM2-item."
+      },
+      "ITEMS_COUNT": "{count, plural, one {# item} other {# items}}",
+      "CATEGORY_LINK": "Bekijk alle {category}-waarden",
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "SITEMAP": "Sitemap"
+      },
+      "EMPTY": "De itemindex is momenteel niet beschikbaar. Probeer het straks nog eens.",
+      "TITLE": "Sitemap",
+      "BROWSE_BY_TIER": "Bladeren per niveau",
+      "SEARCH_LABEL": "Items filteren op naam",
+      "SEARCH_PLACEHOLDER": "Filteritems, probeer “Seer”",
+      "MATCH_TOTAL": "{total, number} items",
+      "MATCH_FILTERED": "{shown, number} van {total, number} items komen overeen",
+      "CLEAR": "Duidelijk",
+      "NO_RESULTS_TITLE": "Er zijn geen resultaten die aan deze filtervoorwaarden voldoen",
+      "NO_RESULTS_BODY": "Controleer de spelling, of schakel het filter uit om alle niveaus weer te zien."
+    },
     "TRADE_CHECKER": {
       "SEO": {
         "TITLE": "MM2 Trade Checker | WFL-calculator",
@@ -1717,7 +1740,8 @@
       "AFFILIATE": "Affiliate",
       "TRADE_CHECKER": "MM2-tradechecker",
       "FREE_MM2_ITEMS": "Gratis MM2-items",
-      "TRADING_SERVERS": "MM2-handelsservers"
+      "TRADING_SERVERS": "MM2-handelsservers",
+      "SITEMAP": "Sitemap"
     },
     "SOCIALS": {
       "TITLE": "Sociale media",
