@@ -1,5 +1,5 @@
 import { SESSION_COOKIE_NAME } from "@bloxswaps/common";
-import { env } from "@cms/env.mts";
+import { env } from "@cms/env";
 import { cookies } from "next/headers";
 
 /**

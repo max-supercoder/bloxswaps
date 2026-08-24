@@ -1,4 +1,4 @@
-import { prisma } from "../db";
+import { prisma } from "@cms/lib/db";
 
 /// The CMS's own settings, split out of the table it used to share with BloxSwaps' `price.spread`.
 /// Values are stored as strings; a missing row means nobody has touched the toggle yet.

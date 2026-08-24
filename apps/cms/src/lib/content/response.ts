@@ -1,6 +1,6 @@
+import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from "@cms/constants/content";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from "../../constants/content";
 
 /// The public site unwraps `{ data }`, so every read endpoint has to ship the envelope.
 export const contentJson = (data: unknown) => NextResponse.json({ data });

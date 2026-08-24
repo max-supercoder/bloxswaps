@@ -1,6 +1,6 @@
-import type { Tag } from "../../../../../generated/client";
-import { contentJson, contentNotFound } from "../../../../lib/content/response";
-import { getTagBySlug } from "../../../../lib/content/taxonomy";
+import type { Tag } from "@cms/generated/client";
+import { contentJson, contentNotFound } from "@cms/lib/content/response";
+import { getTagBySlug } from "@cms/lib/content/taxonomy";
 
 export async function GET(
   _request: Request,

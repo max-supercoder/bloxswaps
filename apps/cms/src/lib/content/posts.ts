@@ -1,24 +1,23 @@
+import { defaultLocale, pickByLocale } from "@bloxswaps/common";
 import type {
   Author,
   Category,
   Post,
   PostTranslation,
   Tag,
-} from "../../../generated/client";
+} from "@cms/generated/client";
 import {
   ContentStatus,
   type Prisma,
   TranslationStatus,
-} from "../../../generated/client";
-import { prisma } from "../db";
+} from "@cms/generated/client";
+import { prisma } from "@cms/lib/db";
 import { toAuthor, toBanner, toCategorySummary, toTagSummary } from "./mappers";
 
 // Translations safe to serve publicly — machine output must be approved first.
 const PUBLIC_TRANSLATION_STATUS = TranslationStatus.APPROVED;
 
 /// Every post has an English source; other locales fall back to it rather than 404.
-const DEFAULT_LOCALE = "en";
-
 // The byline is ordered by `position`, 0 being the lead author.
 export const BYLINE_INCLUDE = {
   orderBy: { position: "asc" },
@@ -29,7 +28,13 @@ const publicWhere = (
   locale: PostTranslation["locale"],
 ): Prisma.PostWhereInput => ({
   status: ContentStatus.PUBLISHED,
-  translations: { some: { locale, status: PUBLIC_TRANSLATION_STATUS } },
+  // Both locales — an English-only post still belongs in the list; `pickByLocale` chooses between them.
+  translations: {
+    some: {
+      locale: { in: [locale, defaultLocale] },
+      status: PUBLIC_TRANSLATION_STATUS,
+    },
+  },
 });
 
 /**
@@ -41,7 +46,10 @@ const publicCardInclude = (locale: PostTranslation["locale"]) => ({
   authors: BYLINE_INCLUDE,
   category: true,
   translations: {
-    where: { locale, status: PUBLIC_TRANSLATION_STATUS },
+    where: {
+      locale: { in: [locale, defaultLocale] },
+      status: PUBLIC_TRANSLATION_STATUS,
+    },
     select: { locale: true, slug: true, title: true, excerpt: true },
   },
 });
@@ -53,11 +61,6 @@ const publicCardInclude = (locale: PostTranslation["locale"]) => ({
 function flattenByline<T extends { authors: { author: Author }[] }>(post: T) {
   return { ...post, authors: post.authors.map(({ author }) => author) };
 }
-
-/// Prefers the requested locale, falling back to the English source.
-const pick = <T extends { locale: string }>(rows: T[], locale: string) =>
-  rows.find((row) => row.locale === locale) ??
-  rows.find((row) => row.locale === DEFAULT_LOCALE);
 
 type CardTranslation = Pick<
   PostTranslation,
@@ -91,9 +94,9 @@ const cardFields = (
   category: toCategorySummary(post.category),
 });
 
-/// Flattens a post onto one locale for a blog card. Null when it has no copy in that locale.
+/// Flattens a post onto one locale for a blog card. Null when it has no copy in that locale or English.
 function toPublicPostCard(post: PostCard, locale: PostTranslation["locale"]) {
-  const translation = pick(post.translations, locale);
+  const translation = pickByLocale(post.translations, locale);
   if (!translation) return null;
 
   return cardFields(post, translation);
@@ -185,7 +188,7 @@ export async function getPublishedPost(
   });
 
   const flattened = flattenByline(post);
-  const translation = pick(flattened.translations, locale);
+  const translation = pickByLocale(flattened.translations, locale);
   if (!translation) return null;
 
   return {

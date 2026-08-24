@@ -1,10 +1,10 @@
-import type { NextRequest } from "next/server";
 import {
   badRequest,
   contentJson,
   contentNotFound,
-} from "../../../lib/content/response";
-import { findRedirect } from "../../../lib/content/taxonomy";
+} from "@cms/lib/content/response";
+import { findRedirect } from "@cms/lib/content/taxonomy";
+import type { NextRequest } from "next/server";
 
 /// Only ever hit on a 404, so there is no traffic to protect and the consumer leaves it uncached.
 export async function GET(request: NextRequest) {

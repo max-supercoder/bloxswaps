@@ -1,12 +1,11 @@
-import type { NextRequest } from "next/server";
-import { getPublicPage } from "../../../lib/content/pages";
+import { defaultLocale } from "@bloxswaps/common";
+import { getPublicPage } from "@cms/lib/content/pages";
 import {
   badRequest,
   contentJson,
   contentNotFound,
-} from "../../../lib/content/response";
-
-const DEFAULT_LOCALE = "en";
+} from "@cms/lib/content/response";
+import type { NextRequest } from "next/server";
 
 /// CMS copy for a registered route — body, FAQs and meta, plus the `faqSchema` toggle so the page
 /// and its JSON-LD cannot disagree.
@@ -17,7 +16,7 @@ export async function GET(request: NextRequest) {
 
   const page = await getPublicPage(
     path,
-    searchParams.get("locale") ?? DEFAULT_LOCALE,
+    searchParams.get("locale") ?? defaultLocale,
   );
   if (!page) return contentNotFound(`No page registered at ${path}`);
 

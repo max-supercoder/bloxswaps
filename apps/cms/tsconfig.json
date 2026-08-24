@@ -11,7 +11,9 @@
     "resolveJsonModule": true,
     "baseUrl": ".",
     "paths": {
-      "@cms/*": ["*"]
+      "@cms/env": ["./env.mts"],
+      "@cms/generated/*": ["./generated/*"],
+      "@cms/*": ["./src/*"]
     },
     "strict": true,
     "skipLibCheck": true,

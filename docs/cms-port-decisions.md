@@ -73,7 +73,9 @@ review, which is already settled.
 
 ---
 
-## One deliberate deviation from the frozen contract
+## Deliberate deviations from the frozen contract
+
+### 1. `postCount` is gone from a post card's category
 
 A post card's nested `category` used to ship `postCount: 0`. That zero was an artifact, not data:
 `CategoryResponseDto` derives the field from `_count`, the public post query never loads `_count`,
@@ -82,3 +84,35 @@ it only where it is real — `/content/categories` and `/content/categories/:slu
 
 Nothing on the public site read it; the only consumers are the admin's `ManageCategories` and
 `ManageTags` screens, which call the counted endpoints.
+
+### 2. Taxonomy `postCount` counts published posts only
+
+`/content/categories` and `/content/tags` counted every post, drafts and scheduled ones included —
+the old API's `_count: { select: { posts: true } }`, carried over unchanged by the port. Both are
+public, unauthenticated endpoints, so that published a draft's existence as a number, and the count
+disagreed with what `/content/posts` returns for the same slug.
+
+The counts now filter on `ContentStatus.PUBLISHED`. `ManageCategories` and `ManageTags` are the only
+consumers and read the number as "posts a visitor can reach", which is what they now get.
+
+Raised by CodeRabbit on PR #785. Accepted as a change to the frozen contract rather than a port bug,
+because the old behaviour was deliberate-looking but wrong on a public surface.
+
+### 3. A non-English post listing includes English-only posts
+
+The old API fell back to English for **pages** (`page.service.ts`, `locale: { in: [locale, defaultLocale] }`)
+but not for **posts** (`post.service.ts`, `translations: { some: { locale, status } }`). A post with
+approved English copy and nothing in the requested locale was dropped from `/content/posts/:locale`
+and `/content/posts/:locale/featured` entirely.
+
+The port copied both faithfully, asymmetry included. CodeRabbit flagged the post half as a bug on
+PR #785 and it was changed to match pages — an English-only post now appears in every locale's
+listing, rendered from its English source.
+
+**This one is worth a second look before merge.** It is defensible as consistency with pages and
+with the file's own stated intent, but the asymmetry may have been a product decision: a page must
+exist in every locale, whereas a blog index arguably should show only what has been translated.
+Reverting is one commit (`065ec62a`).
+
+`getPublishedPost` is deliberately **not** changed. It looks up by slug, so falling back would mean
+deciding whether an English slug resolves under `/fr/` — a canonical-URL question, not a query fix.

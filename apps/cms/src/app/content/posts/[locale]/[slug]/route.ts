@@ -1,9 +1,6 @@
-import type { PostTranslation } from "../../../../../../generated/client";
-import { getPublishedPost } from "../../../../../lib/content/posts";
-import {
-  contentJson,
-  contentNotFound,
-} from "../../../../../lib/content/response";
+import type { PostTranslation } from "@cms/generated/client";
+import { getPublishedPost } from "@cms/lib/content/posts";
+import { contentJson, contentNotFound } from "@cms/lib/content/response";
 
 /// A single published post. Slugs are per-locale, so the response carries `alternates` for hreflang.
 export async function GET(
