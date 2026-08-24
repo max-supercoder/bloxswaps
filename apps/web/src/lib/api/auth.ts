@@ -51,14 +51,6 @@ export const auth = {
     return response.data.data.accessToken;
   },
 
-  // Trades the httpOnly refresh cookie for a new access token. The cookie is rotated in the same
-  // response, so only one of these may be in flight at a time.
-  refresh: async () => {
-    const response =
-      await api.post<ApiResponse<AccessTokenResponseDto>>("/auth/refresh");
-    return response.data.data.accessToken;
-  },
-
   logout: async () => {
     await api.post("/auth/logout");
   },

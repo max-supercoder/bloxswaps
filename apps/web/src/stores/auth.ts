@@ -15,6 +15,11 @@ import { deleteAuthCookie } from "../app/actions";
 import { apiService } from "../lib/api";
 import { affiliate } from "../lib/api/affiliate";
 import { auth } from "../lib/api/auth";
+import {
+  refreshAccessToken,
+  setAccessToken,
+  setOnSessionExpired,
+} from "../lib/api/instance";
 import { user as userApi } from "../lib/api/user";
 import { getQueryClient } from "../lib/queryClient";
 import { decodeAccessToken } from "../utils/jwt";
@@ -24,9 +29,6 @@ import { getSessionStorage } from "./storage";
 import { useTradeStore } from "./trade";
 
 interface AuthState {
-  // Memory only - deliberately excluded from persist's partialize below. Web storage is readable by
-  // any script on the page, and this token is a bearer credential.
-  accessToken: string | null;
   user: AuthUser | null;
   siteBalance: number;
   avatarUrl?: string;
@@ -50,7 +52,6 @@ interface AuthState {
 interface AuthActions {
   openLoginModal: () => void;
   closeLoginModal: () => void;
-  setAccessToken: (accessToken: string | null) => void;
   getPassphrase: (username: string) => Promise<string>;
   getFriendChallenge: (
     username: RobloxUsernameRequestDto["robloxUsername"],
@@ -97,7 +98,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
   subscribeWithSelector(
     persist(
       (set, get) => ({
-        accessToken: null,
         user: null,
         siteBalance: 0,
         avatarUrl: undefined,
@@ -115,8 +115,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
 
         openLoginModal: () => set({ isLoginModalOpen: true }),
         closeLoginModal: () => set({ isLoginModalOpen: false }),
-
-        setAccessToken: (accessToken) => set({ accessToken }),
 
         setUser: (user) => {
           if (user) {
@@ -146,8 +144,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         setSiteBalance: (siteBalance: number) => set({ siteBalance }),
 
         clearUser: () => {
+          setAccessToken(null);
           set({
-            accessToken: null,
             user: null,
             isAuthenticated: false,
             passphrase: null,
@@ -218,7 +216,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           try {
             // The refresh cookie is set by the same response; only the access token comes back here
             const accessToken = await auth.login(username, loginMethod);
-            set({ accessToken });
+            setAccessToken(accessToken);
 
             const decoded = decodeAccessToken(accessToken);
             if (!decoded) throw new Error("Login returned an unreadable token");
@@ -344,8 +342,9 @@ export const useAuthStore = create<AuthState & AuthActions>()(
 
           if (isInitialized || !isClient) return;
           try {
-            const accessToken = await auth.refresh();
-            set({ accessToken });
+            // Shares the interceptor's single-flight promise, so a bootstrap and a 401 retry
+            // landing together spend the refresh cookie once rather than racing for it
+            const accessToken = await refreshAccessToken();
 
             const user = decodeAccessToken(accessToken);
             if (!user) throw new Error("Refresh returned an unreadable token");
@@ -393,6 +392,14 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     ),
   ),
 );
+
+// When a refresh fails there is no way back to an authenticated request, so drop local session state
+setOnSessionExpired(() => {
+  useInventoryStore.getState().resetUserState();
+  useTradeStore.getState().clearActiveTrade();
+  getQueryClient().removeQueries({ queryKey: ["user-inventory"] });
+  useAuthStore.getState().clearUser();
+});
 
 const unsub = useAuthStore.persist.onFinishHydration(() => {
   useAuthStore.setState({ _hasHydrated: true });
