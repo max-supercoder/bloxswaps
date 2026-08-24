@@ -1,5 +1,5 @@
-import { env } from "@cms/env.mts";
-import { REVALIDATE_TIMEOUT_MS } from "../../constants/content";
+import { REVALIDATE_TIMEOUT_MS } from "@cms/constants/content";
+import { env } from "@cms/env";
 
 interface PostTarget {
   locale: string;

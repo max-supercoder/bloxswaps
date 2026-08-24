@@ -1,18 +1,17 @@
-import { notFound } from "next/navigation";
+import { defaultLocale } from "@bloxswaps/common";
 import {
   listAuthorOptions,
   listCategoryOptions,
   listLocaleOptions,
   listTagOptions,
-} from "../../../../lib/admin/posts";
-import { getPostForEditor } from "../../../../lib/admin/translations";
+} from "@cms/lib/admin/posts";
+import { getPostForEditor } from "@cms/lib/admin/translations";
+import { notFound } from "next/navigation";
 import {
   type EditorPost,
   type EditorTranslation,
   PostEditor,
 } from "./_components/PostEditor";
-
-const SOURCE_LOCALE = "en";
 
 interface EditorPageProps {
   params: Promise<{ postId: string }>;
@@ -34,7 +33,7 @@ export default async function EditorPage({
   ]);
   if (!post) notFound();
 
-  const target = locale ?? SOURCE_LOCALE;
+  const target = locale ?? defaultLocale;
   const existing = post.translations.find(
     (translation) => translation.locale === target,
   );
@@ -60,7 +59,7 @@ export default async function EditorPage({
       return {
         locale: code,
         status: translation?.status ?? null,
-        isSource: code === SOURCE_LOCALE,
+        isSource: code === defaultLocale,
       };
     }),
   };

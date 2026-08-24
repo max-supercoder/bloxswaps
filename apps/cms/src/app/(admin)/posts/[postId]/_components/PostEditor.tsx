@@ -1,31 +1,31 @@
 "use client";
 
-import { Button, Card, cn, Modal } from "@heroui/react";
-import { TrashIcon } from "@phosphor-icons/react";
-import type { Route } from "next";
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import type { Prisma } from "../../../../../../generated/client";
-import {
-  FIELD_INPUT_CLASS,
-  FIELD_LABEL_CLASS,
-  TRANSLATION_STATUS_LABELS,
-  TRANSLATION_STATUS_STYLES,
-} from "../../../../../constants/admin";
-import type {
-  AdminAuthorOption,
-  AdminCategoryOption,
-  AdminTagOption,
-} from "../../../../../lib/admin/posts";
-import { CharacterCount } from "../../../_components/fields";
-import { ImageUploadField } from "../../../_components/ImageUploadField";
-import { StatusBadge } from "../../_components/PostTable";
+import { CharacterCount } from "@cms/app/(admin)/_components/fields";
+import { ImageUploadField } from "@cms/app/(admin)/_components/ImageUploadField";
+import { StatusBadge } from "@cms/app/(admin)/posts/_components/PostTable";
 import {
   deletePostAction,
   saveTranslationAction,
   updatePostAction,
   updateStatusAction,
-} from "../actions";
+} from "@cms/app/(admin)/posts/[postId]/actions";
+import {
+  FIELD_INPUT_CLASS,
+  FIELD_LABEL_CLASS,
+  TRANSLATION_STATUS_LABELS,
+  TRANSLATION_STATUS_STYLES,
+} from "@cms/constants/admin";
+import type { Prisma } from "@cms/generated/client";
+import type {
+  AdminAuthorOption,
+  AdminCategoryOption,
+  AdminTagOption,
+} from "@cms/lib/admin/posts";
+import { Button, Card, cn, Modal } from "@heroui/react";
+import { TrashIcon } from "@phosphor-icons/react";
+import type { Route } from "next";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 import { RichTextEditor } from "./RichTextEditor";
 
 type TranslationStatus = keyof typeof TRANSLATION_STATUS_LABELS;
@@ -324,7 +324,7 @@ export function PostEditor({
             >
               {categories.map((category) => (
                 <option key={category.id} value={category.id}>
-                  {category.game}
+                  {category.name}
                 </option>
               ))}
             </select>

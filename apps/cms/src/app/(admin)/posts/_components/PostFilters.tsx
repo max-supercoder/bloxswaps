@@ -1,13 +1,13 @@
 "use client";
 
-import { cn } from "@heroui/react";
-import type { Route } from "next";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { FIELD_INPUT_CLASS } from "../../../../constants/admin";
+import { FIELD_INPUT_CLASS } from "@cms/constants/admin";
 import type {
   AdminAuthorOption,
   AdminCategoryOption,
-} from "../../../../lib/admin/posts";
+} from "@cms/lib/admin/posts";
+import { cn } from "@heroui/react";
+import type { Route } from "next";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 // Filters sit in a wrapping toolbar, so they size to their content rather than the row.
 const SELECT_CLASS = cn(FIELD_INPUT_CLASS, "w-auto");
@@ -75,7 +75,7 @@ export function PostFilters({
         <option value="">Category: All</option>
         {categories.map((category) => (
           <option key={category.id} value={category.id}>
-            {category.game}
+            {category.name}
           </option>
         ))}
       </select>

@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { env } from "@cms/env.mts";
 import {
   isMediaImageMimeType,
   MEDIA_CACHE_CONTROL,
@@ -8,7 +7,8 @@ import {
   MEDIA_KEY_PREFIX,
   MEDIA_MAX_UPLOAD_BYTES,
   type MediaImageMimeType,
-} from "../../constants/media";
+} from "@cms/constants/media";
+import { env } from "@cms/env";
 
 // Every accepted format has a fixed signature, so the bytes can be checked against the type the
 // client claimed. Without this the declared MIME type alone decides what gets stored, and it is

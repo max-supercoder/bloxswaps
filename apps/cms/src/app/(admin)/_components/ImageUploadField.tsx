@@ -1,5 +1,8 @@
 "use client";
 
+import { uploadImageAction } from "@cms/app/(admin)/posts/[postId]/media-actions";
+import { FIELD_INPUT_CLASS } from "@cms/constants/admin";
+import { MEDIA_ACCEPT_ATTRIBUTE } from "@cms/constants/media";
 import { cn } from "@heroui/react";
 import {
   SpinnerIcon,
@@ -7,9 +10,6 @@ import {
   UploadSimpleIcon,
 } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
-import { FIELD_INPUT_CLASS } from "../../../constants/admin";
-import { MEDIA_ACCEPT_ATTRIBUTE } from "../../../constants/media";
-import { uploadImageAction } from "../posts/[postId]/media-actions";
 
 /**
  * Uploads a file and writes the resulting URL back, with the URL itself left editable so an image

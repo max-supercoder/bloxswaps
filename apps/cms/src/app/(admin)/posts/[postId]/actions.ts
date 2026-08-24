@@ -1,21 +1,21 @@
 "use server";
 
-import type { Route } from "next";
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import type { Post, PostTranslation } from "../../../../../generated/client";
+import type { Post, PostTranslation } from "@cms/generated/client";
 import {
   deletePost,
   deleteTranslation,
   type UpdatePostInput,
   updatePost,
-} from "../../../../lib/admin/posts";
-import { updateStatus } from "../../../../lib/admin/status";
+} from "@cms/lib/admin/posts";
+import { updateStatus } from "@cms/lib/admin/status";
 import {
   saveTranslation,
   type TranslationInput,
-} from "../../../../lib/admin/translations";
-import { getSession } from "../../../../lib/auth/session";
+} from "@cms/lib/admin/translations";
+import { getSession } from "@cms/lib/auth/session";
+import type { Route } from "next";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 /**
  * Server actions are public endpoints — the session check belongs in each one, not only in the

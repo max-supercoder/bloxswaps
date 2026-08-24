@@ -1,11 +1,10 @@
-import type { Post } from "../../../generated/client";
-import { ContentStatus, TranslationStatus } from "../../../generated/client";
-import { ALLOWED_STATUS_TRANSITIONS } from "../../constants/content";
-import { revalidatePosts } from "../content/revalidate";
-import { getContentSetting } from "../content/settings";
-import { prisma } from "../db";
-
-const DEFAULT_LOCALE = "en";
+import { defaultLocale } from "@bloxswaps/common";
+import { ALLOWED_STATUS_TRANSITIONS } from "@cms/constants/content";
+import type { Post } from "@cms/generated/client";
+import { ContentStatus, TranslationStatus } from "@cms/generated/client";
+import { revalidatePosts } from "@cms/lib/content/revalidate";
+import { getContentSetting } from "@cms/lib/content/settings";
+import { prisma } from "@cms/lib/db";
 
 /**
  * Moves a post through the workflow. Every guard here also existed in the API this replaces —
@@ -33,12 +32,10 @@ export async function updateStatus(
   }
 
   const hasSource = post.translations.some(
-    (translation) => translation.locale === DEFAULT_LOCALE,
+    (translation) => translation.locale === defaultLocale,
   );
   if (!hasSource && status !== ContentStatus.DRAFT)
-    throw new Error(
-      `This post has no ${DEFAULT_LOCALE} translation to publish`,
-    );
+    throw new Error(`This post has no ${defaultLocale} translation to publish`);
 
   if (status === ContentStatus.PUBLISHED) {
     // Gated by a setting, so a team that does not want the check can turn it off rather than

@@ -1,8 +1,8 @@
 "use client";
 
+import { FIELD_INPUT_CLASS, FIELD_LABEL_CLASS } from "@cms/constants/admin";
 import { cn } from "@heroui/react";
 import type { ReactNode } from "react";
-import { FIELD_INPUT_CLASS, FIELD_LABEL_CLASS } from "../../../constants/admin";
 
 /// Shared form controls, ported from the admin panel this replaces so the field chrome is defined
 /// once rather than drifting between screens.

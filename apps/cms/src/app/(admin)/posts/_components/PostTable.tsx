@@ -1,12 +1,12 @@
 "use client";
 
-import { Card, cn } from "@heroui/react";
-import type { Route } from "next";
-import { useRouter } from "next/navigation";
 import {
   CONTENT_STATUS_LABELS,
   CONTENT_STATUS_STYLES,
-} from "../../../../constants/admin";
+} from "@cms/constants/admin";
+import { Card, cn } from "@heroui/react";
+import type { Route } from "next";
+import { useRouter } from "next/navigation";
 
 /// Rows are shaped on the server: the client renders strings and counts, never Prisma models or
 /// Date objects, so nothing crosses the boundary that the list does not draw.

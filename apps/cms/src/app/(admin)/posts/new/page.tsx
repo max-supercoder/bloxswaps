@@ -1,7 +1,4 @@
-import {
-  listAuthorOptions,
-  listCategoryOptions,
-} from "../../../../lib/admin/posts";
+import { listAuthorOptions, listCategoryOptions } from "@cms/lib/admin/posts";
 import { CreatePostForm } from "./_components/CreatePostForm";
 
 export default async function NewPostPage() {

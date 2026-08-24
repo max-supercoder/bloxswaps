@@ -1,18 +1,15 @@
 "use client";
 
-import { Button } from "@heroui/react";
-import Link from "next/link";
-import { useState, useTransition } from "react";
-import {
-  FIELD_INPUT_CLASS,
-  FIELD_LABEL_CLASS,
-} from "../../../../../constants/admin";
+import { Field, TextInput } from "@cms/app/(admin)/_components/fields";
+import { createPostAction } from "@cms/app/(admin)/posts/new/actions";
+import { FIELD_INPUT_CLASS, FIELD_LABEL_CLASS } from "@cms/constants/admin";
 import type {
   AdminAuthorOption,
   AdminCategoryOption,
-} from "../../../../../lib/admin/posts";
-import { Field, TextInput } from "../../../_components/fields";
-import { createPostAction } from "../actions";
+} from "@cms/lib/admin/posts";
+import { Button } from "@heroui/react";
+import Link from "next/link";
+import { useState, useTransition } from "react";
 
 /// What the public site needs before a post can exist: a URL, a headline, a category and a
 /// byline. Everything else is added in the editor.
@@ -107,7 +104,7 @@ export function CreatePostForm({
         >
           {categories.map((category) => (
             <option key={category.id} value={category.id}>
-              {category.game}
+              {category.name}
             </option>
           ))}
         </select>

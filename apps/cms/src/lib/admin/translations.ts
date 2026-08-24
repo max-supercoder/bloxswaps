@@ -1,10 +1,10 @@
-import type { Post, PostTranslation, Prisma } from "../../../generated/client";
-import { ContentStatus, TranslationStatus } from "../../../generated/client";
-import type { CmsSession } from "../auth/session";
-import { blogPath } from "../content/paths";
-import { BYLINE_INCLUDE } from "../content/posts";
-import { revalidatePosts } from "../content/revalidate";
-import { prisma } from "../db";
+import { blogPath } from "@bloxswaps/common";
+import type { Post, PostTranslation, Prisma } from "@cms/generated/client";
+import { ContentStatus, TranslationStatus } from "@cms/generated/client";
+import type { CmsSession } from "@cms/lib/auth/session";
+import { BYLINE_INCLUDE } from "@cms/lib/content/posts";
+import { revalidatePosts } from "@cms/lib/content/revalidate";
+import { prisma } from "@cms/lib/db";
 
 /// Everything the editor screen needs for one post: the post itself, its byline and taxonomy, and
 /// every translation — including drafts and unreviewed machine output, which is the work.

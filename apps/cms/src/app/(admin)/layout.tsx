@@ -1,7 +1,7 @@
+import { getSession } from "@cms/lib/auth/session";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import { getSession } from "../../lib/auth/session";
 import { SidebarLink } from "./_components/SidebarLink";
 
 /// Mirrors the client mockup's shell: a fixed sidebar over the six content areas, with the signed

@@ -1,7 +1,7 @@
 "use server";
 
-import { uploadImage } from "../../../../lib/admin/media";
-import { getSession } from "../../../../lib/auth/session";
+import { uploadImage } from "@cms/lib/admin/media";
+import { getSession } from "@cms/lib/auth/session";
 
 /**
  * Server actions are public endpoints, so the session check belongs here — an unauthenticated

@@ -1,3 +1,4 @@
+import { defaultLocale } from "@bloxswaps/common";
 import type {
   Author,
   Category,
@@ -5,14 +6,11 @@ import type {
   PostTranslation,
   Prisma,
   Tag,
-} from "../../../generated/client";
-import { ContentStatus, TranslationStatus } from "../../../generated/client";
-import { BYLINE_INCLUDE } from "../content/posts";
-import { revalidatePosts } from "../content/revalidate";
-import { prisma } from "../db";
-
-/// A post starts in English and is translated outward from there.
-const SOURCE_LOCALE = "en";
+} from "@cms/generated/client";
+import { ContentStatus, TranslationStatus } from "@cms/generated/client";
+import { BYLINE_INCLUDE } from "@cms/lib/content/posts";
+import { revalidatePosts } from "@cms/lib/content/revalidate";
+import { prisma } from "@cms/lib/db";
 
 /// Unlike the public reads, the admin sees every status and every translation — drafts and
 /// unreviewed machine output are exactly what an editor comes here to work on.
@@ -109,15 +107,15 @@ export const listLocaleOptions = async () => {
 
 export const listCategoryOptions = () =>
   prisma.category.findMany({
-    orderBy: { game: "asc" },
-    select: { id: true, game: true },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true },
   });
 
 export type AdminPostListItem = Awaited<
   ReturnType<typeof listPosts>
 >["items"][number];
 export type AdminPostStatus = ContentStatus;
-export type AdminCategoryOption = Pick<Category, "id" | "game">;
+export type AdminCategoryOption = Pick<Category, "id" | "name">;
 export type AdminAuthorOption = Pick<Author, "id" | "name">;
 
 export interface CreatePostInput {
@@ -152,7 +150,7 @@ export async function createPost({
       translations: {
         create: {
           ...translation,
-          locale: SOURCE_LOCALE,
+          locale: defaultLocale,
           status: TranslationStatus.APPROVED,
         },
       },
@@ -244,9 +242,9 @@ export async function deleteTranslation(
   postId: Post["id"],
   locale: PostTranslation["locale"],
 ) {
-  if (locale === SOURCE_LOCALE)
+  if (locale === defaultLocale)
     throw new Error(
-      `The ${SOURCE_LOCALE} source translation cannot be deleted`,
+      `The ${defaultLocale} source translation cannot be deleted`,
     );
 
   const deleted = await prisma.postTranslation.delete({

@@ -1,5 +1,13 @@
 "use client";
 
+import { uploadImageAction } from "@cms/app/(admin)/posts/[postId]/media-actions";
+import {
+  EDITOR_TEXT_COLORS,
+  LINK_REL_OPTIONS,
+  type LinkRel,
+} from "@cms/constants/admin";
+import { MEDIA_ACCEPT_ATTRIBUTE } from "@cms/constants/media";
+import type { Prisma } from "@cms/generated/client";
 import { cn } from "@heroui/react";
 import {
   ImageIcon,
@@ -30,14 +38,6 @@ import {
 import { BubbleMenu } from "@tiptap/react/menus";
 import StarterKit from "@tiptap/starter-kit";
 import { type ReactNode, useRef, useState } from "react";
-import type { Prisma } from "../../../../../../generated/client";
-import {
-  EDITOR_TEXT_COLORS,
-  LINK_REL_OPTIONS,
-  type LinkRel,
-} from "../../../../../constants/admin";
-import { MEDIA_ACCEPT_ATTRIBUTE } from "../../../../../constants/media";
-import { uploadImageAction } from "../media-actions";
 
 /// Subheading is h5 — the public renderer already styles five levels, and the mockup's block menu
 /// lists it after H4.

@@ -1,10 +1,10 @@
 "use server";
 
+import { type CreatePostInput, createPost } from "@cms/lib/admin/posts";
+import { getSession } from "@cms/lib/auth/session";
 import type { Route } from "next";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { type CreatePostInput, createPost } from "../../../../lib/admin/posts";
-import { getSession } from "../../../../lib/auth/session";
 
 /// Server actions are public endpoints — the session check belongs here, not only in the layout.
 export async function createPostAction(input: CreatePostInput) {

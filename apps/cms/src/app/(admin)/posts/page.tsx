@@ -1,18 +1,17 @@
-import { Button } from "@heroui/react";
-import type { Route } from "next";
-import Link from "next/link";
-import { ADMIN_PAGE_SIZE } from "../../../constants/content";
+import { defaultLocale } from "@bloxswaps/common";
+import { ADMIN_PAGE_SIZE } from "@cms/constants/content";
 import {
   type AdminPostListItem,
   listAuthorOptions,
   listCategoryOptions,
   listLocaleOptions,
   listPosts,
-} from "../../../lib/admin/posts";
+} from "@cms/lib/admin/posts";
+import { Button } from "@heroui/react";
+import type { Route } from "next";
+import Link from "next/link";
 import { PostFilters } from "./_components/PostFilters";
 import { type PostRow, PostTable } from "./_components/PostTable";
-
-const DEFAULT_LOCALE = "en";
 
 /**
  * The list shows the source title; a locale filter narrows which posts appear, not which title is
@@ -21,14 +20,14 @@ const DEFAULT_LOCALE = "en";
 function toRow(post: AdminPostListItem, localeCount: number): PostRow {
   const source =
     post.translations.find(
-      (translation) => translation.locale === DEFAULT_LOCALE,
+      (translation) => translation.locale === defaultLocale,
     ) ?? post.translations[0];
 
   return {
     id: post.id,
     title: source?.title ?? "Untitled",
     author: post.authors.map((author) => author.name).join(", ") || "—",
-    category: post.category.game,
+    category: post.category.name,
     approvedLocales: post.translations.filter(
       (translation) => translation.status === "APPROVED",
     ).length,
