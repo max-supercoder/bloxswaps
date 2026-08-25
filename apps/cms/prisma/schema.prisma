@@ -301,3 +301,29 @@ model Setting {
 
   @@map("setting")
 }
+
+// =========================================
+// Auth
+// =========================================
+
+/// Who an editor is, as far as the CMS is concerned. Authentication happens at the proxy in front
+/// of the app — Cloudflare Access or an ALB — so this table carries only what the proxy cannot
+/// tell us: the role, and a display name for attributing revisions.
+///
+/// Rows are created on first sign-in, so granting access means letting someone through the proxy
+/// rather than provisioning them here first.
+model CmsUser {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  email     String   @unique @db.Citext
+  name      String
+  role      CmsRole  @default(EDITOR)
+
+  @@map("cms_user")
+}
+
+enum CmsRole {
+  ADMIN
+  EDITOR
+}

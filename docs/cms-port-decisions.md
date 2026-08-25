@@ -18,12 +18,23 @@ models.
 |---|---|---|
 | 1 | `apps/cms` in this monorepo first; extracted once hosting is settled | Yes — a move, not a rewrite |
 | 2 | Its own database (`bloxswaps_cms`) on the Postgres instance already running | Yes, except for the consequence below |
-| 3 | One `getSession()` seam with today's JWT behind it; Cognito replaces that function | Yes — one file |
+| 3 | Cloudflare Access in front of the app; `getSession()` verifies its JWT and reads the email | Yes — one file |
 | 4 | The eleven `GET /content/*` endpoints are the frozen read contract | No |
 | 5 | Translation and scheduled publish move to Lambda + EventBridge | Yes — job bodies stay pure, the trigger is a deploy-time choice |
 
 **#5 is Dispal's call** (2026-08-20): isolate the CMS from the API entirely rather than leave
 workers on `apps/api`.
+
+**#3 is Nathanael's call** (2026-08-25), and it supersedes Cognito — which was never more than a
+placeholder for "whatever Ben stands up". He first asked for email + password so Natio could test
+while BloxSwaps is down, then replaced that with an access proxy the same hour. Cloudflare Access
+was picked over an ALB because it needs no infrastructure stood up first.
+
+Nothing in the app names a provider: it verifies a JWT from a configurable header against a JWKS
+URL. Swapping providers is env, **except** for an ALB, which publishes per-`kid` PEM keys instead of
+a JWKS and so needs a different key fetch. The three deployment conditions this relies on are in
+`apps/cms/README.md` § Access — the origin being unreachable except through Access is the one that
+turns the whole scheme into an open door if it is missed.
 
 **#4 is written up in `docs/content-api.md` on `feat/admin-cms` (commit `a090d03e`), which has not
 landed on `main`.** Until it does, the contract exists only alongside PR #748.
@@ -56,9 +67,12 @@ be added to BloxSwaps' Prisma `Role` enum** — which PR #748 did. That change w
 
 | Question | Owner | Blocks |
 |---|---|---|
-| Hosting — Amplify, ECS, or Vercel | Ben | Packaging, at the end. Not the port. |
+| Hosting — Amplify, ECS, or Vercel | Ben | A testing URL for Natio, which Nathanael has asked for |
 | Own database vs. its own instance | Ben | Nothing — a connection string either way |
-| Cognito user pool details | Ben | Nothing until auth is swapped in |
+| Who wires up Access: tunnel, AUD tag, `/content/*` bypass | Ben | Deployment, not the port |
+
+Auth is no longer open — see #3. Hosting has stopped being an end-of-port question: Nathanael asked
+on 2026-08-25 for somewhere Natio can test, and "the simplest thing that works" is the brief.
 
 Ben reviews part-time. Nothing above blocks work, so nothing above is being waited on.
 
