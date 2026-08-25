@@ -7,7 +7,12 @@ import {
   MAX_EMULATOR_ESCALATIONS,
   UNWIRED_BOT_IP,
 } from "@bloxswaps/common";
-import { type Bot, type BotCookie, BotTradeStatus } from "@bloxswaps/database";
+import {
+  type Bot,
+  type BotCookie,
+  BotDriver,
+  BotTradeStatus,
+} from "@bloxswaps/database";
 import { PrismaService, RedisService } from "@bloxswaps/nest";
 import {
   classifyRobloxFailure,
@@ -304,7 +309,21 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   private syncRedisLiveSet(): void {
     const snapshot = [...this.activeBots.keys()];
     this.liveSyncChain = this.liveSyncChain
-      .then(() => this.redis.setBotsLive(snapshot, BOTS_LIVE_TTL_SECONDS))
+      .then(async () => {
+        await this.redis.setBotsLive(snapshot, BOTS_LIVE_TTL_SECONDS);
+        // A lobby owner is live but not tradable: its Lua fires
+        // SetRequestsEnabled(false) and skips the trade bootstrap, so a leg
+        // allocated to one can never complete. Seen live — a real trade split
+        // across two legs and put one on the lobby bot, where it sat.
+        const tradable = await this.prisma.bot.findMany({
+          where: { id: { in: snapshot }, lobbyOwner: false },
+          select: { id: true },
+        });
+        await this.redis.setTradableBots(
+          tradable.map((bot) => bot.id),
+          BOTS_LIVE_TTL_SECONDS,
+        );
+      })
       .catch((err) => this.logger.error("Failed to sync bots:live:", err));
   }
 
@@ -852,6 +871,14 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
     const { ip, adbPort, placeId, linkCode } = validateBotConnection(bot);
 
+    // A screen-reading agent owns its emulator from the host it runs on, and it
+    // is the supervisor there that starts it, injects the cookie and joins the
+    // game. Every step below would fight that: relaunching Roblox tears down the
+    // client the agent may be mid-trade in, and pushing Lua puts a second driver
+    // inside it. There is nothing for the backend to do here but wait for the
+    // agent's own on_connect.
+    if (bot.driver === BotDriver.AGENT) return;
+
     // From the 3rd attempt, power-cycle the guest regardless of adb — a crash-looping app keeps adb
     // reachable, so an app-only relaunch never clears it and a reachability check alone would skip it.
     if (attempts + 1 >= EMULATOR_REBOOT_ON_ATTEMPT) {
@@ -917,6 +944,58 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
    * its link code, so a shared link code IS the pairing — a null one matches nothing, so an owner
    * without a link code has no members.
    */
+  /**
+   * The lobby owner that hosts this bot's server, by shared link code.
+   *
+   * A screen-reading bot cannot read another player's inventory — nothing on
+   * screen shows it. Its lobby owner runs an executor in the same server and
+   * can, so inventory questions about a player are asked there.
+   */
+  async getLobbyOwnerFor(botId: Bot["id"]): Promise<Bot["id"] | null> {
+    const bot = await this.prisma.bot.findUnique({
+      where: { id: botId },
+      select: { linkCode: true },
+    });
+    if (!bot?.linkCode) return null;
+
+    const owner = await this.prisma.bot.findFirst({
+      where: { lobbyOwner: true, enabled: true, linkCode: bot.linkCode },
+      select: { id: true },
+    });
+    return owner?.id ?? null;
+  }
+
+  /**
+   * The Roblox username the bot's own stock is looked up under.
+   *
+   * A screen-reading bot's stock is read by its lobby owner, as an ordinary
+   * player in the same server, so the read needs a name rather than a bot id.
+   */
+  async getBotName(botId: Bot["id"]): Promise<Bot["name"]> {
+    const bot = await this.prisma.bot.findUnique({
+      where: { id: botId },
+      select: { name: true },
+    });
+    if (!bot) throw new Error(`Bot ${botId} not found`);
+    return bot.name;
+  }
+
+  /**
+   * Whether this bot reads the screen instead of running an executor.
+   *
+   * Asked wherever a code path needs an executor-only action. Inferring it from
+   * a missing inventory baseline is what broke completion settlement: the
+   * baseline started arriving from the lobby owner, the inference went false,
+   * and the agent was routed into a read it cannot perform.
+   */
+  async isScreenReader(botId: Bot["id"]): Promise<boolean> {
+    const bot = await this.prisma.bot.findUnique({
+      where: { id: botId },
+      select: { driver: true },
+    });
+    return bot?.driver === BotDriver.AGENT;
+  }
+
   async getTradeBotIds(lobbyOwnerId: Bot["id"]): Promise<Set<Bot["id"]>> {
     const owner = await this.prisma.bot.findUnique({
       where: { id: lobbyOwnerId },

@@ -8,7 +8,11 @@ import {
   TradeStatus,
 } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
-import { calculateTradeTimeout } from "../../../../constants/bot.constants";
+import {
+  calculateTradeTimeout,
+  STOCK_BASELINE_TTL_SECONDS,
+  stockBaselineKey,
+} from "../../../../constants/bot.constants";
 import {
   FRAUD_ALERTS_WEBHOOK,
   INVENTORY_DIAGNOSTICS_WEBHOOK,
@@ -406,7 +410,73 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     };
 
     this.ctx.gameSessionManager.setBotTrade(botId, tradeState);
+    // Fire-and-forget: this is a spare copy of the baseline, so failing to
+    // write it must never fail a trade that is otherwise fine to start.
+    void this.persistStockBaseline(botTrade.id, mergedGameData?.botInventory);
     return tradeState;
+  }
+
+  /**
+   * Mirror the stock baseline outside process memory.
+   *
+   * Completion proves settlement by diffing the bot's stock against this. Held
+   * only in the in-memory trade state it is lost to a bot-service restart, and
+   * completion then cannot tell a settled trade from one the partner declined
+   * at ARE YOU SURE - so it refuses, and a leg whose items have already moved
+   * is left for PLAYER_LEFT to cancel, uncredited.
+   */
+  private async persistStockBaseline(
+    botTradeId: BotTradeFromTrade["id"],
+    botInventory: InventoryItem[] | undefined,
+  ): Promise<void> {
+    if (!botInventory?.length) return;
+    try {
+      await this.ctx.redis
+        .getClient()
+        .set(stockBaselineKey(botTradeId), JSON.stringify(botInventory), {
+          EX: STOCK_BASELINE_TTL_SECONDS,
+        });
+    } catch (error) {
+      this.log("warn", "Could not mirror the stock baseline", {
+        botTradeId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  /**
+   * What the user owns, from whoever can actually see it.
+   *
+   * An executor bot reads its partner's inventory itself and ships it on
+   * trade_started. A screen-reading bot cannot — nothing on screen shows another
+   * player's inventory — so its lobby owner is asked instead, which is the same
+   * GetFullInventory call made by a client that is in the same server.
+   */
+  private async resolveUserInventory(
+    botId: Bot["id"],
+    message: TradeStartedMessage,
+  ): Promise<NonNullable<GameData["userInventory"]> | null> {
+    if (message.gameData?.userInventory) return message.gameData.userInventory;
+
+    const lobbyOwnerId = await this.ctx.botService.getLobbyOwnerFor(botId);
+    if (!lobbyOwnerId) return null;
+
+    try {
+      const response = await this.ctx.gameSessionManager.getUserInventory(
+        lobbyOwnerId,
+        message.username,
+      );
+      if (!response.success || !response.data?.items) return null;
+      return response.data.items;
+    } catch (error) {
+      this.log("info", "Lobby owner could not read the user inventory", {
+        botId,
+        lobbyOwnerId,
+        robloxUsername: message.username,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return null;
+    }
   }
 
   private async assertUserInventory(
@@ -415,7 +485,22 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     expectedUserItems: TradeItem[],
     message: TradeStartedMessage,
   ): Promise<void> {
-    const userInventory = message.gameData?.userInventory || [];
+    const userInventory = await this.resolveUserInventory(botId, message);
+    if (userInventory === null) {
+      // Nobody could read it. The offer itself is checked against the leg at
+      // trade_accept_requested, so the trade is still gated — just later, on
+      // what the user actually put in the window rather than what they own.
+      this.log(
+        "info",
+        "Skipping the user inventory pre-check, nobody could read it",
+        {
+          botId,
+          robloxUsername: message.username,
+        },
+      );
+      return;
+    }
+
     const userMissingItems = expectedUserItems.filter((expectedItem) => {
       const userQuantity = this.getInventoryQuantity(
         userInventory,
@@ -532,11 +617,16 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
   ): Promise<void> {
     if (botItemsToReceive.length === 0 || tradeState.botItemsAdded) return;
 
+    // With the lookalikes, or the bot cannot tell its OWN items apart either.
+    // Measured live: a leg for three items that all print "Stickers" logged
+    // `search_ambiguous_no_artwork` on every one and fell back to a grid walk
+    // that then ate the trade's whole timeout.
+    const botItems = await this.withLookalikes(
+      this.toTradeItems(botItemsToReceive),
+    );
+
     await Promise.all([
-      this.ctx.gameSessionManager.addItemsToTrade(
-        botId,
-        this.toTradeItems(botItemsToReceive),
-      ),
+      this.ctx.gameSessionManager.addItemsToTrade(botId, botItems),
       this.ctx.gameSessionManager.setBotTrade(botId, {
         ...tradeState,
         botItemsAdded: true,
@@ -795,8 +885,19 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     username: string,
   ): Promise<InventoryItem[] | undefined> {
     try {
-      const inventoryResponse =
+      // Ask the bot for its own stock first. A screen-reading bot cannot answer
+      // — nothing on screen gives an item's type, which is what the API resolves
+      // on — and neither can one whose executor is wedged, so fall back to its
+      // lobby owner, which reads it as an ordinary player in the same server.
+      let inventoryResponse =
         await this.ctx.gameSessionManager.getUserInventory(bot.id, bot.name);
+
+      if (!inventoryResponse.success || !inventoryResponse.data?.items) {
+        const owner = await this.ctx.botService.getLobbyOwnerFor(bot.id);
+        if (owner)
+          inventoryResponse =
+            await this.ctx.gameSessionManager.getUserInventory(owner, bot.name);
+      }
 
       if (!inventoryResponse.success || !inventoryResponse.data?.items) {
         this.log(

@@ -7,17 +7,34 @@ import type {
 } from "@bloxswaps/database";
 import { BotTradeStatus, TradeRole } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
+import {
+  SETTLEMENT_READ_TIMEOUT_MS,
+  stockBaselineKey,
+} from "../../../../constants/bot.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../../../constants/webhook.constants";
+import { ItemsMapSchema } from "../../../../schemas/shared/common.schema";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import type { BotTradeWithAllRelations } from "../../../trade/trade.types";
 import { TradeTimeoutService } from "../../../trade/trade-timeout.service";
-import type { TradeCompletedMessage } from "../../schemas";
+import type { TradeCompletedMessage, TradeItem } from "../../schemas";
 import {
   collectItemsToCheck,
   hasAnyMovement,
+  quantitiesFor,
+  unexplainedLosses,
   verifyTradeSettlement,
 } from "../../utils/inventory-verification";
 import type { TradeState } from "../../websocket.types";
+
+type InventoryItem = NonNullable<
+  TradeState["gameData"]["botInventory"]
+>[number];
+
+interface StockBaselines {
+  botInventory: InventoryItem[];
+  userInventory: InventoryItem[];
+}
+
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";
 
@@ -62,8 +79,13 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
       const { tradeState, botTrade } = resolved;
       resolvedTradeId = tradeState.tradeId;
 
-      this.tradeTimeoutService.cancelTradeTimeout(tradeState.tradeId);
       await this.assertTradeSettlement(botId, tradeState, botTrade, message);
+      // Strictly AFTER the settlement check. Cancelled first, every refusal
+      // below threw with the leg's only terminator already disarmed: no timeout,
+      // no cron sweeps stale legs, and an agent bot writes no settlement journal,
+      // so the leg sat IN_PROGRESS until player_left cancelled it uncredited. Left
+      // armed, a refusal is just a trade that times out, which is already handled.
+      this.tradeTimeoutService.cancelTradeTimeout(tradeState.tradeId);
 
       // Inventory refresh is a display-only side-effect that self-handles its
       // errors — don't hold the per-bot queue slot for its emulator round-trip.
@@ -101,6 +123,10 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
 
       // The user is credited, so the witness has done its job. Strictly after completeBotTrade.
       this.deleteSettlementJournal(botId, tradeState.tradeId);
+      void this.ctx.redis
+        .getClient()
+        .del(stockBaselineKey(tradeState.tradeId))
+        .catch(() => undefined);
 
       // Diagnostic only — two DB reads, so keep them off the per-bot queue slot.
       void this.informIfMoreTrades(tradeState, botId).catch((error: unknown) =>
@@ -309,29 +335,23 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     const expectedUserItems = this.toTradeItems(botTrade.items, TradeRole.USER);
     const expectedBotItems = this.toTradeItems(botTrade.items, TradeRole.APP);
 
-    const initialBotInventory = tradeState.gameData.botInventory ?? [];
+    // In-memory first, then the mirror. A completion that arrives after the bot
+    // service restarted, or after the leg was re-bound, has no baseline in
+    // memory at all - and refusing there strands a leg whose items may already
+    // have physically moved, which PLAYER_LEFT then cancels uncredited.
+    const baseline = await this.stockBaseline(tradeState, botTrade.id);
 
-    // A screen-reading bot has no inventory baseline to diff against — it never
-    // reads its own stock. Its evidence is the trade window itself, observed on
-    // the frame where the partner has accepted and the offer is therefore frozen.
-    // If what it saw on both sides matches the leg, the trade is verified; that
-    // is a different proof from an inventory diff, but it is a real one, and it
-    // beats stranding a leg whose items have already moved.
-    if (initialBotInventory.length === 0 && message.tradeItems) {
-      if (this.itemsMatch(botTrade.items, message.tradeItems)) {
-        this.log("info", "Completion verified from observed trade window", {
-          botId,
-          parentTradeId: botTrade.trade.id,
-          botTradeId: botTrade.id,
-          robloxUsername: tradeState.robloxUsername,
-          observedUserItems: this.formatTradeItems(
-            message.tradeItems.userItems,
-          ),
-          observedBotItems: this.formatTradeItems(message.tradeItems.botItems),
-        });
-        return;
-      }
-
+    // What the bot SAW must still match the leg. This is an integrity check on
+    // what WOULD have moved, and it is not evidence that anything did: the
+    // agent only ever reports an offer this API already approved, so checking
+    // it here can only ever agree with itself. Settlement was "verified" that
+    // way and a partner who accepted and then declined at ARE YOU SURE closed
+    // the window exactly as a settled trade does - the leg was credited while
+    // the items had never moved. Settlement is proven below, against stock.
+    if (
+      message.tradeItems &&
+      !this.itemsMatch(botTrade.items, message.tradeItems)
+    ) {
       await this.ctx.notificationService.sendDiscordNotification(
         [
           `**CRITICAL: Observed Trade Window Does Not Match Leg**`,
@@ -351,19 +371,14 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
       );
     }
 
-    if (initialBotInventory.length === 0) {
-      await this.ctx.notificationService.sendDiscordNotification(
-        [
-          `**CRITICAL: Completion Verification Missing Baseline**`,
-          `- **Bot ID:** ${botId}`,
-          `- **Parent Trade ID:** ${botTrade.trade.id}`,
-          `- **Bot Trade ID:** ${botTrade.id}`,
-          `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`,
-          `- **Reason:** Trade settlement could not be verified because the initial bot inventory snapshot was missing.`,
-          `- **Snapshot User Items:** ${this.formatTradeItems(message.tradeItems?.userItems ?? [])}`,
-          `- **Snapshot Bot Items:** ${this.formatTradeItems(message.tradeItems?.botItems ?? [])}`,
-        ].join("\n"),
-        TRADE_INTEGRITY_WEBHOOK,
+    if (baseline.length === 0) {
+      await this.alertSettlementFailure(
+        botId,
+        tradeState,
+        botTrade,
+        message,
+        "Completion Verification Missing Baseline",
+        "No trade_started snapshot of the bot's stock, in memory or mirrored, so nothing can witness this leg.",
       );
       throw new Error(
         `Missing initial bot inventory snapshot for completion verification on bot trade ${botTrade.id}`,
@@ -374,34 +389,31 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
       expectedUserItems,
       expectedBotItems,
     );
-    const response =
-      await this.ctx.gameSessionManager.getBotInventoryQuantities(
-        botId,
-        itemsToCheck,
-      );
+    let quantities: Record<string, number> | null = null;
+    let readError = "";
+    try {
+      quantities = await this.readCurrentStock(botId, itemsToCheck, baseline);
+    } catch (error) {
+      readError = error instanceof Error ? error.message : String(error);
+    }
 
-    if (!response.success || !response.data?.quantities) {
-      const errorMessage =
-        response.error ?? "Targeted inventory lookup returned no data";
-      await this.ctx.notificationService.sendDiscordNotification(
-        [
-          `**CRITICAL: Completion Verification Failed**`,
-          `- **Bot ID:** ${botId}`,
-          `- **Parent Trade ID:** ${botTrade.trade.id}`,
-          `- **Bot Trade ID:** ${botTrade.id}`,
-          `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`,
-          `- **Error:** ${errorMessage}`,
-        ].join("\n"),
-        TRADE_INTEGRITY_WEBHOOK,
+    if (!quantities) {
+      await this.alertSettlementFailure(
+        botId,
+        tradeState,
+        botTrade,
+        message,
+        "Completion Verification Failed",
+        readError || "Targeted inventory lookup returned no data",
       );
       throw new Error(
-        `Inventory verification failed for completed bot trade ${botTrade.id}: ${errorMessage}`,
+        `Inventory verification failed for completed bot trade ${botTrade.id}: ${readError}`,
       );
     }
 
     const verification = verifyTradeSettlement({
-      initialBotInventory,
-      currentBotQuantities: response.data.quantities,
+      initialBotInventory: baseline,
+      currentBotQuantities: quantities,
       expectedUserItems,
       expectedBotItems,
     });
@@ -414,47 +426,158 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
       robloxUserId: tradeState.robloxUserId,
       robloxUsername: tradeState.robloxUsername,
       tradeSettled: verification.tradeSettled,
-      botReceivedExpectedUserItems:
-        verification.details.botReceivedExpectedUserItems,
-      botLostExpectedItems: verification.details.botLostExpectedItems,
-      userToBotSettled: verification.details.userToBotSettled,
-      botToUserSettled: verification.details.botToUserSettled,
+      netChanges: JSON.stringify(verification.details.netChanges),
       expectedUserItems: this.formatTradeItems(expectedUserItems),
       expectedBotItems: this.formatTradeItems(expectedBotItems),
-      currentBotQuantities: JSON.stringify(response.data.quantities),
+      currentBotQuantities: JSON.stringify(quantities),
     });
 
     if (verification.tradeSettled) return;
 
     // Verified in-window against a live baseline: nothing moved at all, so the journal entry
     // witnesses nothing and must not be replayed into the credit this block is about to refuse.
-    // Partial movement keeps the file — that one needs a human.
-    const moved = hasAnyMovement([
-      ...verification.details.botReceiptChanges,
-      ...verification.details.botLossChanges,
-    ]);
+    // Partial movement keeps the file - that one needs a human.
+    const moved = hasAnyMovement(verification.details.netChanges);
     if (!moved) this.deleteSettlementJournal(botId, botTrade.id);
 
-    await this.ctx.notificationService.sendDiscordNotification(
-      [
-        `**CRITICAL: Suspicious Trade Completion Blocked**`,
-        `- **Bot ID:** ${botId}`,
-        `- **Parent Trade ID:** ${botTrade.trade.id}`,
-        `- **Bot Trade ID:** ${botTrade.id}`,
-        `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`,
-        `- **Expected User Items:** ${this.formatTradeItems(expectedUserItems)}`,
-        `- **Expected Bot Items:** ${this.formatTradeItems(expectedBotItems)}`,
-        `- **Snapshot User Items:** ${this.formatTradeItems(message.tradeItems?.userItems ?? [])}`,
-        `- **Snapshot Bot Items:** ${this.formatTradeItems(message.tradeItems?.botItems ?? [])}`,
-        `- **Received Items:** ${this.formatTradeItems(message.receivedItems)}`,
-        `- **Bot Received Expected User Items:** ${String(verification.details.botReceivedExpectedUserItems)}`,
-        `- **Bot Lost Expected Items:** ${String(verification.details.botLostExpectedItems)}`,
-      ].join("\n"),
-      TRADE_INTEGRITY_WEBHOOK,
+    await this.alertSettlementFailure(
+      botId,
+      tradeState,
+      botTrade,
+      message,
+      "Suspicious Trade Completion Blocked",
+      `The bot's own stock did not move as this leg requires. Net changes: ${JSON.stringify(verification.details.netChanges)}.`,
     );
     throw new Error(
       `Trade completion verification failed for bot trade ${botTrade.id}`,
     );
+  }
+
+  /**
+   * The bot's stock as it stood when the trade started.
+   *
+   * In-memory first, then the Redis mirror, because a completion arriving after
+   * a bot-service restart has no in-memory state at all, and refusing there
+   * strands a leg whose items may already have moved.
+   */
+  private async stockBaseline(
+    tradeState: TradeState,
+    botTradeId: BotTrade["id"],
+  ): Promise<InventoryItem[]> {
+    const inMemory = tradeState.gameData.botInventory ?? [];
+    if (inMemory.length) return inMemory;
+
+    try {
+      const stored = await this.ctx.redis
+        .getClient()
+        .get(stockBaselineKey(botTradeId));
+      if (!stored) return inMemory;
+      return ItemsMapSchema.parse(JSON.parse(stored));
+    } catch (error) {
+      this.log("warn", "Could not read the mirrored stock baseline", {
+        botTradeId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return inMemory;
+    }
+  }
+
+  private async alertSettlementFailure(
+    botId: Bot["id"],
+    tradeState: TradeState,
+    botTrade: BotTradeWithAllRelations,
+    message: TradeCompletedMessage,
+    title: string,
+    reason: string,
+  ): Promise<void> {
+    await this.ctx.notificationService.sendDiscordNotification(
+      [
+        `**CRITICAL: ${title}**`,
+        `- **Bot ID:** ${botId}`,
+        `- **Parent Trade ID:** ${botTrade.trade.id}`,
+        `- **Bot Trade ID:** ${botTrade.id}`,
+        `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`,
+        `- **Reason:** ${reason}`,
+        `- **Snapshot User Items:** ${this.formatTradeItems(message.tradeItems?.userItems ?? [])}`,
+        `- **Snapshot Bot Items:** ${this.formatTradeItems(message.tradeItems?.botItems ?? [])}`,
+        `- **Received Items:** ${this.formatTradeItems(message.receivedItems)}`,
+      ].join("\n"),
+      TRADE_INTEGRITY_WEBHOOK,
+    );
+  }
+
+  /**
+   * The bot's current stock, however this particular bot can be asked.
+   *
+   * Which read applies is decided by the DRIVER, never by trying one and
+   * seeing. A screen-reading bot cannot answer get_inventory_quantities, and
+   * executeBotRead treats that as a failure worth retrying: three attempts at
+   * TRADE_ACTION_TIMEOUT_MS plus backoff is 16.5s of guaranteed-useless wait,
+   * on its own past the 15s HANDLER_TIMEOUT_MS that abandons this handler
+   * before it can settle the leg.
+   */
+  private async readCurrentStock(
+    botId: Bot["id"],
+    itemsToCheck: Array<Pick<TradeItem, "name" | "category">>,
+    baseline: InventoryItem[],
+  ): Promise<Record<string, number>> {
+    if (!(await this.ctx.botService.isScreenReader(botId)))
+      return this.readBotQuantities(botId, itemsToCheck);
+
+    const owner = await this.ctx.botService.getLobbyOwnerFor(botId);
+    if (!owner)
+      throw new Error(`No lobby owner could read the stock of bot ${botId}`);
+
+    const botName = await this.ctx.botService.getBotName(botId);
+    const response = await this.ctx.gameSessionManager.getUserInventory(
+      owner,
+      botName,
+      SETTLEMENT_READ_TIMEOUT_MS,
+    );
+    if (!response.success || !response.data?.items)
+      throw new Error(
+        `Lobby owner ${owner} could not read the stock of bot ${botId}: ${response.error ?? "no inventory data"}`,
+      );
+
+    // Parsed, not cast. A bot action's `data` is z.record(z.unknown()) and the
+    // typed response is a hand-written assertion over it, so nothing has
+    // checked this is even an array - Lua encodes an empty one as {}. The
+    // baseline goes through this same schema, and the two sides of a diff have
+    // to be the same shape to be comparable at all.
+    const current = ItemsMapSchema.parse(response.data.items);
+
+    const lost = unexplainedLosses(baseline, current, itemsToCheck);
+    if (lost.length > 0)
+      throw new Error(
+        `Stock read for bot ${botId} is missing ${lost.length} item(s) this trade never touched, so it cannot witness settlement: ${lost.slice(0, 10).join(", ")}`,
+      );
+
+    return quantitiesFor(current, itemsToCheck);
+  }
+
+  /**
+   * Current quantities from a bot that runs its own executor.
+   *
+   * Screen-reading bots never reach here: they cannot answer
+   * get_inventory_quantities, and executeBotRead would treat that as a failure
+   * worth retrying - three attempts at TRADE_ACTION_TIMEOUT_MS plus backoff is
+   * 16.5s of guaranteed-useless wait, on its own past the 15s
+   * HANDLER_TIMEOUT_MS that abandons this handler before it can settle. They
+   * are routed to assertGiversLostItems by driver, never by trying and seeing.
+   */
+  private async readBotQuantities(
+    botId: Bot["id"],
+    itemsToCheck: Array<Pick<TradeItem, "name" | "category">>,
+  ): Promise<Record<string, number>> {
+    const direct = await this.ctx.gameSessionManager.getBotInventoryQuantities(
+      botId,
+      itemsToCheck,
+    );
+    if (!direct.success || !direct.data?.quantities)
+      throw new Error(
+        `Targeted inventory lookup returned no data for bot ${botId}: ${direct.error ?? "no quantities"}`,
+      );
+    return direct.data.quantities;
   }
 
   // Fire-and-forget: a failed round-trip just leaves the file for the next replay sweep, which

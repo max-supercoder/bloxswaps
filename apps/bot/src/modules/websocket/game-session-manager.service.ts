@@ -248,12 +248,13 @@ export class GameSessionManagerService implements OnModuleInit {
   async getUserInventory(
     botId: Bot["id"],
     playerName: User["robloxUsername"],
+    timeoutMs: number = this.LOADING_TIMEOUT_MS, // 45s default, sized for a player still loading
   ): Promise<BotActionResponse<"get_user_inventory">> {
     return this.executeBotAction<BotActionResponse<"get_user_inventory">>(
       botId,
       "get_user_inventory",
       { playerName },
-      this.LOADING_TIMEOUT_MS, // Increased timeout to 45 seconds to account for player loading wait
+      timeoutMs,
     );
   }
 
@@ -309,11 +310,31 @@ export class GameSessionManagerService implements OnModuleInit {
   async sendTradeRequest(
     botId: Bot["id"],
     playerName: User["robloxUsername"],
+    robloxUserId: User["robloxUserId"],
+    userItems: TradeItem[] = [],
+    botItems: TradeItem[] = [],
   ): Promise<void> {
     await this.wsManager.sendMessage(
       botId,
       createBotActionRequest("send_trade_request", botId, {
         playerName,
+        // A screen-reading bot can read a name off the leaderboard but never a
+        // numeric id, and trade_started is resolved on the id. Whoever knows it
+        // has to say it, and that is this side.
+        robloxUserId,
+        // What the USER is expected to hand over. A card shows a display name,
+        // and 575 items share one, so the bot cannot turn "Sandy" back into
+        // Sandy_G_2024 without the candidate list. On a deposit the bot adds
+        // nothing, so add_items_to_trade never arrives and this is the only
+        // chance to send it. The bot still only reports; this side still judges.
+        userItems,
+        // How many items the BOT owes. The bot cannot see this until
+        // add_items_to_trade arrives, which measured 12s behind the window
+        // opening, so it guessed with an 8s grace, gave up, declared "nothing
+        // to offer" and then sat in a window it could never fill. Knowing the
+        // count up front turns that guess into a fact: wait when something is
+        // owed, proceed at once when nothing is.
+        botItemCount: botItems.length,
       }) as unknown as Record<string, unknown>,
     );
   }

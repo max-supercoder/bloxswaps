@@ -29,6 +29,21 @@ export const TRADE_ACTION_TIMEOUT_MS = 5 * 1000;
 export const BOT_READ_MAX_ATTEMPTS = 3;
 export const BOT_READ_RETRY_DELAY_MS = 500;
 
+// The bot's stock at trade_started, which completion diffs against to prove the trade actually
+// moved anything. It lives in the per-bot in-memory trade state, which a bot-service restart or a
+// re-bound leg loses - and completion then has no way to tell a settled trade from one the partner
+// declined at ARE YOU SURE. Mirrored here so recovery can still verify instead of refusing a leg
+// whose items have already physically moved. Minutes are enough; hours cost nothing.
+export const STOCK_BASELINE_TTL_SECONDS = 2 * 60 * 60;
+export const stockBaselineKey = (botTradeId: number) =>
+  `bot_trade:${botTradeId}:stock_baseline`;
+
+// A screen-reading bot has no executor, so its stock is read by its lobby owner instead. That read
+// sits INSIDE a trade_completed handler, which HANDLER_TIMEOUT_MS abandons at 15s - and the ordinary
+// get_user_inventory budget is 45s, sized for a player still loading. A bot mid-trade is already
+// in-server, so it does not need that: bounded here to leave the handler room to finish settling.
+export const SETTLEMENT_READ_TIMEOUT_MS = 8 * 1000;
+
 // Cap inbound bot WS frames so a runaway message can't exhaust the bot service's memory - 16 MB (well above any inventory payload)
 export const MAX_WS_PAYLOAD_BYTES = 16 * 1024 * 1024;
 
@@ -63,8 +78,12 @@ export const HOST_METRICS_SCRIPT_PATH = "C:\\bloxswaps\\host-metrics.ps1";
 export const EMULATOR_ADB_PROBE_TIMEOUT_MS = 4 * 1000;
 
 // Base trade timeout is randomized per trade in this range so the cutoff isn't a fixed, fingerprintable value
-const BASE_TRADE_TIMEOUT_MIN = 30;
-const BASE_TRADE_TIMEOUT_MAX = 40;
+// Covers a person adding items and confirming twice while the bot waits for
+// their accept. Not a licence for a slow bot: measured end to end, the bot goes
+// from seeing the accept to done in 5 seconds, so anything longer than that is
+// the agent's own latency and belongs in the agent, not here.
+const BASE_TRADE_TIMEOUT_MIN = 75;
+const BASE_TRADE_TIMEOUT_MAX = 90;
 const SECONDS_PER_USER_ITEM = 8;
 const SECONDS_PER_50_INVENTORY_ITEMS = 5;
 

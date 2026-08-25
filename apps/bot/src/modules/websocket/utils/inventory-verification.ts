@@ -31,6 +31,8 @@ export interface InventoryVerificationResult {
     botReceiptChanges: ItemChange[];
     botLossChanges: ItemChange[];
     userReceiptChanges: ItemChange[];
+    /** Expected vs actual NET stock change per item. This is the verdict. */
+    netChanges: ItemChange[];
   };
 }
 
@@ -73,12 +75,56 @@ function buildItemChanges(
   });
 }
 
+/**
+ * What the leg says the bot's stock should end up doing, per item.
+ *
+ * Items the bot receives count up, items it gives count down, and an item on
+ * both sides collapses to the difference.
+ */
+function buildNetChanges(
+  expectedUserItems: TradeItem[],
+  expectedBotItems: TradeItem[],
+  initialMap: Map<string, number>,
+  currentQuantities: Record<string, number>,
+): ItemChange[] {
+  const expected = new Map<string, ItemChange>();
+
+  const fold = (items: TradeItem[], sign: 1 | -1) => {
+    for (const item of items) {
+      const key = getInventoryKey(item.name, item.category);
+      const existing = expected.get(key);
+      if (existing) {
+        existing.expected += sign * item.quantity;
+        continue;
+      }
+      expected.set(key, {
+        name: item.name,
+        category: item.category,
+        expected: sign * item.quantity,
+        actual: (currentQuantities[key] ?? 0) - (initialMap.get(key) ?? 0),
+      });
+    }
+  };
+
+  fold(expectedUserItems, 1);
+  fold(expectedBotItems, -1);
+
+  return [...expected.values()];
+}
+
 function hasExpectedChange(changes: ItemChange[]): boolean {
   return changes.every((change) => change.actual === change.expected);
 }
 
+/**
+ * Whether ANY of these items moved at all, in either direction.
+ *
+ * Signed, because a net change is negative for an item the bot gave away and a
+ * `> 0` test read that as stillness - which then deleted the settlement journal
+ * on exactly the half-settled trade whose witness a human would need.
+ */
 export function hasAnyMovement(changes: ItemChange[]): boolean {
-  return changes.some((change) => change.actual > 0);
+  return changes.some((change) => change.actual !== 0);
 }
 
 /**
@@ -102,15 +148,82 @@ export function collectItemsToCheck(
 }
 
 /**
- * Bot-only settlement verification using targeted quantity deltas.
+ * Baseline items this leg never touched that the current read no longer shows.
  *
- * Compares the bot's initial inventory snapshot against current quantities
- * (fetched via targeted lookup) to determine if trade items moved.
+ * A settlement check reads an ABSENT item as a quantity of zero, so a read that
+ * silently dropped items is indistinguishable from the bot having given them
+ * away — for a give-only leg that is a completed trade that never happened, the
+ * exact bug this verification exists to catch. The game's inventory snapshot
+ * really does drop items: getUserInventorySnapshot in tradeHandler.luau skips
+ * anything findItemType cannot resolve, and getUserInventoryFromGame discards
+ * the droppedUnknownType diagnostic before it ever reaches this service, so
+ * absence arrives here unexplained and unmarked.
  *
- * - Bot gains (expectedUserItems): bot's quantity should INCREASE
- * - Bot losses (expectedBotItems): bot's quantity should DECREASE
+ * Nothing else about the bot's stock may move while one of its trades is open,
+ * so any OTHER item shrinking means the read is untrustworthy rather than that
+ * the trade settled. Growth is ignored: claim modals left over from earlier
+ * trades legitimately land between the two reads.
+ */
+export function unexplainedLosses(
+  initialBotInventory: InventoryItem[],
+  currentInventory: InventoryItem[],
+  tradedItems: Array<Pick<TradeItem, "name" | "category">>,
+): string[] {
+  const traded = new Set(
+    tradedItems.map((item) => getInventoryKey(item.name, item.category)),
+  );
+  const before = createInventoryMap(initialBotInventory);
+  const after = createInventoryMap(currentInventory);
+
+  const lost: string[] = [];
+  for (const [key, quantity] of before) {
+    if (traded.has(key)) continue;
+    if ((after.get(key) ?? 0) < quantity) lost.push(key);
+  }
+
+  return lost;
+}
+
+/**
+ * Projects a full inventory onto just the items a settlement check asks about.
  *
- * User-side signals are always null since we no longer fetch user inventory.
+ * A bot with an executor answers get_inventory_quantities directly. A
+ * screen-reading one has no executor, so its stock is read whole by its lobby
+ * owner and narrowed here — keyed by the same function as the baseline, so the
+ * two sides of the diff cannot drift apart.
+ */
+export function quantitiesFor(
+  inventory: InventoryItem[],
+  items: Array<Pick<TradeItem, "name" | "category">>,
+): Record<string, number> {
+  const inventoryMap = createInventoryMap(inventory);
+  const quantities: Record<string, number> = {};
+
+  for (const item of items) {
+    const key = getInventoryKey(item.name, item.category);
+    quantities[key] = inventoryMap.get(key) ?? 0;
+  }
+
+  return quantities;
+}
+
+/**
+ * Settlement verification against the bot's OWN stock.
+ *
+ * The bot is the only party we can measure honestly: it is always in the
+ * server, it runs one trade at a time, and nothing but the trade may move its
+ * stock while a leg is open. The partner is neither - they can leave the moment
+ * their half is done, and they can move their own items around between the two
+ * reads - so their inventory is never the witness.
+ *
+ * Compared as a NET change per item, not as a gain check plus a loss check. A
+ * leg can name the same item on BOTH sides (a swap allocates the user's items
+ * to whichever bot already owed one, so two-sided legs are the normal shape,
+ * not a corner). Checked as two opposing expectations, such a leg is
+ * arithmetically impossible to satisfy - +1 and -2 cannot both hold on one
+ * scalar - so a perfectly settled swap was refused. Netted, it just works:
+ * expected is what the leg says the bot ends up with, and actual is what it
+ * ended up with.
  */
 export function verifyTradeSettlement(params: {
   initialBotInventory: InventoryItem[];
@@ -129,7 +242,16 @@ export function verifyTradeSettlement(params: {
   const hasExpectedUserItems = expectedUserItems.length > 0;
   const hasExpectedBotItems = expectedBotItems.length > 0;
 
-  // Bot receipt changes: bot should have gained the user's items (increase)
+  const netChanges = buildNetChanges(
+    expectedUserItems,
+    expectedBotItems,
+    initialBotMap,
+    currentBotQuantities,
+  );
+
+  // Kept whole for the log and the integrity alert: when a leg does NOT name
+  // the same item twice these are the two halves of the net, and naming which
+  // direction failed is what makes an alert actionable.
   const botReceiptChanges = hasExpectedUserItems
     ? buildItemChanges(
         expectedUserItems,
@@ -138,8 +260,6 @@ export function verifyTradeSettlement(params: {
         "increase",
       )
     : [];
-
-  // Bot loss changes: bot should have lost its own items (decrease)
   const botLossChanges = hasExpectedBotItems
     ? buildItemChanges(
         expectedBotItems,
@@ -149,31 +269,13 @@ export function verifyTradeSettlement(params: {
       )
     : [];
 
-  const botReceivedExpectedUserItems = hasExpectedUserItems
-    ? hasExpectedChange(botReceiptChanges)
-    : null;
-
-  const botLostExpectedItems = hasExpectedBotItems
-    ? hasExpectedChange(botLossChanges)
-    : null;
-
-  // User-to-bot: settled if bot received the user's items (user-side unknown)
-  const userToBotSettled = hasExpectedUserItems
-    ? botReceivedExpectedUserItems
-    : true;
-
-  // Bot-to-user: settled if bot lost its items (user-side unknown)
-  const botToUserSettled = hasExpectedBotItems ? botLostExpectedItems : true;
-
-  const hasExpectedMovement = hasExpectedUserItems || hasExpectedBotItems;
-  const tradeSettled =
-    hasExpectedMovement &&
-    userToBotSettled === true &&
-    botToUserSettled === true;
+  const settled = netChanges.length > 0 && hasExpectedChange(netChanges);
+  const botReceivedExpectedUserItems = hasExpectedUserItems ? settled : null;
+  const botLostExpectedItems = hasExpectedBotItems ? settled : null;
 
   return {
     verificationMode: "bot_only",
-    tradeSettled,
+    tradeSettled: settled,
     details: {
       hasExpectedUserItems,
       hasExpectedBotItems,
@@ -183,12 +285,13 @@ export function verifyTradeSettlement(params: {
       botReceivedExpectedUserItems,
       botLostExpectedItems,
       userReceivedExpectedBotItems: null,
-      userToBotSettled,
-      botToUserSettled,
+      userToBotSettled: hasExpectedUserItems ? settled : true,
+      botToUserSettled: hasExpectedBotItems ? settled : true,
       userLossChanges: [],
       botReceiptChanges,
       botLossChanges,
       userReceiptChanges: [],
+      netChanges,
     },
   };
 }

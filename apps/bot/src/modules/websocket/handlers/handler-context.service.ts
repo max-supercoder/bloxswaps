@@ -1,4 +1,4 @@
-import { PrismaService } from "@bloxswaps/nest";
+import { PrismaService, RedisService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
 import { BotService } from "../../bot/bot.service";
 import { InventoryService } from "../../inventory/inventory.service";
@@ -8,6 +8,7 @@ import { SocialService } from "../../social/social.service";
 import { TradeService } from "../../trade/trade.service";
 import { UserService } from "../../user/user.service";
 import { GameSessionManagerService } from "../game-session-manager.service";
+import { LookalikesService } from "../lookalikes.service";
 
 @Injectable()
 export class HandlerContext {
@@ -21,5 +22,7 @@ export class HandlerContext {
     readonly notificationService: NotificationService,
     readonly itemDetailsCache: ItemDetailsCacheService,
     readonly prisma: PrismaService,
+    readonly redis: RedisService,
+    readonly lookalikes: LookalikesService,
   ) {}
 }
