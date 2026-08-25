@@ -98,6 +98,11 @@ class ScriptedReader:
 READY_BOT = ("Frostflame", "", "Luger", "")
 CONFIRM_BOT = ("Harvester", "")
 
+# Where the two buttons sit. They share a box, so which one was tapped is the
+# whole difference between committing a trade and calling it off.
+CONFIRM_BUTTON = (576, 353)
+DECLINE_BUTTON = (577, 413)
+
 FROSTFLAME = ExpectedItem("Frostflame", 1, category="knife")
 LUGER = ExpectedItem("Luger", 1, category="gun")
 HARVESTER = ExpectedItem("Harvester", 1, category="knife")
@@ -286,7 +291,10 @@ def test_it_refuses_to_commit_when_the_offer_changed_since_the_accept(frames) ->
 
     out = _step(session, driver, ScriptedReader(*CONFIRM_BOT), clock)
 
-    assert driver.taps == [], "must not commit against an offer nobody approved"
+    assert CONFIRM_BUTTON not in driver.taps, (
+        "must not commit against an offer nobody approved"
+    )
+    assert DECLINE_BUTTON in driver.taps, "and must not leave the window open"
     assert session.cancel_reason is CancelReason.BOT_ITEMS_MISMATCHED
     assert any(name == "trade_cancelled" for name, _ in out.events)
 
@@ -322,7 +330,10 @@ def test_it_refuses_to_commit_when_the_partner_is_no_longer_accepted(
 
     out = _step(session, driver, ScriptedReader(*CONFIRM_BOT), clock)
 
-    assert driver.taps == [], "must not commit once the partner has backed out"
+    assert CONFIRM_BUTTON not in driver.taps, (
+        "must not commit once the partner has backed out"
+    )
+    assert DECLINE_BUTTON in driver.taps, "and must not leave the window open"
     assert session.cancel_reason is CancelReason.DECLINED_IN_GAME
     assert any(name == "trade_cancelled" for name, _ in out.events)
 
@@ -505,7 +516,10 @@ def test_a_committed_trade_that_the_partner_abandons_is_reported(frames) -> None
         # Each retry re-enters CONFIRMING, which restarts the session clock.
         clock.sleep(CONFIRM_TIMEOUT_S + 1)
 
-    assert len(driver.taps) == MAX_COMMIT_TAPS, "retries must be bounded"
+    assert driver.taps.count(CONFIRM_BUTTON) == MAX_COMMIT_TAPS, (
+        "retries must be bounded"
+    )
+    assert DECLINE_BUTTON in driver.taps, "giving up must close the window"
     assert session.state is TradeState.ABORTING
     assert any(name == "trade_cancelled" for name, _ in outs[-1].events)
 

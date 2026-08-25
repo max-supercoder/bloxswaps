@@ -400,7 +400,49 @@ class TradeDriver:
         handler = getattr(self, "_in_" + session.state.value, None)
         if handler is None:
             return out
-        return handler(driver, reader, frame, out, now)
+        result = handler(driver, reader, frame, out, now)
+
+        # Giving up on a trade has to CLOSE the trade, not just stop thinking
+        # about it. abort() only moves the state to ABORTING; there is no
+        # handler for that state, and the runner drops the session as soon as it
+        # sees it - so eight of the ten places that abort used to walk away
+        # leaving the window wide open, with nothing left that could ever close
+        # it. Measured: a partner who cancels the moment ARE YOU SURE appears
+        # trips the pre-commit check, the leg is reported cancelled, and the bot
+        # sits in that window unable to be given anything else.
+        if self.session.state is TradeState.ABORTING:
+            self._close_open_window(driver, reader, result)
+        return result
+
+    def _close_open_window(self, driver, reader, out: TickOutcome) -> None:
+        """Tap DECLINE if a window is still up, on the way out of a trade.
+
+        Read fresh: the handler that just aborted may itself have tapped, and a
+        frame from the start of the tick would send this at a window that has
+        already gone.
+        """
+        frame = driver.screenshot()
+        if detect_trade_window(frame) is None:
+            return
+
+        # Same guard as every other decline: closing is bot-scoped, so a window
+        # that positively belongs to somebody else is left alone.
+        seen = partner_on_screen(frame, reader) if reader is not None else ""
+        if seen and not same_player(seen, self.session.target_username):
+            logger.info(
+                "abort_decline_withheld window belongs to %r, not %r",
+                seen,
+                self.session.target_username,
+            )
+            return
+
+        button = self._decline_button(frame)
+        if button is None:
+            logger.info("abort_left_window_open decline_button_not_located")
+            return
+        driver.tap(*button.center)
+        out.taps = [*out.taps, button.center]
+        logger.info("abort_closed_window reason=%s", self.session.cancel_reason)
 
     def _state_on_screen(self, kind: str) -> TradeState | None:
         """What the window says about OUR side, or None if it says nothing.

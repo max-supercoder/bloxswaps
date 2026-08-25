@@ -22,6 +22,12 @@ from agent.trade_session import (
 )
 
 
+class _Out:
+    """The minimum a TickOutcome needs to record a tap."""
+
+    taps: list = []
+
+
 class _Clock:
     def __init__(self) -> None:
         self.t = 1000.0
@@ -31,6 +37,23 @@ class _Clock:
 
     def sleep(self, seconds: float) -> None:
         self.t += seconds
+
+
+@pytest.fixture
+def frames_confirm(pytestconfig):
+    import cv2
+
+    path = (
+        pytestconfig.rootpath
+        / "tests"
+        / "fixtures"
+        / "live800"
+        / "commit_partner_accepted800.png"
+    )
+    frame = cv2.imread(str(path))
+    if frame is None:
+        pytest.skip("live 800x450 frames not vendored")
+    return frame
 
 
 def _session(bot_trade_id: int | None = 77) -> TradeSession:
@@ -253,3 +276,40 @@ def test_a_committed_trade_never_goes_backwards() -> None:
         driver._reconcile("filled_ready", t)
 
     assert session.state is TradeState.CONFIRMING
+
+
+# --- giving up must close the trade, not just stop thinking about it ---------
+
+
+def test_every_abort_path_closes_the_window(frames_confirm) -> None:
+    """abort() only moves the state; it never touched the window.
+
+    There is no handler for ABORTING and the runner drops the session the moment
+    it sees that state, so eight of the ten places that gave up used to walk
+    away leaving the window wide open with nothing left that could close it.
+
+    MEASURED: a partner who cancels the instant ARE YOU SURE appears trips the
+    pre-commit check, the leg is reported cancelled, and the bot sits in that
+    window unable to be given anything else.
+    """
+    from agent.trade_driver import TradeDriver
+
+    clock = _Clock()
+    session = _session()
+    session.enter(TradeState.ACCEPTED, clock.now())
+    session.reported_offers = {"botItems": [], "userItems": []}
+
+    taps: list[tuple[int, int]] = []
+
+    class _D:
+        def screenshot(self):
+            return frames_confirm
+
+        def tap(self, x, y):
+            taps.append((x, y))
+
+    driver = TradeDriver(session, clock=clock)
+    driver.session.abort(CancelReason.BOT_ITEMS_MISMATCHED, clock.now())
+    driver._close_open_window(_D(), None, _Out())
+
+    assert taps, "an abandoned trade must be declined, not left open"
