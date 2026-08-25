@@ -382,10 +382,15 @@ export class RedisClient {
   }
 
   /**
-   * Get the value of a refresh token (the user's ID), if it exists, otherwise null
+   * The user behind a refresh token, sliding its expiry by ttlMs in the same round trip. Null if
+   * it never existed or has expired. Reading does not spend the token, so concurrent tabs cannot
+   * race each other into a logout.
    */
-  async getRefreshTokenUserId(tokenHash: string) {
-    return this.client.get(`refresh-token:${tokenHash}`);
+  async touchRefreshToken(tokenHash: string, ttlMs: number) {
+    return this.client.getEx(`refresh-token:${tokenHash}`, {
+      type: "PX",
+      value: ttlMs,
+    });
   }
 
   /**

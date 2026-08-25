@@ -1,3 +1,4 @@
+import type { JwtPayload } from "@bloxswaps/common";
 import {
   CanActivate,
   ExecutionContext,
@@ -7,7 +8,6 @@ import {
 import { Reflector } from "@nestjs/core";
 import { JwtService } from "@nestjs/jwt";
 import type { Request } from "express";
-import type { JwtPayload } from "./auth.types";
 import { IS_PUBLIC_KEY } from "./public.decorator";
 
 @Injectable()

@@ -1,3 +1,4 @@
+import type { JwtPayload } from "@bloxswaps/common";
 import type { Prisma, User } from "@bloxswaps/database";
 import type { CHALLENGE_BOT_SELECT } from "./auth.constants";
 
@@ -10,17 +11,6 @@ export type ChallengeBot = Prisma.BotGetPayload<{
 export interface AuthTokens {
   accessToken: string;
   refreshToken: string;
-}
-
-// What access token JWTs contain
-export interface JwtPayload {
-  sub: User["id"];
-  robloxUsername: User["robloxUsername"];
-  robloxDisplayName: User["robloxDisplayName"];
-  avatarUrl: User["avatarUrl"];
-  roles: User["roles"];
-  iat: number;
-  exp: number;
 }
 
 // JWT Payload if the endpoint is public - may or may not have user information

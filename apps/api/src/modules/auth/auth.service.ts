@@ -1,6 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
 import {
-  ACCESS_TOKEN_EXPIRES,
   CHALLENGE_BOT_SELECT,
   FRIEND_CHALLENGE_BOT_COUNT,
   FRIEND_CHALLENGE_TTL,
@@ -12,9 +11,8 @@ import {
 import type {
   AuthTokens,
   ChallengeBot,
-  JwtPayload,
 } from "@api/src/modules/auth/auth.types";
-import { checkImpersonation, DAY_MS } from "@bloxswaps/common";
+import { checkImpersonation, DAY_MS, type JwtClaims } from "@bloxswaps/common";
 import type { User } from "@bloxswaps/database";
 import { PrismaService, RedisService } from "@bloxswaps/nest";
 import { RobloxClient } from "@bloxswaps/roblox";
@@ -25,7 +23,6 @@ import {
   Logger,
   UnauthorizedException,
 } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import { addMilliseconds } from "date-fns";
 import { UserService } from "../user/user.service";
@@ -35,7 +32,6 @@ export class AuthService {
   private readonly logger = new Logger(AuthService.name);
 
   constructor(
-    private configService: ConfigService,
     private jwtService: JwtService,
     private redis: RedisService,
     private prisma: PrismaService,
@@ -122,7 +118,7 @@ export class AuthService {
       );
 
     const user = await this.findOrCreateUser(robloxUser);
-    return this.getTokens(user.id);
+    return this.getTokens(user);
   }
 
   async verifyFriendChallengeLogin(
@@ -134,7 +130,7 @@ export class AuthService {
     this.blockImpersonators(robloxUser);
     await this.verifyFriendChallenge(robloxUser.id.toString());
     const user = await this.findOrCreateUser(robloxUser);
-    return this.getTokens(user.id);
+    return this.getTokens(user);
   }
 
   private async verifyFriendChallenge(robloxUserId: User["robloxUserId"]) {
@@ -332,79 +328,56 @@ export class AuthService {
   }
 
   /**
-   * Generate an access token for a user
-   * @param userId User's id
-   * @param email User's email
-   * @returns Access token
+   * Sign an access token identifying the user. The secret and expiry come from JwtModule, so the
+   * guard verifying this token can never be configured with a different secret than signed it.
    */
-  private async getAccessToken(userId: User["id"]) {
-    const user = await this.prisma.user.findFirst({ where: { id: userId } });
-
-    if (!user) throw new Error("User not found");
-
-    const payload: Partial<JwtPayload> = {
-      sub: userId,
-      roles: user.roles,
+  private getAccessToken(user: User) {
+    const claims: JwtClaims = {
+      sub: user.id,
+      robloxUserId: user.robloxUserId,
       robloxUsername: user.robloxUsername,
       robloxDisplayName: user.robloxDisplayName,
       avatarUrl: user.avatarUrl,
+      roles: user.roles,
     };
 
-    const accessToken = await this.jwtService.signAsync(payload, {
-      secret: this.configService.get("JWT_ACCESS_SECRET"),
-      expiresIn: ACCESS_TOKEN_EXPIRES,
-    });
-
-    return accessToken;
+    return this.jwtService.signAsync(claims);
   }
 
   /**
-   * Generate a refresh token for a user, add it to redis
-   * @param userId User's id
-   * @returns Refresh token
-   */
-  private async getRefreshToken(userId: User["id"]) {
-    const refreshToken = randomBytes(64).toString("hex");
-    const tokenHash = this.hashRefreshToken(refreshToken);
-
-    await this.redis.setRefreshToken(tokenHash, userId, REFRESH_TOKEN_TTL_MS);
-
-    return refreshToken;
-  }
-
-  /**
-   * Refresh a user's access token and rotate their refresh token
-   * @param refreshToken User's refresh token
-   * @returns Access and refresh tokens
+   * Trade a refresh token for a fresh access token. The refresh token itself is not rotated - its
+   * expiry is slid instead, so two tabs refreshing at once cannot spend it out from under each other.
    */
   async refreshTokens(refreshToken: string): Promise<AuthTokens> {
-    const tokenHash = this.hashRefreshToken(refreshToken);
+    const userId = await this.redis.touchRefreshToken(
+      this.hashRefreshToken(refreshToken),
+      REFRESH_TOKEN_TTL_MS,
+    );
+    // No entry means the session never existed or has expired
+    if (!userId) throw new UnauthorizedException("Session expired");
 
-    const refreshTokenUserId =
-      await this.redis.getRefreshTokenUserId(tokenHash);
-    // If the hashed refresh token doesn't exist in redis, the session never existed or has expired
-    if (!refreshTokenUserId) throw new UnauthorizedException("Session expired");
-    // This token exists, so it is a valid refresh token, so we can delete it and give them new tokens
-    await this.redis.deleteRefreshToken(tokenHash);
-    return this.getTokens(refreshTokenUserId);
+    // Re-read so roles, username and avatar on the new token are current
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    // A deleted user is a dead session
+    if (!user) throw new UnauthorizedException("Session expired");
+
+    return { accessToken: await this.getAccessToken(user), refreshToken };
   }
 
-  /**
-   * Get new access and refresh tokens for a user
-   * @param userId User's id
-   * @param email User's email
-   * @returns Access and refresh tokens
-   */
-  private async getTokens(userId: User["id"]): Promise<AuthTokens> {
-    const [accessToken, refreshToken] = await Promise.all([
-      this.getAccessToken(userId),
-      this.getRefreshToken(userId),
+  /** Mint a fresh pair for a user */
+  private async getTokens(user: User): Promise<AuthTokens> {
+    const refreshToken = randomBytes(64).toString("hex");
+
+    const [accessToken] = await Promise.all([
+      this.getAccessToken(user),
+      this.redis.setRefreshToken(
+        this.hashRefreshToken(refreshToken),
+        user.id,
+        REFRESH_TOKEN_TTL_MS,
+      ),
     ]);
 
-    return {
-      accessToken,
-      refreshToken,
-    };
+    return { accessToken, refreshToken };
   }
 
   /**
