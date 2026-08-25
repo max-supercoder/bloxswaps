@@ -26,8 +26,6 @@ import numpy as np
 from agent.trade_window import (
     CHROMA_MIN_HUE_BANDS,
     SEARCH_BOX,
-    search_strip,
-    search_was_reset,
     Box,
     chroma_chip_box,
     hue_band_count,
@@ -406,19 +404,28 @@ def add_one_by_search(
     hits: list[tuple[int, int]] = []
     for attempt in range(SEARCH_ATTEMPTS):
         type_search(driver, want.display_name, clock=clock)
-        typed = search_strip(driver.screenshot())
+        filtered = grid_signature(driver.screenshot())
         hits = search_candidates(driver, reader, want)
         if hits:
             break
-        # Nothing came back. Before concluding the item is not there - and
-        # falling through to a walk of the whole inventory - check whether the
-        # filter is even still applied. The partner changing their offer
-        # re-renders the window and clears the search, so the card can be
-        # sitting in the grid with the search that would show it wiped.
-        if attempt + 1 < SEARCH_ATTEMPTS and search_was_reset(
-            typed, search_strip(driver.screenshot())
-        ):
-            logger.info("search_reset item=%s, typing it again", want.display_name)
+        if attempt + 1 >= SEARCH_ATTEMPTS:
+            break
+        # Nothing came back. Before concluding the item is not here - and
+        # walking the entire inventory to prove it - check whether the FILTER is
+        # even still applied.
+        #
+        # The partner adding an item re-renders the window and drops the filter
+        # while LEAVING THE TYPED TEXT in the box, so the field looks untouched
+        # and the grid quietly goes back to showing everything. Watching the
+        # search box for a change therefore sees nothing, which is how this was
+        # missed the first time. The grid is what changes, so the grid is what
+        # is watched: if it has been repainted since the filter was applied, the
+        # filter went with it and the search is simply typed again.
+        if grid_signature(driver.screenshot()) != filtered:
+            logger.info(
+                "search_filter_dropped item=%s, applying it again",
+                want.display_name,
+            )
             continue
         break
 
