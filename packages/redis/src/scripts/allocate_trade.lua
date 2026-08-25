@@ -22,10 +22,11 @@ end
 
 -- Get the bots sorted by load
 local sortedBots = redis.call("ZRANGE", "bots:load", 0, -1)
--- Stores bots that are live sorted by ascending current load
+-- Bots that may actually be allocated a leg, by ascending load. Not bots:live:
+-- that set means "connected", and a connected lobby owner never trades.
 local liveBots = {}
 for _, botId in ipairs(sortedBots) do
-	if redis.call("SISMEMBER", "bots:live", botId) == 1 then
+	if redis.call("SISMEMBER", "bots:tradable", botId) == 1 then
 		table.insert(liveBots, botId)
 	end
 end

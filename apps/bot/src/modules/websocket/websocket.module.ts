@@ -25,6 +25,7 @@ import { TradeCompletedHandler } from "./handlers/trade/trade-completed.handler"
 import { TradeIdTimeoutHandler } from "./handlers/trade/trade-id-timeout.handler";
 import { TradeStartedHandler } from "./handlers/trade/trade-started.handler";
 import { TradeUpdatedHandler } from "./handlers/trade/trade-updated.handler";
+import { LookalikesService } from "./lookalikes.service";
 import { WebSocketGateway } from "./websocket.gateway";
 import { WebSocketManagerService } from "./websocket-manager.service";
 
@@ -47,6 +48,7 @@ import { WebSocketManagerService } from "./websocket-manager.service";
     BotStatePublisherService,
     // Handler context (shared deps for all handlers)
     HandlerContext,
+    LookalikesService,
     // All handlers
     ConnectionHandler,
     TradeStartedHandler,

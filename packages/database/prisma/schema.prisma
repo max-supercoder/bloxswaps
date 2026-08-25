@@ -341,6 +341,14 @@ model ItemGroupMember {
 // Bot Models
 // =========================================
 
+// How a bot is driven in-game. LUA runs an executor inside the client; AGENT is
+// driven from outside by a screen-reading process, so the backend must not push
+// Lua to it or relaunch the client underneath it.
+enum BotDriver {
+  LUA
+  AGENT
+}
+
 model Bot {
   id                      String                      @id
   name                    String                      @unique
@@ -353,6 +361,7 @@ model Bot {
   cookie                  BotCookie[]
   lobbyOwner              Boolean                     @default(false) @map("lobby_owner")
   enabled                 Boolean                     @default(true)
+  driver                  BotDriver                   @default(LUA)
   botTrades               BotTrade[]
   botInventorySnapshots   BotInventorySnapshot[]
   friendRequestChallenges FriendRequestChallengeBot[]

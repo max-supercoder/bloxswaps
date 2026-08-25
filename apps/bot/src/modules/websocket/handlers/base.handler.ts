@@ -57,7 +57,26 @@ export abstract class BaseEventHandler<
       name: item.itemDetails.inGameName,
       quantity: item.quantity,
       category: item.itemDetails.type,
+      displayName: item.itemDetails.displayName,
+      rarity: item.itemDetails.rarity,
+      chroma: item.itemDetails.chroma,
+      itemDetailsId: item.itemDetails.id,
+      image: item.itemDetails.image ?? undefined,
     }));
+  }
+
+  /** ``toTradeItems`` plus the on-screen lookalikes of each item. */
+  protected async withLookalikes(items: TradeItem[]): Promise<TradeItem[]> {
+    const lookalikes = this.ctx.lookalikes;
+    if (!lookalikes) return items;
+    return Promise.all(
+      items.map(async (item) => ({
+        ...item,
+        lookalikes: item.itemDetailsId
+          ? await lookalikes.siblingsOf(item.itemDetailsId)
+          : undefined,
+      })),
+    );
   }
 
   abstract readonly eventName: EventType;
@@ -66,6 +85,28 @@ export abstract class BaseEventHandler<
 
   // Two identities, deliberately: the DB write keys on userId, but the in-game inventory read
   // has to address the player by their live name — Lua resolves players by name only.
+  /**
+   * A player's inventory, asked of the bot and then of its lobby owner.
+   *
+   * A screen-reading bot cannot answer get_user_inventory at all - nothing on
+   * screen gives an item's type - so without the fallback every read for a user
+   * standing in an agent bot's lobby fails, and their site inventory silently
+   * stops tracking what they actually hold.
+   */
+  protected async readUserInventory(
+    botId: Bot["id"],
+    robloxUsername: User["robloxUsername"],
+  ) {
+    const direct = await this.ctx.gameSessionManager
+      .getUserInventory(botId, robloxUsername)
+      .catch(() => null);
+    if (direct?.success && direct.data?.items) return direct;
+
+    const owner = await this.ctx.botService.getLobbyOwnerFor(botId);
+    if (!owner) return direct ?? { success: false as const };
+    return this.ctx.gameSessionManager.getUserInventory(owner, robloxUsername);
+  }
+
   public async fetchAndUpdateUserInventory(
     botId: Bot["id"],
     userId: User["id"],
@@ -74,8 +115,7 @@ export abstract class BaseEventHandler<
     if (BaseEventHandler.pendingInventoryFetches.has(userId)) return;
     BaseEventHandler.pendingInventoryFetches.add(userId);
 
-    return this.ctx.gameSessionManager
-      .getUserInventory(botId, robloxUsername)
+    return this.readUserInventory(botId, robloxUsername)
       .then((inventoryResponse) => {
         if (inventoryResponse.success && inventoryResponse.data?.items) {
           return this.ctx.inventoryService.updateUserInventory(

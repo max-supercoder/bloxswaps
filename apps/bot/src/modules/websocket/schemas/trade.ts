@@ -32,6 +32,10 @@ export const TradeAcceptRequestedSchema = BaseMessageSchema.extend({
     userItems: z.array(TradeItemSchema),
     botItems: z.array(TradeItemSchema),
   }),
+  // Screen-reading bots report whether the other side has accepted. Optional
+  // because an executor bot has no way to see it, and absent must not be read
+  // as false: that would stop every Lua bot from ever being approved.
+  partnerAccepted: z.boolean().optional(),
 });
 
 export type TradeAcceptRequestedMessage = z.infer<

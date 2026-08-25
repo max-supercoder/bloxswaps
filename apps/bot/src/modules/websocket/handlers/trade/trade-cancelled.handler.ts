@@ -95,38 +95,22 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
           tradeState,
         );
 
-        if (settlementAssessment.outcome === "trade_settled") {
-          this.log(
-            "info",
-            "Trade integrity: expected trade settlement detected after cancellation, completing trade",
-            {
-              botId,
-              parentTradeId: botTrade.trade.id,
-              botTradeId,
-              databaseUserId: tradeState.userId,
-              robloxUserId: tradeState.robloxUserId,
-              robloxUsername: tradeState.robloxUsername,
-            },
-          );
-          await this.handleSettlementRecheck(
-            botId,
-            tradeState,
-            botTrade,
-            settlementAssessment,
-          );
-        } else {
-          await this.handleAsCancellation(
-            botId,
-            tradeState,
-            botTrade,
-            settlementAssessment,
-          );
-          this.deleteSettlementJournalOnCleanCancel(
-            botId,
-            botTrade,
-            settlementAssessment,
-          );
-        }
+        // A cancel is a cancel. The bot reports what it actually did, so the
+        // backend does not promote a cancellation to a completion by inspecting
+        // inventories afterwards — that inferred a settlement from a delta and
+        // could credit a trade the bot never committed. The assessment is still
+        // run, but only to raise an integrity alert for a human to look at.
+        await this.handleAsCancellation(
+          botId,
+          tradeState,
+          botTrade,
+          settlementAssessment,
+        );
+        this.deleteSettlementJournalOnCleanCancel(
+          botId,
+          botTrade,
+          settlementAssessment,
+        );
 
         this.robloxBlockQueueService.addDelayedBlock(
           Number(tradeState.robloxUserId),
@@ -196,37 +180,6 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         ),
       ),
     ]);
-  }
-
-  // Re-verify before promoting cancel→complete; alert and fall back to cancel if the recheck disagrees.
-  private async handleSettlementRecheck(
-    botId: Bot["id"],
-    tradeState: TradeState,
-    botTrade: BotTradeWithAllRelations,
-    firstAssessment: TradeSettlementAssessment,
-  ): Promise<void> {
-    const recheck = await this.runSettlementAssessment(botId, tradeState);
-    if (recheck.outcome !== "trade_settled") {
-      void this.ctx.notificationService
-        .sendDiscordNotification(
-          [
-            `**CRITICAL: Settlement Recheck Failed Before Completion**`,
-            `- **Bot ID:** ${botId}`,
-            `- **Parent Trade ID:** ${botTrade.trade.id}`,
-            `- **Bot Trade ID:** ${botTrade.id}`,
-            `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`,
-            `- **First Outcome:** ${firstAssessment.outcome}`,
-            `- **Recheck Outcome:** ${recheck.outcome}`,
-            `- **Recheck Error:** ${recheck.error ?? "n/a"}`,
-          ].join("\n"),
-          TRADE_INTEGRITY_WEBHOOK,
-        )
-        .catch(() => {});
-      await this.handleAsCancellation(botId, tradeState, botTrade, recheck);
-      return;
-    }
-
-    await this.handleAsCompletion(botId, tradeState, botTrade, recheck);
   }
 
   /**
@@ -495,88 +448,6 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       return;
     }
     await this.ctx.tradeService.cancelLeg(botTrade.id, reason);
-  }
-
-  /**
-   * Completion flow (full expected trade settlement detected despite a cancellation signal).
-   *
-   * The signal arrived but this bot's leg actually settled, so we promote it to COMPLETED and
-   * leave the sibling legs IN_PROGRESS. Withdraws are independent and done in any order, so a
-   * decline on one leg is not an abandonment of the others — the user can still complete them,
-   * and the cleanup reaper cancels any they abandon. completeBotTrade finalizes the parent to
-   * COMPLETED once the last leg lands.
-   */
-  private async handleAsCompletion(
-    botId: Bot["id"],
-    tradeState: TradeState,
-    botTrade: BotTradeWithAllRelations,
-    settlementAssessment: TradeSettlementAssessment,
-  ): Promise<void> {
-    // Completing this leg is the only critical work. Inventory refresh, the remaining-legs log,
-    // and the integrity alert are side-effects — fire-and-forget so a slow emulator round-trip or
-    // rate-limited webhook can't hold the per-bot queue slot.
-    await this.ctx.tradeService
-      .completeBotTrade(botTrade.id, botId)
-      .then(() => {
-        this.log(
-          "info",
-          "Trade integrity: bot trade completed after cancelled signal",
-          {
-            botId,
-            parentTradeId: botTrade.trade.id,
-            botTradeId: botTrade.id,
-            databaseUserId: tradeState.userId,
-            robloxUserId: tradeState.robloxUserId,
-            robloxUsername: tradeState.robloxUsername,
-          },
-        );
-      })
-      .catch((error: unknown) => {
-        this.log("error", "Trade integrity: failed to complete bot trade", {
-          botId,
-          parentTradeId: botTrade.trade.id,
-          botTradeId: botTrade.id,
-          databaseUserId: tradeState.userId,
-          robloxUserId: tradeState.robloxUserId,
-          robloxUsername: tradeState.robloxUsername,
-          error: error instanceof Error ? error.message : String(error),
-        });
-        void this.ctx.notificationService
-          .sendDiscordNotification(
-            [
-              `**CRITICAL: Settlement Recovery Failed — Items Moved But DB Not Updated**`,
-              `- **Bot ID:** ${botId}`,
-              `- **Parent Trade ID:** ${botTrade.trade.id}`,
-              `- **Bot Trade ID:** ${botTrade.id}`,
-              `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`,
-              `- **Error:** ${error instanceof Error ? error.message : String(error)}`,
-            ].join("\n"),
-            TRADE_INTEGRITY_WEBHOOK,
-          )
-          .catch(() => {});
-      });
-
-    void this.fetchAndUpdateUserInventory(
-      botId,
-      tradeState.userId,
-      tradeState.robloxUsername,
-    ).catch((error: unknown) =>
-      this.log("error", "Failed to refresh user inventory", { botId, error }),
-    );
-    void this.informIfMoreTrades(tradeState, botId).catch((error: unknown) =>
-      this.log("error", "Failed to inform of more trades", { botId, error }),
-    );
-    void this.notifyTradeIntegrityAssessment(
-      botId,
-      tradeState,
-      botTrade,
-      settlementAssessment,
-    ).catch((error: unknown) =>
-      this.log("error", "Failed to send trade integrity alert", {
-        botId,
-        error,
-      }),
-    );
   }
 
   /**
@@ -899,7 +770,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
   ): string {
     switch (outcome) {
       case "trade_settled":
-        return "trade_cancelled signal recovered as completion";
+        return "settlement observed on a cancelled trade - NOT auto-completed";
       case "clean_cancel":
       case "partial_settlement":
       case "skipped_no_user_snapshot":

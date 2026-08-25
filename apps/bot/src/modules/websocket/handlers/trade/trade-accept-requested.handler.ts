@@ -48,6 +48,23 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
         this.toTradeItems(botTrade.items, TradeRole.APP),
       ),
     });
+    // Judge the offer only once the other side has accepted, because that is
+    // what freezes it: before then they can still swap items, so anything
+    // validated here is a snapshot they can invalidate after this bot has
+    // committed. `undefined` means the bot cannot see the other side's state
+    // at all (executor bots), which is not the same as "has not accepted" and
+    // must not gate them. The bot re-reports when the flag changes, so this is
+    // a hold, not a refusal.
+    if (message.partnerAccepted === false) {
+      this.log("info", "Holding accept until the other side accepts", {
+        botId,
+        parentTradeId: botTrade.trade.id,
+        botTradeId: botTrade.id,
+        robloxUsername: tradeState.robloxUsername,
+      });
+      return;
+    }
+
     if (
       this.hasItemIssues(
         botId,

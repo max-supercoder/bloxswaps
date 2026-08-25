@@ -922,9 +922,18 @@ export class BotSocketIoHandler {
         `Trade request to ${data.playerName} requested on bot ${data.botId}`,
       );
 
+      // The operator path knows a name, not an id. Resolve it here so a
+      // screen-reading bot gets the same identity the lobby check would give it.
+      const target = await this.prisma.user.findFirst({
+        where: { robloxUsername: data.playerName },
+        select: { robloxUserId: true },
+      });
+      if (!target) throw new Error(`No user named ${data.playerName}`);
+
       await this.gameSessionManager.sendTradeRequest(
         data.botId,
         data.playerName,
+        target.robloxUserId,
       );
 
       if (callback)

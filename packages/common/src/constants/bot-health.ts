@@ -12,7 +12,7 @@ export const WS_MAX_MISSED_PONGS = 3;
 export const LOBBY_COUNT_TTL_SECONDS = 30;
 
 // Active trade timeout constants (prevents bot hostage) - the ceiling calculateTradeTimeout clamps to, in seconds
-export const MAX_TRADE_TIMEOUT = 120;
+export const MAX_TRADE_TIMEOUT = 180;
 
 // Reconnect attempt (1-indexed) from which a failed adb connect escalates to a full emulator power-cycle instead of just relaunching the app - two relaunches failing means the guest itself is likely wedged, which an app restart can't fix.
 export const EMULATOR_REBOOT_ON_ATTEMPT = 3;

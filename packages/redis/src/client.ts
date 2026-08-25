@@ -226,6 +226,28 @@ export class RedisClient {
   }
 
   /**
+   * The subset of live bots a trade leg may be allocated to.
+   *
+   * Separate from bots:live because that set means "connected" and three other
+   * readers depend on it meaning exactly that — lobby occupancy counts, the
+   * inventory snapshot, and the API's server assignment all want lobby owners
+   * in it. Allocation does not: a lobby owner never trades (its Lua disables
+   * trade requests outright), so a leg allocated to one can never complete.
+   */
+  async setTradableBots(
+    botIds: Bot["id"][],
+    ttlSeconds: number,
+  ): Promise<void> {
+    const multi = this.client.multi();
+    multi.del("bots:tradable");
+    if (botIds.length > 0) {
+      multi.sAdd("bots:tradable", botIds);
+      multi.expire("bots:tradable", ttlSeconds);
+    }
+    await multi.exec();
+  }
+
+  /**
    * Lobby occupancy dead-man switch: refreshed by the bot's lobby reconcile
    * loop; expires on its own if the bot dies without cleaning up.
    */

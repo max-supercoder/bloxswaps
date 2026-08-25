@@ -3,7 +3,7 @@ import {
   checkImpersonationPair,
   LOBBY_COUNT_TTL_SECONDS,
 } from "@bloxswaps/common";
-import { type Bot, BotTradeStatus, Role } from "@bloxswaps/database";
+import { type Bot, BotTradeStatus, Role, TradeRole } from "@bloxswaps/database";
 import { PubSubService, RedisService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -379,7 +379,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
       );
       if (!leg) return [];
 
-      return [{ player, tradeBotId: leg.botId }];
+      return [{ player, tradeBotId: leg.botId, leg }];
     });
 
     // Read from players already holding a leg here, so an idle admin can never hold the bot open
@@ -390,13 +390,31 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
 
     const requested = new Set<PlayerWithTradeStatus["username"]>();
 
-    for (const { player, tradeBotId } of serving) {
+    // A player waiting with a leg and no request going out is invisible without
+    // this: every skip below used to be a bare `continue`.
+    if (serving.length === 0 && statuses.length > 0)
+      this.log("info", "No player is waiting on a leg in this lobby", {
+        botId,
+        playersSeen: statuses.length,
+        withTrade: statuses.filter((s) => s.userTrade).length,
+      });
+
+    for (const { player, tradeBotId, leg } of serving) {
       if (requested.has(player.username)) continue;
       requested.add(player.username);
 
       // A busy trade bot only takes itself out of this round — its peers stay eligible.
-      if (this.ctx.gameSessionManager.getBotState(tradeBotId)?.currentTrade)
+      const busy =
+        this.ctx.gameSessionManager.getBotState(tradeBotId)?.currentTrade;
+      if (busy) {
+        this.log("info", "Trade bot already holds a trade, skipping request", {
+          botId,
+          tradeBotId,
+          username: player.username,
+          heldTradeId: busy.tradeId,
+        });
         continue;
+      }
 
       // An empty inventory hash means never scanned, not "owns nothing". Allocation and the
       // screen reader's grid positions both read it, so dispatching before it is populated
@@ -413,6 +431,11 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         await this.ctx.gameSessionManager.sendTradeRequest(
           tradeBotId,
           player.username,
+          player.userId.toString(),
+          await this.withLookalikes(
+            this.toTradeItems(leg.items, TradeRole.USER),
+          ),
+          this.toTradeItems(leg.items, TradeRole.APP),
         );
         await new Promise((resolve) => setTimeout(resolve, 4000));
       } catch (error) {

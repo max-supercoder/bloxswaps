@@ -10,7 +10,7 @@
   "scripts": {
     "prepare": "pnpm build",
     "build": "tsc && pnpm copy-scripts",
-    "copy-scripts": "mkdir -p dist/scripts && cp src/scripts/*.lua dist/scripts/",
+    "copy-scripts": "node -e \"require('fs').cpSync('src/scripts','dist/scripts',{recursive:true})\"",
     "lint": "biome check .",
     "lint:fix": "biome check --write ."
   },
