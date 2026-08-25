@@ -4,7 +4,7 @@ import { slugifyName } from "@bloxswaps/common";
 import { Field, TextInput } from "@cms/app/(admin)/_components/fields";
 import { SLUG_PATTERN } from "@cms/constants/content";
 import type { Prisma } from "@cms/generated/client";
-import { Button } from "@heroui/react";
+import { Button, Card } from "@heroui/react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { createAuthorAction } from "../actions";
@@ -55,16 +55,22 @@ export function NewAuthorForm() {
 
   if (!isOpen)
     return (
-      <div>
-        <Button onPress={() => setIsOpen(true)} size="sm" variant="ghost">
-          New author
-        </Button>
+      <div className="flex justify-end">
+        {/* Same affordance as "+ New Post" on the blog list: one primary action per screen, and it
+            looks like one. */}
+        <button
+          className="flex items-center gap-1.5 rounded-md border border-accent bg-accent px-4 py-2.5 font-bold text-accent-foreground text-xs transition-colors hover:bg-accent-hover"
+          onClick={() => setIsOpen(true)}
+          type="button"
+        >
+          + New author
+        </button>
       </div>
     );
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-border/60 bg-surface/40 p-3.5">
-      <span className="font-bold text-sm">New author</span>
+    <Card className="flex flex-col gap-3 border border-border/30 bg-overlay p-4">
+      <span className="font-bold text-foreground text-sm">New author</span>
 
       {error && (
         <p className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-danger text-xs">
@@ -106,6 +112,6 @@ export function NewAuthorForm() {
           Create
         </Button>
       </div>
-    </section>
+    </Card>
   );
 }

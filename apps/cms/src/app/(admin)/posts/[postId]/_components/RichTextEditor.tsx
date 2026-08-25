@@ -65,9 +65,13 @@ const relFromMark = (rel: string | null | undefined): LinkRel =>
 export function RichTextEditor({
   body,
   onChange,
+  size = "full",
 }: {
   body: Prisma.JsonValue;
   onChange: (document: Prisma.InputJsonValue) => void;
+  /// A post body wants room to write in; an author bio is two sentences and should not open a
+  /// half-screen canvas to hold them.
+  size?: "full" | "compact";
 }) {
   const imageInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -91,8 +95,11 @@ export function RichTextEditor({
     immediatelyRender: false,
     editorProps: {
       attributes: {
-        class:
-          "prose prose-invert prose-sm max-w-none min-h-[520px] px-5 py-4 focus:outline-none",
+        // A plain string, not cn(): Tiptap types this attribute as string and cn() may return
+        // undefined.
+        class: `prose prose-invert prose-sm max-w-none px-5 py-4 focus:outline-none ${
+          size === "compact" ? "min-h-[9rem]" : "min-h-[520px]"
+        }`,
       },
     },
     onUpdate: ({ editor: instance }) =>

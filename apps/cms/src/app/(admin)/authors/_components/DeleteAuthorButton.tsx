@@ -3,31 +3,45 @@
 import type { AdminAuthor } from "@cms/lib/admin/authors";
 import { Button, Modal } from "@heroui/react";
 import { TrashIcon } from "@phosphor-icons/react/dist/ssr";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
+import { deleteAuthorAction } from "../actions";
 
 /**
  * Unlike a category, nothing stops this: `PostAuthor` cascades, so the posts survive with one
- * fewer byline. That is exactly why the dialog has to spell out the damage — the database will
- * not, and a post silently losing its only byline is not obvious afterwards.
+ * fewer byline. That is exactly why the dialog spells out the damage — the database will not, and
+ * a post silently losing its only byline is not obvious afterwards.
  */
 export function DeleteAuthorButton({
   author,
-  isPending,
-  onDelete,
   postCount,
   soleBylineCount,
 }: {
   author: AdminAuthor;
-  isPending: boolean;
-  onDelete: () => void;
   postCount: number;
   soleBylineCount: number;
 }) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  const remove = () =>
+    startTransition(async () => {
+      await deleteAuthorAction(author.id);
+      router.refresh();
+    });
+
   return (
     <Modal>
       <Modal.Trigger>
-        <Button aria-label="Delete author" size="sm" variant="ghost">
-          <TrashIcon size={14} />
-        </Button>
+        {/* Destructive actions do not look identical to benign ones: this one reddens on hover,
+            Edit does not. */}
+        <button
+          aria-label="Delete author"
+          className="rounded-md p-1.5 text-foreground/40 transition-colors hover:bg-danger/10 hover:text-danger"
+          type="button"
+        >
+          <TrashIcon size={15} />
+        </button>
       </Modal.Trigger>
       <Modal.Backdrop className="bg-black/80" variant="opaque">
         <Modal.Container className="w-full max-w-md" placement="center">
@@ -69,7 +83,7 @@ export function DeleteAuthorButton({
                   <Button
                     className="bg-danger text-danger-foreground"
                     isDisabled={isPending}
-                    onPress={onDelete}
+                    onPress={remove}
                     size="sm"
                   >
                     Delete

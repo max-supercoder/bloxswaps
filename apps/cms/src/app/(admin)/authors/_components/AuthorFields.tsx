@@ -48,6 +48,7 @@ export function AuthorFields({
       <Field label="Profile image">
         <ImageUploadField
           onChange={(avatarUrl) => onChange({ avatarUrl })}
+          shape="avatar"
           value={draft.avatarUrl}
         />
       </Field>
@@ -55,6 +56,7 @@ export function AuthorFields({
       <Field label="Bio">
         <RichTextEditor
           body={draft.bio}
+          size="compact"
           // The editor emits InputJsonValue and the draft stores JsonValue: the same document,
           // differing only in readonly-ness, so this crosses the two representations once here
           // rather than splitting bio into a seed and an edit.

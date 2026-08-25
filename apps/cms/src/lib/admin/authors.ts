@@ -32,11 +32,15 @@ export interface AuthorInput {
   socialLinks: SocialLink[];
 }
 
-/// Blank rows are dropped rather than stored: a half-filled link renders as a dead byline link.
+/**
+ * Filtered on the URL alone. A link with no destination is meaningless and worth dropping, but a
+ * link with no label is merely unlabelled — and the migrated data has exactly that, so filtering
+ * on the label would delete a real URL the moment anyone saved an unrelated field.
+ */
 const usableLinks = (links: SocialLink[]) =>
   links
     .map((link) => ({ label: link.label.trim(), url: link.url.trim() }))
-    .filter((link) => link.label && link.url);
+    .filter((link) => link.url);
 
 export async function createAuthor(slug: Author["slug"], input: AuthorInput) {
   const author = await prisma.author.create({
