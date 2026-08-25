@@ -84,6 +84,28 @@ Side = list[dict]
 Observation = dict[str, Side]
 
 
+def candidates_for(session) -> tuple[ExpectedItem, ...]:
+    """The leg's items, each named ONCE.
+
+    A leg can name the same item on both sides - the allocator hands the user's
+    items to whichever bot already owed one, so a swap produces exactly that -
+    and app_items + user_items then lists it twice. Two entries for one item is
+    not two candidates: the ranker sees a field whose top two share a render,
+    calls them the same picture, and refuses. MEASURED: a slot holding Skully
+    resolved cleanly against one candidate and returned None against the same
+    item twice, which failed every mirrored leg in the matrix.
+    """
+    seen: set[str] = set()
+    out: list[ExpectedItem] = []
+    for item in (*session.app_items, *session.user_items):
+        key = item.item_details_id or item.in_game_name
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(item)
+    return tuple(out)
+
+
 def plan_item(expected: ExpectedItem) -> PlanItem:
     """The leg item as the inventory grid and the card reader see it."""
     return PlanItem(
@@ -799,7 +821,7 @@ class TradeDriver:
                     return None
                 card_rarity = rarity_from_plate(frame, label_box(side, index))
                 card_chroma = slot_is_chroma(frame, side, index)
-                expected = self.session.app_items + self.session.user_items
+                expected = candidates_for(self.session)
                 item = resolve(
                     label,
                     rarity=card_rarity,
