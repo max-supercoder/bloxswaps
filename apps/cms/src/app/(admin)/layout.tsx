@@ -1,6 +1,5 @@
 import { getSession } from "@cms/lib/auth/session";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { SidebarLink } from "./_components/SidebarLink";
 
@@ -30,7 +29,7 @@ export default async function AdminLayout({
   children: ReactNode;
 }) {
   const session = await getSession();
-  if (!session) redirect("/signed-out");
+  if (!session) return <NoAccess />;
 
   return (
     <div className="min-h-dvh">
@@ -64,5 +63,22 @@ export default async function AdminLayout({
 
       <main className="ml-58 px-6 py-6">{children}</main>
     </div>
+  );
+}
+
+/**
+ * Rendered rather than redirected to: Access is what signs people in, so there is nowhere to send
+ * them. In practice this is a local dev server with no AUTH_DEV_EMAIL set — in front of Access,
+ * an unauthenticated request never reaches the app at all.
+ */
+function NoAccess() {
+  return (
+    <main className="mx-auto flex max-w-md flex-col gap-2 px-6 py-24 text-center">
+      <h1 className="font-semibold text-xl">No access</h1>
+      <p className="text-foreground/60 text-sm">
+        This request carried no verified identity. Reach the CMS through
+        Cloudflare Access, or set AUTH_DEV_EMAIL when running it locally.
+      </p>
+    </main>
   );
 }

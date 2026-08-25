@@ -1,67 +1,101 @@
-import { SESSION_COOKIE_NAME } from "@bloxswaps/common";
 import { env } from "@cms/env";
-import { cookies } from "next/headers";
+import type { CmsRole, CmsUser } from "@cms/generated/client";
+import { prisma } from "@cms/lib/db";
+import { createRemoteJWKSet, jwtVerify } from "jose";
+import { headers } from "next/headers";
 
 /**
- * The auth seam. This is the only file in the CMS that knows BloxSwaps exists — it trades the
- * existing session cookie for a CMS session so the app can be built and used before Cognito is
- * stood up. Replacing it means rewriting `getSession` and deleting the `@bloxswaps/common`
- * dependency; nothing else in the app reads a cookie or names a provider.
+ * The auth seam. Authentication happens at Cloudflare Access in front of this app, which verifies
+ * the person and injects a signed JWT on every request. The app's job is to check that signature
+ * and read who it is for.
+ *
+ * SECURITY: this is only sound if the origin cannot be reached except through Access. A directly
+ * addressable origin lets anyone set the header themselves and walk in — a Cloudflare Tunnel is
+ * what makes it safe. See README.md § Access.
  */
 
-/// The CMS's own roles, deliberately not BloxSwaps' `Role` enum: identity moves to Cognito, and
-/// EDITOR has no meaning outside content work.
-export type CmsRole = "ADMIN" | "EDITOR";
-
 export interface CmsSession {
-  /// Opaque id from whichever provider is in front. Stored on revisions as a plain column.
-  userId: string;
-  name: string;
+  userId: CmsUser["id"];
+  name: CmsUser["name"];
+  email: CmsUser["email"];
   role: CmsRole;
 }
 
-/// The subset of `SessionResponseDto` this seam reads. Narrowed by hand because the whole point of
-/// the split is that the CMS does not depend on `@bloxswaps/dto`.
-interface BloxswapsSession {
-  user?: {
-    id?: string;
-    robloxUsername?: string;
-    robloxDisplayName?: string | null;
-    roles?: string[];
-  };
+/// Built once and cached: it fetches the provider's signing keys and re-fetches them on rotation,
+/// so constructing it per request would mean an outbound call per request.
+let jwks: ReturnType<typeof createRemoteJWKSet> | null = null;
+
+const keySet = (jwksUrl: string) => {
+  jwks ??= createRemoteJWKSet(new URL(jwksUrl));
+
+  return jwks;
+};
+
+/// Cloudflare Access puts the identity in `email`.
+interface IdentityClaims {
+  email?: string;
+  name?: string;
 }
 
 /**
- * Returns null when there is no usable session — not signed in, expired, or signed in without
- * content access. Callers redirect; a missing session is an ordinary outcome.
+ * Returns null when the request carries no usable identity. Callers render a "no access" page —
+ * a missing identity is an ordinary outcome, since Access is what turns people away.
  *
- * A provider that is *unreachable* is not that, and throws: rendering an admin tool as
- * "signed out" when the thing that answers the question is down hides the actual failure.
+ * A *misconfigured* deployment is not that, and throws: treating it as "signed out" would quietly
+ * turn the CMS into a locked door with no explanation.
  */
 export async function getSession(): Promise<CmsSession | null> {
-  const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME);
-  if (!sessionCookie?.value) return null;
+  const identity = await verifyIdentity();
+  if (!identity?.email) return null;
 
-  const response = await fetch(`${env.BLOXSWAPS_API_BASE_URI}/auth/session`, {
-    headers: { cookie: `${SESSION_COOKIE_NAME}=${sessionCookie.value}` },
-    cache: "no-store",
+  // Created on first sign-in: whoever the proxy lets through gets an account, at the lowest role.
+  // Granting ADMIN is a separate, deliberate act — see scripts/set-role.mjs.
+  const user = await prisma.cmsUser.upsert({
+    where: { email: identity.email },
+    create: {
+      email: identity.email,
+      name: identity.name ?? identity.email.split("@")[0] ?? identity.email,
+    },
+    update: {},
   });
-  if (response.status === 401 || response.status === 403) return null;
-  if (!response.ok)
-    throw new Error(`Session lookup failed with ${response.status}`);
-
-  const { data } = (await response.json()) as { data?: BloxswapsSession };
-  const user = data?.user;
-  if (!user?.id) return null;
-
-  // Until Cognito carries its own groups, only a BloxSwaps ADMIN gets in. EDITOR exists in the
-  // type because the app grants on it; nothing issues it yet.
-  if (!user.roles?.includes("ADMIN")) return null;
 
   return {
     userId: user.id,
-    name: user.robloxDisplayName ?? user.robloxUsername ?? "Unknown",
-    role: "ADMIN",
+    name: user.name,
+    email: user.email,
+    role: user.role,
   };
+}
+
+async function verifyIdentity(): Promise<IdentityClaims | null> {
+  const headerList = await headers();
+
+  // Development has no proxy in front of it, so there is no token to verify. Guarded on NODE_ENV
+  // as well as on the variable being set, so a stray value in a deployed environment cannot
+  // become a way in.
+  if (process.env.NODE_ENV !== "production" && env.AUTH_DEV_EMAIL)
+    return { email: env.AUTH_DEV_EMAIL, name: env.AUTH_DEV_NAME };
+
+  // Checked before the header rather than after it: with nothing to verify against, every request
+  // would fall through to the "no access" page, which looks like a locked door but is an
+  // unconfigured app. Production only — a dev server has no proxy, and page.tsx says so.
+  if (process.env.NODE_ENV === "production") {
+    if (!env.AUTH_JWKS_URL)
+      throw new Error("AUTH_JWKS_URL is not set — no identity can be verified");
+    if (!env.AUTH_AUDIENCE)
+      throw new Error(
+        "AUTH_AUDIENCE is not set — a token minted for any other application in the same Access team would be accepted",
+      );
+  }
+  if (!env.AUTH_JWKS_URL) return null;
+
+  const token = headerList.get(env.AUTH_HEADER);
+  if (!token) return null;
+
+  const { payload } = await jwtVerify(token, keySet(env.AUTH_JWKS_URL), {
+    audience: env.AUTH_AUDIENCE,
+    issuer: env.AUTH_ISSUER,
+  });
+
+  return payload as IdentityClaims;
 }

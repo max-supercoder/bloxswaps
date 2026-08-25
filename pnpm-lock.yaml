@@ -382,6 +382,9 @@ importers:
       dotenv:
         specifier: ^16.4.5
         version: 16.4.7
+      jose:
+        specifier: ^5.10.0
+        version: 5.10.0
       next:
         specifier: 16.1.1
         version: 16.1.1(@babel/core@7.26.10)(@opentelemetry/api@1.9.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(sass@1.86.0)

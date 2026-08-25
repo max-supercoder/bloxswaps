@@ -29,6 +29,34 @@ There is no postgres client on Windows hosts, so run that one inside the contain
 `docker exec -i bloxswaps-bloxswaps-db-1 bash -s < apps/cms/scripts/copy-from-core.sh`, with both
 URLs passed as `-e` flags.
 
+## Access
+
+Nobody signs in to the CMS. Cloudflare Access sits in front of it, verifies the person, and injects
+a signed JWT; `src/lib/auth/session.ts` checks that signature and reads the email out of it. An
+account is created on first sign-in at `EDITOR`, so granting access means adding someone to the
+Access policy, not provisioning them here. Promotion is deliberate and separate:
+
+```bash
+pnpm --filter @bloxswaps/cms set-role someone@bloxswaps.com ADMIN
+```
+
+Three things have to be true of the deployment, and none of them are enforced by this code:
+
+1. **The origin has no public address.** Access verifies at the edge and injects a header — if the
+   origin is reachable directly, anyone can set that header themselves and walk straight in. A
+   Cloudflare Tunnel is what closes this; an ALB-only security group is the AWS equivalent.
+2. **`AUTH_AUDIENCE` is set to the application's AUD tag.** Access signs every application in a team
+   with the same key, so the audience claim is the only thing distinguishing a token minted for the
+   CMS from one minted for anything else behind the same team.
+3. **`GET /content/*` is exempt.** Access protects a hostname, not a path prefix. Those eleven
+   endpoints are the public read contract the website consumes anonymously — they need a bypass
+   policy on `/content/*`, or the CMS needs a second hostname that Access does not cover.
+
+Not Cloudflare? The header name is configurable, but an ALB is **not** a drop-in: it signs
+`x-amzn-oidc-data` against a per-`kid` PEM endpoint rather than a JWKS document, so `jose`'s
+`createRemoteJWKSet` cannot read its keys. That path needs a different key fetch, not a different
+URL.
+
 ## Verifying it
 
 ```bash
@@ -62,5 +90,5 @@ expected — see the deviations recorded in `docs/cms-port-decisions.md`.
 | `prisma/schema.prisma` | 14 content models, plus a `Setting` table of its own |
 | `src/app/content/**` | the public read endpoints — the frozen contract |
 | `src/lib/content/` | queries and response mappers, ported from the API's content module |
-| `src/lib/auth/session.ts` | the auth seam; the only file that knows BloxSwaps exists |
+| `src/lib/auth/session.ts` | the auth seam; the only file that reads the Access token |
 | `scripts/` | one-off content copy, and the two verification scripts |
