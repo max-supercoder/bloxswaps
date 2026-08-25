@@ -24,7 +24,7 @@ import numpy as np
 from agent.clock import Clock, SystemClock
 from agent.evidence import Evidence
 from agent.inventory_grid import add_plan
-from agent.item_match import normalize
+from agent.item_match import normalize, score
 from agent.lobby_flow import claim_all, detect_request_pending
 from agent.trade_flow import detect_trade_window, detect_trade_window_open
 from agent.trade_plan import PlanItem, best_match
@@ -32,7 +32,7 @@ from agent.trade_session import (
     COMMIT_RETRY_S,
     MAX_COMMIT_TAPS,
     CONFIRM_TIMEOUT_S,
-    LEG_GRACE_S,
+    LEG_EMPTY_GRACE_S,
     LEG_ITEMS_GRACE_S,
     CancelReason,
     ExpectedItem,
@@ -106,8 +106,50 @@ class _Rival:
     image: str
 
 
+# How close a card's text must be to name an item NOTHING will be ranked
+# against. The rival list is built on an EXACT display-name match while the text
+# gate accepts a 0.72 fuzzy ratio, and every pair in that gap used to be named
+# with no picture ever consulted: MEASURED over the catalogue, 528 substitutions
+# across 225 items, including `Eternal II` answering a leg for `Eternal III`
+# (0.947) and `Luger` answering `RedLuger` (0.769). Above this the name is taken
+# as its own evidence; below it the picture has to agree.
+UNGUARDED_NAME_MATCH = 0.95
+
+
+def _looks_like_itself(
+    item: ExpectedItem, crop: np.ndarray | None, banner: bool
+) -> bool:
+    """Whether the card looks like ``item``, with nothing to rank it against.
+
+    A one-candidate field has no runner-up, so the margin gate cannot fire and
+    MIN_FIT alone decides - which is exactly the question here: not "which of
+    these is it" but "is it this at all".
+    """
+    if crop is None or not item.image:
+        logger.info("unguarded_uncheckable item=%s", item.in_game_name)
+        return False
+
+    from agent.artwork import forced_choice
+
+    winner, fit, reason = forced_choice(
+        crop, [item], OFFER_BADGE, ACCEPTED_BANNER if banner else None
+    )
+    if winner is item:
+        return True
+    logger.info(
+        "unguarded_rejected slot does not look like %s (%s, %.3f)",
+        item.in_game_name,
+        reason or "poor_fit",
+        fit,
+    )
+    return False
+
+
 def _beats_lookalikes(
-    item: ExpectedItem, crop: np.ndarray | None, banner: bool = False
+    item: ExpectedItem,
+    crop: np.ndarray | None,
+    banner: bool = False,
+    label: str = "",
 ) -> bool:
     """Whether the artwork agrees the slot is ``item`` and not a lookalike."""
     rivals = [
@@ -116,7 +158,15 @@ def _beats_lookalikes(
         if row.get("image")
     ]
     if not rivals:
-        return True
+        # Nothing in the catalogue prints this item's card, so there is no
+        # ranking to do - but "no rival" is not "no check". The name that got
+        # here only had to score 0.72, so a near-miss reading of a DIFFERENT
+        # item lands here and used to be accepted outright. A name that is
+        # essentially exact stands on its own; anything looser has to be
+        # confirmed by the picture.
+        if score(label, item.label) >= UNGUARDED_NAME_MATCH:
+            return True
+        return _looks_like_itself(item, crop, banner)
     if crop is None or not item.image:
         logger.info(
             "lookalike_uncheckable item=%s rivals=%d", item.in_game_name, len(rivals)
@@ -170,7 +220,7 @@ def resolve(
         # CATALOGUE holds others that read identically, and the text gates pass
         # for all of them. Measured live: a leg for Stickers_G_2025 (Gun) was
         # settled with Summer_Stickers_K_2023 (Knife) exactly this way.
-        if not _beats_lookalikes(chosen, crop, banner):
+        if not _beats_lookalikes(chosen, crop, banner, label):
             return None
         return chosen
 
@@ -203,7 +253,7 @@ def resolve(
     # answer - because the two are byte-identical renders and only one of them
     # was in the field, so the twin gate had nothing to fire on. The same
     # expansion the single-candidate branch does has to happen here too.
-    if not _beats_lookalikes(winner, crop, banner):
+    if not _beats_lookalikes(winner, crop, banner, label):
         logger.info(
             "artwork_undecided label=%r reason=lookalike_outside_the_leg won=%s",
             label,
@@ -356,7 +406,7 @@ class TradeDriver:
             # left the bot in a window it could never fill and the trade died on
             # the backend timeout with the items never offered.
             owed = self.session.expected_app_count
-            grace = LEG_GRACE_S if owed == 0 else LEG_ITEMS_GRACE_S
+            grace = LEG_EMPTY_GRACE_S if owed == 0 else LEG_ITEMS_GRACE_S
             if self.session.elapsed(now) < grace:
                 out.detail = f"waiting for the leg (owes {owed})"
                 return out

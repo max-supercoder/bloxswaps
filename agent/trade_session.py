@@ -55,6 +55,12 @@ COMMIT_RETRY_S = 2.5
 MAX_COMMIT_TAPS = 3
 
 LEG_GRACE_S = 8.0
+# A leg that owes NOTHING never sends an add_items_to_trade at all, so there is
+# nothing in flight to wait for: the API states the count up front and this path
+# only runs when it said zero. Measured, the old 8s grace bound every single
+# time - the floor for a deposit leg was exactly 8.0s of doing nothing. Kept
+# non-zero only so a leg still binding gets a beat before the first report.
+LEG_EMPTY_GRACE_S = 1.0
 # A leg that owes items waits far longer: add_items_to_trade was measured
 # arriving 12s after the window opened, behind a trade_started handler that
 # alone took 1195ms.
