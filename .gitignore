@@ -64,3 +64,8 @@ agent/templates/icons/
 # Generated per-device Lua staging config (carries the bot auth token)
 apps/bot/lua/config.lua
 apps/bot/lua/config.*.lua
+
+# Live trade rigs: these drive the emulator host over ssh and embed its address.
+packages/database/*-matrix.mjs
+packages/database/run-matrix.mjs
+packages/database/*-matrix*.log
