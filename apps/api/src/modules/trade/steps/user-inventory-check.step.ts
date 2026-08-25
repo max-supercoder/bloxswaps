@@ -1,7 +1,7 @@
 import { TradeRole, User } from "@bloxswaps/database";
-import { PrismaService } from "@bloxswaps/nest";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import Decimal from "decimal.js";
+import { InventoryService } from "../../inventory/inventory.service";
 import { UserService } from "../../user/user.service";
 import { INVENTORY_VERIFY_THRESHOLD } from "../trade.constants";
 import { TradeStep } from "../trade.step";
@@ -13,7 +13,7 @@ export class UserInventoryCheckStep extends TradeStep<
   EnrichedTradeInput
 > {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly inventoryService: InventoryService,
     private readonly userService: UserService,
   ) {
     super();
@@ -47,15 +47,9 @@ export class UserInventoryCheckStep extends TradeStep<
     userId: User["id"],
   ): Promise<string[]> {
     const userItems = items.filter((item) => item.tradeRole === TradeRole.USER);
-    const userInventory = await this.prisma.userInventory.findMany({
-      where: {
-        userId,
-        itemDetailsId: { in: userItems.map((i) => i.itemDetailsId) },
-      },
-      select: { itemDetailsId: true, quantity: true },
-    });
-    const owned = new Map(
-      userInventory.map((i) => [i.itemDetailsId, i.quantity]),
+    const owned = await this.inventoryService.getUserInventoryQuantities(
+      userId,
+      userItems.map((i) => i.itemDetailsId),
     );
 
     const shortfalls: string[] = [];

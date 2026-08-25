@@ -7,6 +7,7 @@ import {
 import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
 import { BotModule } from "../bot/bot.module";
+import { InventoryModule } from "../inventory/inventory.module";
 import { ItemModule } from "../item/item.module";
 import { SettingModule } from "../setting/setting.module";
 import { UserModule } from "../user/user.module";
@@ -36,6 +37,7 @@ import { TradeCooldownService } from "./trade-cooldown.service";
     ItemModule,
     SettingModule,
     BotModule,
+    InventoryModule,
   ],
   exports: [TradeService],
   providers: [
