@@ -21,6 +21,18 @@ export async function listCategories(locale: CategoryTranslation["locale"]) {
 
 export type AdminCategory = Awaited<ReturnType<typeof listCategories>>[number];
 
+/**
+ * Prisma reports a taken slug as P2002 naming the invocation and the column. That text reaches the
+ * editor verbatim in development and is replaced by a generic string in production, so neither
+ * case tells them the one thing they can act on: pick another slug.
+ */
+const asSlugConflict = (error: unknown, slug: Category["slug"]) => {
+  if ((error as { code?: string }).code === "P2002")
+    return new Error(`The slug "${slug}" is already taken by another category`);
+
+  return error;
+};
+
 export interface CategoryInput {
   slug: Category["slug"];
   name: Category["name"];
@@ -39,10 +51,11 @@ export async function updateCategory(
   categoryId: Category["id"],
   input: CategoryInput,
 ) {
-  const category = await prisma.category.update({
-    where: { id: categoryId },
-    data: input,
-  });
+  const category = await prisma.category
+    .update({ where: { id: categoryId }, data: input })
+    .catch((error: unknown) => {
+      throw asSlugConflict(error, input.slug);
+    });
 
   // A category's name and slug ride along on every post card that references it, so there is no
   // narrower purge than everything.
@@ -94,19 +107,23 @@ export async function createCategory({
   slug,
   translationName,
 }: CreateCategoryInput) {
-  const category = await prisma.category.create({
-    data: {
-      slug,
-      name,
-      translations: {
-        create: {
-          locale,
-          name: translationName,
-          status: TranslationStatus.APPROVED,
+  const category = await prisma.category
+    .create({
+      data: {
+        slug,
+        name,
+        translations: {
+          create: {
+            locale,
+            name: translationName,
+            status: TranslationStatus.APPROVED,
+          },
         },
       },
-    },
-  });
+    })
+    .catch((error: unknown) => {
+      throw asSlugConflict(error, slug);
+    });
 
   await revalidateAll();
 

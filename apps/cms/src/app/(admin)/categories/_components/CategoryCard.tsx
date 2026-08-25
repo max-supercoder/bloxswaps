@@ -32,6 +32,29 @@ export interface CategoryDestination {
 /// sent as null to actually unset it rather than storing an empty string.
 const orNull = (value: string) => value.trim() || null;
 
+const FIELD_GRID = "grid gap-x-4 gap-y-3.5 sm:grid-cols-2";
+
+/**
+ * Only the shared half is labelled. The English fields above it are what this screen is for, and
+ * naming the default states the obvious; the exception is that `Category` columns are the same in
+ * every locale, which is also the only reason two fields here both read as "name".
+ */
+function SharedGroup({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-baseline gap-2 border-border/40 border-b pb-2">
+        <span className="font-bold text-[11px] text-foreground/70 uppercase tracking-wider">
+          Same in every language
+        </span>
+        <span className="text-[11px] text-foreground/35">
+          Shared by every locale
+        </span>
+      </div>
+      <div className={FIELD_GRID}>{children}</div>
+    </div>
+  );
+}
+
 export function CategoryCard({
   category,
   destinations,
@@ -97,24 +120,25 @@ export function CategoryCard({
   const postCount = category._count.posts;
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-border/60 bg-surface/40 p-3.5">
+    <section className="flex flex-col gap-5 rounded-lg border border-border/40 bg-surface/30 p-5">
       <div className="flex flex-wrap items-center gap-2.5">
-        <span className="font-bold text-sm">
-          {translation?.name ?? category.name}
+        <span className="font-semibold text-[15px] text-foreground">
+          {translation?.name || category.name}
         </span>
-        <span className="rounded-md border border-border/50 bg-background px-2 py-0.5 font-bold text-[11px] text-foreground/50">
+        <span className="rounded-md border border-border/50 bg-background px-2 py-0.5 font-mono text-[11px] text-foreground/50">
           /{category.slug}
         </span>
-        <span className="text-[11px] text-foreground/40">
-          {postCount} post{postCount === 1 ? "" : "s"}
-        </span>
+
+        <span className="grow" />
+
         {!translation && (
-          <span className="rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 font-bold text-[10px] text-warning">
+          <span className="rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 font-bold text-[10px] text-warning uppercase tracking-wide">
             No {locale.toUpperCase()} copy
           </span>
         )}
-
-        <span className="grow" />
+        <span className="text-[11px] text-foreground/40 tabular-nums">
+          {postCount} post{postCount === 1 ? "" : "s"}
+        </span>
 
         <DeleteCategoryButton
           category={category}
@@ -133,8 +157,8 @@ export function CategoryCard({
         </p>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={`Name (${locale.toUpperCase()})`}>
+      <div className={FIELD_GRID}>
+        <Field label="Name">
           <TextInput
             onChange={setLocaleName}
             placeholder="What readers see in this language"
@@ -142,6 +166,51 @@ export function CategoryCard({
           />
         </Field>
 
+        <Field
+          label="Meta title"
+          trailing={
+            <CharacterCount
+              length={metaTitle.length}
+              max={META_TITLE_MAX_LENGTH}
+            />
+          }
+        >
+          <TextInput onChange={setMetaTitle} value={metaTitle} />
+        </Field>
+
+        <div className="sm:col-span-2">
+          <Field label="Page description">
+            <TextArea
+              onChange={setPageDescription}
+              placeholder="Intro copy at the top of the category page"
+              value={pageDescription}
+            />
+          </Field>
+        </div>
+
+        <div className="sm:col-span-2">
+          <Field
+            label="Meta description"
+            trailing={
+              <CharacterCount
+                length={metaDescription.length}
+                max={META_DESCRIPTION_MAX_LENGTH}
+              />
+            }
+          >
+            {/* A textarea, not an input: 160 characters do not read in a single line, and the
+                counter above is meaningless if the text scrolls out of view. */}
+            <TextArea
+              onChange={setMetaDescription}
+              placeholder="What Google shows beneath the title"
+              rows={2}
+              value={metaDescription}
+            />
+          </Field>
+        </div>
+      </div>
+
+      <SharedGroup>
         <Field label="Default name">
           <TextInput
             onChange={setName}
@@ -161,51 +230,17 @@ export function CategoryCard({
             value={iconUrl}
           />
         </Field>
-      </div>
 
-      <Field label="Featured image URL">
-        <TextInput
-          onChange={setFeaturedImageUrl}
-          placeholder="https://…"
-          value={featuredImageUrl}
-        />
-      </Field>
-
-      <Field label="Page description">
-        <TextArea
-          onChange={setPageDescription}
-          placeholder="Intro copy at the top of the category page"
-          value={pageDescription}
-        />
-      </Field>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field
-          label="Meta title"
-          trailing={
-            <CharacterCount
-              length={metaTitle.length}
-              max={META_TITLE_MAX_LENGTH}
-            />
-          }
-        >
-          <TextInput onChange={setMetaTitle} value={metaTitle} />
+        <Field label="Featured image URL">
+          <TextInput
+            onChange={setFeaturedImageUrl}
+            placeholder="https://…"
+            value={featuredImageUrl}
+          />
         </Field>
+      </SharedGroup>
 
-        <Field
-          label="Meta description"
-          trailing={
-            <CharacterCount
-              length={metaDescription.length}
-              max={META_DESCRIPTION_MAX_LENGTH}
-            />
-          }
-        >
-          <TextInput onChange={setMetaDescription} value={metaDescription} />
-        </Field>
-      </div>
-
-      <div className="flex items-center justify-end gap-3">
+      <div className="flex items-center justify-end gap-3 border-border/40 border-t pt-3.5">
         {!isSlugValid && (
           <span className="text-[11px] text-danger">
             Lowercase letters, digits and single hyphens only

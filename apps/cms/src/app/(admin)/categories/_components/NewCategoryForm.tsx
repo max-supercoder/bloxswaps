@@ -42,18 +42,24 @@ export function NewCategoryForm({ locale }: { locale: string }) {
       }
     });
 
+  // Closed, this is a flex child sitting beside the page title. Open, `w-full` makes the wrapping
+  // row give it the whole width, so the form is never squeezed into a header slot.
   if (!isOpen)
     return (
-      <div>
-        <Button onPress={() => setIsOpen(true)} size="sm" variant="ghost">
-          New category
-        </Button>
-      </div>
+      <button
+        className="flex items-center gap-1.5 rounded-md border border-accent bg-accent px-4 py-2.5 font-bold text-accent-foreground text-xs transition-colors hover:bg-accent-hover"
+        onClick={() => setIsOpen(true)}
+        type="button"
+      >
+        + New category
+      </button>
     );
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-border/60 bg-surface/40 p-3.5">
-      <span className="font-bold text-sm">New category</span>
+    <section className="flex w-full flex-col gap-3.5 rounded-lg border border-border/40 bg-surface/30 p-5">
+      <span className="font-semibold text-[15px] text-foreground">
+        New category
+      </span>
 
       {error && (
         <p className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-danger text-xs">
@@ -61,7 +67,7 @@ export function NewCategoryForm({ locale }: { locale: string }) {
         </p>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-x-4 gap-y-3.5 sm:grid-cols-2">
         <Field label="Name">
           <TextInput
             onChange={(value) => {
@@ -85,12 +91,7 @@ export function NewCategoryForm({ locale }: { locale: string }) {
         </Field>
       </div>
 
-      <p className="text-[11px] text-foreground/40">
-        The name is written as the {locale.toUpperCase()} copy. Every other
-        locale falls back to it until someone writes one.
-      </p>
-
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-2 border-border/40 border-t pt-3.5">
         <Button onPress={() => setIsOpen(false)} size="sm" variant="ghost">
           Cancel
         </Button>

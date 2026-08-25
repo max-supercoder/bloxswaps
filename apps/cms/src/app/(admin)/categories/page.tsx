@@ -1,22 +1,15 @@
-import { defaultLocale, locales } from "@bloxswaps/common";
+import { defaultLocale } from "@bloxswaps/common";
 import { listCategories } from "@cms/lib/admin/categories";
 import { CategoryCard } from "./_components/CategoryCard";
-import { LocaleBar } from "./_components/LocaleBar";
 import { NewCategoryForm } from "./_components/NewCategoryForm";
 
-interface CategoriesPageProps {
-  searchParams: Promise<{ locale?: string }>;
-}
-
-export default async function CategoriesPage({
-  searchParams,
-}: CategoriesPageProps) {
-  const { locale: requested } = await searchParams;
-  const locale = (locales as readonly string[]).includes(requested ?? "")
-    ? (requested as string)
-    : defaultLocale;
-
-  const categories = await listCategories(locale);
+/**
+ * English only, by decision: a category name is a Roblox game title, which is a proper noun in
+ * most languages, and nothing machine-translates categories so every locale would be hand-written.
+ * The other 20 locales keep whatever rows they already have; this screen simply does not edit them.
+ */
+export default async function CategoriesPage() {
+  const categories = await listCategories(defaultLocale);
 
   // Every card offers to move posts somewhere, so each one needs to know about the others.
   const destinations = categories.map((category) => ({
@@ -26,27 +19,24 @@ export default async function CategoriesPage({
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="font-bold text-lg">Categories</h1>
-        <p className="text-[11px] text-foreground/40">
-          One locale at a time, so a gap in a language is visible across every
-          category at once. Nothing machine-translates these.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-bold text-2xl">Categories</h1>
+          <p className="mt-1 text-foreground/50 text-xs">
+            Game categories and their page-level SEO settings.
+          </p>
+        </div>
+
+        <NewCategoryForm locale={defaultLocale} />
       </div>
 
-      <LocaleBar current={locale} />
-
-      <NewCategoryForm locale={locale} />
-
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3.5">
         {categories.map((category) => (
           <CategoryCard
             category={category}
             destinations={destinations}
-            // Each card seeds its fields from these props once, so the locale belongs in the key
-            // or switching would leave the previous language's copy in the boxes.
-            key={`${category.id}:${locale}`}
-            locale={locale}
+            key={category.id}
+            locale={defaultLocale}
           />
         ))}
       </div>
