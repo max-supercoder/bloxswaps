@@ -66,11 +66,15 @@ LEG_EMPTY_GRACE_S = 1.0
 # alone took 1195ms.
 LEG_ITEMS_GRACE_S = 45.0
 PARTNER_TIMEOUT_S = 30.0
-# How long the bot may sit at ARE-YOU-SURE-that-never-came before deciding its
-# accept was rolled back. The prompt follows our own tap within about a second;
-# past this the partner has taken their acceptance back, which puts the window
-# back to a plain offer and leaves nothing to confirm.
-ACCEPT_ROLLBACK_S = 3.0
+# How long the screen must keep disagreeing with the state machine before the
+# state machine gives way and goes BACKWARDS.
+#
+# Forwards is immediate: the screen moving on is the whole reason to move on.
+# Backwards is held briefly because the button animates - our own ACCEPT tap
+# leaves a plain offer on screen for a frame or two before ARE YOU SURE paints,
+# and reacting to that instantly would bounce out of ACCEPTED and tap ACCEPT a
+# second time.
+STATE_DISAGREE_S = 1.5
 # A hard cap on one open window, measured from when it opened and NOT reset by
 # anything that happens inside it. Every other deadline restarts on a state
 # change, so a partner who accepts and un-accepts on a loop bounces the bot
@@ -161,6 +165,9 @@ class TradeSession:
     # When the window first opened. The per-state clock restarts on every
     # transition; this one does not, so it can bound the whole visit.
     window_opened_at: float | None = None
+    # When the screen first disagreed with `state`, cleared the moment they
+    # agree again. Only a disagreement that PERSISTS moves the state backwards.
+    disagreed_since: float | None = None
     started_reported: bool = False
 
     def __post_init__(self) -> None:

@@ -29,12 +29,12 @@ from agent.lobby_flow import claim_all, detect_request_pending
 from agent.trade_flow import detect_trade_window, detect_trade_window_open
 from agent.trade_plan import PlanItem, best_match
 from agent.trade_session import (
-    ACCEPT_ROLLBACK_S,
     COMMIT_RETRY_S,
     MAX_COMMIT_TAPS,
     CONFIRM_TIMEOUT_S,
     LEG_EMPTY_GRACE_S,
     LEG_ITEMS_GRACE_S,
+    STATE_DISAGREE_S,
     WINDOW_TOTAL_S,
     CancelReason,
     ExpectedItem,
@@ -356,6 +356,12 @@ class TradeDriver:
         if frame is None:
             frame = driver.screenshot()
 
+        # Read the screen and bring the state into line with it BEFORE anything
+        # below looks at that state: the deadline that is checked, the handler
+        # that runs and the state this tick reports all have to be the one the
+        # window agrees with, not the one we were in when the tick began.
+        self._reconcile(detect_trade_window(frame), now)
+
         out = TickOutcome(state=session.state)
 
         # Once committed, NOTHING diverts this session away from _in_confirming.
@@ -395,6 +401,82 @@ class TradeDriver:
         if handler is None:
             return out
         return handler(driver, reader, frame, out, now)
+
+    def _state_on_screen(self, kind: str) -> TradeState | None:
+        """What the window says about OUR side, or None if it says nothing.
+
+        The button is the tell, and it is the same element throughout: ARE YOU
+        SURE once we have accepted, CANCEL once our commit has landed and the
+        partner is who we are waiting on.
+
+        A plain ACCEPT means only "not accepted". It cannot separate
+        WINDOW_OPEN from READY - both look exactly like this - so the screen is
+        given no say between them. Those two are the agent's own business:
+        WINDOW_OPEN is where the leg is reported and the bot's items go in, and
+        skipping it would mean the leg never binds at all.
+        """
+        if kind == "confirm":
+            return TradeState.ACCEPTED
+        if kind == "bot_accepted":
+            return TradeState.CONFIRMING
+        if kind in ("filled_ready", "filled_cooldown", "open"):
+            return TradeState.READY
+        return None
+
+    def _reconcile(self, kind: str | None, now: float) -> None:
+        """Make the state follow the screen, rather than the screen follow it.
+
+        A trade does not only run forwards. A partner can take an acceptance
+        back, which drops the window from a confirm prompt to a plain offer, and
+        a machine that only ever advances then waits for a prompt that can no
+        longer appear - measured live as a bot doing nothing at all while a
+        partner accepted, un-accepted and re-accepted in front of it.
+
+        Two things are left alone. A COMMITTED trade never reverses: past that
+        tap the items may already have moved, so a quiet screen is not
+        permission to go back and offer again. And a window that has not yet
+        reported itself is not hurried out of WINDOW_OPEN, because that is where
+        the leg is bound.
+        """
+        session = self.session
+        if kind is None or session.state is TradeState.CONFIRMING:
+            session.disagreed_since = None
+            return
+
+        seen = self._state_on_screen(kind)
+        if seen is None or seen is session.state:
+            session.disagreed_since = None
+            return
+
+        # Only our own accept and commit are legible on screen, so those are the
+        # only transitions it may drive.
+        if seen is TradeState.READY and session.state is not TradeState.ACCEPTED:
+            session.disagreed_since = None
+            return
+        if seen in (TradeState.ACCEPTED, TradeState.CONFIRMING):
+            if session.state is TradeState.WINDOW_OPEN and not session.started_reported:
+                session.disagreed_since = None
+                return
+            session.disagreed_since = None
+            session.enter(seen, now)
+            return
+
+        # Backwards: our accept is gone from the window. Held briefly, because
+        # the button animates and our own tap leaves a plain offer on screen for
+        # a frame or two before ARE YOU SURE paints.
+        if session.disagreed_since is None:
+            session.disagreed_since = now
+            return
+        if now - session.disagreed_since < STATE_DISAGREE_S:
+            return
+
+        # Gone backwards and stayed there. Whatever the API approved, it
+        # approved a screen that no longer exists, so the offer has to be
+        # re-read and re-judged before anything is tapped again.
+        logger.info("state_followed_screen from=accepted to=ready window=%s", kind)
+        session.disagreed_since = None
+        session.accept_approved = False
+        session.enter(TradeState.READY, now)
 
     # ------------------------------------------------------------------ states
 
@@ -652,24 +734,10 @@ class TradeDriver:
             return out
 
         if kind != "confirm":
-            # Waiting for a prompt that is not coming. Our ACCEPT turns into ARE
-            # YOU SURE within about a second; a window that has gone back to a
-            # plain offer means the partner took their acceptance back, which
-            # rolls ours back with it. Sitting here waiting for a confirm that
-            # can never appear is what let a partner accept, un-accept, and then
-            # re-accept while the bot did nothing at all until it timed out.
-            #
-            # Back to READY, where the offer is re-read and re-reported, so the
-            # API judges the screen as it is NOW. The approval is dropped with
-            # it: a yes was given for a partner who had accepted.
-            if self.session.elapsed(now) > ACCEPT_ROLLBACK_S:
-                self.session.accept_approved = False
-                self.session.enter(TradeState.READY, now)
-                out.state, out.detail = (
-                    self.session.state,
-                    "the partner took their acceptance back",
-                )
-                return out
+            # Not the confirm prompt yet. If the window has genuinely gone back
+            # to a plain offer - the partner taking their acceptance back rolls
+            # ours back with it - _reconcile returns this session to READY on a
+            # later tick and the offer is re-read and re-judged there.
             out.detail = f"expected confirm, screen says {kind}"
             return out
 

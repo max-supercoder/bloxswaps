@@ -14,7 +14,7 @@ import pytest
 
 from agent.actions import ActionRequest
 from agent.trade_session import (
-    ACCEPT_ROLLBACK_S,
+    STATE_DISAGREE_S,
     WINDOW_TOTAL_S,
     CancelReason,
     TradeSession,
@@ -61,9 +61,9 @@ def test_the_window_clock_starts_once_and_only_once() -> None:
     assert session.window_elapsed(200.0) == 100.0
 
 
-def test_the_cap_is_longer_than_a_rolled_back_accept() -> None:
-    """Bouncing back to READY must not be mistaken for the hostage case."""
-    assert ACCEPT_ROLLBACK_S < WINDOW_TOTAL_S
+def test_the_cap_outlasts_a_single_disagreement() -> None:
+    """Following the screen backwards must not be mistaken for the hostage case."""
+    assert STATE_DISAGREE_S < WINDOW_TOTAL_S
 
 
 @pytest.mark.parametrize("named", [77, "77"])
@@ -154,3 +154,102 @@ def test_an_unreadable_name_is_not_taken_as_a_match() -> None:
 
     assert not same_player("", "opbloxbm")
     assert not same_player("opbloxbm", "")
+
+
+# --- the state follows the screen --------------------------------------------
+#
+# A trade does not only run forwards. A partner can take an acceptance back,
+# which drops the window from a confirm prompt to a plain offer. A machine that
+# only ever advances then waits for a prompt that can no longer appear.
+
+
+def _driver_at(kind_frames, name):
+    class _D:
+        def screenshot(self):
+            return kind_frames[name]
+
+        def tap(self, x, y):
+            pass
+
+    return _D()
+
+
+def test_the_screen_can_only_drive_what_it_can_actually_see() -> None:
+    """A plain ACCEPT cannot separate WINDOW_OPEN from READY - both look so.
+
+    Letting it try skipped WINDOW_OPEN, which is where trade_started is emitted
+    and the leg is bound, so the leg never bound at all.
+    """
+    from agent.trade_driver import TradeDriver
+
+    session = _session()
+    driver = object.__new__(TradeDriver)
+    driver.session = session
+
+    session.enter(TradeState.WINDOW_OPEN, 100.0)
+    driver._reconcile("filled_ready", 101.0)
+    assert session.state is TradeState.WINDOW_OPEN, "a plain offer says nothing here"
+
+
+def test_our_own_commit_is_read_off_the_button() -> None:
+    """CANCEL where ARE YOU SURE was means our commit landed."""
+    from agent.trade_driver import TradeDriver
+
+    session = _session()
+    driver = object.__new__(TradeDriver)
+    driver.session = session
+    session.started_reported = True
+
+    session.enter(TradeState.ACCEPTED, 100.0)
+    driver._reconcile("bot_accepted", 100.1)
+
+    assert session.state is TradeState.CONFIRMING
+
+
+def test_a_withdrawn_acceptance_returns_to_ready_but_not_instantly() -> None:
+    """Held briefly: our own tap leaves a plain offer up while the button paints."""
+    from agent.trade_driver import TradeDriver
+
+    session = _session()
+    driver = object.__new__(TradeDriver)
+    driver.session = session
+    session.accept_approved = True
+    session.enter(TradeState.ACCEPTED, 100.0)
+
+    driver._reconcile("filled_ready", 100.2)
+    assert session.state is TradeState.ACCEPTED, "not on one frame of disagreement"
+
+    driver._reconcile("filled_ready", 100.2 + STATE_DISAGREE_S + 0.1)
+    assert session.state is TradeState.READY
+    assert not session.accept_approved, "the yes was for a screen that is gone"
+
+
+def test_a_flicker_does_not_move_the_state() -> None:
+    from agent.trade_driver import TradeDriver
+
+    session = _session()
+    driver = object.__new__(TradeDriver)
+    driver.session = session
+    session.enter(TradeState.ACCEPTED, 100.0)
+
+    driver._reconcile("filled_ready", 100.2)
+    driver._reconcile("confirm", 100.4)
+    driver._reconcile("filled_ready", 100.6)
+
+    assert session.state is TradeState.ACCEPTED
+    assert session.disagreed_since == 100.6, "the clock restarts when they agree"
+
+
+def test_a_committed_trade_never_goes_backwards() -> None:
+    """Past that tap the items may already have moved."""
+    from agent.trade_driver import TradeDriver
+
+    session = _session()
+    driver = object.__new__(TradeDriver)
+    driver.session = session
+    session.enter(TradeState.CONFIRMING, 100.0)
+
+    for t in (101.0, 105.0, 200.0):
+        driver._reconcile("filled_ready", t)
+
+    assert session.state is TradeState.CONFIRMING
