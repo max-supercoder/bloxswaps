@@ -8,7 +8,7 @@ import { SidebarLink } from "./_components/SidebarLink";
 const SECTIONS = [
   { label: "Dashboard", href: null },
   { label: "Blog", href: "/posts" as const },
-  { label: "Page Content", href: null },
+  { label: "Page Content", href: "/pages" as const },
   { label: "Categories", href: null },
   { label: "Authors", href: null },
   { label: "Settings", href: null },

@@ -15,6 +15,10 @@ import {
   TRANSLATION_STATUS_LABELS,
   TRANSLATION_STATUS_STYLES,
 } from "@cms/constants/admin";
+import {
+  META_DESCRIPTION_MAX_LENGTH,
+  META_TITLE_MAX_LENGTH,
+} from "@cms/constants/content";
 import type { Prisma } from "@cms/generated/client";
 import type {
   AdminAuthorOption,
@@ -62,8 +66,6 @@ export interface EditorPost {
 }
 
 // Google truncates around these, so the counters warn rather than hard-limit.
-const META_TITLE_MAX_LENGTH = 60;
-const META_DESCRIPTION_MAX_LENGTH = 160;
 
 const SIDEBAR_CARD = "border border-border/30 bg-overlay p-4";
 const CARD_TITLE = "mb-3 font-semibold text-foreground text-sm";
