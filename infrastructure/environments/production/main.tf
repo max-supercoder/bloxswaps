@@ -145,3 +145,22 @@ module "botops" {
   proxy_secret_arn   = module.proxy.proxy_secret_arn
   bot_api_secret_arn = module.bot_api.bot_api_secret_arn
 }
+
+module "cms" {
+  source = "../../modules/cms"
+
+  environment     = var.environment
+  cluster_arn     = module.cluster.cluster_arn
+  vpc_id          = module.network.vpc_id
+  private_subnets = module.network.private_subnets
+  region          = var.region
+
+  container_image = var.cms_container_image
+
+  auth_jwks_url = var.cms_auth_jwks_url
+  auth_audience = var.cms_auth_audience
+
+  web_app_url   = var.cms_web_app_url
+  s3_bucket     = var.cms_s3_bucket
+  s3_public_url = var.cms_s3_public_url
+}

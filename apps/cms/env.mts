@@ -7,8 +7,8 @@ export const env = createEnv({
     CMS_DATABASE_URL: z.string().url(),
 
     // Identity comes from Cloudflare Access in front of the app, which verifies the person and
-    // injects a signed JWT. The header name is configurable because that is the one thing that
-    // differs between access proxies; the token must still be a JWT verifiable against a JWKS.
+    // injects a signed JWT. The header name is configurable because that is the one thing an
+    // access proxy is likely to change; the token must still be a JWT verifiable against a JWKS.
     AUTH_HEADER: z.string().default("cf-access-jwt-assertion"),
     AUTH_JWKS_URL: z.string().url().optional(),
     // `min(1)` is load-bearing on both: jose skips a check on an empty string but still demands the

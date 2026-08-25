@@ -31,10 +31,10 @@ URLs passed as `-e` flags.
 
 ## Access
 
-Nobody signs in to the CMS. Cloudflare Access sits in front of it, verifies the person, and injects
-a signed JWT; `src/lib/auth/session.ts` checks that signature and reads the email out of it. An
-account is created on first sign-in at `EDITOR`, so granting access means adding someone to the
-Access policy, not provisioning them here. Promotion is deliberate and separate:
+Nobody signs in to the CMS. Cloudflare Access verifies the person at the edge and injects a signed
+JWT; `src/lib/auth/session.ts` checks that signature and reads the email out of it. An account is
+created on first sign-in at `EDITOR`, so granting access means adding someone to the Access policy,
+not provisioning them here. Promotion is deliberate and separate:
 
 ```bash
 pnpm --filter @bloxswaps/cms set-role someone@bloxswaps.com ADMIN
@@ -42,20 +42,17 @@ pnpm --filter @bloxswaps/cms set-role someone@bloxswaps.com ADMIN
 
 Three things have to be true of the deployment, and none of them are enforced by this code:
 
-1. **The origin has no public address.** Access verifies at the edge and injects a header — if the
-   origin is reachable directly, anyone can set that header themselves and walk straight in. A
-   Cloudflare Tunnel is what closes this; an ALB-only security group is the AWS equivalent.
-2. **`AUTH_AUDIENCE` is set to the application's AUD tag.** Access signs every application in a team
-   with the same key, so the audience claim is the only thing distinguishing a token minted for the
-   CMS from one minted for anything else behind the same team.
-3. **`GET /content/*` is exempt.** Access protects a hostname, not a path prefix. Those eleven
-   endpoints are the public read contract the website consumes anonymously — they need a bypass
-   policy on `/content/*`, or the CMS needs a second hostname that Access does not cover.
-
-Not Cloudflare? The header name is configurable, but an ALB is **not** a drop-in: it signs
-`x-amzn-oidc-data` against a per-`kid` PEM endpoint rather than a JWKS document, so `jose`'s
-`createRemoteJWKSet` cannot read its keys. That path needs a different key fetch, not a different
-URL.
+1. **The origin has no reachable address.** Access verifies at the edge and injects a header — if
+   the origin can be reached directly, anyone can set that header themselves and walk straight in.
+   The task runs behind a Cloudflare Tunnel in a private subnet with an egress-only security group,
+   so there is nothing to reach.
+2. **`AUTH_AUDIENCE` is the application AUD tag.** Access signs every application in a team with
+   the same key, so the audience claim is the only thing distinguishing a token minted for the CMS
+   from one minted for anything else in the team.
+3. **`GET /content/*` is exempt.** Those eleven endpoints are the public read contract the website
+   consumes anonymously, and Access protects a hostname. Define **two** applications on the same
+   host — `cms.<domain>/content` with a Bypass/Everyone policy, and `cms.<domain>` with the real
+   allow policy. Access matches the more specific path first.
 
 ## Verifying it
 
@@ -83,12 +80,48 @@ node apps/cms/scripts/diff-against-api.mjs http://localhost:3000
 Both read the same source content, so any difference is the port changing behaviour. Three are
 expected — see the deviations recorded in `docs/cms-port-decisions.md`.
 
+## Deploying
+
+Fargate on the cluster the rest of BloxSwaps already runs on, reached through a Cloudflare Tunnel
+rather than a load balancer. The task definition carries two containers: the CMS, and a
+`cloudflared` sidecar that dials out to Cloudflare and serves traffic back down that connection.
+They share the task network namespace, so the tunnel reaches the app on loopback and the app
+publishes no port to the VPC at all.
+
+| Piece | Where |
+|---|---|
+| Image | `apps/cms/Dockerfile` — `output: "standalone"`, prisma client force-traced in |
+| Infrastructure | `infrastructure/modules/cms` — ECS service, tunnel sidecar, egress-only SG |
+| Image build + service update | `.github/workflows/production-cms-deploy.yaml` |
+| Schema | `.github/workflows/production-cms-migrations.yaml` |
+
+Standing it up the first time needs five things done by hand, none of which the code can do:
+
+1. **Create the database.** `CREATE DATABASE bloxswaps_cms` on the existing instance — decision #2.
+   `prisma migrate deploy` connects to a database, it does not create one.
+2. **Create the ECR repository** `bloxswaps-cms`, which the deploy workflow pushes to.
+3. **Create the tunnel** in Cloudflare Zero Trust, route the hostname to `http://localhost:3002`,
+   and take its token. A token-run tunnel takes its ingress rules from the dashboard rather than
+   from a config file in the image, so the hostname mapping lives there.
+4. **Create the two Access applications** described above, and copy the AUD tag of the CMS one into
+   `cms_auth_audience`. Without it the app refuses to start in production, deliberately.
+5. **Seed the secret.** `bloxswaps/production/cms-secret` needs `databaseUrl`,
+   `cloudflareTunnelToken` and `revalidateSecret`. All three keys must exist even if
+   `revalidateSecret` is empty — ECS resolves every key at task start, so a missing one stops the
+   task booting rather than degrading.
+
+Then `terraform apply`, the migrations workflow, and the deploy workflow. The first person through
+Access gets an `EDITOR` account automatically; promote with `set-role`.
+
 ## Layout
 
 | Path | What lives there |
 |---|---|
-| `prisma/schema.prisma` | 14 content models, plus a `Setting` table of its own |
+| `prisma/schema.prisma` | 14 content models, plus `Setting` and `CmsUser` of its own |
 | `src/app/content/**` | the public read endpoints — the frozen contract |
+| `src/app/(admin)/**` | the editor screens. Blog is ported; the other five sections are stubs |
+| `src/app/healthz` | what the load balancer polls — touches nothing |
 | `src/lib/content/` | queries and response mappers, ported from the API's content module |
-| `src/lib/auth/session.ts` | the auth seam; the only file that reads the Access token |
-| `scripts/` | one-off content copy, and the two verification scripts |
+| `src/lib/admin/` | the write side: posts, translations, status transitions, media |
+| `src/lib/auth/session.ts` | the auth seam; the only file that reads a proxy assertion |
+| `scripts/` | one-off content copy, `set-role`, and the two verification scripts |

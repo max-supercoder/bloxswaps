@@ -25,19 +25,25 @@ models.
 **#5 is Dispal's call** (2026-08-20): isolate the CMS from the API entirely rather than leave
 workers on `apps/api`.
 
-**#3 is Nathanael's call** (2026-08-25), and it supersedes Cognito — which was never more than a
-placeholder for "whatever Ben stands up". He first asked for email + password so Natio could test
-while BloxSwaps is down, then replaced that with an access proxy the same hour. Cloudflare Access
-was picked over an ALB because it needs no infrastructure stood up first.
+**#3 is Nathanael's call** (2026-08-25). He first asked for email + password so Natio could test
+while BloxSwaps is down, then replaced that with an access proxy the same hour.
 
-Nothing in the app names a provider: it verifies a JWT from a configurable header against a JWKS
-URL. Swapping providers is env, **except** for an ALB, which publishes per-`kid` PEM keys instead of
-a JWKS and so needs a different key fetch. The three deployment conditions this relies on are in
-`apps/cms/README.md` § Access — the origin being unreachable except through Access is the one that
-turns the whole scheme into an open door if it is missed.
+**The ALB was considered and rejected (2026-08-25).** `apps/botops` already runs the AWS version of
+this — `infrastructure/modules/botops` stands up Cognito federated to Identity Center behind an
+ALB, and `apps/botops/src/server/access.ts` already verifies the `x-amzn-oidc-data` assertion — so
+the recommendation was to clone it and stay on the house pattern. Max chose Cloudflare anyway. The
+ALB branch was written and then deleted rather than left as a configurable option nobody exercises;
+`git log` has it if the decision is ever revisited.
 
-**#4 is written up in `docs/content-api.md` on `feat/admin-cms` (commit `a090d03e`), which has not
-landed on `main`.** Until it does, the contract exists only alongside PR #748.
+What Cloudflare buys in exchange: the origin ends up with **no inbound rule at all**, which is a
+stronger lockdown than ALB-only ingress. The task sits in a private subnet and a `cloudflared`
+sidecar dials out, so there is no address to reach and therefore no way to forge the identity header
+by talking to the origin directly.
+
+What it costs: a tunnel, two Access applications, and an AUD tag — none of which this team runs
+today, and the CMS becomes the only service off the house pattern. The `/content/*` carve-out is
+the fiddly part, because Access protects a hostname rather than a path and so needs a second
+application with a Bypass policy. All five manual steps are in `apps/cms/README.md` § Deploying.
 
 ---
 

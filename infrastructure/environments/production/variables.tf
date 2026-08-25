@@ -53,3 +53,36 @@ variable "botops_saml_metadata_url" {
   type        = string
   default     = "https://portal.sso.eu-west-2.amazonaws.com/saml/metadata/MjI1MTM1NzUwMTU5X2lucy03NTM1YmZmZDU5ZTU0MzMw"
 }
+
+variable "cms_container_image" {
+  description = "ECR image the CMS service runs. The deploy workflow replaces this per release; terraform only seeds the first task definition"
+  type        = string
+}
+
+variable "cms_auth_jwks_url" {
+  description = "Cloudflare Access signing keys for the team the CMS application lives in"
+  type        = string
+}
+
+variable "cms_auth_audience" {
+  description = "The Access application AUD tag. Every application in a team is signed by the same key, so this is the only thing scoping a token to the CMS"
+  type        = string
+}
+
+variable "cms_s3_bucket" {
+  description = "Bucket editor image uploads are written to, under a cms/ prefix"
+  type        = string
+  default     = "bloxswaps-blog-assets"
+}
+
+variable "cms_s3_public_url" {
+  description = "Public base URL those uploads are served from"
+  type        = string
+  default     = "https://bloxswaps-blog-assets.s3.us-east-2.amazonaws.com"
+}
+
+variable "cms_web_app_url" {
+  description = "Public site base URL, called to purge its cache on publish"
+  type        = string
+  default     = ""
+}
