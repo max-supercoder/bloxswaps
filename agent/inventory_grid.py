@@ -4,28 +4,35 @@ Measured off a live 800x450 trade window. The grid is the only way to add an
 item: the in-trade search cannot add multiple quantities, so an item is found by
 scrolling and reading cards.
 
-Two properties make that cheap rather than a linear scan of 1080 items:
+The grid is sorted by rarity then name, so ``add_plan`` walks it once in that
+order and meets every wanted item without ever scrolling back.
 
-- the grid is sorted by rarity, and every expected item's rarity is known from
-  ItemDetails, so a scan can stop once it has passed the target's band.
-- a scrollbar sits right of the grid, so scroll position and end-of-list are
-  observable instead of inferred from "nothing changed".
+End of list is judged on the grid's own pixels, not on the scrollbar. The thumb
+is reliable enough to GRAB, which is how the rewind works, but not to derive a
+position from: the reader that tried scored 0.19 then 0.99 across a gesture in
+which no pixel changed.
 
 The top row is clipped by the viewport, so only fully visible rows are read.
 """
 
 from __future__ import annotations
 
+import logging
+import os
 from dataclasses import dataclass
 
 import numpy as np
 
-from agent.trade_window import Box, rarity_from_plate
+from agent.trade_window import (
+    CHROMA_MIN_HUE_BANDS,
+    SEARCH_BOX,
+    Box,
+    chroma_chip_box,
+    hue_band_count,
+    rarity_from_plate,
+)
 
-# Re-measured on a live 800x450 trade window: the coloured name plates sit at
-# y266 and y351 (pitch 85) with columns at x128/194/260/326, which puts the card
-# artwork at y207-266 and y292-351. A tap at the centre of the first row,
-# (291,236), was confirmed live to add the item under it.
+# Measured on a live 800x450 trade window; a tap at a card's centre adds it.
 COLUMNS_X = (57, 140, 224, 307)
 CARD_W = 78
 CARD_H = 74
@@ -34,29 +41,60 @@ ROW_PITCH = 107
 FIRST_FULL_ROW_Y = 201
 VISIBLE_ROWS = 2
 
-# The plate itself is y266-280, but OCR is not given the plate — it is given a
-# box padded past the glyphs. A crop tight to the text clips it and RapidOCR
-# fragments the word: at 14px "Frostflame" read as "FrosS" and "Luger" as
-# "LgBer", the same failure trade_window.py records for its own slot labels,
-# which is why that module uses 18 rather than the 13 its text occupies.
+# Padded past the plate: a crop tight to the text makes RapidOCR fragment the
+# word ("Frostflame" read as "FrosS" at 14px).
 LABEL_GAP = -3
 LABEL_H = 25
 BADGE_W = 30
 BADGE_H = 18
 
-# Scrollbar track, right of the grid. The thumb is markedly brighter than it.
-SCROLLBAR_BOX = Box(390, 181, 10, 258)
-THUMB_BRIGHTNESS_MARGIN = 12
+# The scrollbar at x 390..400 is decorative. A drag was tried at every x from
+# 391 to 403 with the thumb parked at the bottom of its track: it never moved,
+# and neither did the list. Scrolling is only ever done by dragging the grid.
 
-# A scroll gesture drags inside the grid itself, not on the scrollbar.
-# The duration matters as much as the distance: at 300ms this is a FLING, and
-# momentum carried the grid from scroll fraction 0.19 straight to 0.99 in one
-# gesture, skipping every row between and making a present item look absent.
-# A slow drag moves only as far as the finger does.
+# Every gesture stays inside the grid viewport. The old ones started at y=263
+# and so anything longer than 187px ran off the bottom of an 800x450 screen and
+# was silently clamped: 230px and 300px drags moved the list the same distance.
 SCROLL_X = 223
-SCROLL_FROM_Y = 370
-SCROLL_TO_Y = 263
-SCROLL_DURATION_MS = 900
+SCROLL_TOP_Y = 200
+
+# Measured on a live grid: the list moves 0.262 of a track unit per pixel of
+# finger, exactly linear from 107px to 160px, and one row of items is 28 track
+# units. So a drag of ROW_PITCH advances one row, which is what the old 107px
+# gesture did.
+#
+# Deliberately under two rows even though two are on screen and both are read:
+# under-travel merely re-reads a row, over-travel walks past one and reports an
+# item the bot owns as missing.
+SCROLL_STEP_ROWS = 1.8
+SCROLL_STEP_PX = round(ROW_PITCH * SCROLL_STEP_ROWS)
+SCROLL_DURATION_MS = 600
+
+# Nothing to read on the way past, so the rewind takes the longest drag the
+# viewport allows, fires several back to back without looking, and only then
+# checks. One drag moves ~63 track units of a 199-unit range, so three cover
+# the list from anywhere; checking between them costs a screenshot and a settle
+# each and was most of the 5.5s a full rewind measured.
+REWIND_PX = 240
+REWIND_BATCH = 3
+REWIND_DURATION_MS = 400
+# Longer than a mid-list settle on purpose. A batch that reaches the top drives
+# the remainder of its travel into the elastic boundary, and the spring-back was
+# measured still moving at 0.3s: the first scan then read nothing and the walk
+# reported an item the bot owns as missing.
+REWIND_SETTLE_S = 0.6
+
+# Measured settled within 0.15s of the gesture ending, at every duration from
+# 400ms to 900ms, with no overscroll bounce at any of them.
+SCROLL_SETTLE_S = 0.3
+
+logger = logging.getLogger(__name__)
+
+# How closely an offer slot's label has to read like the item that was tapped.
+# The same 0.72 the rest of the agent uses for OCR'd names. This compares one
+# OCR read against another, not a card against the catalogue, so it is checking
+# that the tap landed - not deciding what the item is.
+OFFER_LABEL_MATCH = 0.72
 
 
 def _edge_tolerance(track_span: int) -> int:
@@ -66,22 +104,6 @@ def _edge_tolerance(track_span: int) -> int:
 
 class GridReadError(Exception):
     """The grid could not be read well enough to act on."""
-
-
-@dataclass(frozen=True)
-class ScrollPosition:
-    """Where the grid is scrolled to, read off the scrollbar thumb."""
-
-    fraction: float
-    at_top: bool
-    at_bottom: bool
-    thumb_span: int
-    track_span: int
-
-    @property
-    def fully_visible(self) -> bool:
-        """True when the whole list fits and no scrolling is needed."""
-        return self.at_top and self.at_bottom
 
 
 def card_box(row: int, column: int) -> Box:
@@ -103,47 +125,20 @@ def card_badge_box(row: int, column: int) -> Box:
     return Box(card.x + CARD_W - BADGE_W, card.y + 1, BADGE_W, BADGE_H)
 
 
-def read_scroll_position(image: np.ndarray) -> ScrollPosition:
-    """Locate the scrollbar thumb to derive position and end-of-list."""
-    track = SCROLLBAR_BOX.crop(image)
-    if track.size == 0:
-        raise GridReadError("scrollbar track is outside the frame")
-
-    grey = track.mean(axis=2) if track.ndim == 3 else track
-    per_row = grey.mean(axis=1)
-    threshold = per_row.mean() + THUMB_BRIGHTNESS_MARGIN
-    lit = np.where(per_row > threshold)[0]
-    if lit.size == 0:
-        # No thumb brighter than the track means the list fits on one screen.
-        return ScrollPosition(0.0, True, True, len(per_row), len(per_row))
-
-    top, bottom = int(lit.min()), int(lit.max())
-    track_span = len(per_row)
-    thumb_span = bottom - top + 1
-    slack = track_span - thumb_span
-    fraction = 0.0 if slack <= 0 else top / slack
-    return ScrollPosition(
-        fraction=fraction,
-        at_top=top <= _edge_tolerance(track_span),
-        at_bottom=bottom >= track_span - 1 - _edge_tolerance(track_span),
-        thumb_span=thumb_span,
-        track_span=track_span,
-    )
-
-
 def scroll_up_gesture(screen: tuple[int, int]) -> tuple[int, int, int, int, int]:
-    """Swipe that moves the grid back toward the top."""
-    start = Box(SCROLL_X, SCROLL_TO_Y, 0, 0).scaled(screen)
-    end = Box(SCROLL_X, SCROLL_FROM_Y, 0, 0).scaled(screen)
+    """Swipe that moves the grid back toward the top of the list."""
+    start = Box(SCROLL_X, SCROLL_TOP_Y, 0, 0).scaled(screen)
+    end = Box(SCROLL_X, SCROLL_TOP_Y + REWIND_PX, 0, 0).scaled(screen)
     return (start.x, start.y, end.x, end.y, SCROLL_DURATION_MS)
 
 
 def grid_signature(frame: np.ndarray) -> bytes:
     """A cheap fingerprint of the grid area, for telling movement from stillness.
 
-    Used instead of the scrollbar: the thumb reader was measured reporting
-    fraction 0.19 then 0.99 across a gesture during which not one pixel of the
-    screen changed, so neither at_top nor at_bottom can be trusted.
+    Compares equal only when no NEW frame has been rendered, which is not the
+    same as the grid having stopped. Safe here because the samples either side
+    are a whole gesture apart; anything sampling faster than the emulator's
+    30fps would read a dropped frame as stillness.
     """
     import cv2
 
@@ -173,29 +168,39 @@ def scroll_to_top(driver, *, clock=None, max_scrolls: int = 20) -> None:
 
     last = grid_signature(driver.screenshot())
     for _ in range(max_scrolls):
-        x0, y0, x1, y1, duration = scroll_up_gesture((800, 450))
-        swipe(x0, y0, x1, y1, duration)
-        clock.sleep(0.45)
+        x0, y0, x1, y1, _duration = scroll_up_gesture((800, 450))
+        for _ in range(REWIND_BATCH):
+            swipe(x0, y0, x1, y1, REWIND_DURATION_MS)
+        clock.sleep(REWIND_SETTLE_S)
         current = grid_signature(driver.screenshot())
+        # Unchanged across a whole batch means the list could not move: it is
+        # at the top. Safe to read as stillness because the samples are a batch
+        # apart, far longer than a dropped frame.
         if current == last:
             return
         last = current
 
 
 def scroll_gesture(screen: tuple[int, int]) -> tuple[int, int, int, int, int]:
-    """Swipe that advances the grid by roughly one row, scaled to ``screen``."""
-    start = Box(SCROLL_X, SCROLL_FROM_Y, 0, 0).scaled(screen)
-    end = Box(SCROLL_X, SCROLL_TO_Y, 0, 0).scaled(screen)
+    """Swipe that advances the grid by ``SCROLL_STEP_ROWS``, scaled to ``screen``."""
+    start = Box(SCROLL_X, SCROLL_TOP_Y + SCROLL_STEP_PX, 0, 0).scaled(screen)
+    end = Box(SCROLL_X, SCROLL_TOP_Y, 0, 0).scaled(screen)
     return (start.x, start.y, end.x, end.y, SCROLL_DURATION_MS)
 
 
-# The inventory has two tabs and the selection STICKS between trades: a window
-# opened after someone last looked at Pets shows Pets, and a weapons scan then
-# reads an empty grid and reports the items missing. Seen exactly that. Tapping
-# a tab that is already selected is harmless, so the tab is simply asserted
-# rather than detected — the active and inactive tabs differ by 0.03, which is
-# too little to threshold reliably.
+# The tab selection STICKS between trades, so a weapons scan after someone left
+# it on Pets reads an empty grid. Asserted rather than detected: re-tapping the
+# selected tab is harmless, and active and inactive differ by only 0.03.
 TAB_POSITIONS = {"weapons": (88, 182), "pets": (155, 182)}
+# Which tab an item's catalogue type is filed under. Guns, Knives and Misc share
+# the weapons tab; Pets have their own, and a leg holding one has to switch to
+# it or the walk meets every card on the wrong tab and reports the item missing.
+TAB_FOR_CATEGORY = {"pet": "pets"}
+
+
+def tab_for(category: str, default: str = "weapons") -> str:
+    """The inventory tab holding an item of this catalogue type."""
+    return TAB_FOR_CATEGORY.get((category or "").strip().lower(), default)
 
 
 def select_tab(driver, tab: str, *, clock=None, settle_s: float = 0.8) -> None:
@@ -214,69 +219,6 @@ def select_tab(driver, tab: str, *, clock=None, settle_s: float = 0.8) -> None:
 FIRST_TRADEABLE_COLUMN = 2
 
 
-def add_items_by_position(
-    driver,
-    count: int,
-    *,
-    clock=None,
-    column: int = FIRST_TRADEABLE_COLUMN,
-    row: int = 0,
-    settle_s: float = 1.2,
-) -> list[tuple[int, int]]:
-    """Add ``count`` items by tapping the same grid position repeatedly.
-
-    Adding an item REMOVES its card and the grid closes the gap — measured live:
-    after Harvester was added from row 0 column 2, Icepiercer slid into that
-    exact slot. So the same coordinate yields a different item each time, and
-    re-tapping one position is how successive items get added. Computing four
-    positions up front and tapping them in turn would instead skip items.
-
-    Each tap is confirmed against the bot's own offer row before the next one,
-    so a tap that failed to register stops the run rather than silently
-    under-filling the offer.
-    """
-    from agent.clock import SystemClock
-    from agent.trade_window import SLOTS_PER_SIDE, offer_count
-
-    clock = clock or SystemClock()
-    if not 1 <= count <= SLOTS_PER_SIDE:
-        raise ValueError(f"count must be 1..{SLOTS_PER_SIDE}, got {count}")
-
-    taps: list[tuple[int, int]] = []
-    frame = driver.screenshot()
-    before = offer_count(frame, "bot")
-
-    for added in range(count):
-        card = card_box(row, column)
-        x, y = card.x + CARD_W // 2, card.y + CARD_H // 2
-        driver.tap(x, y)
-        taps.append((x, y))
-        clock.sleep(settle_s)
-
-        frame = driver.screenshot()
-        now = offer_count(frame, "bot")
-        if now != before + added + 1:
-            raise GridReadError(
-                f"tap {added + 1} of {count} at ({x},{y}) did not add an item: "
-                f"bot offer holds {now}, expected {before + added + 1}"
-            )
-    return taps
-
-
-def read_visible_cards(frame: np.ndarray, reader) -> list[tuple[int, int, str]]:
-    """Every fully visible card as (row_y, column, label text).
-
-    Rows are detected on the frame, not assumed: the grid scrolls continuously,
-    so a card sits wherever the scroll left it.
-    """
-    screen = (frame.shape[1], frame.shape[0])
-    cards: list[tuple[int, int, str]] = []
-    for row_y in detect_row_ys(frame):
-        for column in range(len(COLUMNS_X)):
-            cards.append((row_y, column, read_row_label(frame, reader, row_y, column)))
-    return cards
-
-
 def read_row_label(frame: np.ndarray, reader, row_y: int, column: int) -> str:
     """One card's label at a detected row. A single crop, ~20ms."""
     from agent.item_match import looks_like_item_name
@@ -286,135 +228,185 @@ def read_row_label(frame: np.ndarray, reader, row_y: int, column: int) -> str:
     return text if looks_like_item_name(text) else ""
 
 
-def find_card(frame: np.ndarray, reader, name: str) -> tuple[int, int] | None:
-    """Locate a card by item name among the visible rows.
+# The in-grid search field. Typing filters the grid to matching cards, which
+# reaches any item in about a second where a walk to the far end takes ten.
+SEARCH_XY = (SEARCH_BOX[0] + SEARCH_BOX[2] // 2, SEARCH_BOX[1] + SEARCH_BOX[3] // 2)
+# The field KEEPS its text between operations: typing into a dirty field made
+# "RainbowRainbow" and returned nothing. Longest display name is well under this.
+SEARCH_CLEAR_PRESSES = 28
+SEARCH_SETTLE_S = 0.35
+# Results land in the first rows; anything past them is not a filtered result.
+SEARCH_MAX_RESULT_ROWS = 2
+ADB_PATH = os.environ.get("MM2_ADB", "D:/MuMuPlayerGlobal/nx_main/adb.exe")
 
-    Resolved through ``item_match``, never by string equality: this UI font
-    makes RapidOCR read "Icepiercer" as "lcepiercer" and drop spaces.
+
+def _shell(driver, *args) -> None:
+    """adb shell, for the one thing no driver exposes: typing."""
+    import subprocess
+
+    # Not every driver carries the serial in the same place, and a wrong one
+    # would type into another emulator.
+    serial = getattr(driver, "serial", None) or getattr(
+        getattr(driver, "config", None), "serial", None
+    )
+    if not serial:
+        raise GridReadError("driver exposes no serial; cannot type")
+    subprocess.run(
+        [ADB_PATH, "-s", serial, "shell", *args],
+        capture_output=True,
+        timeout=20,
+    )
+
+
+def type_search(driver, text: str, *, clock) -> None:
+    """Focus the field, wipe it, and type ``text``.
+
+    Wiping is not optional. Reading the field back to confirm is deliberately
+    NOT done: at this size OCR renders "Harvester" as "Hanvestel" and "Default"
+    as "Defaut", identically at every typing speed, so a read-back would reject
+    correct input. What is checked instead is the RESULT CARDS, whose labels are
+    large and read cleanly.
     """
-    from agent.item_match import normalize, score
-
-    best: tuple[float, int, int] | None = None
-    for row in range(VISIBLE_ROWS):
-        for column in range(len(COLUMNS_X)):
-            text = read_card_label(frame, reader, row, column)
-            if not normalize(text):
-                continue
-            hit = score(text, name)
-            if best is None or hit > best[0]:
-                best = (hit, row, column)
-            # A perfect read is not going to be beaten; stop paying for the rest.
-            if hit >= 0.995:
-                return (row, column)
-    if best is None or best[0] < 0.72:
-        return None
-    return (best[1], best[2])
+    driver.tap(*SEARCH_XY)
+    clock.sleep(0.25)
+    _shell(driver, "input", "keyevent", "KEYCODE_MOVE_END")
+    _shell(driver, "input", "keyevent", *(["KEYCODE_DEL"] * SEARCH_CLEAR_PRESSES))
+    clock.sleep(0.15)
+    _shell(driver, "input", "text", text.replace(" ", "%s"))
+    clock.sleep(SEARCH_SETTLE_S)
 
 
-def read_card_label(frame: np.ndarray, reader, row: int, column: int) -> str:
-    """One card's label. A single crop, so re-checking a card is ~10ms."""
-    screen = (frame.shape[1], frame.shape[0])
-    return reader.read(card_label_box(row, column).scaled(screen).crop(frame)).strip()
+def search_candidates(driver, reader, want) -> list[tuple[int, int]]:
+    """Every card the filter left that could be ``want``, as (row_y, column).
 
-
-def add_item_by_name(
-    driver,
-    reader,
-    name: str,
-    quantity: int = 1,
-    *,
-    clock=None,
-    settle_s: float = 0.45,
-    max_scrolls: int = 40,
-) -> list[tuple[int, int]]:
-    """Add ``quantity`` of ``name``, locating the card as rarely as possible.
-
-    A stack stays put as it is drawn down, so the card only moves when the last
-    one leaves it — at which point the grid closes the gap and something else
-    slides into that position. Locating once and then re-checking only the card
-    just tapped costs one OCR crop per unit instead of eight plus a screenshot,
-    and it still refuses to tap a position that is no longer the wanted item.
+    Filtering is a SUBSTRING match: "Ice" returns Icebreaker, Icepiercer,
+    Icecream and Iceflake. The results are a shortlist, never an answer, so each
+    goes through the same name/rarity/chroma gate the walk uses.
     """
-    from agent.clock import SystemClock
-    from agent.item_match import score
+    from agent.trade_plan import matches
 
-    clock = clock or SystemClock()
-    taps: list[tuple[int, int]] = []
-    position: tuple[int, int] | None = None
-
-    for unit in range(quantity):
-        if position is None:
-            position = _scroll_to_card(driver, reader, name, clock, max_scrolls)
-            if position is None:
-                raise GridReadError(
-                    f"{name!r} not found in the grid "
-                    f"(added {unit} of {quantity} before it ran out)"
-                )
-        row, column = position
-        card = card_box(row, column)
-        x, y = card.x + CARD_W // 2, card.y + CARD_H // 2
-        driver.tap(x, y)
-        taps.append((x, y))
-        clock.sleep(settle_s)
-
-        if unit + 1 == quantity:
-            break
-        # Still the same item under the cursor? One crop decides.
-        frame = driver.screenshot()
-        if score(read_card_label(frame, reader, row, column), name) < 0.72:
-            position = None
-    return taps
-
-
-def _scroll_to_card(driver, reader, name: str, clock, max_scrolls: int):
-    """Find ``name``, scrolling from the top until it appears or the list ends."""
     frame = driver.screenshot()
-    found = find_card(frame, reader, name)
-    if found is not None:
-        return found
+    hits = []
+    for row_y in detect_row_ys(frame)[:SEARCH_MAX_RESULT_ROWS]:
+        for column in range(len(COLUMNS_X)):
+            label = read_row_label(frame, reader, row_y, column)
+            if not label:
+                continue
+            if matches(
+                label,
+                want,
+                card_is_chroma=card_is_chroma_at(frame, row_y, column),
+                card_rarity=rarity_from_plate(frame, row_label_box(row_y, column)),
+            ):
+                hits.append((row_y, column))
 
-    for _ in range(max_scrolls):
-        position = read_scroll_position(frame)
-        if position.at_bottom:
-            return None
-        x0, y0, x1, y1, duration = scroll_gesture((frame.shape[1], frame.shape[0]))
-        swipe = getattr(driver, "swipe", None)
-        if swipe is None:
-            raise GridReadError("driver cannot scroll: no swipe()")
-        swipe(x0, y0, x1, y1, duration)
-        clock.sleep(0.5)
-        frame = driver.screenshot()
-        found = find_card(frame, reader, name)
-        if found is not None:
-            return found
-    return None
+    # Every hit is ranked, not just contested ones. Skipping the picture when the
+    # text matched exactly ONE card is the same mistake in a smaller costume:
+    # measured, a grid holding a single `Summer_Stickers_K_2023` was tapped
+    # straight into the offer for a `Stickers_G_2024` line, because both cards
+    # print "Stickers" on a grey COMMON plate and nothing else was consulted.
+    # The tap also emptied that plan line, so the walk that would have found the
+    # right card never ran and the leg died holding a Knife it was never owed.
+    if not hits:
+        return hits
+    return _artwork_filter(frame, hits, want)
 
 
-# The green "Chroma" chip sits immediately above the name plate, left-aligned,
-# and is the ONLY place a card says it is chroma — the label underneath reads
-# the base name ("Sweet", not "Chroma Sweet"). Proportions are taken from a
-# card screenshot rather than a live frame, so the band is deliberately wide
-# and the test is a colour run rather than an exact box.
-# UNVALIDATED against a live chroma card in this fleet's grid.
-# Measured against a real Chroma Sweet: the chip is a ~13x13 blob, so a loose
-# box dilutes it. Scanning a whole inventory, this box reads 0.184 on the chroma
-# card and at most 0.014 on every other card; the original 46x28 box read 0.093
-# against 0.057, which is not a margin worth betting an item on.
-CHROMA_CHIP_DX = 8
-CHROMA_CHIP_DY = -20
-CHROMA_CHIP_W = 32
-CHROMA_CHIP_H = 16
-# The chip is a RAINBOW gradient with "Chroma" written on it, so what marks it
-# is not a colour but the SPREAD of colours. A green test called Skully chroma
-# because its green skull artwork sits in the chip zone. Counting hue bands
-# separates them outright: measured across a pets inventory, chroma cards span
-# 8-9 of 12 bands and every other card at most 3.
-CHROMA_HUE_BUCKETS = 12
-CHROMA_MIN_SATURATION = 90
-CHROMA_MIN_VALUE = 70
-CHROMA_BAND_MIN_SHARE = 0.04
-CHROMA_MIN_HUE_BANDS = 6
+def _artwork_filter(frame, hits: list, want) -> list:
+    """Of several cards that read the same, the ones the picture says are ``want``.
 
+    The written gates cannot separate a bot holding Stickers_G_2024,
+    Stickers_G_2025 and Summer_Stickers_K_2023: same name, same COMMON plate, no
+    chroma chip. Refusing there was safe but sent every one of them down a grid
+    walk that then ate the trade's whole timeout.
+
+    Each card is ranked against the wanted item AND its lookalikes, and kept
+    only if the wanted item wins outright. Ranking is inside that supplied set,
+    never open-set.
+    """
+    from agent.artwork import forced_choice
+
+    class _Rival:
+        def __init__(self, name, image):
+            self.in_game_name = name
+            self.image = image
+
+    rivals = [
+        _Rival(str(row.get("itemDetailsId", "?")), str(row.get("image", "")))
+        for row in want.lookalikes
+        if row.get("image")
+    ]
+    if not rivals:
+        # Nothing in the catalogue reads like this item, so the text gates that
+        # already passed are the whole answer.
+        return hits
+    if not want.image:
+        # There ARE items that read identically and no picture to separate them.
+        # Handing the hits back unfiltered here said "all of these are fine",
+        # which is the opposite of what is known: none of them can be shown to
+        # be the right one. Refuse and let the walk try.
+        logger.info(
+            "search_no_artwork item=%s rivals=%d candidates=%d",
+            want.display_name,
+            len(rivals),
+            len(hits),
+        )
+        return []
+
+    me = _Rival(want.display_name, want.image)
+    kept = []
+    for row_y, column in hits:
+        # NOT scaled, deliberately. `row_y` came from detect_row_ys scanning
+        # this frame directly, so it is already in the frame's own coordinates,
+        # and the taps that follow use the box exactly as it is here. Scaling it
+        # made the card VERIFIED and the card TAPPED two different cards above
+        # 800x450. This whole grid path is written against a reference-size
+        # frame; the offer-slot reader in trade_window is the one that scales.
+        box = row_card_box(row_y, column)
+        crop = frame[box.y : box.y + box.h, box.x : box.x + box.w]
+        winner, margin, reason = forced_choice(crop, [me, *rivals], (BADGE_W, BADGE_H))
+        if winner is None:
+            logger.info(
+                "search_artwork_undecided item=%s row %d col %d reason=%s",
+                want.display_name,
+                row_y,
+                column,
+                reason,
+            )
+        if winner is me:
+            kept.append((row_y, column))
+            logger.info(
+                "search_artwork_kept item=%s at row %d col %d margin=%.3f",
+                want.display_name,
+                row_y,
+                column,
+                margin,
+            )
+    return kept
+
+
+def add_one_by_search(driver, reader, want, *, clock) -> bool:
+    """Add one of ``want`` via the search field. False when search cannot.
+
+    Refuses on more than one surviving candidate rather than choosing. 391 items
+    share a display name AND rarity AND chroma and differ only in artwork, so a
+    second survivor means the screen genuinely cannot tell them apart, and
+    tapping either would be guessing with someone's item. Which of the cards
+    survive is decided in search_candidates, by the picture.
+    """
+    type_search(driver, want.display_name, clock=clock)
+    hits = search_candidates(driver, reader, want)
+    if len(hits) != 1:
+        logger.info(
+            "search_inconclusive item=%s candidates=%d", want.display_name, len(hits)
+        )
+        return False
+
+    row_y, column = hits[0]
+    box = row_card_box(row_y, column)
+    driver.tap(box.x + box.w // 2, box.y + box.h // 2)
+    clock.sleep(0.45)
+    return True
 
 
 def add_plan(
@@ -429,30 +421,67 @@ def add_plan(
 ) -> dict:
     """Add a whole plan in ONE pass down the grid.
 
-    ``settle_s`` is deliberately short. It used to be the only thing standing
-    between a tap and the belief it worked, so it had to be generous; now the
-    offer itself is checked before this returns, so a tap the UI swallowed is
-    caught for certain rather than waited out on the off chance.
+    ``settle_s`` is short because the offer itself is checked before this
+    returns, so a swallowed tap is caught rather than waited out.
 
-    The grid is sorted by rarity then display name, so every planned item is met
-    exactly once on a single top-to-bottom walk. Adding item by item instead
-    restarts the search for each, re-reading rows already passed and — because
-    the search only scrolls forward — silently missing anything above where the
-    previous item was found.
+    The grid is sorted by rarity then display name, so one top-to-bottom walk
+    meets every planned item exactly once. Adding item by item instead restarts
+    the search each time, and since it only scrolls forward it silently misses
+    anything above where the previous item was found.
 
     Returns {display_name: added_count}; raises if anything was never seen,
     because a partially filled offer is worse than a refused one.
     """
     from agent.clock import SystemClock
-    from agent.trade_plan import best_match, matches
+    from agent.trade_plan import best_match, matches, plan_order
 
     clock = clock or SystemClock()
-    select_tab(driver, tab, clock=clock)
-    scroll_to_top(driver, clock=clock)
-    outstanding = {item.display_name: item.quantity for item in plan}
-    by_name = {item.display_name: item for item in plan}
+
+    # A leg can hold weapons AND pets, which live on different tabs, so each tab
+    # gets its own pass rather than one pass on whichever tab was selected last.
+    tabs = {tab_for(item.category, tab) for item in plan}
+    if len(tabs) > 1:
+        added: dict[str, int] = {}
+        for one in sorted(tabs):
+            part = [item for item in plan if tab_for(item.category, tab) == one]
+            for name, count in add_plan(driver, reader, part, clock=clock, tab=one).items():
+                added[name] = added.get(name, 0) + count
+        return added
+
+    select_tab(driver, tabs.pop() if tabs else tab, clock=clock)
+    # Walked in the grid's own order, so a single downward pass meets every item
+    # without ever scrolling back for one it has already gone past.
+    plan = plan_order(plan)
+    # Keyed by identity, never by display name: three leg lines can share one
+    # name and collapsing them lost two of the three items.
+    outstanding = {item.key: item.quantity for item in plan}
+    by_key = {item.key: item for item in plan}
     added: dict[str, int] = {}
     last_signature = None
+
+    # Search first. It reaches any item in about a second, needs no scrolling,
+    # and cannot walk past one. Whatever it cannot resolve falls through to the
+    # walk below, which is slower but meets every card on the way.
+    for item in plan:
+        name = item.key
+        while outstanding.get(name, 0) > 0:
+            if not add_one_by_search(driver, reader, item, clock=clock):
+                break
+            added[item.display_name] = added.get(item.display_name, 0) + 1
+            # Satisfied lines are REMOVED, not zeroed. _finish raises on a
+            # non-empty dict, and {"Rainbow": 0} is non-empty, so leaving the
+            # key behind makes a completely successful add report that it never
+            # found the item. The walk pops for the same reason.
+            if outstanding[name] - 1 == 0:
+                del outstanding[name]
+            else:
+                outstanding[name] -= 1
+
+    if not outstanding:
+        return _finish(driver, reader, added, outstanding)
+
+    logger.info("search_left_over items=%s falling back to the walk", outstanding)
+    scroll_to_top(driver, clock=clock)
 
     for _ in range(max_scrolls):
         if not outstanding:
@@ -464,31 +493,40 @@ def add_plan(
             for column in range(len(COLUMNS_X)):
                 if not outstanding:
                     break
+                rarity = rarity_from_plate(frame, row_label_box(row_y, column))
                 label = read_row_label(frame, reader, row_y, column)
                 if not label:
                     continue
                 chroma = card_is_chroma_at(frame, row_y, column)
-                rarity = rarity_from_plate(frame, row_label_box(row_y, column))
-                # best_match, not the first that matches: with 575 of 1080
-                # items sharing a display name, several plan lines can match one
-                # label, and first-past-the-post picks by dict order rather than
-                # by which item this card actually is. best_match also refuses a
-                # tie outright instead of guessing.
+                # Not the first match: 575 of 1080 items share a display name,
+                # so several plan lines can match one label. best_match refuses
+                # a tie rather than picking by dict order.
                 candidate = best_match(
                     label,
-                    [by_name[n] for n in outstanding],
+                    [by_key[n] for n in outstanding],
                     card_is_chroma=chroma,
                     card_rarity=rarity,
                 )
                 if candidate is None:
                     continue
-                hit = candidate.display_name
+                # The written gates got it this far; the picture still has to
+                # agree. Without this the walk undid the refusal search had just
+                # made: search_candidates declined a `Summer_Stickers_K_2023`
+                # standing in for a `Stickers_G_2024`, add_plan fell through to
+                # here, and the walk tapped that very card - same label, same
+                # COMMON plate, no chroma chip, and nothing left looking at it.
+                if not _artwork_filter(frame, [(row_y, column)], candidate):
+                    logger.info(
+                        "walk_artwork_rejected item=%s row=%d col=%d",
+                        candidate.display_name,
+                        row_y,
+                        column,
+                    )
+                    continue
+                hit = candidate.key
                 wanted = outstanding.pop(hit)
-                # How many the card holds decides whether it can survive the
-                # taps. Taking fewer than are owned cannot exhaust the stack, so
-                # the card cannot move, so there is nothing to re-check between
-                # taps — which saves a screenshot and an OCR pass per unit. Only
-                # a stack being emptied makes the grid reflow.
+                # Only an emptied stack reflows the grid, so taking fewer than
+                # are owned needs no re-check between taps.
                 owned = read_row_quantity(frame, reader, row_y, column)
                 card = row_card_box(row_y, column)
                 x, y = card.x + CARD_W // 2, card.y + CARD_H // 2
@@ -497,14 +535,16 @@ def add_plan(
                 for unit in range(wanted):
                     driver.tap(x, y)
                     clock.sleep(settle_s)
-                    added[hit] = added.get(hit, 0) + 1
+                    added[candidate.display_name] = (
+                        added.get(candidate.display_name, 0) + 1
+                    )
                     if not may_exhaust or unit + 1 >= wanted:
                         continue
                     frame = driver.screenshot()
                     still = read_row_label(frame, reader, row_y, column)
                     if not matches(
                         still,
-                        by_name[hit],
+                        by_key[hit],
                         card_is_chroma=card_is_chroma_at(frame, row_y, column),
                         card_rarity=rarity_from_plate(
                             frame, row_label_box(row_y, column)
@@ -528,26 +568,41 @@ def add_plan(
         if swipe is None:
             raise GridReadError("driver cannot scroll: no swipe()")
         swipe(x0, y0, x1, y1, duration)
-        clock.sleep(0.6)
+        clock.sleep(SCROLL_SETTLE_S)
 
+    return _finish(driver, reader, added, outstanding)
+
+
+def _finish(driver, reader, added: dict, outstanding: dict) -> dict:
+    """Every exit from the walk lands here, so none of them skips the check."""
     if outstanding:
         raise GridReadError(f"never found in the grid: {outstanding}")
 
-    # Every tap was believed to have landed, but "the card changed" is not the
-    # same claim as "the item is in the offer". Seen live: add_plan reported
-    # adding Sandy and the offer did not contain it, which the trade only caught
-    # later because the partner's side is validated before accepting. Check the
-    # thing that actually matters, here, where it is still recoverable.
-    from agent.item_match import normalize
+    # "The card changed" is not "the item is in the offer" — seen live, this
+    # reported adding Sandy against an offer that did not hold it.
+    #
+    # Matched the way every other label comparison in the agent is, because this
+    # one reads the SAME text twice through OCR and demanded the two agree
+    # exactly. Measured live: the bot found and tapped `Gifts` at margin 0.666,
+    # the offer slot then read "gifs", and a trade the bot had got right was
+    # cancelled as BOT_MISSING_ITEMS. Identity is not being decided here - that
+    # was settled by the artwork before the tap - so a near miss is an OCR slip,
+    # not a different item.
+    from agent.item_match import score
     from agent.trade_window import read_offer
 
     in_offer: dict[str, int] = {}
     for label, quantity in read_offer(driver.screenshot(), reader, "bot"):
-        in_offer[normalize(label)] = in_offer.get(normalize(label), 0) + quantity
+        in_offer[label] = in_offer.get(label, 0) + quantity
     short = {
         name: count
         for name, count in added.items()
-        if in_offer.get(normalize(name), 0) < count
+        if sum(
+            quantity
+            for label, quantity in in_offer.items()
+            if score(label, name) >= OFFER_LABEL_MATCH
+        )
+        < count
     }
     if short:
         raise GridReadError(
@@ -556,10 +611,8 @@ def add_plan(
     return added
 
 
-# A plate is a horizontal bar the width of a card. Most carry a rarity colour,
-# but a common item's is grey ("Default Knife" measured 0.0 saturation), so rows
-# are found from the coloured ones and the rest are extrapolated on the pitch.
-# The scrolling viewport: below the Weapons/Pets tabs, down to the panel floor.
+# Rows are found from the coloured plates and the rest extrapolated on the
+# pitch, because a COMMON plate is grey (Default Knife measured 0.0 saturation).
 GRID_VIEWPORT_TOP = 189
 GRID_VIEWPORT_BOTTOM = 447
 # A card must be at least this visible to be worth tapping; a row peeking under
@@ -571,6 +624,48 @@ PLATE_MAX_W = 96
 PLATE_MIN_H = 12
 PLATE_MAX_H = 26
 ROW_CLUSTER_TOLERANCE = 8
+
+
+# A plate is a bright band with a dark gutter above and below it, whatever its
+# rarity: measured 48 -> 117 -> 33 down a grey COMMON plate and 48 -> 205 -> 33
+# down a coloured one. Brightness therefore finds plates that saturation cannot.
+PLATE_BRIGHT_V = 70
+PLATE_GAP_V = 60
+PLATE_BAND_MIN_H = 9
+PLATE_BAND_MAX_H = 26
+
+
+def _rows_by_brightness(frame: np.ndarray) -> list[int]:
+    """Plate rows found by brightness, for grids with no coloured plate at all.
+
+    Scanned per COLUMN rather than across the grid: a filtered search can leave
+    one card in a row, and averaging that row across four columns buries it
+    under the empty ones.
+    """
+    import cv2
+
+    value = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)[:, :, 2]
+    found: list[int] = []
+    for column_x in COLUMNS_X:
+        profile = value[:, column_x : column_x + CARD_W].mean(axis=1)
+        y = max(GRID_VIEWPORT_TOP, 1)
+        limit = min(GRID_VIEWPORT_BOTTOM, len(profile) - 1)
+        while y < limit:
+            if profile[y] > PLATE_BRIGHT_V and profile[y - 1] < PLATE_GAP_V:
+                end = y
+                while end + 1 < len(profile) and profile[end + 1] > PLATE_BRIGHT_V:
+                    end += 1
+                if PLATE_BAND_MIN_H <= end - y + 1 <= PLATE_BAND_MAX_H:
+                    found.append(y)
+                y = end + 1
+            else:
+                y += 1
+
+    rows: list[int] = []
+    for y in sorted(found):
+        if not rows or y - rows[-1] > ROW_CLUSTER_TOLERANCE:
+            rows.append(y)
+    return rows
 
 
 def detect_row_ys(frame: np.ndarray) -> list[int]:
@@ -592,6 +687,13 @@ def detect_row_ys(frame: np.ndarray) -> list[int]:
     for x, y, w, h, _area in stats[1:]:
         if PLATE_MIN_W <= w <= PLATE_MAX_W and PLATE_MIN_H <= h <= PLATE_MAX_H and x < grid_right:
             ys.append(int(y))
+    # Both readings, always. The saturation mask cannot see a grey COMMON plate
+    # at all, and brightness alone is noisier off-grid, so neither is complete:
+    # a live two-Stickers search had the mask return a single spurious row at
+    # y321 while the real plates sat at y277, and falling back only when the
+    # mask found NOTHING meant that frame was never re-read. A row missed here
+    # is an item the bot reports as one it does not own.
+    ys.extend(_rows_by_brightness(frame))
     if not ys:
         return []
 
@@ -647,27 +749,10 @@ def row_card_box(row_y: int, column: int) -> Box:
     return Box(COLUMNS_X[column], row_y - CARD_H, CARD_W, CARD_H)
 
 
-def row_chroma_chip_box(row_y: int, column: int) -> Box:
-    """Where the Chroma chip sits on a card, for a detected row."""
-    card = row_card_box(row_y, column)
-    return Box(card.x + CHROMA_CHIP_DX, row_y + CHROMA_CHIP_DY, CHROMA_CHIP_W, CHROMA_CHIP_H)
-
-
 def chroma_hue_bands(frame: np.ndarray, row_y: int, column: int) -> int:
-    """How many hue bands the chip zone spans. A rainbow spans many, art few."""
-    import cv2
-
-    screen = (frame.shape[1], frame.shape[0])
-    region = row_chroma_chip_box(row_y, column).scaled(screen).crop(frame)
-    if region.size == 0:
-        return 0
-    hsv = cv2.cvtColor(region, cv2.COLOR_BGR2HSV)
-    lit = (hsv[:, :, 1] > CHROMA_MIN_SATURATION) & (hsv[:, :, 2] > CHROMA_MIN_VALUE)
-    hues = hsv[:, :, 0][lit]
-    if hues.size == 0:
-        return 0
-    counts, _edges = np.histogram(hues, bins=CHROMA_HUE_BUCKETS, range=(0, 180))
-    return int((counts / hues.size >= CHROMA_BAND_MIN_SHARE).sum())
+    """How many hue bands the chip zone spans, for a detected row."""
+    plate = Box(COLUMNS_X[column], row_y, CARD_W, LABEL_H)
+    return hue_band_count(frame, chroma_chip_box(plate))
 
 
 def card_is_chroma_at(frame: np.ndarray, row_y: int, column: int) -> bool:

@@ -4,12 +4,7 @@ import numpy as np
 import pytest
 
 from agent.clock import FakeClock
-from agent.cooldown import AcceptCooldown
-from agent.templates_registry import (
-    ACCEPT_COOLDOWN_S,
-    list_templates,
-    resolve_template_root,
-)
+from agent.templates_registry import list_templates, resolve_template_root
 from agent.vision import match_named, match_template
 
 
@@ -27,33 +22,6 @@ def test_old_synthetic_icons_removed() -> None:
     assert not (repo / "idle_lobby_mu_partial.png").exists()
     assert not (repo / "icons" / "fang.png").exists()
     assert not (repo / "icons" / "chroma_fang.png").exists()
-
-
-def test_accept_cooldown_resets_on_offer_change() -> None:
-    clock = FakeClock()
-    cool = AcceptCooldown(clock=clock, duration_s=ACCEPT_COOLDOWN_S)
-    assert cool.can_accept()
-    cool.note_offer_change(side="your_offer")
-    assert not cool.can_accept()
-    assert cool.remaining() == pytest.approx(5.0)
-    clock.sleep(3.0)
-    assert cool.remaining() == pytest.approx(2.0)
-    # Partner remove/add resets the full 5s
-    cool.note_offer_change(side="their_offer")
-    assert cool.remaining() == pytest.approx(5.0)
-    clock.sleep(5.0)
-    assert cool.can_accept()
-    assert cool.remaining() == 0.0
-
-
-def test_accept_cooldown_wait_until_ready() -> None:
-    clock = FakeClock()
-    cool = AcceptCooldown(clock=clock)
-    cool.note_offer_change(side="either")
-    slept = cool.wait_until_ready()
-    assert slept == pytest.approx(5.0)
-    assert cool.can_accept()
-    assert clock.sleeps == [5.0]
 
 
 def test_crop_template_matches_its_full_frame() -> None:

@@ -397,24 +397,41 @@ def claim_all(
     reader=None,
     settle_s: float = 1.2,
     max_items: int = 8,
+    on_frame=None,
+    first_wait_s: float = 4.0,
 ) -> list[tuple[str, int]]:
     """Claim every pending item, returning what was claimed.
 
     What it returns is the bot's own evidence of what a completed trade actually
     paid out, which is the only first-hand record of the receiving side.
+    ``on_frame`` is handed each modal before it is dismissed, for callers that
+    want to keep the pixels as well as the reading.
     """
     clock = clock or SystemClock()
     claimed: list[tuple[str, int]] = []
 
-    for _ in range(max_items):
+    # The window closing and the payout modal appearing are a race, and a single
+    # look lost it: the same deposit claimed cleanly once and reported
+    # "closed_without_receipt" the next time, which withholds the only proof the
+    # receiving half of the trade happened. Waited for ONCE - a give-only leg has
+    # no modal at all, and must not pay this on every trade.
+    deadline = clock.now() + first_wait_s
+    frame = driver.screenshot()
+    while detect_claim(frame, root=root) is None and clock.now() < deadline:
+        clock.sleep(0.25)
         frame = driver.screenshot()
+
+    for _ in range(max_items):
         button = detect_claim(frame, root=root)
         if button is None:
             break
         if reader is not None:
             claimed.append(read_claim(frame, reader, root=root))
+        if on_frame is not None:
+            on_frame(frame)
         driver.tap(*button.center)
         clock.sleep(settle_s)
+        frame = driver.screenshot()
     return claimed
 
 
@@ -424,8 +441,16 @@ def detect_request_pending(frame: np.ndarray, *, root: Path | None = None) -> Te
     Distinct from an incoming request. This is the sender's only signal: it
     appears when the request is sent and vanishes when the other side declines,
     accepts, or it expires — so its disappearance alone does not say which.
+
+    Either signal is enough. The header sits under the leaderboard, so what is
+    above it moves with the player count and drags its score to 0.743 — under
+    the 0.80 it needs, which left a sent request looking unsent. The Cancel
+    button is clear of that: 0.990, against 0.253 with nothing pending.
     """
-    return _hit(frame, _specs(root), "tr_pending_header", threshold=0.80)
+    specs = _specs(root)
+    return _hit(frame, specs, "tr_pending_header", threshold=0.80) or _hit(
+        frame, specs, "tr_pending_cancel", threshold=0.80
+    )
 
 
 def cancel_request(
@@ -712,7 +737,7 @@ def respawn(
     root: Path | None = None,
     timeout_s: float = 6.0,
 ) -> FlowStepResult:
-    """Open the Roblox menu and respawn, to clear the idle timer.
+    """Open the Roblox menu and respawn, to clear Roblox's 20-minute idle kick.
 
     Every step is confirmed on screen rather than assumed: if the menu does not
     open, or Respawn is not where it should be, this backs out through Resume
@@ -739,20 +764,32 @@ def respawn(
 
     driver.tap(*button.center)
     taps.append(button.center)
-    clock.sleep(1.0)
 
-    # A confirmation may appear; if it does, take it.
-    frame = driver.screenshot()
-    confirm = _hit(frame, specs, "confirm_respawn_button", threshold=0.80)
-    if confirm is not None:
-        driver.tap(*confirm.center)
-        taps.append(confirm.center)
-        clock.sleep(1.0)
+    # The confirmation is not optional: Respawn always raises "Are you sure you
+    # want to respawn your character?", and the menu tabs are GONE behind it. So
+    # "the menu closed" is satisfied by the dialog itself, and a respawn that
+    # was never confirmed used to report success — the modal just sat there.
+    confirm = _await(
+        lambda: _hit(driver.screenshot(), specs, "respawn_confirm_native", threshold=0.80),
+        clock,
+        timeout_s,
+    )
+    if confirm is None:
+        return FlowStepResult(
+            ok=False, action="respawn", detail="no_confirm_dialog", taps=taps
+        )
 
+    driver.tap(*confirm.center)
+    taps.append(confirm.center)
+
+    # Success is the dialog going away, which only happens once it is answered.
     gone = _await(
-        lambda: detect_roblox_menu(driver.screenshot(), root=root) is None, clock, timeout_s
+        lambda: _hit(driver.screenshot(), specs, "respawn_confirm_native", threshold=0.80)
+        is None,
+        clock,
+        timeout_s,
     )
     return FlowStepResult(
         ok=bool(gone), action="respawn",
-        detail="respawned" if gone else "menu_still_open", taps=taps,
+        detail="respawned" if gone else "confirm_dialog_stuck", taps=taps,
     )

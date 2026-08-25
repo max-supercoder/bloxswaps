@@ -10,7 +10,6 @@ from typing import Literal, Protocol
 import numpy as np
 
 from agent.clock import Clock, SystemClock
-from agent.cooldown import AcceptCooldown
 from agent.templates_registry import list_templates, resolve_template_root
 from agent.trade_window import (
     ACCEPT_READY_GREEN_FRACTION,
@@ -79,7 +78,14 @@ def detect_trade_request(
     """
     specs = _specs(root)
     return (
-        _hit(frame, specs, "tr_incoming_header", threshold=0.80)
+        # The Accept button first: it exists ONLY while a request is incoming,
+        # it is a fixed size, and it carries no text that changes. The header
+        # anchor below contains the REQUESTER'S NAME, so it only ever matched
+        # the player it was captured from - measured 0.603 against a live
+        # request from another account, under its own 0.80 gate, while this
+        # button scored 1.000 on the same frame.
+        _hit(frame, specs, "tr_incoming_accept", threshold=0.85, color=True)
+        or _hit(frame, specs, "tr_incoming_header", threshold=0.80)
         or _hit(frame, specs, "trade_request", threshold=0.80)
         or _hit(frame, specs, "trade_request_accept", threshold=0.85)
         or _hit(frame, specs, "trade_request_sidebar", threshold=0.70)
@@ -171,11 +177,11 @@ def detect_disconnect(
     live disconnect on another map. The button crop is the invariant part.
     """
     specs = _specs(root)
-    # The corpus is captured at 1600x900 and matched against an 800x450 render,
-    # and resampling costs fidelity: the button peaks at 0.81, not the ~0.99 of
-    # a native match. Measured on a live idle-kick frame against 15 modal-free
-    # frames, whose best was 0.355.
-    return _hit(frame, specs, "reconnect_button", threshold=0.75)
+    # The modal is opaque, so a native crop matches whatever map is behind it:
+    # 1.000 on two live idle-kicks, against 0.522 for the resampled 1600x900 one.
+    return _hit(frame, specs, "dc_reconnect", threshold=0.85) or _hit(
+        frame, specs, "reconnect_button", threshold=0.75
+    )
 
 
 def classify_trade_scene(
@@ -300,192 +306,38 @@ def handle_trade_request(
     )
 
 
-def _verify_against_leg(frame, reader, expected_bot, expected_partner) -> str | None:
-    """Refusal reason if the window is not exactly the leg, else None.
-
-    With no leg and no reader there is nothing to check against, and a tap here
-    either arms or commits a real trade. So the absence of expectations is a
-    refusal, not a free pass: this function is called immediately before both
-    taps precisely because the partner can edit until the moment they commit.
-    """
-    from agent.trade_validation import offer_mismatch
-    from agent.trade_window import read_offer
-
-    if expected_bot is None or expected_partner is None or reader is None:
-        return "no leg to verify the window against"
-
-    for side, expected in (("bot", expected_bot), ("partner", expected_partner)):
-        problem = offer_mismatch(read_offer(frame, reader, side), expected)
-        if problem is not None:
-            return f"{side} offer does not match the leg: {problem}"
-    return None
-
-
-def _note_filled_transition(
-    cooldown: AcceptCooldown,
-    *,
-    kind: TradeWindowKind,
-    last_kind: TradeWindowKind | None,
-) -> None:
-    """Reset AcceptCooldown when filled cooldown chrome appears (offer change)."""
-    if kind == "filled_cooldown" and last_kind != "filled_cooldown":
-        cooldown.note_offer_change(side="either")
-
-
-def handle_trade_window(
+def leave_trade_window(
     driver: FlowDriver,
-    cooldown: AcceptCooldown,
     *,
     clock: Clock | None = None,
     root: Path | None = None,
-    timeout_s: float = 60.0,
     frame: np.ndarray | None = None,
-    max_misses: int = 5,
-    reader=None,
-    expected_bot: list[tuple[str, int]] | None = None,
-    expected_partner: list[tuple[str, int]] | None = None,
 ) -> FlowStepResult:
-    """Wait through Accept cooldown, tap Accept when ready, then confirm.
+    """Decline a trade window this bot has no business being in.
 
-    MUST NOT tap ``accept_trade`` while ``AcceptCooldown.can_accept()`` is False
-    or ``detect_accept_ready`` reports False.
-
-    ``frame`` — optional already-captured screenshot (avoids live race when
-    ``run_trade_step`` classified this scene on a prior grab). Transient misses
-    are tolerated up to ``max_misses`` before ``not_in_window``.
+    Only ever for a window with NO leg behind it. A window that belongs to a
+    live trade is the trade FSM's to close, and one that has been committed must
+    never be touched at all.
     """
     clock = clock or SystemClock()
-    specs = _specs(root)
-    taps: list[tuple[int, int]] = []
-    deadline = clock.now() + timeout_s
-    last_kind: TradeWindowKind | None = None
-    accepted = False
-    pending = frame
-    misses = 0
+    if frame is None:
+        frame = driver.screenshot()
 
-    while clock.now() < deadline:
-        if pending is not None:
-            frame = pending
-            pending = None
-        else:
-            frame = driver.screenshot()
-        kind = detect_trade_window(frame, root=root)
-
-        if kind is None:
-            if accepted:
-                # The window closed after this bot armed ACCEPT but before it
-                # ever reached the commit prompt. Nothing was committed, so this
-                # is not a completed trade and must not be reported as one — a
-                # caller that settles on ok=True would credit a trade that never
-                # happened.
-                return FlowStepResult(
-                    ok=False,
-                    action="trade_window",
-                    detail="closed_before_commit",
-                    taps=taps,
-                )
-            misses += 1
-            if misses >= max_misses:
-                return FlowStepResult(
-                    ok=False, action="trade_window", detail="not_in_window", taps=taps
-                )
-            clock.sleep(POLL_S)
-            continue
-        misses = 0
-
-        if kind == "confirm":
-            refusal = _verify_against_leg(
-                frame, reader, expected_bot, expected_partner
-            )
-            if refusal is not None:
-                return FlowStepResult(
-                    ok=False, action="trade_window", detail=refusal, taps=taps
-                )
-            # Tap the button where it was found. The static coordinate scaled
-            # linearly to (577,356) at 800x450, while ARE YOU SURE? occupies
-            # y313-345 and DECLINE starts at y355 — the tap lands past the
-            # confirm button and on DECLINE, cancelling the trade the bot just
-            # accepted while still reporting "confirmed".
-            # Native capture first. The 1600x900 crop scores 0.715 on a real
-            # 800x450 confirm frame, under its own 0.75 gate, so on its own the
-            # commit is unreachable and the bot strands itself half-accepted.
-            button = _hit(frame, specs, "tw_are_you_sure", threshold=0.80, color=True) or _hit(
-                frame, specs, "trade_window_are_you_sure", threshold=0.75
-            )
-            if button is None:
-                return FlowStepResult(
-                    ok=False,
-                    action="trade_window",
-                    detail="confirm_button_not_found",
-                    taps=taps,
-                )
-            cx, cy = button.center
-            driver.tap(cx, cy)
-            taps.append((cx, cy))
-            clock.sleep(POLL_S)
-            return FlowStepResult(
-                ok=True, action="trade_window", detail="confirmed", taps=taps
-            )
-
-        _note_filled_transition(cooldown, kind=kind, last_kind=last_kind)
-        last_kind = kind
-
-        if kind == "bot_accepted":
-            # Observed, not remembered: an agent that restarted mid-trade has no
-            # `accepted` flag, and CANCEL sits in the same box ACCEPT did, so
-            # without this it would tap again and withdraw its own acceptance.
-            accepted = True
-            clock.sleep(POLL_S)
-            continue
-
-        if accepted:
-            clock.sleep(POLL_S)
-            continue
-
-        if kind == "empty":
-            clock.sleep(POLL_S)
-            continue
-
-        visual_ready = detect_accept_ready(frame, root=root)
-        blocked = (
-            kind == "filled_cooldown"
-            or visual_ready is False
-            or not cooldown.can_accept()
+    button = _hit(frame, _specs(root), "tw_decline", threshold=0.70, color=True)
+    if button is None:
+        return FlowStepResult(
+            ok=False, action="leave_trade_window", detail="decline_button_not_located"
         )
-        if blocked:
-            if not cooldown.can_accept():
-                cooldown.wait_until_ready()
-            else:
-                clock.sleep(POLL_S)
-            continue
 
-        # kind == filled_ready, visual ready, cooldown clear
-        if kind == "filled_ready" and visual_ready is True and cooldown.can_accept():
-            refusal = _verify_against_leg(
-                frame, reader, expected_bot, expected_partner
-            )
-            if refusal is not None:
-                return FlowStepResult(
-                    ok=False, action="trade_window", detail=refusal, taps=taps
-                )
-            # Same reason as confirm: never tap a linearly scaled point in the
-            # trade UI. The green ACCEPT is the only acceptable target, and if it
-            # cannot be located the bot must not tap at all.
-            button = _hit(frame, specs, "tw_accept_ready", threshold=0.80, color=True)
-            if button is None:
-                clock.sleep(POLL_S)
-                continue
-            ax, ay = button.center
-            driver.tap(ax, ay)
-            taps.append((ax, ay))
-            accepted = True
-            clock.sleep(0.5)
-            continue
-
-        clock.sleep(POLL_S)
-
-    detail = "confirm_timeout" if accepted else "accept_timeout"
-    return FlowStepResult(ok=False, action="trade_window", detail=detail, taps=taps)
+    driver.tap(*button.center)
+    clock.sleep(1.2)
+    gone = detect_trade_window(driver.screenshot(), root=root) is None
+    return FlowStepResult(
+        ok=gone,
+        action="leave_trade_window",
+        detail="left" if gone else "window_still_open",
+        taps=[button.center],
+    )
 
 
 def ensure_reconnect(
@@ -517,75 +369,3 @@ def ensure_reconnect(
         detail="tapped",
         taps=[(x, y)],
     )
-
-
-def run_trade_step(
-    driver: FlowDriver,
-    *,
-    cooldown: AcceptCooldown | None = None,
-    policy: TradePolicy = "accept",
-    clock: Clock | None = None,
-    root: Path | None = None,
-    window_timeout_s: float = 60.0,
-    request_timeout_s: float = 15.0,
-) -> FlowStepResult:
-    """Classify current frame once and dispatch the matching handler.
-
-    Passes the classified frame into the handler so live ADB does not race a
-    second screenshot that can miss a brief trade window.
-    """
-    clock = clock or SystemClock()
-    cooldown = cooldown or AcceptCooldown(clock=clock)
-    frame = driver.screenshot()
-    scene = classify_trade_scene(frame, root=root)
-    logger.info("scene_classified name=trade:%s", scene)
-
-    if scene == "disconnect":
-        result = ensure_reconnect(driver, clock=clock, root=root, frame=frame)
-        logger.info(
-            "trade_step_outcome action=%s detail=%s ok=%s taps=%s",
-            result.action,
-            result.detail,
-            result.ok,
-            result.taps,
-        )
-        return result
-
-    if scene == "request":
-        result = handle_trade_request(
-            driver,
-            policy=policy,
-            clock=clock,
-            root=root,
-            timeout_s=request_timeout_s,
-            frame=frame,
-        )
-        logger.info(
-            "trade_step_outcome action=%s detail=%s ok=%s taps=%s",
-            result.action,
-            result.detail,
-            result.ok,
-            result.taps,
-        )
-        return result
-
-    if scene == "window":
-        result = handle_trade_window(
-            driver,
-            cooldown,
-            clock=clock,
-            root=root,
-            timeout_s=window_timeout_s,
-            frame=frame,
-        )
-        logger.info(
-            "trade_step_outcome action=%s detail=%s ok=%s taps=%s",
-            result.action,
-            result.detail,
-            result.ok,
-            result.taps,
-        )
-        return result
-
-    logger.info("trade_step_outcome action=trade_step detail=none ok=True")
-    return FlowStepResult(ok=True, action="trade_step", detail="none")

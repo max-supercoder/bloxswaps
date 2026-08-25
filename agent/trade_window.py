@@ -1,23 +1,13 @@
-"""Trade-window geometry and state, measured off a live 800x450 frame at dpi 120.
+"""Trade-window geometry, measured off a live 800x450 frame at dpi 120.
 
-Every box here was re-measured when the device density moved from ~95 to 120.
-That change resized the UI by 1.258x about the screen centre without changing
-the render resolution, so nothing scaled from the origin and none of the
-previous constants survived. If the density moves again, they all die again —
-measure, do not rescale.
+A density change resizes the UI about the screen centre without changing the
+render resolution, so nothing here scales — if density moves, re-measure.
 
-All boxes are (x, y, w, h) against the 800x450 render and scale by ratio, the
-same way ``hit_targets`` does.
+Boxes are (x, y, w, h) and scale by ratio, as ``hit_targets`` does.
 
-Two things were measured rather than assumed, and both shape the design:
-
-- The status line has NO fixed position. "YOU HAVE ACCEPTED." draws over the
-  bot's own offer row, "OTHER PLAYER HAS ACCEPTED." over the partner's. It
-  follows whoever accepted, so state is read from the BUTTON label, which does
-  sit still.
-- That status text overlays the accepting side's item icons. Labels and xN
-  badges stay legible, artwork does not, so identification at commit time must
-  lean on name + rarity + quantity rather than icon correlation.
+The status line has no fixed position: it follows whoever accepted and overlays
+that side's artwork. So state is read from the BUTTON, and items at commit time
+from name, rarity and quantity rather than icons.
 """
 
 from __future__ import annotations
@@ -37,28 +27,44 @@ SLOT_H = 78
 COLUMN_X = (415, 497, 579, 661)
 ROW_Y = {"bot": 82, "partner": 215}
 
-# xN quantity badge, inset in the slot's top-right. Absent badge means one.
-# The glyphs are only ~9x9 px, at the OCR floor, so the box is deliberately
-# padded well beyond them: a tight 24x14 crop read 3/8 badges correctly on a
-# live frame (it caught the 'x' and dropped the digit), 30x20 read 8/8.
+# xN badge, top-right of the slot. Absent means one. Padded well past the ~9x9
+# glyphs: a crop tight to them read 3/8 badges, this reads 8/8.
 BADGE_W = 38
 BADGE_H = 25
-# Item name strip, directly under the slot. Also carries the rarity colour.
-# 18 px, not the 13 the text occupies: a tight box clips the glyphs and OCR
-# then fragments the word ('Dungeon' came back as 'D'+'Lin'+'geon', and
-# 'Icepiercer' as four overlapping pieces). At 18 every label reads as one
-# detection at 0.96-1.00.
+
+# The moment a side accepts, MM2 paints "OTHER PLAYER HAS ACCEPTED." in green on
+# a dark band straight across THAT SIDE's offer row - over the items themselves.
+# As fractions of a slot's height, because the band moves with the slot at any
+# resolution. Measured on a live 800x450 frame: the band covered rows 34 to 53
+# of a 78px slot, and these are padded either side of that.
+#
+# It lands at the worst possible moment: the offer is only judged once the other
+# side has accepted, because that is what freezes it - so every deposit was
+# reading its artwork through this banner and refusing on a poor fit.
+ACCEPTED_BANNER = (0.40, 0.72)
+# Name strip under the slot, also the rarity colour. Padded past the 13px text
+# for the same reason — a tight box makes OCR fragment the word.
 LABEL_GAP = 5
 LABEL_H = 23
 
-# The ACCEPT button, measured live. Its three states cannot be told apart by
-# template: the grey (nothing to accept) and green (ready) buttons carry the
-# same word in the same place, and the green one scored 0.974 against the grey
-# one in grayscale — enough to make a bot accept an empty window. Colour
-# separates them outright, measured over the three live states:
-#   grey/empty 0.000 green fraction, cooldown 0.137, green/ready 0.923.
-# Box re-measured at dpi 120; the fractions above were measured at the old
-# density and are re-verified against a live ready state before being trusted.
+# The rainbow Chroma chip above the name plate is the only place a card says it
+# is chroma — the label reads the base name and carries the base rarity. It is
+# identified by hue SPREAD, not colour: chroma spans 8-9 of 12 bands, every
+# other card at most 3. Offsets are from the plate, which both grids place
+# directly under the artwork.
+CHROMA_CHIP_DX = 8
+CHROMA_CHIP_DY = -20
+CHROMA_CHIP_W = 32
+CHROMA_CHIP_H = 16
+CHROMA_HUE_BUCKETS = 12
+CHROMA_MIN_SATURATION = 90
+CHROMA_MIN_VALUE = 70
+CHROMA_BAND_MIN_SHARE = 0.04
+CHROMA_MIN_HUE_BANDS = 6
+
+# ACCEPT's three states share a word and a box, and grey scored 0.974 against
+# green in grayscale — enough to accept an empty window. Green fraction
+# separates them: empty 0.000, cooldown 0.137, ready 0.923.
 ACCEPT_BOX = (492, 337, 169, 31)
 ACCEPT_GREEN_HSV_LO = (40, 110, 110)
 ACCEPT_GREEN_HSV_HI = (80, 255, 255)
@@ -130,6 +136,31 @@ def label_box(side: str, index: int) -> Box:
     return Box(slot.x, slot.y + SLOT_H + LABEL_GAP, SLOT_W, LABEL_H)
 
 
+def chroma_chip_box(plate: Box) -> Box:
+    """Where the Chroma chip sits, given the name plate under the artwork."""
+    return Box(plate.x + CHROMA_CHIP_DX, plate.y + CHROMA_CHIP_DY, CHROMA_CHIP_W, CHROMA_CHIP_H)
+
+
+def hue_band_count(frame: np.ndarray, box: Box) -> int:
+    """How many hue bands a region spans. A rainbow spans many, artwork few."""
+    region = box.scaled((frame.shape[1], frame.shape[0])).crop(frame)
+    if region.size == 0:
+        return 0
+    hsv = cv2.cvtColor(region, cv2.COLOR_BGR2HSV)
+    lit = (hsv[:, :, 1] > CHROMA_MIN_SATURATION) & (hsv[:, :, 2] > CHROMA_MIN_VALUE)
+    hues = hsv[:, :, 0][lit]
+    if hues.size == 0:
+        return 0
+    counts, _edges = np.histogram(hues, bins=CHROMA_HUE_BUCKETS, range=(0, 180))
+    return int((counts / hues.size >= CHROMA_BAND_MIN_SHARE).sum())
+
+
+def slot_is_chroma(frame: np.ndarray, side: str, index: int) -> bool:
+    """Whether the item in this trade slot carries the rainbow Chroma chip."""
+    bands = hue_band_count(frame, chroma_chip_box(label_box(side, index)))
+    return bands >= CHROMA_MIN_HUE_BANDS
+
+
 def state_from_button(text: str) -> WindowState:
     """Map the OCR'd button label to a window state.
 
@@ -149,6 +180,55 @@ def quantity_from_badge(text: str) -> int:
     if not digits:
         return 1
     return int(digits)
+
+
+# "OTHER PLAYER HAS ACCEPTED." is drawn in green across the accepting side's
+# own slot row, over whatever artwork is there. Offset down from the row's top;
+# measured at y 254..264 for the partner row, whose top is 215.
+STATUS_LINE_DY = 34
+STATUS_LINE_H = 22
+# The notice spans most of the row. An item icon can put green in the same
+# band, so width is what separates a notice from a green weapon: measured
+# x 469..684, i.e. 215px, against a 78px slot.
+STATUS_LINE_MIN_WIDTH = 140
+STATUS_LINE_MIN_PIXELS = 300
+
+
+def status_line_box(side: str) -> Box:
+    """Where the accepted notice appears for one side."""
+    if side not in ROW_Y:
+        raise KeyError(f"side must be bot|partner, got {side!r}")
+    left, right = COLUMN_X[0], COLUMN_X[-1] + SLOT_W
+    return Box(left, ROW_Y[side] + STATUS_LINE_DY, right - left, STATUS_LINE_H)
+
+
+def side_has_accepted(frame: np.ndarray, side: str) -> bool:
+    """Whether ``side`` has accepted, read off its own on-screen notice.
+
+    This is the ONLY signal for it. The buttons say nothing: a partner who has
+    accepted leaves this bot's window reading exactly ``filled_ready``, which is
+    why an accept gate cannot be built on the window state.
+
+    Judged on the green text's WIDTH as well as its area, because the notice
+    overlays that side's items and a green icon would otherwise read as one.
+    Measured across one accept: 0 green pixels before, 1220 spanning 215px after.
+    """
+    # Scaled to the frame like every other read: a box written against the
+    # reference 800x450 only lands on the right pixels at that exact size.
+    screen = (frame.shape[1], frame.shape[0])
+    region = status_line_box(side).scaled(screen).crop(frame)
+    if region is None or region.size == 0:
+        return False
+    hsv = cv2.cvtColor(region, cv2.COLOR_BGR2HSV)
+    green = cv2.inRange(
+        hsv, np.array(ACCEPT_GREEN_HSV_LO), np.array(ACCEPT_GREEN_HSV_HI)
+    )
+    if int(green.sum() // 255) < STATUS_LINE_MIN_PIXELS:
+        return False
+    columns = np.flatnonzero(green.any(axis=0))
+    if columns.size == 0:
+        return False
+    return int(columns[-1] - columns[0] + 1) >= STATUS_LINE_MIN_WIDTH
 
 
 def green_fraction(region: np.ndarray) -> float:
@@ -186,14 +266,8 @@ def accept_is_offered(frame: np.ndarray) -> bool:
     return accept_button_green_fraction(frame) >= ACCEPT_READY_GREEN_FRACTION
 
 
-# Occupancy is read off the NAME PLATE, not the artwork. An occupied slot always
-# has its item name written under it in bright text; an empty one has bare panel,
-# which measured max brightness 42-43 on all eight slots. Two rejected
-# alternatives, both for reasons seen live:
-#   - artwork variance: the mouse cursor resting on an empty slot took it to
-#     24.6 std against 0.0-4.1 for the other empties, i.e. a false "occupied".
-#   - plate colour: a common item's plate is grey, and "Default Knife" measured
-#     0.0 saturation, i.e. a false "empty" on a real item.
+# Read off the NAME PLATE (empty measured 42-43), not the artwork, which a
+# mouse cursor fires, and not plate colour, which a grey COMMON plate defeats.
 SLOT_OCCUPIED_MIN_BRIGHTNESS = 100
 
 
@@ -225,15 +299,10 @@ def read_offer(frame: np.ndarray, reader, side: str) -> list[tuple[str, int]]:
     return out
 
 
-# Rarity read off the name plate, measured from live plates whose rarity was
-# known from ItemDetails. This matters for correctness, not just ordering:
-# 575 of 1080 items share a display name with another item, so the OCR'd label
-# alone cannot identify half the catalogue. "Bat" is two items, one GODLY and
-# one LEGENDARY; the plate colour is what separates them.
-#
-# Hue is the reliable channel (OpenCV 0-179). Value varies with the plate's
-# gradient and the status text that can overlay it, so it is not used.
-# Grey plates carry no hue at all, which is itself the COMMON signal.
+# Plate hue (OpenCV 0-179), measured against rarities known from ItemDetails.
+# 575 of 1080 items share a display name, so the label alone identifies half the
+# catalogue at best. Value is unusable: the plate has a gradient and status text
+# overlays it. No hue at all is the COMMON signal.
 RARITY_PLATE_HUE = {
     "LEGENDARY": 179,
     "UNIQUE": 18,
@@ -251,21 +320,48 @@ RARITY_GREY_MAX_SATURATION = 40
 RARITY_UNMEASURED = ("VINTAGE", "HALLOWEEN", "CHRISTMAS")
 
 
+# How much of the label crop is trimmed away before the plate is measured, as a
+# FRACTION of the crop - the plate does not fill its box, and the dead rows
+# beneath it are dark enough to drag the median to grey. Written as a fraction
+# because the box is scaled to the frame: a fixed 4-row trim removed 35% of the
+# rows at 800x450 and only 17% at 1600x900, so above the reference size the dead
+# rows survived, the median went grey, and every coloured plate read COMMON.
+# Measured across six real 1600x900 captures, 13 of 48 plate reads disagreed
+# with the same frame at 800x450 - and since rarity is a hard gate, the card was
+# then named as whichever same-labelled leg item wore the rarity it misread.
+PLATE_TRIM_Y = 4 / LABEL_H
+PLATE_TRIM_X = 3 / SLOT_W
+# White label glyphs must not count toward the plate's colour. Judged on
+# SATURATION, not brightness: text is white (saturation ~0) while the plates it
+# sits on are vivid, and the old brightness test threw away the plate instead -
+# UNIQUE, ANCIENT and GODLY all peak at 240-255, so their interiors were
+# discarded and only the dead background survived to be measured. RARE peaks at
+# 200, which is the only reason it never misread.
+PLATE_GLYPH_MAX_SATURATION = 60
+
+
 def plate_colour(frame: np.ndarray, box: Box) -> tuple[int, int] | None:
     """Median (hue, saturation) of a name plate, ignoring its white glyphs."""
     region = box.scaled((frame.shape[1], frame.shape[0])).crop(frame)
     if region.size == 0:
         return None
-    inner = region[4:-4, 3:-3] if region.shape[0] > 8 and region.shape[1] > 6 else region
+    trim_y = max(1, round(region.shape[0] * PLATE_TRIM_Y))
+    trim_x = max(1, round(region.shape[1] * PLATE_TRIM_X))
+    inner = (
+        region[trim_y:-trim_y, trim_x:-trim_x]
+        if region.shape[0] > 2 * trim_y and region.shape[1] > 2 * trim_x
+        else region
+    )
     if inner.size == 0:
         return None
-    pixels = inner.reshape(-1, 3)
-    coloured = pixels[pixels.max(axis=1) < 230]
+    hsv = cv2.cvtColor(inner, cv2.COLOR_BGR2HSV).reshape(-1, 3)
+    coloured = hsv[hsv[:, 1] > PLATE_GLYPH_MAX_SATURATION]
     if len(coloured) == 0:
-        coloured = pixels
-    bgr = np.median(coloured, axis=0).astype(np.uint8)
-    hsv = cv2.cvtColor(np.uint8([[bgr]]), cv2.COLOR_BGR2HSV)[0][0]
-    return int(hsv[0]), int(hsv[1])
+        # Nothing on the plate is saturated, so it really is a grey one.
+        coloured = hsv
+    hue = int(np.median(coloured[:, 0]))
+    saturation = int(np.median(coloured[:, 1]))
+    return hue, saturation
 
 
 def rarity_from_plate(frame: np.ndarray, box: Box) -> str | None:

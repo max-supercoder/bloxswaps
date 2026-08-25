@@ -175,9 +175,12 @@ class KotoneDriver:
         except Exception as exc:  # noqa: BLE001
             raise self._translate(exc) from exc
         arr = np.asarray(frame)
-        # kotonebot/OpenCV is typically BGR already
-        if arr.ndim == 3 and arr.shape[2] == 3:
-            pass
+        # Left in BGR on purpose. The templates, the fixtures and every
+        # cv2.cvtColor(..., BGR2HSV) in the agent are BGR, and nemu_ipc already
+        # hands back BGR: the decline button crop reads [26, 24, 207] here and
+        # in tests/fixtures/live800/live1.png, matching its template at 1.000.
+        # The adb helper is the one that returns RGB, which is why a colour
+        # template can pass in tests and miss the same button live.
         if self.config.enforce_d1_shape:
             return assert_screenshot_contract(arr)
         if arr.dtype != np.uint8 or arr.ndim != 3 or arr.shape[2] != 3:

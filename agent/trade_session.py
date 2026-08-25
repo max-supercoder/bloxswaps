@@ -46,6 +46,19 @@ MAX_SLOTS_PER_SIDE = 4
 
 # Deadlines, seconds. LEG_BIND mirrors the Lua waitForBotTradeId 50 x 0.1s.
 LEG_BIND_TIMEOUT_S = 5.0
+# How long an open window waits for the API to name the items the bot owes.
+# A leg where the bot gives nothing never names any, so this expiring is a
+# normal outcome, not a failure.
+# How long a committed session tolerates ARE YOU SURE still being on screen
+# before assuming its commit tap was swallowed and repeating it.
+COMMIT_RETRY_S = 2.5
+MAX_COMMIT_TAPS = 3
+
+LEG_GRACE_S = 8.0
+# A leg that owes items waits far longer: add_items_to_trade was measured
+# arriving 12s after the window opened, behind a trade_started handler that
+# alone took 1195ms.
+LEG_ITEMS_GRACE_S = 45.0
 PARTNER_TIMEOUT_S = 30.0
 USER_ITEMS_TIMEOUT_S = 120.0
 # Once this bot has committed, its items are locked in and the only outcomes are
@@ -56,10 +69,32 @@ CONFIRM_TIMEOUT_S = 180.0
 
 @dataclass(frozen=True)
 class ExpectedItem:
-    """One TradeItem row, flattened to what the screen can verify."""
+    """One TradeItem row, plus the ItemDetails columns a screen can see.
+
+    A card shows a display name, a plate colour and a chip, never an in-game
+    name. These are what turn one into the other, and they come from the API.
+    """
 
     in_game_name: str
     quantity: int
+    display_name: str | None = None
+    rarity: str | None = None
+    chroma: bool = False
+    # 388 items share display name AND rarity AND chroma, differing only in
+    # artwork, so none of those three can say which item a leg means. Carried
+    # for the checks that can use an identity rather than a description.
+    item_details_id: str | None = None
+    # Catalogue render, for telling apart items the card cannot.
+    image: str | None = None
+    # Catalogue items indistinguishable from this one on screen, each with its
+    # own render. Supplied by the API, which is the only side that can know.
+    lookalikes: tuple = ()
+    category: str = ""
+
+    @property
+    def label(self) -> str:
+        """What this item's card reads. Most items name themselves."""
+        return self.display_name or self.in_game_name
 
 
 @dataclass
@@ -74,6 +109,10 @@ class TradeSession:
     target_username: str
     app_items: tuple[ExpectedItem, ...]
     user_items: tuple[ExpectedItem, ...]
+    # The API's own identifiers, from the send_trade_request action. The agent
+    # cannot read either off a screen, and the gateway rejects the events that
+    # carry them if they are absent.
+    roblox_user_id: str = ""
 
     state: TradeState = TradeState.IDLE
     bot_trade_id: int | None = None
@@ -81,6 +120,26 @@ class TradeSession:
     offered: list[str] = field(default_factory=list)
     taps: list[tuple[int, int]] = field(default_factory=list)
     cancel_reason: CancelReason | None = None
+    # The exact screen last sent up, and whether the API approved it. Approval
+    # belongs to that screen: if the offers move afterwards it is void.
+    reported_offers: dict | None = None
+    # Tracked apart from the offers so a partner accepting an unchanged offer
+    # still makes the last report stale. Folding it into reported_offers would
+    # also break the confirm-time check that the offers have not moved.
+    reported_partner_accepted: bool | None = None
+    # What the API says this bot owes. None means it never said.
+    expected_app_count: int = 0
+    accept_approved: bool = False
+    # WHICH leg the API approved. An approval is permission to make an
+    # irreversible tap, and it is granted for one leg's offer - so it has to
+    # carry that leg's id or it can be inherited by the next one. Measured: with
+    # a bare flag the agent tapped ACCEPT and then COMMIT for a leg the API had
+    # never seen, and shipped the previous leg's window as this one's proof of
+    # settlement.
+    approved_for_leg: int | None = None
+    # The API told us to stop. Acted on at a tick boundary, never mid-tap.
+    declined: bool = False
+    started_reported: bool = False
 
     def __post_init__(self) -> None:
         for side, items in (("app", self.app_items), ("user", self.user_items)):
@@ -110,9 +169,9 @@ def deadline_for(state: TradeState) -> float | None:
     """Seconds a state may sit before it is a failure. None means no deadline."""
     return {
         TradeState.AWAITING_PARTNER: PARTNER_TIMEOUT_S,
-        TradeState.WINDOW_OPEN: LEG_BIND_TIMEOUT_S,
         TradeState.AWAITING_USER: USER_ITEMS_TIMEOUT_S,
         TradeState.READY: USER_ITEMS_TIMEOUT_S,
+        TradeState.ACCEPTED: USER_ITEMS_TIMEOUT_S,
         TradeState.CONFIRMING: CONFIRM_TIMEOUT_S,
     }.get(state)
 
@@ -121,8 +180,10 @@ def timeout_reason(state: TradeState) -> CancelReason:
     """Which cancel reason a blown deadline in ``state`` maps to."""
     return {
         TradeState.AWAITING_PARTNER: CancelReason.PLAYER_LEFT,
-        TradeState.WINDOW_OPEN: CancelReason.BOT_TIMEOUT,
         TradeState.AWAITING_USER: CancelReason.USER_MISSING_ITEMS,
         TradeState.READY: CancelReason.USER_MISSING_ITEMS,
+        # Our ACCEPT is offered and the partner has not answered it. Nothing has
+        # moved: the commit prompt only appears once they accept too.
+        TradeState.ACCEPTED: CancelReason.USER_MISSING_ITEMS,
         TradeState.CONFIRMING: CancelReason.BOT_TIMEOUT,
     }[state]

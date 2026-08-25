@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 from agent.clock import SystemClock
-from agent.cooldown import AcceptCooldown
+from agent.join import launch_mm2
 from agent.state import StateMachine, tick
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -92,28 +92,27 @@ def run_loop(
     driver,
     *,
     clock=None,
-    cooldown: AcceptCooldown | None = None,
     policy: str = "accept",
     poll_s: float = DEFAULT_POLL_S,
     max_ticks: int | None = None,
     serial: str | None = None,
     unknown_dir: Path | str | None = None,
+    rejoin=None,
 ) -> int:
     """Poll until kill / max_ticks. Returns 0."""
     clock = clock or SystemClock()
-    cooldown = cooldown or AcceptCooldown(clock=clock)
     sm = StateMachine()
     tick_count = 0
     while True:
         t0 = clock.now()
         result = tick(
             driver,
-            cooldown=cooldown,
             policy=policy,  # type: ignore[arg-type]
             clock=clock,
             serial=serial,
             unknown_dir=unknown_dir,
             sm=sm,
+            rejoin=rejoin,
         )
         logger.info(
             "main_tick n=%s scene=%s action=%s detail=%s ok=%s accepted=%s",
@@ -185,6 +184,9 @@ def main(argv: list[str] | None = None) -> int:
         max_ticks=args.max_ticks,
         policy=args.policy,
         serial=serial,
+        rejoin=lambda: launch_mm2(
+            serial, link_code=bot.link_code, place_id=bot.place_id
+        ),
     )
 
 

@@ -9,11 +9,11 @@ description = "MM2 MuMu screen-verified trade agent (Phase 0+)"
 readme = "agent/README.md"
 requires-python = ">=3.10"
 dependencies = [
-  "python-socketio==5.13.0",
+  "simple-websocket==1.1.0",
   "pydantic==2.11.7",
-  "keyboard==0.13.5",
   "requests==2.32.4",
-  "imagehash==4.3.2",
+  "opencv-python==4.11.0.86",
+  "imagehash==4.3.2",  # agent/verify.py, template threshold calibration
   "numpy==2.3.2",
 ]
 

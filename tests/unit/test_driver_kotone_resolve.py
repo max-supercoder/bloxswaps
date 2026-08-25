@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import numpy as np
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from agent.driver_kotone import (
+    KotoneDriver,
     KotoneDriverConfig,
     instance_android_ready,
     resolve_kotone_instance_id,
@@ -64,3 +66,26 @@ def test_instance_not_ready_when_manager_and_adb_disagree_false() -> None:
     inst = SimpleNamespace(running=lambda: False)
     with patch("agent.driver_kotone.adb_sys_boot_completed", return_value=False):
         assert instance_android_ready(inst, "127.0.0.1:16416") is False
+
+
+def _driver(backend: str, frame) -> KotoneDriver:
+    """A driver without a connection: only screenshot() is under test."""
+    driver = object.__new__(KotoneDriver)
+    driver.config = KotoneDriverConfig(backend=backend)
+    driver._device = SimpleNamespace(screenshot=lambda: frame)
+    return driver
+
+
+def test_frames_are_passed_through_as_bgr() -> None:
+    # The templates and fixtures are BGR and nemu_ipc already delivers BGR.
+    # Converting here was measured to break the one colour-sensitive template:
+    # the decline button scored 0.648 against a 0.70 gate and the agent sat in
+    # a trade window it could not leave.
+    bgr = np.zeros((2, 2, 3), dtype=np.uint8)
+    bgr[:, :, 0] = 30  # B
+    bgr[:, :, 2] = 10  # R
+
+    for backend in ("nemu_ipc", "adb"):
+        out = _driver(backend, bgr).screenshot()
+        assert out[0, 0, 0] == 30, f"{backend} must not reorder channels"
+        assert out[0, 0, 2] == 10, f"{backend} must not reorder channels"

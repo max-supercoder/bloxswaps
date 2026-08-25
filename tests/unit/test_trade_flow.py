@@ -9,9 +9,8 @@ import numpy as np
 import pytest
 
 from agent.clock import FakeClock
-from agent.cooldown import AcceptCooldown
 from agent.hit_targets import point
-from agent.templates_registry import ACCEPT_COOLDOWN_S, list_templates, resolve_template_root
+from agent.templates_registry import list_templates, resolve_template_root
 from agent.trade_flow import (
     classify_trade_scene,
     detect_disconnect,
@@ -19,8 +18,6 @@ from agent.trade_flow import (
     detect_trade_window,
     ensure_reconnect,
     handle_trade_request,
-    handle_trade_window,
-    run_trade_step,
 )
 from agent.vision import detect_accept_ready
 from tests.harness.fake_driver import FakeDriver
@@ -65,6 +62,33 @@ def test_detect_disconnect(specs) -> None:
     assert detect_disconnect(_bgr(specs["lobby"].path)) is None
 
 
+@pytest.mark.parametrize(
+    "name", ["disconnect_idle800.png", "disconnect_over_window800.png"]
+)
+def test_a_live_idle_kick_is_detected_at_the_render_resolution(name) -> None:
+    """Both are real 20-minute idle kicks, on different maps.
+
+    The 1600x900 crop resampled down scored 0.522 against these, so idle kicks
+    went undetected and the bot sat in front of the modal indefinitely. The
+    modal is opaque, so a native crop of it does not care what is behind.
+    """
+    root = Path(__file__).resolve().parents[1] / "fixtures" / "live800"
+    frame = _bgr(root / name)
+
+    hit = detect_disconnect(frame)
+
+    assert hit is not None
+    assert hit.score > 0.9
+    assert classify_trade_scene(frame) == "disconnect"
+
+
+def test_a_trade_window_is_not_mistaken_for_a_disconnect() -> None:
+    """The modal crop must not fire on ordinary trade chrome."""
+    root = Path(__file__).resolve().parents[1] / "fixtures" / "live800"
+    for name in ("live1.png", "sw_sw_03_ready.png", "shots_s2_16417.png"):
+        assert detect_disconnect(_bgr(root / name)) is None
+
+
 def test_detect_accept_ready_wired(specs) -> None:
     cool = _bgr(specs["trade_window_filled_cooldown"].path)
     ready = _bgr(specs["trade_window_filled_ready"].path)
@@ -94,7 +118,6 @@ def test_handle_trade_request_decline(specs) -> None:
     assert len(driver.taps) == 1 and _near(driver.taps[0], "decline_request")
 
 
-
 def _near(tap: tuple[int, int], action_id: str, tolerance: int = 8) -> bool:
     """Tap landed on the intended button.
 
@@ -109,54 +132,6 @@ def _near(tap: tuple[int, int], action_id: str, tolerance: int = 8) -> bool:
 
 def _tapped(taps, action_id: str) -> bool:
     return any(_near(t, action_id) for t in taps)
-
-
-
-def test_handle_trade_window_refuses_to_act_without_a_leg(specs) -> None:
-    """No expectations means nothing to verify the window against.
-
-    Both taps in this window are real: the first arms the bot's side, the second
-    commits it irreversibly. With no leg there is nothing that says the items on
-    screen are the right ones, so the only safe move is not to tap. The tapping
-    path is exercised in test_trade_driver.py against live 800x450 frames.
-    """
-    ready = _bgr(specs["trade_window_filled_ready"].path)
-    clock = FakeClock()
-    cooldown = AcceptCooldown(clock=clock, duration_s=ACCEPT_COOLDOWN_S)
-    driver = FakeDriver([ready, ready, ready])
-
-    result = handle_trade_window(driver, cooldown, clock=clock, timeout_s=30.0)
-
-    assert result.ok is False
-    assert "no leg" in result.detail
-    assert driver.taps == []
-
-
-def test_handle_trade_window_never_accepts_during_cooldown(specs) -> None:
-    cool = _bgr(specs["trade_window_filled_cooldown"].path)
-    clock = FakeClock()
-    cooldown = AcceptCooldown(clock=clock, duration_s=ACCEPT_COOLDOWN_S)
-    # ScriptedDriver holds cooldown frame until a tap — Accept must never fire.
-    driver = ScriptedDriver([cool])
-    result = handle_trade_window(driver, cooldown, clock=clock, timeout_s=8.0)
-    assert not _tapped(driver.taps, "accept_trade")
-    assert driver.taps == []
-    assert result.ok is False
-    assert result.detail == "accept_timeout"
-
-
-def test_handle_trade_window_refuses_to_commit_without_a_leg(specs) -> None:
-    """Same rule at the commit prompt, where the tap cannot be taken back."""
-    confirm = _bgr(specs["trade_window_confirm"].path)
-    clock = FakeClock()
-    cooldown = AcceptCooldown(clock=clock, duration_s=ACCEPT_COOLDOWN_S)
-    driver = FakeDriver([confirm, confirm])
-
-    result = handle_trade_window(driver, cooldown, clock=clock, timeout_s=30.0)
-
-    assert result.ok is False
-    assert "no leg" in result.detail
-    assert driver.taps == []
 
 
 def test_ensure_reconnect(specs) -> None:
@@ -180,44 +155,3 @@ def test_ensure_reconnect_noop_when_absent(specs) -> None:
     assert driver.taps == []
 
 
-def test_classify_and_run_trade_step_request(specs) -> None:
-    request = _bgr(specs["trade_request"].path)
-    window = _bgr(specs["trade_window_empty"].path)
-    assert classify_trade_scene(request) == "request"
-    clock = FakeClock()
-    # ScriptedDriver: classify screenshot in run_trade_step keeps frame until tap.
-    driver = ScriptedDriver([request, window])
-    result = run_trade_step(driver, policy="accept", clock=clock)
-    assert result.ok, result.detail
-    assert result.action == "trade_request"
-    assert _near(driver.taps[0], "accept_request")
-
-
-def test_run_trade_step_window_reuses_classify_frame(specs) -> None:
-    """Live race: classify sees the window, the next frame is the lobby.
-
-    The handler must still act on the frame classification was done from. It
-    refuses to tap because no leg was supplied, but the refusal proves it looked
-    at the window rather than the lobby frame behind it.
-    """
-    empty = _bgr(specs["trade_window_empty"].path)
-    ready = _bgr(specs["trade_window_filled_ready"].path)
-    lobby = _bgr(specs["lobby"].path)
-    clock = FakeClock()
-    driver = FakeDriver([empty, ready, lobby])
-
-    result = run_trade_step(driver, clock=clock, window_timeout_s=30.0)
-
-    assert result.action == "trade_window"
-    assert driver.taps == []
-
-
-def test_run_trade_step_reconnect(specs) -> None:
-    disconnect = _bgr(specs["disconnect"].path)
-    loading = _bgr(specs["loading_1"].path)
-    clock = FakeClock()
-    driver = ScriptedDriver([disconnect, loading])
-    result = run_trade_step(driver, clock=clock)
-    assert result.ok
-    assert result.action == "reconnect"
-    assert driver.taps == [point("tap_reconnect")]

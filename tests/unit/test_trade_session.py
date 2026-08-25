@@ -58,10 +58,6 @@ def test_abort_records_reason_and_state() -> None:
     assert s.cancel_reason is CancelReason.USER_MISSING_ITEMS
 
 
-def test_leg_bind_deadline_matches_the_lua_wait() -> None:
-    # Lua waitForBotTradeId polls 50 x 0.1s before giving up
-    assert deadline_for(TradeState.WINDOW_OPEN) == 5.0
-
 
 def test_states_without_a_deadline_return_none() -> None:
     assert deadline_for(TradeState.IDLE) is None
@@ -72,7 +68,6 @@ def test_states_without_a_deadline_return_none() -> None:
     ("state", "reason"),
     [
         (TradeState.AWAITING_PARTNER, CancelReason.PLAYER_LEFT),
-        (TradeState.WINDOW_OPEN, CancelReason.BOT_TIMEOUT),
         (TradeState.AWAITING_USER, CancelReason.USER_MISSING_ITEMS),
     ],
 )

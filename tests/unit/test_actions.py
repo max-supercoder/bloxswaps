@@ -33,15 +33,18 @@ def test_ignores_frames_that_are_not_bot_actions() -> None:
     assert parse_action({"type": "bot_state_update", "currentBotTradeId": 5}) is None
 
 
-@pytest.mark.parametrize(
-    "frame",
-    [
-        {"type": "bot_action", "action": "accept_trade"},          # no messageId
-        {"type": "bot_action", "messageId": "m"},                   # no action
-    ],
-)
-def test_malformed_bot_action_is_ignored(frame: dict) -> None:
-    assert parse_action(frame) is None
+def test_malformed_bot_action_is_ignored() -> None:
+    assert parse_action({"type": "bot_action", "messageId": "m"}) is None
+
+
+def test_an_action_with_no_message_id_is_still_an_action() -> None:
+    """send_trade_request and accept_trade are sent without one, and they are
+    the two actions that start and approve every trade."""
+    req = parse_action({"type": "bot_action", "action": "accept_trade"})
+
+    assert req is not None
+    assert req.action == "accept_trade"
+    assert req.message_id == ""
 
 
 def test_missing_data_becomes_an_empty_dict() -> None:

@@ -1,23 +1,12 @@
 """Predict where an item sits in the inventory grid.
 
 The grid is ordered: the two default weapons first, then by rarity tier, then
-alphabetically by display name inside a tier. Confirmed against a live grid and
-the bot's Redis inventory:
+alphabetically by display name inside a tier. Confirmed against a live grid.
 
-    Redis (sorted)                 Screen
-    Harvester    ANCIENT           Default Knife
-    Icepiercer   ANCIENT           Default Gun
-    ZombieBat    GODLY             Harvester
-    Luger        GODLY             Icepiercer
-    DefaultGun   COMMON            Bat
-    DefaultKnife COMMON            Luger
-
-The position this computes is a HINT, never an instruction. The Redis inventory
-is seeded on connect and maintained by settlement deltas with no periodic
-resync, so it drifts: the live grid above held four items Redis did not know
-about. They happened to sort last, so the known indices survived. One unknown
-item in an earlier tier shifts every index after it. So the caller must read the
-card it landed on and confirm it before tapping.
+The position is a HINT, never an instruction. Redis holds a snapshot the lobby
+owner takes on its check loop, so it lags: a live grid held four items it did
+not know about, and one unknown item in an early tier shifts every index after
+it. Read the card it landed on before tapping.
 """
 
 from __future__ import annotations

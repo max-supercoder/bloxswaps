@@ -33,6 +33,10 @@ TRADE_ACTIONS = frozenset(
         "delete_settlement",
     }
 )
+# get_user_inventory is deliberately absent. A screen-reading bot cannot answer
+# it: the panel shows an item's display name but never its type, and the API
+# resolves inventory by (inGameName, type). Its lobby owner reads it instead,
+# through updateBotInventory(bot, readerBotId).
 
 # Handler returns the payload for a successful response, or raises.
 ActionHandler = Callable[["ActionRequest"], dict[str, Any] | None]
@@ -60,13 +64,14 @@ def parse_action(frame: dict[str, Any]) -> ActionRequest | None:
     """Read a bot_action frame. Returns None for anything that is not one."""
     if frame.get("type") != "bot_action":
         return None
-    message_id = frame.get("messageId")
     action = frame.get("action")
-    if not message_id or not action:
-        logger.warning(
-            "bot_action_malformed messageId=%r action=%r", message_id, action
-        )
+    if not action:
+        logger.warning("bot_action_malformed action=%r", action)
         return None
+    # send_trade_request and accept_trade are sent with no messageId, so the API
+    # is not waiting on an answer. Refusing them for lacking one would drop the
+    # two actions that start and approve every trade.
+    message_id = frame.get("messageId") or ""
     data = frame.get("data")
     return ActionRequest(
         message_id=str(message_id),

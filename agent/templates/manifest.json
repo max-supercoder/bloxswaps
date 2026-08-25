@@ -23,10 +23,7 @@
       "kind": "crop",
       "scene": "BOOTING",
       "note": "Left Tablet card crop — tap target for device select",
-      "at": [
-        200,
-        200
-      ]
+      "at": [200, 200]
     },
     "disconnect": {
       "path": "disconnect/disconnect1.png",
@@ -39,10 +36,7 @@
       "kind": "crop",
       "scene": "DISCONNECTED",
       "note": "Reconnect button — the invariant part of the Disconnected modal, and the tap target",
-      "at": [
-        808,
-        554
-      ]
+      "at": [808, 554]
     },
     "loading_1": {
       "path": "loading/loading1.png",
@@ -69,10 +63,7 @@
       "scene": "IDLE_LOBBY",
       "anchor": true,
       "note": "INVENTORY/SHOP/SPECTATE rail — fixed chrome, present in the idle lobby and with settings open over it. 0.953-0.966 across 8 live frames.",
-      "at": [
-        0,
-        235
-      ]
+      "at": [0, 235]
     },
     "lobby_after_trade": {
       "path": "lobby/lobby after trade completion.png",
@@ -88,30 +79,21 @@
       "path": "lobby/player joined bar.png",
       "kind": "crop",
       "scene": "IDLE_LOBBY",
-      "at": [
-        504,
-        26
-      ]
+      "at": [504, 26]
     },
     "server_setting_icon": {
       "path": "lobby/server setting icon.png",
       "kind": "crop",
       "scene": "IDLE_LOBBY",
       "note": "Bottom-bar Server gear — opens settings for lobby mode",
-      "at": [
-        150,
-        815
-      ]
+      "at": [150, 815]
     },
     "server_setting_close": {
       "path": "lobby/server setting close.png",
       "kind": "crop",
       "scene": "IDLE_LOBBY",
       "note": "Red X on Server Settings modal",
-      "at": [
-        1053,
-        117
-      ]
+      "at": [1053, 117]
     },
     "server_setting_before_toggle": {
       "path": "lobby/server setting before toggle.png",
@@ -138,10 +120,7 @@
       "scene": "IDLE_LOBBY",
       "lobby_mode": true,
       "note": "Blue Lobby mode button — selected",
-      "at": [
-        476,
-        531
-      ]
+      "at": [476, 531]
     },
     "roblox_menu": {
       "path": "roblox menu/roblox menu.png",
@@ -156,40 +135,28 @@
       "scene": "ROBLOX_MENU",
       "anchor": true,
       "note": "People/Settings/Gallery/Report/Help strip — fixed Roblox chrome, so it anchors the menu regardless of the game behind it",
-      "at": [
-        300,
-        88
-      ]
+      "at": [300, 88]
     },
     "roblox_logo": {
       "path": "roblox menu/roblox logo.png",
       "kind": "crop",
       "scene": "IDLE_LOBBY",
       "note": "Top-left Roblox logo — opens the menu. Leftmost of six icons; chat is the third at x~82.",
-      "at": [
-        20,
-        12
-      ]
+      "at": [20, 12]
     },
     "menu_respawn": {
       "path": "roblox menu/menu respawn.png",
       "kind": "crop",
       "scene": "ROBLOX_MENU",
       "note": "Middle of the bottom row, between Leave and Resume",
-      "at": [
-        644,
-        756
-      ]
+      "at": [644, 756]
     },
     "menu_resume": {
       "path": "roblox menu/menu resume.png",
       "kind": "crop",
       "scene": "ROBLOX_MENU",
       "note": "Closes the menu without respawning",
-      "at": [
-        958,
-        756
-      ]
+      "at": [958, 756]
     },
     "respawn_confirm": {
       "path": "roblox menu/respawn confirm.png",
@@ -202,10 +169,7 @@
       "kind": "crop",
       "scene": "RESPAWN_CONFIRM",
       "note": "Blue Respawn in 'Are you sure you want to respawn your character?'. Left button, so a miss lands on Don't Respawn.",
-      "at": [
-        540,
-        400
-      ]
+      "at": [540, 400]
     },
     "trade_request": {
       "path": "trade/trade request/trade request.png",
@@ -222,28 +186,19 @@
       "path": "trade/trade request/trade request sender username.png",
       "kind": "crop",
       "scene": "IDLE_LOBBY",
-      "at": [
-        1268,
-        183
-      ]
+      "at": [1268, 183]
     },
     "trade_request_accept": {
       "path": "trade/trade request/trade request accept button.png",
       "kind": "crop",
       "scene": "IDLE_LOBBY",
-      "at": [
-        1258,
-        263
-      ]
+      "at": [1258, 263]
     },
     "trade_request_decline": {
       "path": "trade/trade request/trade request decline button.png",
       "kind": "crop",
       "scene": "IDLE_LOBBY",
-      "at": [
-        1429,
-        264
-      ]
+      "at": [1429, 264]
     },
     "trade_window_empty": {
       "path": "trade/trade window/empty trade window.png",
@@ -278,37 +233,25 @@
       "path": "trade/trade window/trade window accept button.png",
       "kind": "crop",
       "scene": "TRADE_WINDOW",
-      "at": [
-        979,
-        668
-      ]
+      "at": [979, 668]
     },
     "trade_window_decline": {
       "path": "trade/trade window/trade window decline button.png",
       "kind": "crop",
       "scene": "TRADE_WINDOW",
-      "at": [
-        938,
-        779
-      ]
+      "at": [938, 779]
     },
     "trade_window_are_you_sure": {
       "path": "trade/trade window/trade window are you sure button.png",
       "kind": "crop",
       "scene": "AWAITING_CONFIRM",
-      "at": [
-        975,
-        672
-      ]
+      "at": [975, 672]
     },
     "trade_window_partner_username": {
       "path": "trade/trade window/trade window username trading with.png",
       "kind": "crop",
       "scene": "TRADE_WINDOW",
-      "at": [
-        824,
-        366
-      ]
+      "at": [824, 366]
     },
     "join_prompt_title": {
       "path": "join prompt/join prompt title.png",
@@ -317,10 +260,7 @@
       "anchor": true,
       "resolution": "800x450",
       "note": "'Joining a friend?' heading — the invariant part of the launch prompt",
-      "at": [
-        315,
-        79
-      ]
+      "at": [315, 79]
     },
     "join_prompt_play": {
       "path": "join prompt/join prompt play button.png",
@@ -328,10 +268,7 @@
       "scene": "JOIN_PROMPT",
       "resolution": "800x450",
       "note": "Play button — dismisses the prompt and continues the launch",
-      "at": [
-        290,
-        373
-      ]
+      "at": [290, 373]
     },
     "player_panel_trade": {
       "path": "player panel/player panel trade button.png",
@@ -339,10 +276,7 @@
       "scene": "LOBBY",
       "resolution": "800x450",
       "note": "Trade button in the leaderboard player panel — sends a trade request",
-      "at": [
-        506,
-        82
-      ]
+      "at": [506, 82]
     },
     "trade_request_pending": {
       "path": "trade request pending/trade request pending header.png",
@@ -364,10 +298,7 @@
       "scene": "TRADE_WINDOW",
       "resolution": "800x450",
       "note": "'YOUR OFFER' heading — present in every trade-window state, so it anchors the scene",
-      "at": [
-        406,
-        54
-      ]
+      "at": [406, 54]
     },
     "tw_their_offer": {
       "path": "trade window native/their offer header.png",
@@ -375,10 +306,7 @@
       "scene": "TRADE_WINDOW",
       "resolution": "800x450",
       "note": "'THEIR OFFER' heading; the partner name sits to its right and is read by OCR, not matched",
-      "at": [
-        406,
-        188
-      ]
+      "at": [406, 188]
     },
     "tw_decline": {
       "path": "trade window native/decline button.png",
@@ -386,10 +314,7 @@
       "scene": "TRADE_WINDOW",
       "resolution": "800x450",
       "note": "Red DECLINE button",
-      "at": [
-        473,
-        392
-      ]
+      "at": [473, 392]
     },
     "tw_accept": {
       "path": "trade window native/accept button.png",
@@ -397,10 +322,7 @@
       "scene": "TRADE_WINDOW",
       "resolution": "800x450",
       "note": "ACCEPT button",
-      "at": [
-        492,
-        337
-      ]
+      "at": [492, 337]
     },
     "tw_weapons_tab": {
       "path": "trade window native/weapons tab.png",
@@ -408,10 +330,7 @@
       "scene": "TRADE_WINDOW",
       "resolution": "800x450",
       "note": "Weapons tab of the inventory grid",
-      "at": [
-        126,
-        168
-      ]
+      "at": [126, 168]
     },
     "tw_accept_ready": {
       "path": "trade window native/accept ready.png",
@@ -419,10 +338,7 @@
       "scene": "TRADE_WINDOW",
       "resolution": "800x450",
       "note": "Green ACCEPT — the only state in which accepting is possible",
-      "at": [
-        490,
-        335
-      ]
+      "at": [490, 335]
     },
     "tw_cooldown": {
       "path": "trade window native/cooldown notice.png",
@@ -430,10 +346,7 @@
       "scene": "TRADE_WINDOW",
       "resolution": "800x450",
       "note": "'before accepting.' — the invariant half of the cooldown notice; the (N) counter is excluded",
-      "at": [
-        543,
-        344
-      ]
+      "at": [543, 344]
     },
     "tw_are_you_sure": {
       "path": "trade window native/are you sure.png",
@@ -441,10 +354,7 @@
       "scene": "TRADE_WINDOW",
       "resolution": "800x450",
       "note": "ARE YOU SURE? - the commit button. Green like ACCEPT and in the same box, so colour alone cannot tell them apart; this is what does.",
-      "at": [
-        490,
-        335
-      ]
+      "at": [490, 335]
     },
     "tw_cancel": {
       "path": "trade window native/cancel button.png",
@@ -452,10 +362,7 @@
       "scene": "TRADE_WINDOW",
       "resolution": "800x450",
       "note": "CANCEL - offered only after THIS bot accepted; withdraws that acceptance",
-      "at": [
-        492,
-        337
-      ]
+      "at": [492, 337]
     },
     "tw_you_have_accepted": {
       "path": "trade window native/you have accepted.png",
@@ -463,10 +370,7 @@
       "scene": "TRADE_WINDOW",
       "resolution": "800x450",
       "note": "'YOU HAVE ACCEPTED.' - drawn over the accepting side's offer row, obscuring its icons but not its name plates",
-      "at": [
-        467,
-        111
-      ]
+      "at": [467, 111]
     },
     "lobby_rail": {
       "path": "lobby native/lobby rail.png",
@@ -475,10 +379,7 @@
       "anchor": true,
       "resolution": "800x450",
       "note": "SHOP icon on the left rail. The rail is semi-transparent, so most of it shows the moving world through it - this block measured 0.11 mean difference between two independent lobby frames while the wider rail measured 10-34.",
-      "at": [
-        12,
-        232
-      ]
+      "at": [12, 232]
     },
     "tr_incoming_header": {
       "path": "trade request native/incoming header.png",
@@ -486,10 +387,7 @@
       "scene": "TRADE_REQUEST",
       "resolution": "800x450",
       "note": "'NEW TRADE REQUEST FROM:' - an INCOMING request; the sender's name is below it and is read by OCR",
-      "at": [
-        617,
-        82
-      ]
+      "at": [617, 82]
     },
     "tr_incoming_accept": {
       "path": "trade request native/incoming accept.png",
@@ -497,10 +395,7 @@
       "scene": "TRADE_REQUEST",
       "resolution": "800x450",
       "note": "Green Accept on an incoming trade request",
-      "at": [
-        632,
-        135
-      ]
+      "at": [632, 135]
     },
     "tr_incoming_decline": {
       "path": "trade request native/incoming decline.png",
@@ -508,10 +403,7 @@
       "scene": "TRADE_REQUEST",
       "resolution": "800x450",
       "note": "Red Decline on an incoming trade request",
-      "at": [
-        717,
-        135
-      ]
+      "at": [717, 135]
     },
     "claim_button": {
       "path": "claim/claim button.png",
@@ -520,10 +412,7 @@
       "anchor": true,
       "resolution": "800x450",
       "note": "'Claim (n/N)' - shown once per received item after a trade completes. Items are NOT in the inventory until claimed, and the modal is not the lobby, so a classifier that calls it lobby leaves the payout stranded.",
-      "at": [
-        308,
-        348
-      ]
+      "at": [308, 348]
     },
     "tr_pending_header": {
       "path": "trade request native/pending header.png",
@@ -531,10 +420,7 @@
       "scene": "LOBBY",
       "resolution": "800x450",
       "note": "'TRADE REQUEST PENDING' - THIS bot's outgoing request is still waiting. Its disappearance is how the sender learns the request was declined or expired.",
-      "at": [
-        620,
-        89
-      ]
+      "at": [620, 89]
     },
     "tr_pending_cancel": {
       "path": "trade request native/pending cancel.png",
@@ -542,10 +428,7 @@
       "scene": "LOBBY",
       "resolution": "800x450",
       "note": "Cancel under the pending header - withdraws this bot's own outgoing request",
-      "at": [
-        660,
-        135
-      ]
+      "at": [660, 135]
     },
     "claim_button_single": {
       "path": "claim/claim button single.png",
@@ -554,20 +437,14 @@
       "anchor": true,
       "resolution": "800x450",
       "note": "Plain 'Claim' - the label when only ONE item was received. Multi-item receipts read 'Claim (n/N)' instead, and one template does not match the other.",
-      "at": [
-        308,
-        348
-      ]
+      "at": [308, 348]
     },
     "menu_tabs": {
       "path": "roblox menu native/menu tabs.png",
       "kind": "crop",
       "scene": "ROBLOX_MENU",
       "resolution": "800x450",
-      "at": [
-        120,
-        55
-      ],
+      "at": [120, 55],
       "note": "People/Settings/Gallery/Report strip - anchors the Roblox in-game menu"
     },
     "menu_respawn_native": {
@@ -575,10 +452,7 @@
       "kind": "crop",
       "scene": "ROBLOX_MENU",
       "resolution": "800x450",
-      "at": [
-        340,
-        374
-      ],
+      "at": [340, 374],
       "note": "Respawn in the Roblox menu - resets the character, which clears the AFK timer"
     },
     "menu_resume_native": {
@@ -586,10 +460,7 @@
       "kind": "crop",
       "scene": "ROBLOX_MENU",
       "resolution": "800x450",
-      "at": [
-        545,
-        374
-      ],
+      "at": [545, 374],
       "note": "Resume - closes the menu without respawning"
     },
     "tab_weapons_active": {
@@ -597,10 +468,7 @@
       "kind": "crop",
       "scene": "TRADE_WINDOW",
       "resolution": "800x450",
-      "at": [
-        48,
-        154
-      ],
+      "at": [48, 154],
       "note": "Weapons tab, selected"
     },
     "tab_weapons_inactive": {
@@ -608,10 +476,7 @@
       "kind": "crop",
       "scene": "TRADE_WINDOW",
       "resolution": "800x450",
-      "at": [
-        48,
-        154
-      ],
+      "at": [48, 154],
       "note": "Weapons tab, not selected"
     },
     "tab_pets_active": {
@@ -619,10 +484,7 @@
       "kind": "crop",
       "scene": "TRADE_WINDOW",
       "resolution": "800x450",
-      "at": [
-        128,
-        154
-      ],
+      "at": [128, 154],
       "note": "Pets tab, selected"
     },
     "tab_pets_inactive": {
@@ -630,11 +492,40 @@
       "kind": "crop",
       "scene": "TRADE_WINDOW",
       "resolution": "800x450",
-      "at": [
-        128,
-        154
-      ],
+      "at": [128, 154],
       "note": "Pets tab, not selected"
+    },
+    "dc_reconnect": {
+      "path": "disconnect native/reconnect.png",
+      "kind": "crop",
+      "scene": "DISCONNECTED",
+      "resolution": "800x450",
+      "note": "Reconnect button, captured native. The modal is opaque, so this crop is identical whatever map is behind it - 1.000 on two live idle-kicks with different backgrounds.",
+      "at": [400, 273]
+    },
+    "dc_title": {
+      "path": "disconnect native/title.png",
+      "kind": "crop",
+      "scene": "DISCONNECTED",
+      "resolution": "800x450",
+      "note": "The modal's title. Confirms the modal without depending on which button it offers.",
+      "at": [330, 138]
+    },
+    "loading_character": {
+      "path": "loading native/loading character.png",
+      "kind": "crop",
+      "scene": "LOADING",
+      "resolution": "800x450",
+      "note": "MM2's own 'Loading Character...' screen, which follows device select. Distinct from the Roblox splash the loading_1/2 captures hold: those never matched this, so a booting bot classified UNKNOWN. 1.000 live, 0.30 worst case elsewhere.",
+      "at": [262, 349]
+    },
+    "respawn_confirm_native": {
+      "path": "respawn native/confirm respawn.png",
+      "kind": "crop",
+      "scene": "LOBBY",
+      "resolution": "800x450",
+      "note": "The blue Respawn on 'Are you sure you want to respawn your character?'. The menu tabs are GONE on this dialog, so 'the menu closed' is not evidence a respawn happened - this button being tapped is.",
+      "at": [243, 252]
     }
   }
 }

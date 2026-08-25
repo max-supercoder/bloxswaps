@@ -15,7 +15,6 @@ from typing import Literal, Protocol
 import numpy as np
 
 from agent.clock import Clock, SystemClock
-from agent.cooldown import AcceptCooldown
 from agent.lobby_flow import (
     claim_all,
     detect_claim,
@@ -23,8 +22,10 @@ from agent.lobby_flow import (
     detect_join_prompt,
     detect_lobby,
     dismiss_join_prompt,
+    respawn,
     tap_tablet_choice,
 )
+from agent.join import LOADING_STALL_S
 from agent.templates_registry import list_templates, resolve_template_root
 from agent.trade_flow import (
     detect_disconnect,
@@ -32,8 +33,9 @@ from agent.trade_flow import (
     detect_trade_window,
     ensure_reconnect,
     handle_trade_request,
-    handle_trade_window,
+    leave_trade_window,
 )
+from agent.trade_session import TradeState
 from agent.unknown_scene import capture_unknown
 from agent.vision import TemplateMatch, match_named
 
@@ -41,6 +43,16 @@ logger = logging.getLogger(__name__)
 
 TradePolicy = Literal["accept", "decline"]
 DEFAULT_THRESHOLD = 0.85
+
+# Roblox kicks an idle client after 20 minutes, and a kicked bot is a bot that
+# has to be rebooted before it can trade again. Any input resets that timer;
+# respawning is the one this agent can confirm actually happened.
+RESPAWN_INTERVAL_S = 30.0
+
+# How long a trade window with no leg behind it may stay up. Long enough to
+# cover the gap between the window opening and the leg arriving, short enough
+# that a dead one does not block the leaderboard for the next trade.
+STALE_WINDOW_S = 15.0
 
 
 class Scene(str, Enum):
@@ -153,13 +165,23 @@ class StateMachine:
 
     scene: Scene | None = None
     illegal_count: int = 0
+    last_respawn_at: float | None = None
+    # When the CURRENT scene was first seen. A scene that does not change is
+    # indistinguishable from one that is stuck without this.
+    entered_at: float = 0.0
 
-    def consider(self, candidate: Scene) -> TransitionDecision:
+    def held_for(self, now: float) -> float:
+        """How long the current scene has been up."""
+        return now - self.entered_at
+
+    def consider(self, candidate: Scene, now: float = 0.0) -> TransitionDecision:
         """Accept or reject a classified candidate relative to ``self.scene``.
 
         On accept, advances ``self.scene`` (including UNKNOWN). On reject,
         leaves ``self.scene`` unchanged and increments ``illegal_count``.
         """
+        if candidate != self.scene:
+            self.entered_at = now
         if self.scene is None:
             decision = TransitionDecision(
                 accepted=True,
@@ -232,6 +254,8 @@ class TickResult:
     # first-hand record of a completed trade, so it is carried out of the tick
     # rather than logged and dropped.
     claimed: list[tuple[str, int]] = field(default_factory=list)
+    # What the backend should be told about this tick.
+    events: list[tuple[str, dict]] = field(default_factory=list)
 
 
 def _specs(root: Path | None = None):
@@ -252,10 +276,17 @@ def _hit(
 
 
 def detect_loading(frame: np.ndarray, *, root: Path | None = None) -> TemplateMatch | None:
-    """Loading / teleport splash (transient)."""
+    """Loading / teleport splash (transient).
+
+    Two screens wear this name: Roblox's splash while it joins, and MM2's
+    "Loading Character..." once it has. Only the first was captured, so a bot on
+    the second classified UNKNOWN.
+    """
     specs = _specs(root)
-    return _hit(frame, specs, "loading_1", threshold=0.75) or _hit(
-        frame, specs, "loading_2", threshold=0.75
+    return (
+        _hit(frame, specs, "loading_character", threshold=0.85)
+        or _hit(frame, specs, "loading_1", threshold=0.75)
+        or _hit(frame, specs, "loading_2", threshold=0.75)
     )
 
 
@@ -284,19 +315,43 @@ def classify_scene(frame: np.ndarray, *, root: Path | None = None) -> Scene:
     return Scene.UNKNOWN
 
 
+def _from_trade(scene: Scene, out, from_scene: Scene | None) -> TickResult:
+    """One trade tick, in the shape the poll loop reports."""
+    # Logged like every other tick. Without this a live trade is the ONE path
+    # that says nothing: a bot sat in a window for 48 seconds and the log showed
+    # only the scene, so what the trade FSM decided each tick was invisible.
+    logger.info(
+        "tick_outcome action=%s detail=%s state=%s ok=%s taps=%s",
+        out.action,
+        out.detail,
+        out.state.value,
+        out.state is not TradeState.ABORTING,
+        out.taps,
+    )
+    return TickResult(
+        ok=out.state is not TradeState.ABORTING,
+        scene=scene,
+        action=out.action,
+        detail=out.detail,
+        taps=out.taps,
+        from_scene=from_scene,
+        events=out.events,
+    )
+
+
 def tick(
     driver: FlowDriver,
     *,
-    cooldown: AcceptCooldown | None = None,
     policy: TradePolicy = "accept",
     clock: Clock | None = None,
     root: Path | None = None,
-    window_timeout_s: float = 60.0,
     request_timeout_s: float = 15.0,
     unknown_dir: Path | str | None = None,
     serial: str | None = None,
     sm: StateMachine | None = None,
     reader=None,
+    rejoin=None,
+    trade=None,
 ) -> TickResult:
     """Screenshot once, classify, guard legality, dispatch or soft-capture.
 
@@ -304,16 +359,20 @@ def tick(
     second grab. Unknown is soft: capture + log + continue (never abort).
     Illegal transitions (when ``sm`` is set): log, soft-capture evidence, skip
     handlers, leave prior scene on the machine.
+
+    ``rejoin`` re-fires the join deeplink, and is called only when the loading
+    screen has held past ``LOADING_STALL_S``. It needs ``sm`` to know that: a
+    single frame cannot say how long a scene has been up.
     """
     clock = clock or SystemClock()
-    cooldown = cooldown or AcceptCooldown(clock=clock)
+    now = clock.now()
     frame = driver.screenshot()
     scene = classify_scene(frame, root=root)
     logger.info("scene_classified name=%s", scene.value)
 
     from_scene: Scene | None = sm.scene if sm is not None else None
     if sm is not None:
-        decision = sm.consider(scene)
+        decision = sm.consider(scene, now)
         if not decision.accepted:
             cap = capture_unknown(
                 frame,
@@ -347,6 +406,11 @@ def tick(
         return _from_step(scene, step, from_scene=from_scene)
 
     if scene == Scene.TRADE_REQUEST:
+        # Both of these are REQUIRED for the impostor check to run at all: the
+        # guard needs a reader to see who sent it and a name to compare against,
+        # and without them it silently falls through to policy="accept". The bot
+        # would open a window with anyone who asks, mid-session, and the backend
+        # has no way to see who is across the table.
         step = handle_trade_request(
             driver,
             policy=policy,
@@ -354,19 +418,45 @@ def tick(
             root=root,
             timeout_s=request_timeout_s,
             frame=frame,
+            reader=reader,
+            expected_sender=(
+                trade.session.target_username if trade is not None else None
+            ),
         )
         return _from_step(scene, step, from_scene=from_scene)
 
+    # A live trade owns every scene it can act in, not just the window. A trade
+    # waiting for the partner to accept sits in the LOBBY — its own state reads
+    # the pending-request panel there — so excluding the lobby left those
+    # sessions unticked: never advancing, never timing out, never cleared, and
+    # silently swallowing every later request as a duplicate.
+    if trade is not None and scene in (
+        Scene.TRADE_WINDOW,
+        Scene.CLAIM,
+        Scene.LOBBY,
+    ):
+        return _from_trade(scene, trade.step(driver, reader, frame), from_scene)
+
     if scene == Scene.TRADE_WINDOW:
-        step = handle_trade_window(
-            driver,
-            cooldown,
-            clock=clock,
-            root=root,
-            timeout_s=window_timeout_s,
-            frame=frame,
+        # No leg, so nothing legitimate can be traded here: someone opened a
+        # window on this bot, or one outlived its trade. Leaving it up is not
+        # neutral — it covers the leaderboard every later request is sent from,
+        # so the bot silently stops trading. Seen live after a trade expired.
+        # The grace period is for the race where the window opens a beat before
+        # the leg arrives.
+        held = sm.held_for(now) if sm is not None else 0.0
+        if held >= STALE_WINDOW_S:
+            step = leave_trade_window(driver, clock=clock, root=root, frame=frame)
+            return _from_step(scene, step, from_scene=from_scene)
+
+        logger.info("tick_outcome action=trade_window detail=no_leg ok=True")
+        return TickResult(
+            ok=True,
+            scene=scene,
+            action="trade_window",
+            detail="no_leg",
+            from_scene=from_scene,
         )
-        return _from_step(scene, step, from_scene=from_scene)
 
     if scene == Scene.JOIN_PROMPT:
         step = dismiss_join_prompt(driver, clock=clock, root=root)
@@ -377,11 +467,9 @@ def tick(
         return _from_step(scene, step, from_scene=from_scene)
 
     if scene == Scene.CLAIM:
-        # A completed trade does not deposit anything: it shows one modal per
-        # received item, and the items are not in the inventory until each is
-        # claimed. Without this branch the modal is classified, captured as an
-        # unknown scene, and never dismissed — so it blocks the screen forever
-        # and the whole payout of every completed trade is stranded.
+        # Reached with no live trade: a payout left over from one that ended
+        # before this process did. Unclaimed items are stranded and the modal
+        # blocks the screen, so it is cleared here too.
         claimed = claim_all(driver, clock=clock, root=root, reader=reader)
         logger.info("tick_outcome action=claim detail=%d ok=True", len(claimed))
         return TickResult(
@@ -395,6 +483,22 @@ def tick(
         )
 
     if scene == Scene.LOBBY:
+        # Never mid-trade: the menu draws over the window, and a respawn there
+        # would be an input the trade FSM did not ask for.
+        # None means never respawned, so the first idle tick resets the timer
+        # rather than waiting a full interval to start counting.
+        due = sm is not None and (
+            sm.last_respawn_at is None
+            or now - sm.last_respawn_at >= RESPAWN_INTERVAL_S
+        )
+        if trade is None and due:
+            step = respawn(driver, clock=clock, root=root)
+            # Stamped after, not before: respawn polls for the menu and can take
+            # seconds, and the interval means "since the last input", not "since
+            # we decided to make one".
+            sm.last_respawn_at = clock.now()
+            return _from_step(scene, step, from_scene=from_scene)
+
         # Idle. Server Settings only render for the VIP server's owner, and this
         # agent is never the owner — the lobby bot is, and it drives lobby mode
         # through its own executor. Tapping the gear here would hit empty space.
@@ -408,6 +512,20 @@ def tick(
         )
 
     if scene == Scene.LOADING:
+        # A stuck loading screen looks exactly like a slow one, and only
+        # another join clears it.
+        stalled = sm is not None and sm.held_for(now) >= LOADING_STALL_S
+        if stalled and rejoin is not None:
+            rejoin()
+            sm.entered_at = now
+            logger.info("tick_outcome action=rejoin detail=loading_stalled ok=True")
+            return TickResult(
+                ok=True,
+                scene=scene,
+                action="rejoin",
+                detail="loading_stalled",
+                from_scene=from_scene,
+            )
         logger.info("tick_outcome action=loading detail=wait ok=True")
         return TickResult(
             ok=True,

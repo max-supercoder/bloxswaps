@@ -1,44 +1,224 @@
 """One tick of a trade: observe a frame, take at most one action.
 
-The trade sequence this drives was established by running real trades on two
-emulators. Two properties of it shape everything here:
+The agent reports and acts; the API decides whether an offer is acceptable. What
+the agent owns is the transform: the API matches items by in-game name, a card
+shows a display name, a plate colour and a rainbow chip.
 
-- **ACCEPT is a two-stage confirm on each side.** Tapping green ACCEPT turns the
-  bot's OWN button into ARE YOU SURE; it is not a handshake. Both taps land on
-  the same box, so the second one commits and cannot be taken back. Which state
-  the button is in is the only thing separating "offer to trade" from "give the
-  items away", and it is read from the button, never remembered.
+Two things the game does, both measured on live trades:
 
-- **Items are not received until claimed.** A completed trade closes the window
-  and then shows one modal per received item. Skipping that leaves the payout
-  stranded, and the claim is the bot's only first-hand evidence of what actually
-  came back.
-
-Both offers are re-read from the frame immediately before ACCEPT and again
-before the commit, because the partner can edit theirs at any point up to the
-moment they commit. A cached read is not evidence.
+- ACCEPT is a two-stage confirm on each side. The bot's own ACCEPT becomes ARE
+  YOU SURE in the same box, so the second tap commits and cannot be undone.
+- Items are not received until claimed, one modal per item, after the window
+  closes.
 """
 
+
 from __future__ import annotations
+
+import logging
 
 from dataclasses import dataclass, field
 
 import numpy as np
 
 from agent.clock import Clock, SystemClock
-from agent.lobby_flow import claim_all, detect_claim, detect_request_pending
+from agent.evidence import Evidence
+from agent.inventory_grid import add_plan
+from agent.item_match import normalize
+from agent.lobby_flow import claim_all, detect_request_pending
 from agent.trade_flow import detect_trade_window, detect_trade_window_open
+from agent.trade_plan import PlanItem, best_match
 from agent.trade_session import (
+    COMMIT_RETRY_S,
+    MAX_COMMIT_TAPS,
+    CONFIRM_TIMEOUT_S,
+    LEG_GRACE_S,
+    LEG_ITEMS_GRACE_S,
     CancelReason,
+    ExpectedItem,
     TradeSession,
     TradeState,
     deadline_for,
     timeout_reason,
 )
-from agent.inventory_grid import add_plan
-from agent.item_match import normalize
-from agent.trade_plan import PlanItem
-from agent.trade_window import SLOTS_PER_SIDE, read_offer
+from agent.trade_window import (
+    ACCEPTED_BANNER,
+    BADGE_H,
+    BADGE_W,
+    SLOTS_PER_SIDE,
+    label_box,
+    rarity_from_plate,
+    read_offer,
+    side_has_accepted,
+    slot_box,
+    slot_is_chroma,
+)
+
+logger = logging.getLogger(__name__)
+
+# Where the quantity badge sits on an OFFER slot, which is not where the
+# inventory grid puts it. Passed to the artwork matcher so those pixels are not
+# read as artwork: they say how many, not which.
+OFFER_BADGE = (BADGE_W, BADGE_H)
+
+# How long a slot may stay unidentifiable before the leg is called off by name.
+#
+# Long enough for a person to put the wrong card down and take it back again -
+# the partner's slots are theirs to change until they accept - and to outlast a
+# card still animating in. Short enough that the answer does not arrive as a
+# 75-90s BOT_TIMEOUT that held the bot for the whole of it and then blamed the
+# user for being slow.
+UNREADABLE_GRACE_S = 20.0
+
+# What an unidentified slot is reported as. NOT its raw on-card label: the API
+# matches identity on this field, and for 35 of the 152 colliding groups one
+# member's in-game name IS the label the card prints - `Santa2017` and `Santa`
+# both read "Santa". Reporting the label there turned a refusal into a
+# confident wrong identification: the slot held Santa2017, the matcher declined
+# to name it, "Santa" went out, the API matched its expected `Santa` and
+# accepted. No catalogue name contains a colon, so nothing can match this.
+UNIDENTIFIED = "unidentified:"
+
+# One side of a trade, in the shape TradeItemSchema takes.
+Side = list[dict]
+Observation = dict[str, Side]
+
+
+def plan_item(expected: ExpectedItem) -> PlanItem:
+    """The leg item as the inventory grid and the card reader see it."""
+    return PlanItem(
+        expected.label,
+        expected.quantity,
+        expected.rarity,
+        expected.chroma,
+        image=expected.image,
+        lookalikes=expected.lookalikes,
+        category=expected.category or "",
+        item_id=expected.item_details_id or expected.in_game_name,
+    )
+
+
+@dataclass(frozen=True)
+class _Rival:
+    """A catalogue lookalike, in the shape the artwork ranker takes."""
+
+    in_game_name: str
+    image: str
+
+
+def _beats_lookalikes(
+    item: ExpectedItem, crop: np.ndarray | None, banner: bool = False
+) -> bool:
+    """Whether the artwork agrees the slot is ``item`` and not a lookalike."""
+    rivals = [
+        _Rival(str(row.get("itemDetailsId", "?")), str(row.get("image", "")))
+        for row in item.lookalikes
+        if row.get("image")
+    ]
+    if not rivals:
+        return True
+    if crop is None or not item.image:
+        logger.info(
+            "lookalike_uncheckable item=%s rivals=%d", item.in_game_name, len(rivals)
+        )
+        return False
+
+    from agent.artwork import forced_choice
+
+    winner, margin, reason = forced_choice(
+        crop, [item, *rivals], OFFER_BADGE, ACCEPTED_BANNER if banner else None
+    )
+    if winner is item:
+        return True
+    logger.info(
+        "lookalike_rejected slot did not match %s (won by %s, margin %.3f, %s)",
+        item.in_game_name,
+        getattr(winner, "in_game_name", None),
+        margin,
+        reason or "outranked",
+    )
+    return False
+
+
+def resolve(
+    label: str,
+    *,
+    rarity: str | None,
+    chroma: bool,
+    expected: tuple[ExpectedItem, ...],
+    crop: np.ndarray | None = None,
+    banner: bool = False,
+) -> ExpectedItem | None:
+    """Which leg item this card is, or None when it cannot be told.
+
+    ``crop`` is the slot's artwork. It is consulted ONLY when the written gates
+    (name, rarity, chroma) leave more than one leg item standing, which is the
+    case nothing on the card can settle: `Stickers_G_2025` is a Gun and
+    `Summer_Stickers_K_2023` is a Knife, both print "Stickers" on a grey plate,
+    and type is not drawn anywhere. The ranking is between THESE candidates
+    only - measured open-set, the artwork picks the wrong item outright.
+    """
+    from agent.trade_plan import matches
+
+    pairs = [(plan_item(item), item) for item in expected]
+    picked = best_match(
+        label, [p for p, _ in pairs], card_is_chroma=chroma, card_rarity=rarity
+    )
+    if picked is not None:
+        chosen = next(item for plan, item in pairs if plan is picked)
+        # One candidate is not proof. The leg may name a single item while the
+        # CATALOGUE holds others that read identically, and the text gates pass
+        # for all of them. Measured live: a leg for Stickers_G_2025 (Gun) was
+        # settled with Summer_Stickers_K_2023 (Knife) exactly this way.
+        if not _beats_lookalikes(chosen, crop, banner):
+            return None
+        return chosen
+
+    viable = [
+        item
+        for plan, item in pairs
+        if matches(label, plan, card_is_chroma=chroma, card_rarity=rarity)
+    ]
+    if len(viable) < 2 or crop is None:
+        return None
+
+    from agent.artwork import forced_choice
+
+    winner, margin, reason = forced_choice(
+        crop, viable, OFFER_BADGE, ACCEPTED_BANNER if banner else None
+    )
+    if winner is None:
+        logger.info(
+            "artwork_undecided label=%r reason=%s margin=%.3f among %s",
+            label,
+            reason,
+            margin,
+            [i.in_game_name for i in viable],
+        )
+        return None
+    # Winning inside the LEG is not the same as being that item. The leg is a
+    # handful of rows; the catalogue group behind them can be twenty, and two of
+    # those twenty can be the SAME PICTURE. Measured: a slot holding
+    # `StickersT2025` was named `StickersX25` at margin 0.715 - a confident wrong
+    # answer - because the two are byte-identical renders and only one of them
+    # was in the field, so the twin gate had nothing to fire on. The same
+    # expansion the single-candidate branch does has to happen here too.
+    if not _beats_lookalikes(winner, crop, banner):
+        logger.info(
+            "artwork_undecided label=%r reason=lookalike_outside_the_leg won=%s",
+            label,
+            winner.in_game_name,
+        )
+        return None
+    logger.info(
+        "artwork_resolved label=%r -> %s margin=%.3f over %s",
+        label,
+        winner.in_game_name,
+        margin,
+        [i.in_game_name for i in viable if i is not winner],
+    )
+    return winner
+
 
 @dataclass
 class TickOutcome:
@@ -51,7 +231,10 @@ class TickOutcome:
     taps: list[tuple[int, int]] = field(default_factory=list)
 
     def event(self, name: str, **data) -> None:
-        self.events.append((name, data))
+        # An absent value and a null are not the same to the gateway: every
+        # optional field is `number | undefined`, and a null fails validation,
+        # which drops the whole frame silently.
+        self.events.append((name, {k: v for k, v in data.items() if v is not None}))
 
 
 class TradeDriver:
@@ -62,17 +245,28 @@ class TradeDriver:
         session: TradeSession,
         *,
         clock: Clock | None = None,
-        rarities: dict[str, str] | None = None,
         tab: str = "weapons",
+        evidence: Evidence | None = None,
     ) -> None:
         self.session = session
         self.clock = clock or SystemClock()
-        # Rarity per item, from ItemDetails. It is what separates same-named
-        # items, so without it an add can pick the wrong one.
-        self.rarities = rarities or {}
-        # Which inventory tab the leg's items live on. It sticks between trades,
-        # so it is asserted every time rather than assumed.
+        # Frames kept for a human to check afterwards. Nothing else in the
+        # system ever sees this trade, so without them a disputed one is one
+        # party's word against another's.
+        self.evidence = evidence
+        # Which inventory tab the leg's items live on. The selection sticks
+        # between trades, so it is asserted every time rather than assumed.
         self.tab = tab
+        # Bounded: a commit that keeps not landing is a broken screen, not a
+        # reason to keep tapping a button that moves items.
+        self.commit_taps = 0
+        # When a slot first became unidentifiable, and which side it was on. A
+        # slot the matcher refuses is reported under its raw label, which the
+        # API cannot match to anything, so the leg would otherwise sit until the
+        # 75-90s trade timeout and be recorded as BOT_TIMEOUT - a name that says
+        # the user was slow, about a decision the agent made in under a second.
+        self._unreadable_since: float | None = None
+        self._unreadable_side: str | None = None
 
     def step(self, driver, reader, frame: np.ndarray | None = None) -> TickOutcome:
         session = self.session
@@ -82,13 +276,22 @@ class TradeDriver:
 
         out = TickOutcome(state=session.state)
 
+        # Once committed, NOTHING diverts this session away from _in_confirming.
+        # Both exits below used to fire first and _leave answered "too late to
+        # leave" without changing state, so the handler was never reached again:
+        # no claim, no trade_completed, and a session that never cleared. Seen
+        # live - the bot repeated "committed, too late to leave" every tick while
+        # its items had already moved and the leg was cancelled underneath it.
+        committed = session.state is TradeState.CONFIRMING
+
+        if session.declined and not committed:
+            return self._leave(driver, frame, out, now)
+
         deadline = deadline_for(session.state)
-        if deadline is not None and session.elapsed(now) > deadline:
-            reason = timeout_reason(session.state)
-            session.abort(reason, now)
-            out.state, out.action, out.detail = session.state, "abort", reason.value
-            out.event("trade_cancelled", reason=reason.value)
-            return out
+        if deadline is not None and session.elapsed(now) > deadline and not committed:
+            # Same exit as a decline: a timed-out trade that leaves its window
+            # open blocks the leaderboard for every trade after it.
+            return self._leave(driver, frame, out, now, timeout_reason(session.state))
 
         handler = getattr(self, "_in_" + session.state.value, None)
         if handler is None:
@@ -98,78 +301,201 @@ class TradeDriver:
     # ------------------------------------------------------------------ states
 
     def _in_requesting(self, driver, reader, frame, out, now) -> TickOutcome:
-        """Waiting for the partner to accept the request we sent."""
+        """Waiting for the partner to answer the request we sent."""
         if detect_trade_window_open(frame):
             self.session.enter(TradeState.WINDOW_OPEN, now)
-            out.state, out.action, out.detail = self.session.state, "opened", "window_open"
-            out.event("trade_window_opened")
+            out.state, out.action, out.detail = (
+                self.session.state,
+                "opened",
+                "window_open",
+            )
             return out
 
         if detect_request_pending(frame) is None:
             # The pending panel is gone and no window opened: declined, or it
-            # expired. The screen cannot say which, so report the observable one.
+            # expired. The screen cannot say which.
             self.session.abort(CancelReason.DECLINED_IN_GAME, now)
             out.state, out.action, out.detail = (
-                self.session.state, "abort", "request_no_longer_pending",
+                self.session.state,
+                "abort",
+                "request_no_longer_pending",
             )
-            out.event("trade_cancelled", reason=CancelReason.DECLINED_IN_GAME.value)
+            out.event(
+            "trade_cancelled",
+            botTradeId=self.session.bot_trade_id,
+            reason=CancelReason.DECLINED_IN_GAME.value,
+        )
         return out
 
     def _in_window_open(self, driver, reader, frame, out, now) -> TickOutcome:
-        """Window is up. Put the leg's items in, then verify what actually landed."""
+        """Window is up. Put the leg's items in, then report what landed."""
         if detect_trade_window(frame) is None:
             return self._window_vanished(out, now)
 
-        plan = [
-            PlanItem(i.in_game_name, i.quantity, self.rarities.get(i.in_game_name))
-            for i in self.session.remaining_app_items
-        ]
+        if not self.session.started_reported:
+            # The API binds the leg on this event and will keep re-requesting
+            # the trade until it arrives, so it is emitted on entering the
+            # window rather than on the one path that happens to notice it open.
+            self.session.started_reported = True
+            out.event(
+                "trade_started",
+                userId=self.session.roblox_user_id,
+                username=self.session.target_username,
+                gameData={},
+            )
+
+        plan = [plan_item(item) for item in self.session.remaining_app_items]
         if not plan:
+            # The leg arrives as an add_items_to_trade action AFTER the window is
+            # reported open, so an empty plan here usually means it is still in
+            # flight. A leg where the bot gives nothing never sends one at all,
+            # which is why this waits out a grace period instead of aborting.
+            # The API says up front how many items this bot owes, so waiting is
+            # no longer a guess. A leg that owes nothing proceeds immediately; a
+            # leg that owes something waits properly, because giving up early
+            # left the bot in a window it could never fill and the trade died on
+            # the backend timeout with the items never offered.
+            owed = self.session.expected_app_count
+            grace = LEG_GRACE_S if owed == 0 else LEG_ITEMS_GRACE_S
+            if self.session.elapsed(now) < grace:
+                out.detail = f"waiting for the leg (owes {owed})"
+                return out
+            if owed:
+                self.session.abort(CancelReason.BOT_MISSING_ITEMS, now)
+                out.state, out.action, out.detail = (
+                    self.session.state,
+                    "abort",
+                    f"leg never arrived; {owed} item(s) owed",
+                )
+                out.event(
+                    "trade_cancelled",
+                    botTradeId=self.session.bot_trade_id,
+                    reason=CancelReason.BOT_MISSING_ITEMS.value,
+                )
+                return out
             self.session.enter(TradeState.READY, now)
             out.state, out.detail = self.session.state, "nothing_to_offer"
             return out
 
-        try:
-            added = add_plan(driver, reader, plan, clock=self.clock, tab=self.tab)
-        except Exception as exc:  # noqa: BLE001 — a failed add is a cancel, not a crash
-            self.session.abort(CancelReason.BOT_MISSING_ITEMS, now)
-            out.state, out.action, out.detail = self.session.state, "abort", str(exc)
-            out.event("trade_cancelled", reason=CancelReason.BOT_MISSING_ITEMS.value)
-            return out
+        if plan:
+            try:
+                added = add_plan(driver, reader, plan, clock=self.clock, tab=self.tab)
+            except Exception as exc:  # noqa: BLE001 — a failed add cancels, not crashes
+                self.session.abort(CancelReason.BOT_MISSING_ITEMS, now)
+                out.state, out.action, out.detail = self.session.state, "abort", str(exc)
+                out.event(
+                    "trade_cancelled",
+                    botTradeId=self.session.bot_trade_id,
+                    reason=CancelReason.BOT_MISSING_ITEMS.value,
+                )
+                return out
+            # add_plan keys what it added by the label it read off the card;
+            # the session tracks items by in-game name. Storing the label here
+            # would leave any item whose two names differ looking un-offered.
+            self.session.offered.extend(
+                item.in_game_name
+                for item in self.session.remaining_app_items
+                if item.label in added
+            )
+            out.action, out.detail = "offer", f"added {added}"
+            frame = driver.screenshot()
 
-        self.session.offered.extend(added)
-        mine = read_offer(driver.screenshot(), reader, "bot")
-        out.event("offers_observed", bot=mine, partner=[])
         self.session.enter(TradeState.READY, now)
-        out.state, out.action, out.detail = self.session.state, "offer", f"added {added}"
+        out.state = self.session.state
+        observed = self._observe(frame, reader)
+        if observed is not None:
+            out.event(
+                "trade_updated",
+                botTradeId=self.session.bot_trade_id,
+                userId=self.session.roblox_user_id,
+                **observed,
+            )
         return out
 
     def _in_ready(self, driver, reader, frame, out, now) -> TickOutcome:
-        """Both offers are in. Verify, then tap ACCEPT — the first of two taps.
+        """Report both offers, and tap ACCEPT only once the API has approved."""
+        if self.session.remaining_app_items:
+            # More of the leg arrived after this side was already filled.
+            self.session.enter(TradeState.WINDOW_OPEN, now)
+            out.state, out.detail = self.session.state, "more items to add"
+            return out
 
-        There is no "the partner has been quiet too long" rule here. A partner
-        still choosing items looks exactly like one who has left, and the game
-        already resolves the difference: it closes the window itself 20-40s
-        after a client dies, which arrives as ``_window_vanished``. A timer on
-        this state only aborts trades that were going to succeed. The state's
-        own deadline covers a partner who never finishes.
-        """
         kind = detect_trade_window(frame)
         if kind is None:
             return self._window_vanished(out, now)
         if kind != "filled_ready":
+            out.detail = f"not offering accept ({kind})"
             return out
 
-        mine = read_offer(frame, reader, "bot")
-        theirs = read_offer(frame, reader, "partner")
-        out.event("offers_observed", bot=mine, partner=theirs)
+        observed = self._observe(frame, reader)
+        if observed is None:
+            out.detail = "a slot holds something that cannot be read"
+            return out
 
-        problem = self._offers_match_leg(mine, theirs)
-        if problem is not None:
-            reason, detail = problem
-            self.session.abort(reason, now)
-            out.state, out.action, out.detail = self.session.state, "abort", detail
-            out.event("trade_cancelled", reason=reason.value, detail=detail)
+        stuck = self._unreadable_too_long(now)
+        if stuck is not None:
+            # Reporting this slot under its raw label cannot ever be approved,
+            # so waiting only spends the bot's timeout to reach a worse-named
+            # version of the same refusal.
+            logger.info(
+                "slot_unreadable_giving_up side=%s reason=%s",
+                self._unreadable_side,
+                stuck.value,
+            )
+            self.session.abort(stuck, now)
+            out.state, out.action, out.detail = (
+                self.session.state,
+                "abort",
+                f"a {self._unreadable_side} slot could not be identified",
+            )
+            out.event(
+                "trade_cancelled",
+                botTradeId=self.session.bot_trade_id,
+                reason=stuck.value,
+            )
+            return out
+
+        if self.session.bot_trade_id is None:
+            # The API binds the leg on trade_started and answers with the id in a
+            # bot_state_update. Reporting before that arrives sends a null the
+            # gateway rejects outright, and the offer never gets judged at all.
+            out.detail = "waiting for the leg to be bound"
+            return out
+
+        # Whether the partner has accepted is an observation like any other, so
+        # it is reported rather than acted on: the API decides what an accepted
+        # partner means. It has to be part of what makes a report stale, or the
+        # partner accepting an unchanged offer would produce no new report and
+        # nothing would ever ask the API again.
+        partner_accepted = side_has_accepted(frame, "partner")
+
+        stale = (
+            observed != self.session.reported_offers
+            or partner_accepted != self.session.reported_partner_accepted
+        )
+        if stale:
+            # Either nothing has been reported yet, or the screen moved since.
+            # Both are the same thing: the API has not judged what is there now.
+            self.session.reported_offers = observed
+            self.session.reported_partner_accepted = partner_accepted
+            self.session.accept_approved = False
+            out.action, out.detail = (
+                "report",
+                f"awaiting approval (partner_accepted={partner_accepted})",
+            )
+            out.event(
+                "trade_accept_requested",
+                botTradeId=self.session.bot_trade_id,
+                userId=self.session.roblox_user_id,
+                tradeItems=observed,
+                partnerAccepted=partner_accepted,
+            )
+            return out
+
+        if not self._approved_for_this_leg():
+            # Whether the partner has accepted decides whether the API will ever
+            # approve, so a held trade that times out is unreadable without it.
+            out.detail = f"awaiting approval (partner_accepted={partner_accepted})"
             return out
 
         button = self._accept_button(frame)
@@ -179,9 +505,24 @@ class TradeDriver:
 
         driver.tap(*button.center)
         self.session.enter(TradeState.ACCEPTED, now)
-        out.state, out.action, out.detail = self.session.state, "accept", "tapped_accept"
+        out.state, out.action, out.detail = (
+            self.session.state,
+            "accept",
+            "tapped_accept",
+        )
         out.taps = [button.center]
         return out
+
+    def _approved_for_this_leg(self) -> bool:
+        """Whether the API's yes was for the leg this session is bound to NOW.
+
+        An approval is permission for one irreversible tap on one leg's offer.
+        Held as a bare flag it survived the leg being re-bound underneath it, and
+        the agent then tapped ACCEPT and COMMIT for a leg the API had never
+        judged - shipping the previous leg's window as this one's settlement.
+        """
+        session = self.session
+        return session.accept_approved and session.approved_for_leg == session.bot_trade_id
 
     def _in_accepted(self, driver, reader, frame, out, now) -> TickOutcome:
         """Our button should now read ARE YOU SURE. The next tap COMMITS."""
@@ -190,29 +531,32 @@ class TradeDriver:
             return self._window_vanished(out, now)
 
         if kind == "bot_accepted":
-            # Already committed — an earlier tap landed, or the agent restarted.
+            # Committed already — an earlier tap landed, or the agent restarted.
             self.session.enter(TradeState.CONFIRMING, now)
             out.state, out.detail = self.session.state, "already_committed"
             return out
 
         if kind != "confirm":
-            # ACCEPT did not take, or the offer changed and reset the state.
             out.detail = f"expected confirm, screen says {kind}"
             return out
 
-        # Last look before the irreversible tap. The partner can edit right up
-        # to their own commit, so this is re-read rather than reused, and
-        # re-checked rather than assumed unchanged since the accept.
-        mine = read_offer(frame, reader, "bot")
-        theirs = read_offer(frame, reader, "partner")
-        out.event("offers_observed", bot=mine, partner=theirs)
-
-        problem = self._offers_match_leg(mine, theirs)
-        if problem is not None:
-            reason, detail = problem
-            self.session.abort(reason, now)
-            out.state, out.action, out.detail = self.session.state, "abort", detail
-            out.event("trade_cancelled", reason=reason.value, detail=detail)
+        observed = self._observe(frame, reader)
+        if observed is None:
+            out.detail = "a slot holds something that cannot be read"
+            return out
+        if observed != self.session.reported_offers:
+            # The approval was for a different screen, and this tap is final.
+            self.session.abort(CancelReason.BOT_ITEMS_MISMATCHED, now)
+            out.state, out.action, out.detail = (
+                self.session.state,
+                "abort",
+                "offers changed since approval",
+            )
+            out.event(
+                "trade_cancelled",
+                botTradeId=self.session.bot_trade_id,
+                reason=CancelReason.BOT_ITEMS_MISMATCHED.value,
+            )
             return out
 
         button = self._confirm_button(frame)
@@ -220,71 +564,276 @@ class TradeDriver:
             out.detail = "confirm_button_not_located"
             return out
 
+        # Checked here rather than earlier on purpose: this is the tap that
+        # cannot be taken back, and a session that has ALREADY committed must
+        # not be diverted by anything - including this. An approval is for one
+        # leg's offer, so if the leg moved underneath it there is no yes for
+        # what is on screen now.
+        if not self._approved_for_this_leg():
+            logger.info(
+                "approval_belongs_to_another_leg approved=%s now=%s",
+                self.session.approved_for_leg,
+                self.session.bot_trade_id,
+            )
+            self.session.abort(CancelReason.BOT_ITEMS_MISMATCHED, now)
+            out.state, out.action, out.detail = (
+                self.session.state,
+                "abort",
+                "the leg changed after the API approved this offer",
+            )
+            out.event(
+                "trade_cancelled",
+                botTradeId=self.session.bot_trade_id,
+                reason=CancelReason.BOT_ITEMS_MISMATCHED.value,
+            )
+            return out
+
+        if self.evidence is not None:
+            # Taken before the tap, with both offers still whole on screen. A
+            # frame taken after it would show a window already tearing down.
+            self.evidence.keep(frame, "commit")
+
         driver.tap(*button.center)
         self.session.enter(TradeState.CONFIRMING, now)
         out.state, out.action, out.detail = self.session.state, "confirm", "committed"
         out.taps = [button.center]
-        out.event("trade_committed", bot=mine, partner=theirs)
         return out
 
     def _in_confirming(self, driver, reader, frame, out, now) -> TickOutcome:
         """Committed. Waiting for the partner to commit and the window to close."""
         kind = detect_trade_window(frame)
         if kind is not None:
+            # Bounded, because nothing else can divert a committed session any
+            # more. A partner who never commits would otherwise hold this bot
+            # for the life of the process, and the backend would hear nothing.
+            # The commit tap can be swallowed: at a 0.25s tick the ACCEPT tap
+            # and this one land ~0.5s apart, and the button is still animating.
+            # The FSM then believes it committed while ARE YOU SURE is still on
+            # screen, and both sides wait forever. Re-tap the same button, which
+            # is what the commit is anyway.
+            if kind == "confirm" and self.session.elapsed(now) > COMMIT_RETRY_S:
+                button = self._confirm_button(frame)
+                if button is not None and self.commit_taps < MAX_COMMIT_TAPS:
+                    self.commit_taps += 1
+                    driver.tap(*button.center)
+                    self.session.enter(TradeState.CONFIRMING, now)
+                    out.action = "confirm"
+                    out.detail = f"commit re-tapped ({self.commit_taps})"
+                    out.taps = [button.center]
+                    return out
+
+            if self.session.elapsed(now) > CONFIRM_TIMEOUT_S:
+                self.session.abort(CancelReason.BOT_TIMEOUT, now)
+                out.state, out.action, out.detail = (
+                    self.session.state,
+                    "abort",
+                    f"partner never committed ({kind})",
+                )
+                out.event(
+                    "trade_cancelled",
+                    botTradeId=self.session.bot_trade_id,
+                    reason=CancelReason.BOT_TIMEOUT.value,
+                )
+                return out
             out.detail = f"waiting on partner ({kind})"
             return out
 
-        # Window gone after we committed. Claim decides whether it completed.
-        claimed = claim_all(driver, clock=self.clock, reader=reader)
+        claimed = claim_all(
+            driver, clock=self.clock, reader=reader, on_frame=self._keep_claim
+        )
+
         self.session.enter(TradeState.DONE, now)
         out.state, out.action = self.session.state, "claim"
-        out.detail = "completed" if claimed else "closed_without_receipt"
-        out.event("trade_completed", claimed=claimed)
+        out.detail = "settled_with_receipt" if claimed else "closed_without_receipt"
+        if self._owed_a_receipt() and not claimed:
+            # Reported, never acted on. This bot has ALREADY committed, so it
+            # must not cancel here whatever it sees: after that tap the items
+            # may already have moved, and a cancel deallocates the leg out from
+            # under them. Nor is the window closing evidence either way - a
+            # partner who declines at ARE YOU SURE closes it exactly as a
+            # settled trade does. Only stock can tell the two apart, and only
+            # the API can read it.
+            logger.info(
+                "closed_without_the_receipt_it_owed botTradeId=%s owed=%s",
+                self.session.bot_trade_id,
+                self.session.reported_offers.get("userItems"),
+            )
+        out.event(
+            "trade_completed",
+            botTradeId=self.session.bot_trade_id,
+            receivedItems=[
+                {"name": name, "quantity": quantity, "category": ""}
+                for name, quantity in claimed
+            ],
+            tradeItems=self.session.reported_offers,
+            evidence=self.evidence.files if self.evidence else [],
+        )
         return out
 
-    # ------------------------------------------------------------------ helpers
+    def _owed_a_receipt(self) -> bool:
+        """Whether a settled trade had to pay this bot something.
+
+        Read off the frozen offer the API approved rather than the leg, because
+        the window is what would actually have moved.
+
+        A give-only leg pays the bot nothing, so it has no receipt either way
+        and the screen cannot witness it at all. Nothing here can fix that: the
+        payout lands in the PARTNER's inventory, and no bot can see another
+        player's inventory. That leg is settled by the API against the user's
+        in-game inventory, read by the lobby owner.
+        """
+        offers = self.session.reported_offers
+        return bool(offers and offers.get("userItems"))
+
+    def _keep_claim(self, frame) -> None:
+        """One payout modal. The window is already gone, so this is the only
+        witness to the incoming half of the trade."""
+        if self.evidence is not None:
+            self.evidence.keep(frame, "claim")
+
+    def _observe(self, frame, reader) -> Observation | None:
+        """Both offers, named the way the API names items.
+
+        None means a slot holds something whose label could not be read at all.
+        Reporting the trade minus that item would be a lie about what is in it,
+        and the slot count is the one thing that is never in doubt.
+        """
+        sides: Observation = {}
+        unreadable: str | None = None
+        # Boxes are written against a reference 800x450 screen. Every other read
+        # of a slot scales them to the frame first; the artwork crop did not, so
+        # on any host not running at 800x450 it read the wrong pixels and
+        # refused every colliding item while the label and plate still came back
+        # fine - a silent, resolution-shaped dead end.
+        screen = (frame.shape[1], frame.shape[0])
+        for side, key in (("bot", "botItems"), ("partner", "userItems")):
+            # A side that has accepted has the game's green "HAS ACCEPTED" strip
+            # painted across its own items, so those rows say nothing about
+            # which item is there.
+            banner = side_has_accepted(frame, side)
+            entries: Side = []
+            for index, (label, quantity) in enumerate(read_offer(frame, reader, side)):
+                if not normalize(label):
+                    return None
+                card_rarity = rarity_from_plate(frame, label_box(side, index))
+                card_chroma = slot_is_chroma(frame, side, index)
+                expected = self.session.app_items + self.session.user_items
+                item = resolve(
+                    label,
+                    rarity=card_rarity,
+                    chroma=card_chroma,
+                    expected=expected,
+                    crop=slot_box(side, index).scaled(screen).crop(frame),
+                    banner=banner,
+                )
+                if item is None:
+                    unreadable = side
+                    # Reported under UNIDENTIFIED, never the raw label. Logged
+                    # with everything the decision had, so a refusal names its
+                    # cause instead of surfacing as a bare "missing item".
+                    logger.info(
+                        "slot_unresolved side=%s index=%d label=%r rarity=%s "
+                        "chroma=%s expected=%s",
+                        side,
+                        index,
+                        label,
+                        card_rarity,
+                        card_chroma,
+                        [(e.label, e.rarity, e.chroma) for e in expected],
+                    )
+                entries.append(
+                    {
+                        "name": item.in_game_name if item else UNIDENTIFIED + label,
+                        "quantity": quantity,
+                        "category": item.category if item else "",
+                    }
+                )
+            if len(entries) > SLOTS_PER_SIDE:
+                return None
+            sides[key] = entries
+        self._note_unreadable(unreadable)
+        return sides
+
+    def _note_unreadable(self, side: str | None) -> None:
+        """Start or clear the clock on a slot nothing can identify."""
+        if side is None:
+            self._unreadable_since = None
+            self._unreadable_side = None
+            return
+        if self._unreadable_since is None or side != self._unreadable_side:
+            self._unreadable_since = self.clock.now()
+            self._unreadable_side = side
+
+    def _unreadable_too_long(self, now: float) -> CancelReason | None:
+        """The named reason for giving up on a slot, once waiting is pointless.
+
+        Held briefly first because a card mid-animation reads as unidentifiable
+        for a frame or two, and that resolves itself. Past that it will not: the
+        references do not change while a window is open.
+        """
+        if self._unreadable_since is None:
+            return None
+        if now - self._unreadable_since < UNREADABLE_GRACE_S:
+            return None
+        return (
+            CancelReason.BOT_ITEMS_MISMATCHED
+            if self._unreadable_side == "bot"
+            else CancelReason.USER_MISSING_ITEMS
+        )
+
+    def _leave(
+        self, driver, frame, out, now, reason=CancelReason.DECLINED_IN_GAME
+    ) -> TickOutcome:
+        """The API called the trade off. Close the window, do not just stop.
+
+        An abandoned window is not harmless: it covers the leaderboard the next
+        request has to be sent from, and the partner is left looking at an offer
+        that is going nowhere.
+        """
+        if self.session.state is TradeState.CONFIRMING:
+            # Our commit has already landed, so the items may have moved. There
+            # is nothing left to decline and tapping now would only confuse the
+            # payout; let the normal path see it through to the claims.
+            out.detail = "committed, too late to leave"
+            return out
+
+        if detect_trade_window(frame) is not None:
+            button = self._decline_button(frame)
+            if button is None:
+                out.detail = "decline_button_not_located"
+                return out
+            driver.tap(*button.center)
+            out.taps = [button.center]
+
+        self.session.abort(reason, now)
+        out.state, out.action, out.detail = self.session.state, "decline", reason.value
+        out.event(
+            "trade_cancelled",
+            botTradeId=self.session.bot_trade_id,
+            reason=reason.value,
+        )
+        return out
+
+    @staticmethod
+    def _decline_button(frame):
+        from agent.trade_flow import _hit, _specs
+
+        return _hit(frame, _specs(None), "tw_decline", threshold=0.70, color=True)
 
     def _window_vanished(self, out, now) -> TickOutcome:
         """The window closed before we committed: nothing moved."""
         self.session.abort(CancelReason.DECLINED_IN_GAME, now)
-        out.state, out.action, out.detail = self.session.state, "abort", "window_closed"
-        out.event("trade_cancelled", reason=CancelReason.DECLINED_IN_GAME.value)
-        return out
-
-    def _offers_match_leg(self, mine, theirs):
-        """Both sides must be exactly the leg. Returns (reason, detail) or None.
-
-        Checked immediately before BOTH taps, not once: the partner can change
-        their offer at any point until they commit, and a bot that accepted an
-        offer it saw ten seconds ago is trading against a screen that no longer
-        exists.
-        """
-        checks = (
-            ("bot", mine, self.session.app_items, CancelReason.BOT_MISSING_ITEMS),
-            ("partner", theirs, self.session.user_items, CancelReason.USER_MISSING_ITEMS),
+        out.state, out.action, out.detail = (
+            self.session.state,
+            "abort",
+            "window_closed",
         )
-        for side, observed, expected, missing in checks:
-            want = {normalize(e.in_game_name): e.quantity for e in expected}
-            got: dict[str, int] = {}
-            for label, quantity in observed:
-                got[normalize(label)] = got.get(normalize(label), 0) + quantity
-
-            for key, quantity in want.items():
-                seen = got.get(key, 0)
-                if seen < quantity:
-                    return missing, f"{side} short: want {quantity} {key}, saw {seen}"
-                if seen > quantity:
-                    return (
-                        CancelReason.BOT_ITEMS_MISMATCHED,
-                        f"{side} over: want {quantity} {key}, saw {seen}",
-                    )
-            for key in got:
-                if key not in want:
-                    return (
-                        CancelReason.BOT_ITEMS_MISMATCHED,
-                        f"{side} has unplanned {key!r}",
-                    )
-        return None
+        out.event(
+            "trade_cancelled",
+            botTradeId=self.session.bot_trade_id,
+            reason=CancelReason.DECLINED_IN_GAME.value,
+        )
+        return out
 
     @staticmethod
     def _accept_button(frame):
@@ -300,8 +849,3 @@ class TradeDriver:
         return _hit(frame, specs, "tw_are_you_sure", threshold=0.80, color=True) or _hit(
             frame, specs, "trade_window_are_you_sure", threshold=0.75
         )
-
-
-def offer_is_full(frame: np.ndarray, reader, side: str) -> bool:
-    """Whether a side has used every slot the window has."""
-    return len(read_offer(frame, reader, side)) >= SLOTS_PER_SIDE

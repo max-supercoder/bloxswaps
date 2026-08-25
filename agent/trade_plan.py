@@ -18,7 +18,11 @@ from dataclasses import dataclass
 
 from agent.item_match import normalize, score
 
-# ItemRarity, in the order the game lays the grid out (schema.prisma).
+# ItemRarity as the ENUM declares it (schema.prisma) — NOT the order the grid
+# lays items out. Measured on a live grid: GODLY items came before a COMMON one,
+# so the grid runs the other way. agent/grid_position.py carries a second,
+# contradictory ladder. Neither is confirmed beyond that one adjacency, so
+# nothing may SKIP or STOP on this order — only sort by it.
 RARITY_ORDER = (
     "COMMON",
     "UNCOMMON",
@@ -50,6 +54,27 @@ class PlanItem:
     quantity: int = 1
     rarity: str | None = None
     chroma: bool = False
+    # This item's catalogue render, and those of the items that read identically
+    # on a card. Carried so the GRID walk can tell them apart the same way the
+    # offer reader does - it had the gates but not the picture, so a search that
+    # returned three "Stickers" refused and fell back to a 60s walk.
+    image: str | None = None
+    lookalikes: tuple = ()
+    # Which inventory tab holds it. Pets are on a different tab from weapons,
+    # and a leg for one was measured never filling its offer at all: the grid
+    # was left on weapons, the walk met every card without meeting the pet, and
+    # the trade died on the backend timeout with the offer still empty.
+    category: str = ""
+    # What makes this line unique. Display name does NOT: a leg can ask for
+    # Stickers_G_2024, Stickers_G_2025 and Summer_Stickers_K_2023 at once, and
+    # all three print "Stickers". Keying work by the name collapsed them into
+    # one entry, so the bot added a single item and called the plan filled.
+    item_id: str | None = None
+
+    @property
+    def key(self) -> str:
+        """Identity for bookkeeping. Falls back to the name when unknown."""
+        return self.item_id or self.display_name
 
     def __post_init__(self) -> None:
         if self.quantity < 1:

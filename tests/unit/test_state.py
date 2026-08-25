@@ -9,9 +9,11 @@ import numpy as np
 import pytest
 
 from agent.clock import FakeClock
-from agent.cooldown import AcceptCooldown
+from agent.join import LOADING_STALL_S
 from agent.hit_targets import point
 from agent.state import (
+    RESPAWN_INTERVAL_S,
+    STALE_WINDOW_S,
     ALLOWED_NEXT,
     Scene,
     StateMachine,
@@ -43,6 +45,55 @@ def test_classify_scene_priority(specs) -> None:
     assert classify_scene(_bgr(specs["device_select"].path)) == Scene.DEVICE_SELECT
     assert classify_scene(_bgr(specs["loading_1"].path)) == Scene.LOADING
     assert classify_scene(_bgr(specs["lobby"].path)) == Scene.LOBBY
+
+
+def test_the_in_game_loading_screen_is_loading_not_unknown() -> None:
+    """MM2's "Loading Character..." is a different screen from Roblox's splash.
+
+    Only the splash was captured, so a booting bot sat in UNKNOWN — soft, but it
+    left the agent unable to tell "still coming up" from "stuck". Live frame.
+    """
+    root = Path(__file__).resolve().parents[1] / "fixtures" / "live800"
+
+    assert classify_scene(_bgr(root / "loading_character800.png")) == Scene.LOADING
+
+
+class _Screen:
+    """Serves one 800x450 frame. FakeDriver asserts the 1600x900 contract, and
+    these are live captures at the resolution the fleet actually renders."""
+
+    def __init__(self, frame):
+        self.frame = frame
+
+    def screenshot(self):
+        return self.frame
+
+    def tap(self, x, y):
+        pass
+
+
+def test_a_loading_screen_that_never_clears_is_rejoined() -> None:
+    """MM2 sits on "Loading Character..." indefinitely when a join is lost.
+
+    Nothing on screen distinguishes that from a slow join, so it is judged on
+    how long the scene has held, and only another join clears it.
+    """
+    root = Path(__file__).resolve().parents[1] / "fixtures" / "live800"
+    frame = _bgr(root / "loading_character800.png")
+    clock = FakeClock()
+    sm = StateMachine()
+    driver = _Screen(frame)
+    joins = []
+
+    first = tick(driver, clock=clock, sm=sm, rejoin=lambda: joins.append(clock.now()))
+    assert first.action == "loading"
+    assert joins == []
+
+    clock.sleep(LOADING_STALL_S + 1)
+    second = tick(driver, clock=clock, sm=sm, rejoin=lambda: joins.append(clock.now()))
+
+    assert second.action == "rejoin"
+    assert len(joins) == 1
 
 
 def test_classify_scene_unknown_noise() -> None:
@@ -212,3 +263,118 @@ def test_tick_legal_transition_dispatches(specs) -> None:
     assert result.detail == "accepted_window"
     assert driver.taps == [point("accept_request")]
     assert sm.scene == Scene.TRADE_REQUEST
+
+
+def test_a_live_trade_owns_the_window_and_the_claims() -> None:
+    """The trade FSM is a tenant of one branch, not a second loop: it is handed
+    the frame the tick already captured and takes at most one action with it."""
+    root = Path(__file__).resolve().parents[1] / "fixtures" / "live800"
+    frame = _bgr(root / "live1.png")
+
+    class Trade:
+        def __init__(self):
+            self.frames = []
+
+        def step(self, driver, reader, given):
+            self.frames.append(given)
+            from agent.trade_driver import TickOutcome
+            from agent.trade_session import TradeState as TS
+
+            return TickOutcome(state=TS.READY, action="report", detail="awaiting approval")
+
+    trade = Trade()
+    driver = _Screen(frame)
+
+    result = tick(driver, clock=FakeClock(), trade=trade)
+
+    assert result.action == "report"
+    assert len(trade.frames) == 1, "the driver must reuse the tick's frame"
+    assert trade.frames[0] is frame
+
+
+def test_a_trade_window_with_no_leg_is_not_touched() -> None:
+    """Someone opened a window on this bot, or one outlived its trade. Nothing
+    legitimate can be tapped without a leg."""
+    root = Path(__file__).resolve().parents[1] / "fixtures" / "live800"
+    driver = _Screen(_bgr(root / "live1.png"))
+
+    result = tick(driver, clock=FakeClock())
+
+    assert result.action == "trade_window"
+    assert result.detail == "no_leg"
+
+
+def test_an_idle_lobby_respawns_on_the_interval() -> None:
+    """Roblox kicks an idle client after 20 minutes and screenshots are not
+    input, so a bot that only watches gets kicked. Measured today: three kicks
+    in one afternoon, because nothing ever called respawn."""
+    root = Path(__file__).resolve().parents[1] / "fixtures" / "live800"
+    driver = _Screen(_bgr(root / "shots_s2_16417.png"))
+    clock, sm = FakeClock(), StateMachine()
+
+    assert tick(driver, clock=clock, sm=sm).action == "respawn"
+
+    clock.sleep(RESPAWN_INTERVAL_S - 1)
+    assert tick(driver, clock=clock, sm=sm).action == "lobby"
+
+    clock.sleep(2)
+    assert tick(driver, clock=clock, sm=sm).action == "respawn"
+
+
+def test_a_live_trade_is_never_interrupted_to_respawn() -> None:
+    """The Roblox menu draws over the trade window, so a respawn mid-trade is an
+    input the trade FSM did not ask for."""
+    root = Path(__file__).resolve().parents[1] / "fixtures" / "live800"
+    driver = _Screen(_bgr(root / "shots_s2_16417.png"))
+    clock, sm = FakeClock(), StateMachine()
+    clock.sleep(RESPAWN_INTERVAL_S * 10)
+
+    class Trade:
+        def step(self, *_args):
+            from agent.trade_driver import TickOutcome
+            from agent.trade_session import TradeState as TS
+
+            return TickOutcome(state=TS.READY, action="report")
+
+    # The lobby belongs to the trade while one is live — a session waiting for
+    # the partner reads the pending panel there. What must never happen is the
+    # menu opening over it.
+    assert tick(driver, clock=clock, sm=sm, trade=Trade()).action != "respawn"
+
+
+def test_a_respawn_that_was_never_confirmed_is_not_a_respawn() -> None:
+    """Tapping the menu's Respawn raises "Are you sure you want to respawn your
+    character?" and the menu tabs are GONE behind it. So "the menu closed" is
+    satisfied by the dialog itself, and the old code reported success while the
+    modal sat there unanswered — seen live, three idle kicks in one afternoon."""
+    root = Path(__file__).resolve().parents[1] / "fixtures" / "live800"
+    dialog = _bgr(root / "respawn_confirm800.png")
+
+    from agent.lobby_flow import detect_roblox_menu, respawn
+
+    assert detect_roblox_menu(dialog) is None, "the dialog hides the menu tabs"
+
+    result = respawn(_Screen(dialog), clock=FakeClock())
+
+    # Whatever it reports, it must not be success: nothing on this screen has
+    # respawned and the dialog is still waiting to be answered.
+    assert not result.ok
+    assert result.detail != "respawned"
+
+
+def test_a_trade_window_with_no_leg_is_left_after_a_grace_period() -> None:
+    """A window with nothing behind it covers the leaderboard every later
+    request is sent from, so the bot silently stops trading. Seen live: the
+    agent sat in one for ten minutes after a trade expired."""
+    root = Path(__file__).resolve().parents[1] / "fixtures" / "live800"
+    driver = _Screen(_bgr(root / "live1.png"))
+    clock, sm = FakeClock(), StateMachine()
+
+    # The window has only just appeared; the leg may still be on its way.
+    assert tick(driver, clock=clock, sm=sm).detail == "no_leg"
+
+    clock.sleep(STALE_WINDOW_S + 1)
+    result = tick(driver, clock=clock, sm=sm)
+
+    assert result.action == "leave_trade_window"
+    assert result.taps, "it must actually tap DECLINE"
