@@ -21,3 +21,7 @@ export const ALLOWED_STATUS_TRANSITIONS = {
   SCHEDULED: ["DRAFT", "PUBLISHED"],
   PUBLISHED: ["DRAFT"],
 } as const;
+
+// A URL path segment: lowercase, digits and single hyphens. Categories and tags are addressed by
+// slug, so anything else would produce a route that cannot be reached.
+export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

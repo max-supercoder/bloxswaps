@@ -10,7 +10,7 @@ const SECTIONS = [
   { label: "Blog", href: "/posts" as const },
   { label: "Page Content", href: null },
   { label: "Categories", href: null },
-  { label: "Authors", href: null },
+  { label: "Authors", href: "/authors" as const },
   { label: "Settings", href: null },
 ];
 
