@@ -589,8 +589,8 @@ model TradePostItem {
   itemDetailsId String            @map("item_details_id")
   itemDetails   ItemDetails       @relation(fields: [itemDetailsId], references: [id])
   quantity      Int
-  role          TradePostItemRole
+  tradeRole     TradePostItemRole @map("trade_role")
 
-  @@unique([tradePostId, itemDetailsId, role])
+  @@unique([tradePostId, itemDetailsId, tradeRole])
   @@map("trade_post_item")
 }

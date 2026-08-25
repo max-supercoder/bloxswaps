@@ -20,7 +20,7 @@ CREATE TABLE "trade_post_item" (
     "trade_post_id" TEXT NOT NULL,
     "item_details_id" TEXT NOT NULL,
     "quantity" INTEGER NOT NULL,
-    "role" "TradePostItemRole" NOT NULL,
+    "trade_role" "TradePostItemRole" NOT NULL,
 
     CONSTRAINT "trade_post_item_pkey" PRIMARY KEY ("id")
 );
@@ -38,7 +38,7 @@ CREATE INDEX "trade_post_offered_item_ids_idx" ON "trade_post" USING GIN ("offer
 CREATE INDEX "trade_post_requested_item_ids_idx" ON "trade_post" USING GIN ("requested_item_ids") WHERE "deleted_at" IS NULL;
 
 -- CreateIndex
-CREATE UNIQUE INDEX "trade_post_item_trade_post_id_item_details_id_role_key" ON "trade_post_item"("trade_post_id", "item_details_id", "role");
+CREATE UNIQUE INDEX "trade_post_item_trade_post_id_item_details_id_trade_role_key" ON "trade_post_item"("trade_post_id", "item_details_id", "trade_role");
 
 -- AddForeignKey
 ALTER TABLE "trade_post" ADD CONSTRAINT "trade_post_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
