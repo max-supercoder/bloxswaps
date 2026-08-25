@@ -21,3 +21,12 @@ export const ALLOWED_STATUS_TRANSITIONS = {
   SCHEDULED: ["DRAFT", "PUBLISHED"],
   PUBLISHED: ["DRAFT"],
 } as const;
+
+// A URL path segment: lowercase, digits and single hyphens. Categories and tags are addressed by
+// slug, so anything else would produce a route that cannot be reached.
+export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+// Where Google truncates a result. Shared by every screen that writes meta, so the two cannot
+// disagree about the same SEO rule.
+export const META_TITLE_MAX_LENGTH = 60;
+export const META_DESCRIPTION_MAX_LENGTH = 160;
