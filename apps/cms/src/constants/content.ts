@@ -21,3 +21,8 @@ export const ALLOWED_STATUS_TRANSITIONS = {
   SCHEDULED: ["DRAFT", "PUBLISHED"],
   PUBLISHED: ["DRAFT"],
 } as const;
+
+// Where Google truncates a result. Shared by every screen that writes meta, so the two cannot
+// disagree about the same SEO rule.
+export const META_TITLE_MAX_LENGTH = 60;
+export const META_DESCRIPTION_MAX_LENGTH = 160;
