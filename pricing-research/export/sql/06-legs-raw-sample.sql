@@ -16,11 +16,19 @@
 -- price_id is carried rather than the price values: join to the exported price table
 -- locally. Keeps the file narrow and lets you reconstruct any price column later.
 --
--- No user_id. Leg-level user behaviour is a separate question with a separate privacy
--- posture; bot_trade_id is enough to group legs into a single bot's fill.
+-- trade_id has to come from bot_trade: trade_item only carries bot_trade_id. Counting
+-- distinct bot_trade_id over-counts demand, because one user trade fans out to one
+-- bot_trade per bot it touches — split across 3 bots, it reads as 3. That is the same
+-- caveat 05 documents on its breadth column, fixed here rather than there because this
+-- query's item filter makes the join affordable.
 --
--- Cost: index-only scan per item over the covering index. Cheap per row; the volume
--- is the only thing to watch.
+-- Still no user_id. Leg-level user behaviour is a separate question with a separate
+-- privacy posture; trade_id groups a user's legs together without identifying them.
+--
+-- Cost: no longer index-only — the join fetches a bot_trade row per leg, ~2.4M PK
+-- lookups on the last pull. Adds a 25-char cuid per row, ~60MB raw and much less
+-- gzipped. If that turns out to hurt, the fallback is exporting (id, trade_id) from
+-- bot_trade once and joining locally.
 --
 -- :item_ids  comma-separated list  |  :days  lookback window
 
@@ -36,8 +44,10 @@ COPY (
     ti.completed,
     ti.quantity,
     ti.price_id,
-    ti.bot_trade_id
+    ti.bot_trade_id,
+    bt.trade_id
   FROM trade_item ti
+  JOIN bot_trade bt ON bt.id = ti.bot_trade_id
   WHERE ti.item_details_id = ANY (string_to_array(:'item_ids', ','))
     AND ti.created_at >= now() - (:'days' || ' days')::interval
 ) TO STDOUT WITH (FORMAT csv, HEADER);

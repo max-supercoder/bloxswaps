@@ -61,3 +61,6 @@ pricing-research/**/*.duckdb
 pricing-research/**/__pycache__/
 pricing-research/**/.venv/
 pricing-research/**/.ipynb_checkpoints/
+
+# jupyterlab-lsp writes a stale copy of every open notebook here
+.virtual_documents/

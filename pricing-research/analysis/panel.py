@@ -146,6 +146,77 @@ def hourly_panel() -> pd.DataFrame:
     """).df()
 
 
+def cols(table: str | None = None) -> pd.DataFrame:
+    """Columns and types for one table, or every table with its row count.
+
+    The kernel-side twin of `schema.py`: same information, but current even when the
+    generated file is stale, and it takes a table name as a variable.
+
+        cols()            # what tables exist, how big
+        cols("stock")     # what's in this one
+    """
+    if table is None:
+        # information_schema, not duckdb_tables(): the latter omits views, and two of
+        # the most useful objects here — flow_daily_scored and fills — are views.
+        names = db().sql("""
+            SELECT table_name, table_type FROM information_schema.tables
+            ORDER BY table_name
+        """).df()
+        names["rows"] = [
+            db().sql(f'SELECT count(*) AS n FROM "{t}"').df()["n"].item()
+            for t in names.table_name
+        ]
+        return names
+    return db().sql(f'DESCRIBE "{table}"').df()[["column_name", "column_type"]]
+
+
+def price_events() -> pd.DataFrame:
+    """One row per time we actually moved an item's price. The natural experiments.
+
+    Only `BLOXSWAPS` rows from 2025-05-22 on: earlier quotes are backfilled external
+    history with no trades behind them, so a "change" there is someone else's price
+    moving, not ours.
+
+    A quote row is not an event. 951 of them are an item's first quote (no before), and
+    1,340 rewrite the same midpoint — usually a spread-only edit. Both are dropped here,
+    leaving the ~9.5k rows where `quote_mid` genuinely stepped.
+
+    `days_since_prev` / `days_until_next` are the isolation window. Measuring a 14-day
+    response only means something if no *second* change lands inside it, so filter on
+    these before you compare before with after.
+    """
+    return db().sql("""
+        WITH q AS (
+            SELECT item_details_id, id AS quote_id, created_at, quote_mid, spread,
+                   buy_price, sell_price, buy_floor_clamped, sell_floor_clamped,
+                   lag(quote_mid)   OVER w AS prev_mid,
+                   lag(spread)      OVER w AS prev_spread,
+                   lag(created_at)  OVER w AS prev_at,
+                   lead(created_at) OVER w AS next_at
+            FROM quotes
+            WHERE source = 'BLOXSWAPS' AND created_at >= '2025-05-22'
+            WINDOW w AS (PARTITION BY item_details_id ORDER BY created_at)
+        )
+        SELECT q.item_details_id, i.display_name, i.type, i.rarity,
+               q.quote_id, q.created_at, q.created_at::DATE AS day,
+               q.prev_mid, q.quote_mid,
+               -- pct_move, not pct_change: `df.pct_change` is a pandas method, so a
+               -- column of that name is unreachable by attribute access.
+               (q.quote_mid - q.prev_mid) / q.prev_mid AS pct_move,
+               q.quote_mid - q.prev_mid                AS abs_move,
+               q.prev_spread, q.spread,
+               q.spread - q.prev_spread                AS spread_change,
+               q.buy_floor_clamped, q.sell_floor_clamped,
+               datediff('day', q.prev_at, q.created_at) AS days_since_prev,
+               datediff('day', q.created_at, q.next_at) AS days_until_next
+        FROM q JOIN raw_items i ON i.id = q.item_details_id
+        WHERE q.prev_mid IS NOT NULL
+          AND q.prev_mid > 0
+          AND q.quote_mid <> q.prev_mid
+        ORDER BY q.item_details_id, q.created_at
+    """).df()
+
+
 def coverage() -> pd.DataFrame:
     """What actually landed, and over what date range. Run this first, every time."""
     return db().sql("""

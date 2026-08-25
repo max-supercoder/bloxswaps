@@ -27,3 +27,12 @@ dependencies = [
 # statsmodels rather than sklearn for the headline model: the deliverable is a
 # coefficient on the skew term with a standard error and a clustered covariance, not a
 # prediction. sklearn gives you neither.
+
+# Editor support inside JupyterLab. Opt-in — `uv sync --group ide`. Not in the main
+# dependency list because nothing in the analysis imports it; it only teaches the
+# browser UI to complete `panel.` without a running kernel.
+[dependency-groups]
+ide = [
+    "jupyterlab-lsp>=5.1",    # the JupyterLab frontend: completion, hover, jump-to-def
+    "python-lsp-server>=1.12",# the language server it talks to (jedi under the hood)
+]
