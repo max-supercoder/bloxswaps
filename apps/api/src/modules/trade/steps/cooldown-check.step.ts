@@ -16,12 +16,12 @@ export class CooldownCheckStep extends TradeStep<
 
   async execute(
     input: CreateTradeRequestDto,
-    { session }: TradeStepContext,
+    { user }: TradeStepContext,
   ): Promise<CreateTradeRequestDto> {
-    if (session.user.roles.includes(Role.ADMIN)) return input;
+    if (user.roles.includes(Role.ADMIN)) return input;
 
     const remainingSeconds =
-      await this.cooldownService.getCooldownRemainingSeconds(session.user.id);
+      await this.cooldownService.getCooldownRemainingSeconds(user.id);
 
     if (remainingSeconds > 0)
       throw new BadRequestException(

@@ -8,11 +8,7 @@ import {
 import { Injectable, Logger } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import { ItemService } from "../item/item.service";
-import {
-  ITEM_STOCK_LAST_STATE_KEY,
-  ITEM_STOCK_RECORDER_LOCK_KEY,
-  ITEM_STOCK_RECORDER_LOCK_TTL_MS,
-} from "./stat.constants";
+import { ITEM_STOCK_RECORDER_LOCK_TTL_MS } from "./stat.constants";
 
 @Injectable()
 export class ItemStockSnapshotService {
@@ -39,16 +35,20 @@ export class ItemStockSnapshotService {
     this.isRecording = true;
     const startedAt = Date.now();
     try {
-      if (!(await this.acquireTickLock())) return; // Another instance owns this tick
+      // Another instance owns this tick
+      if (
+        !(await this.redis.acquireStockTickLock(
+          ITEM_STOCK_RECORDER_LOCK_TTL_MS,
+        ))
+      )
+        return;
 
       const items = await this.itemService.getCachedItemDetails();
       if (!items.length) return;
 
       const fullQuantities =
         await this.itemQuantityService.getFullQuantities(items);
-      const lastState = await this.redis
-        .getClient()
-        .hGetAll(ITEM_STOCK_LAST_STATE_KEY);
+      const lastState = await this.redis.getStockLastState();
 
       const changes = items.flatMap((item) => {
         const quantities = fullQuantities[item.id];
@@ -81,14 +81,11 @@ export class ItemStockSnapshotService {
       await this.prisma.itemStockSnapshot.createMany({
         data: changes.map(({ row }) => row),
       });
-      await this.redis
-        .getClient()
-        .hSet(
-          ITEM_STOCK_LAST_STATE_KEY,
-          Object.fromEntries(
-            changes.map(({ row, state }) => [row.itemDetailsId, state]),
-          ),
-        );
+      await this.redis.setStockLastState(
+        Object.fromEntries(
+          changes.map(({ row, state }) => [row.itemDetailsId, state]),
+        ),
+      );
 
       this.logger.log(
         `Recorded ${changes.length} item stock changes in ${Date.now() - startedAt}ms`,
@@ -104,21 +101,6 @@ export class ItemStockSnapshotService {
       }
       this.isRecording = false;
     }
-  }
-
-  /**
-   * The cron fires on every API instance, so take a short self-expiring lock to keep exactly one
-   * of them recording. Never released explicitly — releasing a lock that already expired mid-run
-   * would hand a second instance a lock this one still believes it holds.
-   */
-  private async acquireTickLock() {
-    const acquired = await this.redis
-      .getClient()
-      .set(ITEM_STOCK_RECORDER_LOCK_KEY, "1", {
-        NX: true,
-        PX: ITEM_STOCK_RECORDER_LOCK_TTL_MS,
-      });
-    return acquired === "OK";
   }
 
   /**

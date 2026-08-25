@@ -1,7 +1,14 @@
+import { DAY_MS } from "@bloxswaps/common";
 import type { Prisma } from "@bloxswaps/database";
 
-// Session length in ms - set to 400 days as this is the max cookie length in chrome
-export const SESSION_TTL = 400 * 24 * 60 * 60 * 1000;
+// Cookie key
+export const REFRESH_TOKEN_COOKIE_KEY = "linterview.rt";
+
+// Token expiry times
+export const ACCESS_TOKEN_EXPIRES = "15m";
+// How long a refresh token survives without use. Slid on every refresh, so an active session never
+// expires. One value, because the Redis TTL and the cookie's max age are the same window by definition
+export const REFRESH_TOKEN_TTL_MS = 7 * DAY_MS;
 
 // The length in words of the passphrase
 export const PASSPHRASE_LENGTH = 15;

@@ -1,6 +1,5 @@
-import type { Prisma } from "@bloxswaps/database";
-import type { Request } from "express";
-import type { Session, SessionData } from "express-session";
+import type { JwtPayload } from "@bloxswaps/common";
+import type { Prisma, User } from "@bloxswaps/database";
 import type { CHALLENGE_BOT_SELECT } from "./auth.constants";
 
 // Carries the cookie its friendship calls are made with, so it never leaves the auth service
@@ -8,6 +7,16 @@ export type ChallengeBot = Prisma.BotGetPayload<{
   select: typeof CHALLENGE_BOT_SELECT;
 }>;
 
-export type PartialSession = Request["session"];
+// The refresh token becomes an httpOnly cookie; only the access token reaches the response body
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+}
 
-export type AuthenticatedSession = Session & SessionData;
+// JWT Payload if the endpoint is public - may or may not have user information
+export type OptionalJwtPayload = JwtPayload | undefined;
+
+export type AuthenticatedUser = Pick<
+  User,
+  "id" | "robloxDisplayName" | "robloxUsername" | "avatarUrl" | "roles"
+>;

@@ -1,29 +1,51 @@
-import { SESSION_COOKIE_NAME } from "@bloxswaps/common";
 import {
+  AccessTokenResponseDto,
   FriendChallengeResponseDto,
-  LoginRequestDto,
   RobloxUsernameRequestDto,
-  SessionResponseDto,
 } from "@bloxswaps/dto";
 import {
-  BadRequestException,
   Body,
   Controller,
-  Get,
   Post,
+  Req,
   Res,
   SerializeOptions,
-  Session,
+  UnauthorizedException,
   ValidationPipe,
 } from "@nestjs/common";
-import type { Response } from "express";
+import { ConfigService } from "@nestjs/config";
+import type { CookieOptions, Request, Response } from "express";
+import {
+  REFRESH_TOKEN_COOKIE_KEY,
+  REFRESH_TOKEN_TTL_MS,
+} from "./auth.constants";
 import { AuthService } from "./auth.service";
-import { PartialSession } from "./auth.types";
 import { Public } from "./public.decorator";
 
 @Controller("auth")
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  // One shape for both set and clear - clearCookie only matches a cookie whose domain and path
+  // match what set it, so two separate literals drift into a logout that does not log out
+  private readonly refreshCookieOptions: CookieOptions;
+
+  constructor(
+    private configService: ConfigService,
+    private authService: AuthService,
+  ) {
+    const isProduction = this.configService.get("NODE_ENV") === "production";
+
+    this.refreshCookieOptions = {
+      httpOnly: true,
+      secure: isProduction,
+      // "none" requires Secure, so it is only usable in production
+      sameSite: isProduction ? "none" : "lax",
+      domain: isProduction
+        ? this.configService.getOrThrow<string>("COOKIE_DOMAIN")
+        : undefined,
+      path: "/",
+      maxAge: REFRESH_TOKEN_TTL_MS,
+    };
+  }
 
   @Post("passphrase")
   @Public()
@@ -40,45 +62,82 @@ export class AuthController {
     return this.authService.createFriendChallenge(args.robloxUsername);
   }
 
-  @Post("login")
+  @Post("login/passphrase")
   @Public()
-  @SerializeOptions({ type: SessionResponseDto })
-  async login(
-    @Body(new ValidationPipe()) args: LoginRequestDto,
-    @Session() session: PartialSession,
+  @SerializeOptions({ type: AccessTokenResponseDto })
+  async loginPassphrase(
+    @Body(new ValidationPipe()) args: RobloxUsernameRequestDto,
+    @Res({ passthrough: true }) response: Response,
   ) {
-    // If the user already has a valid session, just return that don't create another.
-    if (session.user) return session;
-
-    // Otherwise, create a new session and return it.
-    const user = await this.authService.verifyLogin(
+    const tokens = await this.authService.verifyPassphraseLogin(
       args.robloxUsername,
-      args.loginMethod,
     );
-    session.user = user;
-    session.expires = session.cookie.expires || undefined;
-    return session;
+    this.setRefreshTokenCookie(response, tokens.refreshToken);
+    return tokens;
+  }
+
+  @Post("login/friend-challenge")
+  @Public()
+  @SerializeOptions({ type: AccessTokenResponseDto })
+  async loginFriendRequest(
+    @Body(new ValidationPipe()) args: RobloxUsernameRequestDto,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const tokens = await this.authService.verifyFriendChallengeLogin(
+      args.robloxUsername,
+    );
+    this.setRefreshTokenCookie(response, tokens.refreshToken);
+    return tokens;
   }
 
   @Post("logout")
+  @Public()
   async logout(
+    @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
-    @Session() session: PartialSession,
   ) {
-    await new Promise<void>((resolve, reject) => {
-      session.destroy((err) => {
-        if (err) reject(new BadRequestException("Logout failed"));
-        else {
-          response.clearCookie(SESSION_COOKIE_NAME);
-          resolve();
-        }
-      });
-    });
+    const refreshToken = this.getRefreshTokenCookie(request);
+    // Clear first - a caller holding a cookie we can no longer resolve still needs it gone
+    this.deleteRefreshTokenCookie(response);
+    if (!refreshToken) return;
+    await this.authService.logout(refreshToken);
   }
 
-  @Get("session")
-  @SerializeOptions({ type: SessionResponseDto })
-  getSession(@Session() session: PartialSession) {
-    return session;
+  @Post("refresh")
+  @Public()
+  @SerializeOptions({ type: AccessTokenResponseDto })
+  async refreshTokens(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const refreshToken = this.getRefreshTokenCookie(request);
+    if (!refreshToken) throw new UnauthorizedException();
+    try {
+      const tokens = await this.authService.refreshTokens(refreshToken);
+      this.setRefreshTokenCookie(response, tokens.refreshToken);
+      return tokens;
+    } catch (e) {
+      if (e instanceof UnauthorizedException)
+        this.deleteRefreshTokenCookie(response);
+      throw e;
+    }
+  }
+
+  private setRefreshTokenCookie(response: Response, refreshToken: string) {
+    response.cookie(
+      REFRESH_TOKEN_COOKIE_KEY,
+      refreshToken,
+      this.refreshCookieOptions,
+    );
+  }
+
+  private deleteRefreshTokenCookie(response: Response) {
+    response.clearCookie(REFRESH_TOKEN_COOKIE_KEY, this.refreshCookieOptions);
+  }
+
+  private getRefreshTokenCookie(request: Request) {
+    return (request.cookies as Record<string, string | undefined>)[
+      REFRESH_TOKEN_COOKIE_KEY
+    ];
   }
 }

@@ -15,9 +15,9 @@ export class BanCheckStep extends TradeStep<
 
   async execute(
     input: CreateTradeRequestDto,
-    { session }: TradeStepContext,
+    { user }: TradeStepContext,
   ): Promise<CreateTradeRequestDto> {
-    if (await this.userService.userIsBanned(session.user.id))
+    if (await this.userService.userIsBanned(user.id))
       throw new ForbiddenException(
         "You are banned from trading for misconduct",
       );

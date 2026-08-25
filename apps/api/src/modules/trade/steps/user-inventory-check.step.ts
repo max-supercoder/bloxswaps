@@ -21,7 +21,7 @@ export class UserInventoryCheckStep extends TradeStep<
 
   async execute(
     input: EnrichedTradeInput,
-    { session }: TradeStepContext,
+    { user }: TradeStepContext,
   ): Promise<EnrichedTradeInput> {
     if (
       input.values.appItemsValue.lessThan(
@@ -31,15 +31,12 @@ export class UserInventoryCheckStep extends TradeStep<
     )
       return input;
 
-    if (!(await this.userService.userHasImportedInventory(session.user.id)))
+    if (!(await this.userService.userHasImportedInventory(user.id)))
       throw new BadRequestException(
         "Import your inventory first to continue with this trade",
       );
 
-    const shortfalls = await this.getInventoryShortfalls(
-      input.items,
-      session.user.id,
-    );
+    const shortfalls = await this.getInventoryShortfalls(input.items, user.id);
     if (shortfalls.length) throw new BadRequestException(shortfalls);
 
     return input;

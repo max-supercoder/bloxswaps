@@ -16,10 +16,10 @@ export class TradeActiveCheckStep extends TradeStep<
 
   async execute(
     input: CreateTradeRequestDto,
-    { session }: TradeStepContext,
+    { user }: TradeStepContext,
   ): Promise<CreateTradeRequestDto> {
     if (
-      !session.user.roles.includes(Role.ADMIN) &&
+      !user.roles.includes(Role.ADMIN) &&
       !(await this.settingService.getSetting("trade.active"))
     )
       throw new ServiceUnavailableException(

@@ -1,5 +1,6 @@
-import { AuthenticatedSession } from "@api/src/modules/auth/auth.types";
-import { Controller, type MessageEvent, Session, Sse } from "@nestjs/common";
+import type { AuthenticatedUser } from "@api/src/modules/auth/auth.types";
+import { CurrentUser } from "@api/src/modules/auth/current-user.decorator";
+import { Controller, type MessageEvent, Sse } from "@nestjs/common";
 import { map, type Observable } from "rxjs";
 import { RealtimeService } from "./realtime.service";
 import type { RealtimeEvent } from "./realtime-event.interface";
@@ -10,11 +11,9 @@ export class RealtimeController {
 
   @Sse("updates")
   getRealtimeUpdates(
-    @Session() session: AuthenticatedSession,
+    @CurrentUser() user: AuthenticatedUser,
   ): Observable<MessageEvent> {
-    return this.realtime
-      .getRealtimeUpdates(session.user.id)
-      .pipe(map(toMessageEvent));
+    return this.realtime.getRealtimeUpdates(user.id).pipe(map(toMessageEvent));
   }
 }
 

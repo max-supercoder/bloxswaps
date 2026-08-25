@@ -44,8 +44,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
    */
   async getBotsOrderedByLoad(tx?: Prisma.TransactionClient) {
     const client = tx || this.prisma;
-    const redis = this.redis.getClient();
-    const [bots, byLoad, liveBotIds] = await Promise.all([
+    const [bots, loadOrder] = await Promise.all([
       client.bot.findMany({
         where: { enabled: true },
         select: {
@@ -56,19 +55,14 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
           createdAt: true,
         },
       }),
-      redis.zRange("bots:load", 0, -1),
-      redis.sMembers("bots:live"),
+      this.redis.getLiveBotsByLoad(),
     ]);
 
-    // getClient() is loosely typed (any), so pin the redis results to Bot["id"].
-    const loadOrder: Bot["id"][] = byLoad;
-    const live = new Set<Bot["id"]>(liveBotIds);
     const botById = new Map<Bot["id"], (typeof bots)[number]>(
       bots.map((bot) => [bot.id, bot]),
     );
 
     return loadOrder
-      .filter((id) => live.has(id))
       .map((id) => botById.get(id))
       .filter((bot) => bot !== undefined);
   }

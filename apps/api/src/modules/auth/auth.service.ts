@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from "node:crypto";
 import {
   CHALLENGE_BOT_SELECT,
   FRIEND_CHALLENGE_BOT_COUNT,
@@ -5,11 +6,15 @@ import {
   PASSPHRASE_LENGTH,
   PASSPHRASE_TTL,
   PASSPHRASE_WORDS,
+  REFRESH_TOKEN_TTL_MS,
 } from "@api/src/modules/auth/auth.constants";
-import type { ChallengeBot } from "@api/src/modules/auth/auth.types";
-import { checkImpersonation, DAY_MS, LoginMethod } from "@bloxswaps/common";
+import type {
+  AuthTokens,
+  ChallengeBot,
+} from "@api/src/modules/auth/auth.types";
+import { checkImpersonation, DAY_MS, type JwtClaims } from "@bloxswaps/common";
 import type { User } from "@bloxswaps/database";
-import { PrismaService } from "@bloxswaps/nest";
+import { PrismaService, RedisService } from "@bloxswaps/nest";
 import { RobloxClient } from "@bloxswaps/roblox";
 import {
   ForbiddenException,
@@ -18,6 +23,7 @@ import {
   Logger,
   UnauthorizedException,
 } from "@nestjs/common";
+import { JwtService } from "@nestjs/jwt";
 import { addMilliseconds } from "date-fns";
 import { UserService } from "../user/user.service";
 
@@ -26,6 +32,8 @@ export class AuthService {
   private readonly logger = new Logger(AuthService.name);
 
   constructor(
+    private jwtService: JwtService,
+    private redis: RedisService,
     private prisma: PrismaService,
     private userService: UserService,
     private roblox: RobloxClient,
@@ -79,19 +87,9 @@ export class AuthService {
     };
   }
 
-  async verifyLogin(
+  async verifyPassphraseLogin(
     robloxUsername: User["robloxUsername"],
-    loginMethod: LoginMethod = LoginMethod.Passphrase,
-  ): Promise<User> {
-    if (loginMethod === LoginMethod.FriendRequest) {
-      // The partial lookup skips the profile read, which restricted accounts cannot serve
-      const robloxUser =
-        await this.userService.getPartialRobloxUserByUsername(robloxUsername);
-      this.blockImpersonators(robloxUser);
-      await this.verifyFriendChallenge(robloxUser.id.toString());
-      return this.findOrCreateUser(robloxUser);
-    }
-
+  ): Promise<AuthTokens> {
     // Get their passphrase and check if it is expired
     const passphrase = await this.prisma.passphrase.findUnique({
       where: {
@@ -119,7 +117,20 @@ export class AuthService {
         "Login failed. Check that the passphrase is in your bio",
       );
 
-    return this.findOrCreateUser(robloxUser);
+    const user = await this.findOrCreateUser(robloxUser);
+    return this.getTokens(user);
+  }
+
+  async verifyFriendChallengeLogin(
+    robloxUsername: User["robloxUsername"],
+  ): Promise<AuthTokens> {
+    // The partial lookup skips the profile read, which restricted accounts cannot serve
+    const robloxUser =
+      await this.userService.getPartialRobloxUserByUsername(robloxUsername);
+    this.blockImpersonators(robloxUser);
+    await this.verifyFriendChallenge(robloxUser.id.toString());
+    const user = await this.findOrCreateUser(robloxUser);
+    return this.getTokens(user);
   }
 
   private async verifyFriendChallenge(robloxUserId: User["robloxUserId"]) {
@@ -309,5 +320,72 @@ export class AuthService {
     }
 
     return shuffled.slice(0, count).join(" ");
+  }
+
+  async logout(refreshToken: string) {
+    const tokenHash = this.hashRefreshToken(refreshToken);
+    await this.redis.deleteRefreshToken(tokenHash);
+  }
+
+  /**
+   * Sign an access token identifying the user. The secret and expiry come from JwtModule, so the
+   * guard verifying this token can never be configured with a different secret than signed it.
+   */
+  private getAccessToken(user: User) {
+    const claims: JwtClaims = {
+      sub: user.id,
+      robloxUserId: user.robloxUserId,
+      robloxUsername: user.robloxUsername,
+      robloxDisplayName: user.robloxDisplayName,
+      avatarUrl: user.avatarUrl,
+      roles: user.roles,
+    };
+
+    return this.jwtService.signAsync(claims);
+  }
+
+  /**
+   * Trade a refresh token for a fresh access token. The refresh token itself is not rotated - its
+   * expiry is slid instead, so two tabs refreshing at once cannot spend it out from under each other.
+   */
+  async refreshTokens(refreshToken: string): Promise<AuthTokens> {
+    const userId = await this.redis.touchRefreshToken(
+      this.hashRefreshToken(refreshToken),
+      REFRESH_TOKEN_TTL_MS,
+    );
+    // No entry means the session never existed or has expired
+    if (!userId) throw new UnauthorizedException("Session expired");
+
+    // Re-read so roles, username and avatar on the new token are current
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    // A deleted user is a dead session
+    if (!user) throw new UnauthorizedException("Session expired");
+
+    return { accessToken: await this.getAccessToken(user), refreshToken };
+  }
+
+  /** Mint a fresh pair for a user */
+  private async getTokens(user: User): Promise<AuthTokens> {
+    const refreshToken = randomBytes(64).toString("hex");
+
+    const [accessToken] = await Promise.all([
+      this.getAccessToken(user),
+      this.redis.setRefreshToken(
+        this.hashRefreshToken(refreshToken),
+        user.id,
+        REFRESH_TOKEN_TTL_MS,
+      ),
+    ]);
+
+    return { accessToken, refreshToken };
+  }
+
+  /**
+   * Hash a refresh token for storage or comparison with a stored refresh token
+   * @param refreshToken Refresh token
+   * @returns Hashed refresh token
+   */
+  private hashRefreshToken(refreshToken: string) {
+    return createHash("sha256").update(refreshToken).digest("hex");
   }
 }

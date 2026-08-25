@@ -42,7 +42,7 @@ import {
   mergeMap,
   Subject,
 } from "rxjs";
-import { AuthenticatedSession } from "../auth/auth.types";
+import type { AuthenticatedUser } from "../auth/auth.types";
 import { AllocateBotsStep } from "./steps/allocate-bots.step";
 import { BalanceCheckStep } from "./steps/balance-check.step";
 import { BanCheckStep } from "./steps/ban-check.step";
@@ -139,11 +139,9 @@ export class TradeService implements OnModuleInit, OnModuleDestroy {
 
   createTrade(
     createTradeRequest: CreateTradeRequestDto,
-    session: AuthenticatedSession,
+    user: AuthenticatedUser,
   ) {
-    return this.tradePipeline.execute(createTradeRequest, {
-      session,
-    });
+    return this.tradePipeline.execute(createTradeRequest, { user });
   }
 
   // The per-leg joined flag is wire-only (Redis bot_trade:{id}:joined) — stamp it wherever a snapshot is served.

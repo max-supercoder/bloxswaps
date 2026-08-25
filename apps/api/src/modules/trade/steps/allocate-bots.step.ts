@@ -20,10 +20,10 @@ export class AllocateBotsStep extends TradeStep<
 
   async execute(
     input: EnrichedTradeInput,
-    { session }: TradeStepContext,
+    { user }: TradeStepContext,
   ): Promise<PersistTradeInput> {
     const allocationResult = await this.redis.allocateTrade({
-      userId: session.user.id,
+      userId: user.id,
       validityMs: TRADE_VALIDITY_TIMEOUT_MS,
       userItems: input.items.filter((i) => i.tradeRole === TradeRole.USER),
       appItems: input.items.filter((i) => i.tradeRole === TradeRole.APP),

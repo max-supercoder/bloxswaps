@@ -316,7 +316,10 @@ export class UserService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
-  async getOwnProfileData(user: User) {
+  async getOwnProfileData(userId: User["id"]) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException("User not found");
+
     const [base, tradeStatusCounts] = await Promise.all([
       this.getProfileData(user),
       this.getTradeStatusCounts(user.id),
