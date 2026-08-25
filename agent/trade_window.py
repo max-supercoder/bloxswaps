@@ -231,6 +231,36 @@ def side_has_accepted(frame: np.ndarray, side: str) -> bool:
     return int(columns[-1] - columns[0] + 1) >= STATUS_LINE_MIN_WIDTH
 
 
+def search_strip(frame: np.ndarray) -> np.ndarray | None:
+    """The in-grid search field, as pixels.
+
+    Deliberately NOT read as text. At this size OCR renders "Harvester" as
+    "Hanvestel" and "Default" as "Defaut", identically at every typing speed, so
+    a read-back would reject correct input. Whether the field still holds what
+    was typed is answered by comparing it against itself instead.
+    """
+    screen = (frame.shape[1], frame.shape[0])
+    region = Box(*SEARCH_BOX).scaled(screen).crop(frame)
+    if region is None or region.size == 0:
+        return None
+    return region.copy()
+
+
+def search_was_reset(typed: np.ndarray | None, now: np.ndarray | None) -> bool:
+    """Whether the field stopped holding what was typed into it.
+
+    The partner changing their offer re-renders the whole window and clears the
+    search, so a filter that found the card a moment ago comes back empty with
+    the card still sitting in the grid. Telling that apart from "this item is
+    not here" is what stops the bot abandoning a working search and walking the
+    entire inventory instead.
+    """
+    if typed is None or now is None or typed.shape != now.shape:
+        return False
+    changed = int((cv2.absdiff(typed, now).max(axis=2) > 30).sum())
+    return changed > typed.shape[0] * typed.shape[1] * 0.05
+
+
 def partner_on_screen(frame: np.ndarray, reader) -> str:
     """The username in "THEIR OFFER (name)", or "" when it cannot be read.
 

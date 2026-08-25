@@ -26,6 +26,8 @@ import numpy as np
 from agent.trade_window import (
     CHROMA_MIN_HUE_BANDS,
     SEARCH_BOX,
+    search_strip,
+    search_was_reset,
     Box,
     chroma_chip_box,
     hue_band_count,
@@ -234,6 +236,11 @@ SEARCH_XY = (SEARCH_BOX[0] + SEARCH_BOX[2] // 2, SEARCH_BOX[1] + SEARCH_BOX[3] /
 # The field KEEPS its text between operations: typing into a dirty field made
 # "RainbowRainbow" and returned nothing. Longest display name is well under this.
 SEARCH_CLEAR_PRESSES = 28
+# How many times a search is retyped when the window wipes it out from under
+# us. The partner changing their offer re-renders the grid and clears the
+# field, and giving up on the first empty result sent the bot scrolling the
+# whole inventory for a card the filter would have shown immediately.
+SEARCH_ATTEMPTS = 3
 SEARCH_SETTLE_S = 0.35
 # Results land in the first rows; anything past them is not a filtered result.
 SEARCH_MAX_RESULT_ROWS = 2
@@ -396,8 +403,25 @@ def add_one_by_search(
     tapping either would be guessing with someone's item. Which of the cards
     survive is decided in search_candidates, by the picture.
     """
-    type_search(driver, want.display_name, clock=clock)
-    hits = search_candidates(driver, reader, want)
+    hits: list[tuple[int, int]] = []
+    for attempt in range(SEARCH_ATTEMPTS):
+        type_search(driver, want.display_name, clock=clock)
+        typed = search_strip(driver.screenshot())
+        hits = search_candidates(driver, reader, want)
+        if hits:
+            break
+        # Nothing came back. Before concluding the item is not there - and
+        # falling through to a walk of the whole inventory - check whether the
+        # filter is even still applied. The partner changing their offer
+        # re-renders the window and clears the search, so the card can be
+        # sitting in the grid with the search that would show it wiped.
+        if attempt + 1 < SEARCH_ATTEMPTS and search_was_reset(
+            typed, search_strip(driver.screenshot())
+        ):
+            logger.info("search_reset item=%s, typing it again", want.display_name)
+            continue
+        break
+
     if len(hits) != 1:
         logger.info(
             "search_inconclusive item=%s candidates=%d", want.display_name, len(hits)
