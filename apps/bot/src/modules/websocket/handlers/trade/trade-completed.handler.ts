@@ -340,6 +340,11 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     // memory at all - and refusing there strands a leg whose items may already
     // have physically moved, which PLAYER_LEFT then cancels uncredited.
     const baseline = await this.stockBaseline(tradeState, botTrade.id);
+    // Only a screen-reading bot may settle unverified: it cannot read its own
+    // stock at all, so a missing read means "the lobby bot is not answering",
+    // not "this bot is broken". An executor bot reads its own and can replay a
+    // refused leg from its settlement journal, so it stays strict.
+    const maySettleUnverified = await this.ctx.botService.isScreenReader(botId);
 
     // What the bot SAW must still match the leg. This is an integrity check on
     // what WOULD have moved, and it is not evidence that anything did: the
@@ -372,13 +377,25 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     }
 
     if (baseline.length === 0) {
+      const reason =
+        "no trade_started snapshot of the bot's stock, in memory or mirrored";
+      if (maySettleUnverified) {
+        await this.alertUnverified(
+          botId,
+          tradeState,
+          botTrade,
+          message,
+          reason,
+        );
+        return;
+      }
       await this.alertSettlementFailure(
         botId,
         tradeState,
         botTrade,
         message,
         "Completion Verification Missing Baseline",
-        "No trade_started snapshot of the bot's stock, in memory or mirrored, so nothing can witness this leg.",
+        reason,
       );
       throw new Error(
         `Missing initial bot inventory snapshot for completion verification on bot trade ${botTrade.id}`,
@@ -392,22 +409,38 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     let quantities: Record<string, number> | null = null;
     let readError = "";
     try {
-      quantities = await this.readCurrentStock(botId, itemsToCheck, baseline);
+      quantities = await this.readCurrentStock(
+        botId,
+        itemsToCheck,
+        baseline,
+        maySettleUnverified,
+      );
     } catch (error) {
       readError = error instanceof Error ? error.message : String(error);
     }
 
     if (!quantities) {
+      const reason = readError || "the bot's stock could not be read";
+      if (maySettleUnverified) {
+        await this.alertUnverified(
+          botId,
+          tradeState,
+          botTrade,
+          message,
+          reason,
+        );
+        return;
+      }
       await this.alertSettlementFailure(
         botId,
         tradeState,
         botTrade,
         message,
         "Completion Verification Failed",
-        readError || "Targeted inventory lookup returned no data",
+        reason,
       );
       throw new Error(
-        `Inventory verification failed for completed bot trade ${botTrade.id}: ${readError}`,
+        `Inventory verification failed for completed bot trade ${botTrade.id}: ${reason}`,
       );
     }
 
@@ -482,6 +515,48 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     }
   }
 
+  /**
+   * A completion nobody could check, credited on the agent's word alone.
+   *
+   * A read that did not happen is not evidence in either direction, so it must
+   * not be treated as one. Refusing here would make every trade depend on the
+   * lobby bot being alive, and a refused completion is not free: the leg times
+   * out and deallocates while the items have already physically moved.
+   *
+   * So the leg settles and this says loudly that it was not verified. What
+   * stands behind it is the agent's own evidence: it re-reads the partner's
+   * accepted notice on the very frame it commits on, and that notice only
+   * appears once the partner's SECOND tap has landed.
+   */
+  private async alertUnverified(
+    botId: Bot["id"],
+    tradeState: TradeState,
+    botTrade: BotTradeWithAllRelations,
+    message: TradeCompletedMessage,
+    reason: string,
+  ): Promise<void> {
+    this.log("warn", "Completion settled without an inventory check", {
+      botId,
+      parentTradeId: botTrade.trade.id,
+      botTradeId: botTrade.id,
+      robloxUsername: tradeState.robloxUsername,
+      reason,
+    });
+    await this.ctx.notificationService.sendDiscordNotification(
+      [
+        `**Trade Settled Without Verification**`,
+        `- **Bot ID:** ${botId}`,
+        `- **Parent Trade ID:** ${botTrade.trade.id}`,
+        `- **Bot Trade ID:** ${botTrade.id}`,
+        `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`,
+        `- **Reason:** ${reason}`,
+        `- **Snapshot User Items:** ${this.formatTradeItems(message.tradeItems?.userItems ?? [])}`,
+        `- **Snapshot Bot Items:** ${this.formatTradeItems(message.tradeItems?.botItems ?? [])}`,
+      ].join("\n"),
+      TRADE_INTEGRITY_WEBHOOK,
+    );
+  }
+
   private async alertSettlementFailure(
     botId: Bot["id"],
     tradeState: TradeState,
@@ -520,9 +595,9 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     botId: Bot["id"],
     itemsToCheck: Array<Pick<TradeItem, "name" | "category">>,
     baseline: InventoryItem[],
+    screenReader: boolean,
   ): Promise<Record<string, number>> {
-    if (!(await this.ctx.botService.isScreenReader(botId)))
-      return this.readBotQuantities(botId, itemsToCheck);
+    if (!screenReader) return this.readBotQuantities(botId, itemsToCheck);
 
     const owner = await this.ctx.botService.getLobbyOwnerFor(botId);
     if (!owner)
