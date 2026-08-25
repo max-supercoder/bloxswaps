@@ -7,10 +7,7 @@ import type {
 } from "@bloxswaps/database";
 import { BotTradeStatus, TradeRole } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
-import {
-  SETTLEMENT_READ_TIMEOUT_MS,
-  stockBaselineKey,
-} from "../../../../constants/bot.constants";
+import { stockBaselineKey } from "../../../../constants/bot.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../../../constants/webhook.constants";
 import { ItemsMapSchema } from "../../../../schemas/shared/common.schema";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
@@ -20,8 +17,6 @@ import type { TradeCompletedMessage, TradeItem } from "../../schemas";
 import {
   collectItemsToCheck,
   hasAnyMovement,
-  quantitiesFor,
-  unexplainedLosses,
   verifyTradeSettlement,
 } from "../../utils/inventory-verification";
 import type { TradeState } from "../../websocket.types";
@@ -409,12 +404,7 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     let quantities: Record<string, number> | null = null;
     let readError = "";
     try {
-      quantities = await this.readCurrentStock(
-        botId,
-        itemsToCheck,
-        baseline,
-        maySettleUnverified,
-      );
+      quantities = await this.readBotStock(botId, itemsToCheck, baseline);
     } catch (error) {
       readError = error instanceof Error ? error.message : String(error);
     }
@@ -579,80 +569,6 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
       ].join("\n"),
       TRADE_INTEGRITY_WEBHOOK,
     );
-  }
-
-  /**
-   * The bot's current stock, however this particular bot can be asked.
-   *
-   * Which read applies is decided by the DRIVER, never by trying one and
-   * seeing. A screen-reading bot cannot answer get_inventory_quantities, and
-   * executeBotRead treats that as a failure worth retrying: three attempts at
-   * TRADE_ACTION_TIMEOUT_MS plus backoff is 16.5s of guaranteed-useless wait,
-   * on its own past the 15s HANDLER_TIMEOUT_MS that abandons this handler
-   * before it can settle the leg.
-   */
-  private async readCurrentStock(
-    botId: Bot["id"],
-    itemsToCheck: Array<Pick<TradeItem, "name" | "category">>,
-    baseline: InventoryItem[],
-    screenReader: boolean,
-  ): Promise<Record<string, number>> {
-    if (!screenReader) return this.readBotQuantities(botId, itemsToCheck);
-
-    const owner = await this.ctx.botService.getLobbyOwnerFor(botId);
-    if (!owner)
-      throw new Error(`No lobby owner could read the stock of bot ${botId}`);
-
-    const botName = await this.ctx.botService.getBotName(botId);
-    const response = await this.ctx.gameSessionManager.getUserInventory(
-      owner,
-      botName,
-      SETTLEMENT_READ_TIMEOUT_MS,
-    );
-    if (!response.success || !response.data?.items)
-      throw new Error(
-        `Lobby owner ${owner} could not read the stock of bot ${botId}: ${response.error ?? "no inventory data"}`,
-      );
-
-    // Parsed, not cast. A bot action's `data` is z.record(z.unknown()) and the
-    // typed response is a hand-written assertion over it, so nothing has
-    // checked this is even an array - Lua encodes an empty one as {}. The
-    // baseline goes through this same schema, and the two sides of a diff have
-    // to be the same shape to be comparable at all.
-    const current = ItemsMapSchema.parse(response.data.items);
-
-    const lost = unexplainedLosses(baseline, current, itemsToCheck);
-    if (lost.length > 0)
-      throw new Error(
-        `Stock read for bot ${botId} is missing ${lost.length} item(s) this trade never touched, so it cannot witness settlement: ${lost.slice(0, 10).join(", ")}`,
-      );
-
-    return quantitiesFor(current, itemsToCheck);
-  }
-
-  /**
-   * Current quantities from a bot that runs its own executor.
-   *
-   * Screen-reading bots never reach here: they cannot answer
-   * get_inventory_quantities, and executeBotRead would treat that as a failure
-   * worth retrying - three attempts at TRADE_ACTION_TIMEOUT_MS plus backoff is
-   * 16.5s of guaranteed-useless wait, on its own past the 15s
-   * HANDLER_TIMEOUT_MS that abandons this handler before it can settle. They
-   * are routed to assertGiversLostItems by driver, never by trying and seeing.
-   */
-  private async readBotQuantities(
-    botId: Bot["id"],
-    itemsToCheck: Array<Pick<TradeItem, "name" | "category">>,
-  ): Promise<Record<string, number>> {
-    const direct = await this.ctx.gameSessionManager.getBotInventoryQuantities(
-      botId,
-      itemsToCheck,
-    );
-    if (!direct.success || !direct.data?.quantities)
-      throw new Error(
-        `Targeted inventory lookup returned no data for bot ${botId}: ${direct.error ?? "no quantities"}`,
-      );
-    return direct.data.quantities;
   }
 
   // Fire-and-forget: a failed round-trip just leaves the file for the next replay sweep, which

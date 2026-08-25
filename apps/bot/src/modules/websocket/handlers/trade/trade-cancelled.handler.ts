@@ -221,11 +221,19 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     );
 
     try {
-      const response =
-        await this.ctx.gameSessionManager.getBotInventoryQuantities(
-          botId,
-          itemsToCheck,
-        );
+      // Driver-aware: a screen-reading bot cannot answer this itself, and asking
+      // it anyway is why this assessment reported verification_failed on every
+      // agent cancel and the integrity check this path exists for never ran.
+      let quantities: Record<string, number> | null = null;
+      let readError = "";
+      try {
+        quantities = await this.readBotStock(botId, itemsToCheck);
+      } catch (error) {
+        readError = error instanceof Error ? error.message : String(error);
+      }
+      const response = quantities
+        ? { success: true as const, data: { quantities } }
+        : { success: false as const, data: undefined, error: readError };
 
       if (!response.success || !response.data?.quantities) {
         const errorMessage =

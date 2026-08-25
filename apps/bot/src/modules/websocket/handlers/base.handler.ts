@@ -15,7 +15,13 @@ import type {
 } from "@bloxswaps/database";
 import { Logger } from "@nestjs/common";
 import type { BotWebSocket } from "../../../common/types/connection.types";
+import { SETTLEMENT_READ_TIMEOUT_MS } from "../../../constants/bot.constants";
+import { ItemsMapSchema } from "../../../schemas/shared/common.schema";
 import type { EventType, TradeItem, WebSocketMessage } from "../schemas";
+import {
+  quantitiesFor,
+  unexplainedLosses,
+} from "../utils/inventory-verification";
 import {
   buildMessageLogContext,
   buildTradeStateLogContext,
@@ -24,6 +30,8 @@ import {
 } from "../utils/trade-logging";
 import type { TradeState } from "../websocket.types";
 import type { HandlerContext } from "./handler-context.service";
+
+type StockItem = NonNullable<TradeState["gameData"]["botInventory"]>[number];
 
 type RejectTradeOptions =
   | {
@@ -308,5 +316,67 @@ export abstract class BaseEventHandler<
     if (level === "info") this.logger.log(payload);
     else if (level === "warn") this.logger.warn(payload);
     else this.logger.error(payload);
+  }
+
+  /**
+   * The bot's current stock of the given items, however this bot can be asked.
+   *
+   * Routed by DRIVER, never by trying one read and seeing. A screen-reading bot
+   * cannot answer get_inventory_quantities at all, so asking it first burns a
+   * round trip that provably cannot succeed - measured at ~400ms every time,
+   * on the critical path - before falling back to its lobby owner, which reads
+   * it as an ordinary player in the same server.
+   *
+   * Throws when nothing could read it. A read that did not happen is not
+   * evidence about the trade in either direction, and callers must not soften
+   * it into one.
+   */
+  protected async readBotStock(
+    botId: Bot["id"],
+    items: Array<Pick<TradeItem, "name" | "category">>,
+    baseline: StockItem[] = [],
+  ): Promise<Record<string, number>> {
+    if (!(await this.ctx.botService.isScreenReader(botId))) {
+      const direct =
+        await this.ctx.gameSessionManager.getBotInventoryQuantities(
+          botId,
+          items,
+        );
+      if (!direct.success || !direct.data?.quantities)
+        throw new Error(
+          `Targeted inventory lookup returned no data for bot ${botId}: ${direct.error ?? "no quantities"}`,
+        );
+      return direct.data.quantities;
+    }
+
+    const owner = await this.ctx.botService.getLobbyOwnerFor(botId);
+    if (!owner)
+      throw new Error(`No lobby owner could read the stock of bot ${botId}`);
+
+    const botName = await this.ctx.botService.getBotName(botId);
+    const response = await this.ctx.gameSessionManager.getUserInventory(
+      owner,
+      botName,
+      SETTLEMENT_READ_TIMEOUT_MS,
+    );
+    if (!response.success || !response.data?.items)
+      throw new Error(
+        `Lobby owner ${owner} could not read the stock of bot ${botId}: ${response.error ?? "no inventory data"}`,
+      );
+
+    // Parsed, not cast. A bot action's `data` is z.record(z.unknown()) and the
+    // typed response is a hand-written assertion over it, so nothing has
+    // checked this is even an array - Lua encodes an empty one as {}.
+    const current = ItemsMapSchema.parse(response.data.items);
+
+    if (baseline.length) {
+      const lost = unexplainedLosses(baseline, current, items);
+      if (lost.length > 0)
+        throw new Error(
+          `Stock read for bot ${botId} is missing ${lost.length} item(s) this trade never touched, so it cannot witness settlement: ${lost.slice(0, 10).join(", ")}`,
+        );
+    }
+
+    return quantitiesFor(current, items);
   }
 }

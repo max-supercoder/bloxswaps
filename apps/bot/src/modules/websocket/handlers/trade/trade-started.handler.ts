@@ -485,6 +485,11 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     expectedUserItems: TradeItem[],
     message: TradeStartedMessage,
   ): Promise<void> {
+    // Nothing to check, so nothing to ask. Half the legs in a matrix run are
+    // pure withdrawals, and each was paying a measured ~360ms lobby-owner round
+    // trip to filter an empty list.
+    if (expectedUserItems.length === 0) return;
+
     const userInventory = await this.resolveUserInventory(botId, message);
     if (userInventory === null) {
       // Nobody could read it. The offer itself is checked against the leg at
@@ -885,12 +890,20 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     username: string,
   ): Promise<InventoryItem[] | undefined> {
     try {
-      // Ask the bot for its own stock first. A screen-reading bot cannot answer
+      // Ask the bot for its own stock only if it CAN answer. A screen-reading bot
       // — nothing on screen gives an item's type, which is what the API resolves
-      // on — and neither can one whose executor is wedged, so fall back to its
-      // lobby owner, which reads it as an ordinary player in the same server.
-      let inventoryResponse =
-        await this.ctx.gameSessionManager.getUserInventory(bot.id, bot.name);
+      // on — and asking anyway cost a measured ~400ms on every one of 12 trades,
+      // on the critical path, before falling back. Its lobby owner reads the
+      // stock as an ordinary player in the same server. An executor bot is
+      // still asked first, and still falls back if its executor is wedged.
+      const screenReader = await this.ctx.botService.isScreenReader(bot.id);
+      let inventoryResponse = screenReader
+        ? {
+            success: false as const,
+            data: undefined,
+            error: "screen-reading bot cannot read its own stock",
+          }
+        : await this.ctx.gameSessionManager.getUserInventory(bot.id, bot.name);
 
       if (!inventoryResponse.success || !inventoryResponse.data?.items) {
         const owner = await this.ctx.botService.getLobbyOwnerFor(bot.id);
