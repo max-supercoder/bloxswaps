@@ -251,15 +251,48 @@ class AgentRunner:
         self.session.approved_for_leg = self.session.bot_trade_id
         return {"action": "accept_trade"}
 
+    def _is_for_this_leg(self, request: ActionRequest) -> bool:
+        """Whether a cancel names the leg this bot actually has open.
+
+        Cancelling is bot-scoped: it closes whichever window is on screen. If
+        the API's view of which leg that is has gone stale - it was re-bound, or
+        cleared and rebuilt - obeying blindly would decline a DIFFERENT user's
+        live trade on this same bot. So the leg is checked here, where the
+        answer is first-hand, and a cancel naming anything else is ignored.
+
+        A request that names no leg at all is taken at face value: the older
+        callers send none, and there is nothing to disagree with.
+        """
+        if self.session is None:
+            return False
+        named = request.data.get("botTradeId")
+        if named is None:
+            return True
+        if self.session.bot_trade_id is None:
+            return False
+        return int(named) == int(self.session.bot_trade_id)
+
     def _decline(self, request: ActionRequest) -> dict:
-        if self.session is not None:
+        if self._is_for_this_leg(request):
             self.session.declined = True
+        else:
+            logger.info(
+                "decline_ignored named=%s open=%s",
+                request.data.get("botTradeId"),
+                self.session.bot_trade_id if self.session else None,
+            )
         return {"action": "decline_trade"}
 
     def _cancel(self, request: ActionRequest) -> dict:
         started = self.clock.now()
-        if self.session is not None:
+        if self._is_for_this_leg(request):
             self.session.declined = True
+        else:
+            logger.info(
+                "cancel_ignored named=%s open=%s",
+                request.data.get("botTradeId"),
+                self.session.bot_trade_id if self.session else None,
+            )
         return {"action": "cancel_trade", "executionTime": self.clock.now() - started}
 
     # -------------------------------------------------------------------- loop

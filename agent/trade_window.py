@@ -231,6 +231,57 @@ def side_has_accepted(frame: np.ndarray, side: str) -> bool:
     return int(columns[-1] - columns[0] + 1) >= STATUS_LINE_MIN_WIDTH
 
 
+def partner_on_screen(frame: np.ndarray, reader) -> str:
+    """The username in "THEIR OFFER (name)", or "" when it cannot be read.
+
+    One small strip, read on its own rather than as part of a whole-window pass:
+    the crop is 359x18, so this is a recognition-only call and costs about a
+    tenth of what reading the offers costs.
+
+    Empty means UNKNOWN, never "nobody". A caller deciding whether the window in
+    front of it belongs to the player it thinks must treat that as no evidence.
+    """
+    screen = (frame.shape[1], frame.shape[0])
+    region = Box(*PARTNER_HEADER_BOX).scaled(screen).crop(frame)
+    if region is None or region.size == 0:
+        return ""
+    from agent.window_reader import parse_partner_name
+
+    return parse_partner_name(reader.read(region) or "")
+
+
+def same_player(seen: str, expected: str) -> bool:
+    """Whether an on-screen name is the player we mean.
+
+    Deliberately tolerant. Roblox names run to twenty characters and carry
+    digits and underscores, the header can clip a long one, and OCR turns l into
+    1 and O into 0 often enough that an exact comparison would call a correct
+    window a stranger's. What it must NOT do is match two different people, so
+    a short reading only counts when it is a genuine prefix of the real name.
+    """
+    if not seen or not expected:
+        return False
+    a, b = seen.strip().lower(), expected.strip().lower()
+    if a == b:
+        return True
+    # A clipped header: what was read has to run from the start of the name and
+    # be long enough that it could not belong to somebody else.
+    if len(a) >= 4 and b.startswith(a):
+        return True
+
+    # A misread swaps or mangles characters, so it keeps the length. A name
+    # that is SHORTER by more than a character is a different shape entirely,
+    # and letting the fuzzy ratio decide those matched "bloxbm" to "opbloxbm"
+    # on a shared suffix - two different players can end the same way, and this
+    # is the check standing between the bot and declining a stranger's trade.
+    if abs(len(a) - len(b)) > 1:
+        return False
+
+    from agent.item_match import score
+
+    return score(a, b) >= 0.85
+
+
 def green_fraction(region: np.ndarray) -> float:
     """How much of ``region`` is Roblox's action green.
 

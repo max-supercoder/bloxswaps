@@ -29,11 +29,13 @@ from agent.lobby_flow import claim_all, detect_request_pending
 from agent.trade_flow import detect_trade_window, detect_trade_window_open
 from agent.trade_plan import PlanItem, best_match
 from agent.trade_session import (
+    ACCEPT_ROLLBACK_S,
     COMMIT_RETRY_S,
     MAX_COMMIT_TAPS,
     CONFIRM_TIMEOUT_S,
     LEG_EMPTY_GRACE_S,
     LEG_ITEMS_GRACE_S,
+    WINDOW_TOTAL_S,
     CancelReason,
     ExpectedItem,
     TradeSession,
@@ -48,7 +50,9 @@ from agent.trade_window import (
     SLOTS_PER_SIDE,
     label_box,
     rarity_from_plate,
+    partner_on_screen,
     read_offer,
+    same_player,
     side_has_accepted,
     slot_box,
     slot_is_chroma,
@@ -69,6 +73,12 @@ OFFER_BADGE = (BADGE_W, BADGE_H)
 # 75-90s BOT_TIMEOUT that held the bot for the whole of it and then blamed the
 # user for being slow.
 UNREADABLE_GRACE_S = 20.0
+
+# Watching for the confirm prompt rather than waiting a tick for it. A capture
+# is ~13ms and naming the window state costs ~2.5ms, so a poll is ~15ms against
+# the 250ms tick it replaces.
+CONFIRM_POLL_S = 0.05
+CONFIRM_POLLS = 8
 
 # What an unidentified slot is reported as. NOT its raw on-card label: the API
 # matches identity on this field, and for 35 of the 152 colliding groups one
@@ -357,13 +367,29 @@ class TradeDriver:
         committed = session.state is TradeState.CONFIRMING
 
         if session.declined and not committed:
-            return self._leave(driver, frame, out, now)
+            return self._leave(driver, frame, out, now, reader=reader)
+
+        if session.window_elapsed(now) > WINDOW_TOTAL_S and not committed:
+            # Bounded from when the window OPENED. Every per-state deadline
+            # restarts on a transition, so a partner toggling their acceptance
+            # walks the bot between READY and ACCEPTED and resets the clock each
+            # time - which is a bot held in a window for as long as they like.
+            logger.info(
+                "window_held_too_long state=%s for %.0fs",
+                session.state.value,
+                session.window_elapsed(now),
+            )
+            return self._leave(
+                driver, frame, out, now, CancelReason.BOT_TIMEOUT, reader=reader
+            )
 
         deadline = deadline_for(session.state)
         if deadline is not None and session.elapsed(now) > deadline and not committed:
             # Same exit as a decline: a timed-out trade that leaves its window
             # open blocks the leaderboard for every trade after it.
-            return self._leave(driver, frame, out, now, timeout_reason(session.state))
+            return self._leave(
+                driver, frame, out, now, timeout_reason(session.state), reader=reader
+            )
 
         handler = getattr(self, "_in_" + session.state.value, None)
         if handler is None:
@@ -583,6 +609,23 @@ class TradeDriver:
             "tapped_accept",
         )
         out.taps = [button.center]
+
+        # ARE YOU SURE replaces the button we just tapped, usually within a
+        # frame or two. Handing the tick back here means the commit waits a full
+        # 250ms poll for something that is already on screen - and the offer is
+        # frozen for that whole time with the partner free to change their mind.
+        # One small button box costs a capture to test, so it is watched instead
+        # of waited out, and the moment it appears the SAME committing path runs
+        # on a FRESH frame: every guard it carries - the offers unchanged, the
+        # approval still this leg's, the partner still accepted - is re-run
+        # there, none of them skipped for speed.
+        for _ in range(CONFIRM_POLLS):
+            self.clock.sleep(CONFIRM_POLL_S)
+            fresh = driver.screenshot()
+            if detect_trade_window(fresh) == "confirm":
+                return self._in_accepted(
+                    driver, reader, fresh, out, self.clock.now()
+                )
         return out
 
     def _approved_for_this_leg(self) -> bool:
@@ -609,6 +652,24 @@ class TradeDriver:
             return out
 
         if kind != "confirm":
+            # Waiting for a prompt that is not coming. Our ACCEPT turns into ARE
+            # YOU SURE within about a second; a window that has gone back to a
+            # plain offer means the partner took their acceptance back, which
+            # rolls ours back with it. Sitting here waiting for a confirm that
+            # can never appear is what let a partner accept, un-accept, and then
+            # re-accept while the bot did nothing at all until it timed out.
+            #
+            # Back to READY, where the offer is re-read and re-reported, so the
+            # API judges the screen as it is NOW. The approval is dropped with
+            # it: a yes was given for a partner who had accepted.
+            if self.session.elapsed(now) > ACCEPT_ROLLBACK_S:
+                self.session.accept_approved = False
+                self.session.enter(TradeState.READY, now)
+                out.state, out.detail = (
+                    self.session.state,
+                    "the partner took their acceptance back",
+                )
+                return out
             out.detail = f"expected confirm, screen says {kind}"
             return out
 
@@ -886,7 +947,7 @@ class TradeDriver:
         )
 
     def _leave(
-        self, driver, frame, out, now, reason=CancelReason.DECLINED_IN_GAME
+        self, driver, frame, out, now, reason=CancelReason.DECLINED_IN_GAME, reader=None
     ) -> TickOutcome:
         """The API called the trade off. Close the window, do not just stop.
 
@@ -902,6 +963,25 @@ class TradeDriver:
             return out
 
         if detect_trade_window(frame) is not None:
+            # DECLINE closes whatever window is on screen, so the only safe
+            # moment to check whose it is, is right before tapping it. If the
+            # leg was re-bound underneath us, or the API's view went stale, the
+            # window in front of the bot can belong to someone else entirely -
+            # and declining it would end a stranger's live trade.
+            #
+            # A name that reads and disagrees is proof; an unreadable one is not
+            # evidence either way and must not wedge the bot in a window it
+            # cannot leave, so only a positive mismatch stops the tap.
+            seen = partner_on_screen(frame, reader) if reader is not None else ""
+            if seen and not same_player(seen, self.session.target_username):
+                logger.info(
+                    "decline_withheld window belongs to %r, not %r",
+                    seen,
+                    self.session.target_username,
+                )
+                out.detail = f"not this bot's trade: the window is with {seen}"
+                return out
+
             button = self._decline_button(frame)
             if button is None:
                 out.detail = "decline_button_not_located"
