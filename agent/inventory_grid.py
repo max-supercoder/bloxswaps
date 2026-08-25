@@ -385,7 +385,9 @@ def _artwork_filter(frame, hits: list, want) -> list:
     return kept
 
 
-def add_one_by_search(driver, reader, want, *, clock) -> bool:
+def add_one_by_search(
+    driver, reader, want, *, clock, expect_new_slot: bool = True
+) -> bool:
     """Add one of ``want`` via the search field. False when search cannot.
 
     Refuses on more than one surviving candidate rather than choosing. 391 items
@@ -404,9 +406,56 @@ def add_one_by_search(driver, reader, want, *, clock) -> bool:
 
     row_y, column = hits[0]
     box = row_card_box(row_y, column)
-    driver.tap(box.x + box.w // 2, box.y + box.h // 2)
-    clock.sleep(0.45)
-    return True
+    return _tap_until_it_lands(
+        driver,
+        box.x + box.w // 2,
+        box.y + box.h // 2,
+        clock=clock,
+        expect_new_slot=expect_new_slot,
+    )
+
+
+# A tap can be swallowed: the grid reflows as items land, and the card that was
+# under the finger a moment ago has moved. Watched rather than waited out -
+# offer_count is 0.02ms against a capture at ~13ms, so confirming costs a
+# fraction of the blind sleep it replaces and usually returns sooner.
+#
+# MEASURED: a leg filling three slots identified two of them at artwork margins
+# of 0.863 and 0.965, tapped the third, slept, and reported success. The miss
+# only surfaced at the end as "tapped but not in the offer", by which point the
+# whole leg was lost to BOT_MISSING_ITEMS.
+TAP_CONFIRM_S = 0.08
+TAP_CONFIRM_TRIES = 8
+TAP_ATTEMPTS = 3
+
+
+def _tap_until_it_lands(
+    driver, x: int, y: int, *, clock, expect_new_slot: bool = True
+) -> bool:
+    """Tap, and confirm a slot actually filled. False when it never does.
+
+    Only a FIRST unit opens a slot. A second of an item already in the offer
+    lands inside the slot it is in and leaves the count alone, so demanding an
+    increase there would call a good tap a miss and abandon the rest of the
+    quantity - the same mistake that made the test harness give up on every
+    stack it tried to build.
+    """
+    from agent.trade_window import offer_count
+
+    if not expect_new_slot:
+        driver.tap(x, y)
+        clock.sleep(0.45)
+        return True
+
+    before = offer_count(driver.screenshot(), "bot")
+    for attempt in range(TAP_ATTEMPTS):
+        driver.tap(x, y)
+        for _ in range(TAP_CONFIRM_TRIES):
+            clock.sleep(TAP_CONFIRM_S)
+            if offer_count(driver.screenshot(), "bot") > before:
+                return True
+        logger.info("tap_did_not_land at=(%d,%d) attempt=%d", x, y, attempt + 1)
+    return False
 
 
 def add_plan(
@@ -465,7 +514,10 @@ def add_plan(
     for item in plan:
         name = item.key
         while outstanding.get(name, 0) > 0:
-            if not add_one_by_search(driver, reader, item, clock=clock):
+            first = added.get(item.display_name, 0) == 0
+            if not add_one_by_search(
+                driver, reader, item, clock=clock, expect_new_slot=first
+            ):
                 break
             added[item.display_name] = added.get(item.display_name, 0) + 1
             # Satisfied lines are REMOVED, not zeroed. _finish raises on a

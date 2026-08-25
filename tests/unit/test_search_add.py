@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import numpy as np
+
+from agent.trade_window import SLOTS_PER_SIDE, label_box
 import pytest
 
 from agent.inventory_grid import SEARCH_XY, add_one_by_search, search_candidates
@@ -18,13 +20,26 @@ class _Clock:
 
 
 class _Screen:
+    """A screen where tapping a card actually fills an offer slot.
+
+    The real one does, and the adder now confirms it rather than tapping and
+    hoping: a swallowed tap used to surface only at the end of the leg, as
+    "tapped but not in the offer", with the whole trade already lost.
+    """
+
     serial = "127.0.0.1:16417"
 
-    def __init__(self) -> None:
+    def __init__(self, *, taps_land: bool = True) -> None:
         self.taps: list[tuple[int, int]] = []
+        self.taps_land = taps_land
 
     def screenshot(self):
-        return np.zeros((450, 800, 3), dtype=np.uint8)
+        frame = np.zeros((450, 800, 3), dtype=np.uint8)
+        if self.taps_land:
+            for index, _ in enumerate(self.taps[:SLOTS_PER_SIDE]):
+                box = label_box("bot", index)
+                frame[box.y : box.y + box.h, box.x : box.x + box.w] = 255
+        return frame
 
     def tap(self, x: int, y: int) -> None:
         self.taps.append((x, y))
@@ -435,3 +450,23 @@ def test_the_read_back_still_catches_an_item_that_never_landed(monkeypatch) -> N
         inventory_grid._finish(
             screen, None, {"Gifts": 1, "Stockings": 1}, outstanding={}
         )
+
+
+def test_a_swallowed_tap_is_retried_rather_than_reported_as_added(monkeypatch) -> None:
+    """A tap that never lands must not be counted as an add.
+
+    MEASURED live: a leg filling three slots identified two of them at artwork
+    margins of 0.863 and 0.965, tapped the third, slept, and reported success.
+    The miss surfaced only at the end as "tapped but not in the offer", by which
+    point the leg was already lost to BOT_MISSING_ITEMS.
+    """
+    _no_shell(monkeypatch)
+    monkeypatch.setattr(
+        "agent.inventory_grid.search_candidates", lambda *a, **k: [(277, 0)]
+    )
+    screen = _Screen(taps_land=False)
+
+    added = add_one_by_search(screen, None, PlanItem("Rainbow", 1), clock=_Clock())
+
+    assert added is False, "a tap that never filled a slot is not an add"
+    assert len(screen.taps) > 1, "it must try again rather than give up on one tap"
