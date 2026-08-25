@@ -4,10 +4,17 @@ import {
   TradePostItemRole,
 } from "@bloxswaps/database";
 import { Expose } from "class-transformer";
-import { IsEnum, IsInt, IsNotEmpty, IsPositive } from "class-validator";
+import {
+  IsEnum,
+  IsInt,
+  IsNotEmpty,
+  IsPositive,
+  IsString,
+} from "class-validator";
 
 export class TradePostItemRequestDto implements Partial<TradePostItem> {
   @Expose()
+  @IsString()
   @IsNotEmpty()
   itemDetailsId: ItemDetails["id"];
 
