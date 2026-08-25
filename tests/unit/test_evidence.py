@@ -24,7 +24,12 @@ from agent.trade_session import ExpectedItem, TradeSession, TradeState
 def frames(pytestconfig):
     root = pytestconfig.rootpath / "tests" / "fixtures" / "live800"
     out = {}
-    for name, rel in (("confirm", "probe_confirm1.png"), ("claim", "shots_give_user_t4.png")):
+    # A REAL commit frame: the partner's accepted notice is up, which the bot
+    # now re-reads on the very frame it commits on.
+    for name, rel in (
+        ("confirm", "commit_partner_accepted800.png"),
+        ("claim", "shots_give_user_t4.png"),
+    ):
         img = cv2.imread(str(root / rel))
         if img is None:
             pytest.skip(f"missing frame fixture: {rel}")

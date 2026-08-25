@@ -14,6 +14,7 @@ import pytest
 
 from agent.clock import FakeClock
 from agent.trade_driver import UNREADABLE_GRACE_S, TradeDriver
+from agent.trade_window import status_line_box
 from agent.trade_session import (
     USER_ITEMS_TIMEOUT_S,
     CancelReason,
@@ -24,7 +25,13 @@ from agent.trade_session import (
 
 FRAMES = {
     "ready": "live1.png",
-    "confirm": "probe_confirm1.png",
+    # A REAL commit frame, kept by the evidence module on the tick the bot was
+    # about to tap. probe_confirm1.png was an exploratory capture in which the
+    # partner had never accepted, a screen the bot cannot legitimately reach:
+    # the API only approves an offer the partner has accepted, and 377 of the
+    # 381 recorded commits carry the notice (the four that do not all predate
+    # the approval gate).
+    "confirm": "commit_partner_accepted800.png",
     "committed": "probe_accepted1.png",
     "empty": "sw/sw_00_start.png",
     "cooldown": "sw/sw_03_ready.png",
@@ -281,6 +288,42 @@ def test_it_refuses_to_commit_when_the_offer_changed_since_the_accept(frames) ->
 
     assert driver.taps == [], "must not commit against an offer nobody approved"
     assert session.cancel_reason is CancelReason.BOT_ITEMS_MISMATCHED
+    assert any(name == "trade_cancelled" for name, _ in out.events)
+
+
+def test_it_refuses_to_commit_when_the_partner_is_no_longer_accepted(
+    frames,
+) -> None:
+    """The partner's notice is re-read on the frame the bot commits on.
+
+    The API only ever approves an offer the partner had accepted, but that
+    reading is seconds old by the time the tap lands, and the notice is live: a
+    partner who takes their acceptance back leaves the window open with the
+    strip gone and the offers looking exactly as they did when approved.
+
+    It is worth more than it looks, because the strip does not appear on the
+    partner's FIRST tap. MEASURED live: a partner sat on their first tap for six
+    seconds and this read False throughout, so the strip being up means they are
+    already fully committed and this bot is the one closing the trade.
+    """
+    clock = FakeClock()
+    frame = frames["confirm"].copy()
+    # Blank the partner's status strip, leaving everything else untouched.
+    box = status_line_box("partner").scaled((frame.shape[1], frame.shape[0]))
+    frame[box.y : box.y + box.h, box.x : box.x + box.w] = 0
+    driver = Recorder(frame)
+    session = _session(TradeState.ACCEPTED, clock, app=(HARVESTER,))
+    session.reported_offers = {
+        "botItems": [{"name": "Harvester", "quantity": 1, "category": "knife"}],
+        "userItems": [],
+    }
+    session.accept_approved = True
+    session.approved_for_leg = session.bot_trade_id
+
+    out = _step(session, driver, ScriptedReader(*CONFIRM_BOT), clock)
+
+    assert driver.taps == [], "must not commit once the partner has backed out"
+    assert session.cancel_reason is CancelReason.DECLINED_IN_GAME
     assert any(name == "trade_cancelled" for name, _ in out.events)
 
 

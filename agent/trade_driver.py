@@ -588,6 +588,38 @@ class TradeDriver:
             )
             return out
 
+        # Re-read on THIS frame, not trusted from the report that won approval.
+        # The API only ever says yes to an offer the partner had accepted, but
+        # that reading is seconds old by now and the notice is live: a partner
+        # who takes their acceptance back leaves the window open with the strip
+        # gone, and the offers alone look exactly as they did when approved.
+        #
+        # It is worth more than it appears, because the strip does not mean "the
+        # partner tapped ACCEPT" - MEASURED: a partner sat on their first tap
+        # for six seconds and this stayed False throughout, because MM2 only
+        # tells the other side once the SECOND tap has landed. So the strip
+        # being up on this frame means the partner is already fully committed,
+        # and this bot is the one closing the trade rather than opening a window
+        # for the partner to change their mind in.
+        # On a FRESH frame, not the one this tick opened with. The notice is a
+        # green-pixel count over one small strip, so it costs a capture (~16ms)
+        # rather than the ~250ms a full tick spends on OCR and scene work - and
+        # it is the gap between looking and tapping that the partner can back
+        # out in, so it is the one worth shrinking.
+        if not side_has_accepted(driver.screenshot(), "partner"):
+            self.session.abort(CancelReason.DECLINED_IN_GAME, now)
+            out.state, out.action, out.detail = (
+                self.session.state,
+                "abort",
+                "the partner took their acceptance back before this tap",
+            )
+            out.event(
+                "trade_cancelled",
+                botTradeId=self.session.bot_trade_id,
+                reason=CancelReason.DECLINED_IN_GAME.value,
+            )
+            return out
+
         if self.evidence is not None:
             # Taken before the tap, with both offers still whole on screen. A
             # frame taken after it would show a window already tearing down.
