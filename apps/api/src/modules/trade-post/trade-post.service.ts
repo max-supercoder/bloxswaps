@@ -1,4 +1,4 @@
-import { TradePostItemRole, User } from "@bloxswaps/database";
+import { Prisma, TradePostItemRole, User } from "@bloxswaps/database";
 import {
   CreateTradePostRequestDto,
   TradePostItemRequestDto,
@@ -38,24 +38,30 @@ export class TradePostService {
     await this.itemService.checkItemsExist(
       createTradePostRequest.items.map((item) => item.itemDetailsId),
     );
-    await this.checkUserActiveTradePostCount(userId);
     await this.checkImportedInventory(userId);
     await this.checkUserOwnsOfferedItems(userId, offeredItems);
 
-    // If all checks out, then let them create the trade
-    return await this.prisma.tradePost.create({
-      data: {
-        userId,
-        // For fast searching
-        offeredItemIds: offeredItems.map((item) => item.itemDetailsId),
-        requestedItemIds: requestedItems.map((item) => item.itemDetailsId),
-        tradePostItems: {
-          createMany: {
-            data: createTradePostRequest.items,
+    // Counting and creating must be atomic, or concurrent requests both pass the limit
+    return await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
+
+      await this.checkUserActiveTradePostCount(userId, tx);
+
+      // If all checks out, then let them create the trade
+      return await tx.tradePost.create({
+        data: {
+          userId,
+          // For fast searching
+          offeredItemIds: offeredItems.map((item) => item.itemDetailsId),
+          requestedItemIds: requestedItems.map((item) => item.itemDetailsId),
+          tradePostItems: {
+            createMany: {
+              data: createTradePostRequest.items,
+            },
           },
         },
-      },
-      include: { user: true, tradePostItems: true },
+        include: { user: true, tradePostItems: true },
+      });
     });
   }
 
@@ -108,13 +114,23 @@ export class TradePostService {
   /**
    * Check that the user doesn't have too many other active trade posts
    */
-  private async checkUserActiveTradePostCount(userId: User["id"]) {
-    if (
-      (await this.getUserActiveTradePostCount(userId)) >=
-      MAX_ALLOWED_ACTIVE_TRADE_POSTS
-    )
+  private async checkUserActiveTradePostCount(
+    userId: User["id"],
+    client: Prisma.TransactionClient,
+  ) {
+    const activeTradePosts = await client.tradePost.count({
+      where: {
+        userId,
+        deletedAt: null,
+        createdAt: {
+          gt: subDays(new Date(), TRADE_POST_ACTIVE_TTL_DAYS),
+        },
+      },
+    });
+
+    if (activeTradePosts >= MAX_ALLOWED_ACTIVE_TRADE_POSTS)
       throw new BadRequestException(
-        `Maximum of ${MAX_ALLOWED_ACTIVE_TRADE_POSTS} trade active trade posts reached. Delete a trade post and try again`,
+        `Maximum of ${MAX_ALLOWED_ACTIVE_TRADE_POSTS} active trade posts reached. Delete a trade post and try again`,
       );
   }
 
@@ -160,20 +176,5 @@ export class TradePostService {
           `Your imported inventory does not have the ${quantity} of an offered item that you are posting`,
         );
     }
-  }
-
-  /**
-   * Get the number of active trade posts that a user has
-   */
-  private async getUserActiveTradePostCount(userId: User["id"]) {
-    return await this.prisma.tradePost.count({
-      where: {
-        userId,
-        deletedAt: null,
-        createdAt: {
-          gt: subDays(new Date(), TRADE_POST_ACTIVE_TTL_DAYS),
-        },
-      },
-    });
   }
 }
