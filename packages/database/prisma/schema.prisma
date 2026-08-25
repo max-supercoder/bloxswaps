@@ -113,6 +113,11 @@ enum GiveawayTaskType {
   TRUSTPILOT_REVIEW // Leave a Trustpilot review
 }
 
+enum TradePostItemRole {
+  OFFERED
+  REQUESTED
+}
+
 // =========================================
 // Trade Related Models
 // =========================================
@@ -221,6 +226,7 @@ model User {
   siteBalanceTransactions SiteBalanceTransaction[]
   giveawayWinners         GiveawayWinner[]
   giveawayTaskCompletions GiveawayTaskCompletion[]
+  tradePosts              TradePost[]
 
   @@map("user")
 }
@@ -309,6 +315,7 @@ model ItemDetails {
   giveawayItems      GiveawayItem[]
   itemGroupMembers   ItemGroupMember[]
   itemStockSnapshots ItemStockSnapshot[]
+  tradePostItems     TradePostItem[]
 
   @@unique([inGameName, type], name: "inGameName_type")
   @@map("item_details")
@@ -551,4 +558,39 @@ model ItemStockSnapshot {
 
   @@index([itemDetailsId, capturedAt(sort: Desc)])
   @@map("item_stock_snapshot")
+}
+
+// =========================================
+// P2P models
+// =========================================
+
+model TradePost {
+  id               String          @id @default(cuid())
+  createdAt        DateTime        @default(now()) @map("created_at")
+  lastRefreshedAt  DateTime        @default(now()) @map("last_refreshed_at") // When the trade was last bumped, for sorting search results
+  deletedAt        DateTime?       @map("deleted_at") // Set when the post is soft deleted
+  userId           String          @map("user_id")
+  user             User            @relation(fields: [userId], references: [id])
+  tradePostItems   TradePostItem[]
+  // Denormalized so that we can get efficient searching with GIN indexes
+  offeredItemIds   String[]        @map("offered_item_ids")
+  requestedItemIds String[]        @map("requested_item_ids")
+
+  // GIN indexes on the two id arrays are declared in migration SQL
+  @@index([deletedAt, lastRefreshedAt(sort: Desc)])
+  @@index([userId, deletedAt, lastRefreshedAt(sort: Desc)])
+  @@map("trade_post")
+}
+
+model TradePostItem {
+  id            Int               @id @default(autoincrement())
+  tradePostId   String            @map("trade_post_id")
+  tradePost     TradePost         @relation(fields: [tradePostId], references: [id], onDelete: Cascade)
+  itemDetailsId String            @map("item_details_id")
+  itemDetails   ItemDetails       @relation(fields: [itemDetailsId], references: [id])
+  quantity      Int
+  tradeRole     TradePostItemRole @map("trade_role")
+
+  @@unique([tradePostId, itemDetailsId, tradeRole])
+  @@map("trade_post_item")
 }
