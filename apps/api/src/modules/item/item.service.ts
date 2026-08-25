@@ -178,6 +178,18 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     return this.itemQuantityService.getQuantities(items);
   }
 
+  /**
+   * Throw unless every given item exists
+   */
+  async checkItemsExist(itemDetailsIds: ItemDetails["id"][]) {
+    const existingItems = await this.prisma.itemDetails.count({
+      where: { id: { in: itemDetailsIds } },
+    });
+
+    if (existingItems !== itemDetailsIds.length)
+      throw new BadRequestException("One or more of these items do not exist");
+  }
+
   // Serve from the slug-attached cache, preserving the requested id order
   async getItemsWithPricesByIds(itemIds: ItemDetails["id"][]) {
     const items = await this.itemDetailsCache.get();

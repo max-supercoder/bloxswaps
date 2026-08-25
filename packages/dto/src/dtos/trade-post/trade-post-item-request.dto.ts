@@ -19,10 +19,10 @@ export class TradePostItemRequestDto implements Partial<TradePostItem> {
   @IsPositive({
     message: "Quantity of item must be positive",
   })
-  quantity: number;
+  quantity: TradePostItem["quantity"];
 
   @Expose()
   @IsNotEmpty()
   @IsEnum(TradePostItemRole)
-  tradeRole: TradePostItemRole;
+  tradeRole: TradePostItem["tradeRole"];
 }

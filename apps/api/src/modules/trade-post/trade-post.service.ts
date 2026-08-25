@@ -1,0 +1,179 @@
+import { TradePostItemRole, User } from "@bloxswaps/database";
+import {
+  CreateTradePostRequestDto,
+  TradePostItemRequestDto,
+} from "@bloxswaps/dto";
+import { PrismaService } from "@bloxswaps/nest";
+import { BadRequestException, Injectable } from "@nestjs/common";
+import { subDays } from "date-fns";
+import { InventoryService } from "../inventory/inventory.service";
+import { ItemService } from "../item/item.service";
+import {
+  MAX_ALLOWED_ACTIVE_TRADE_POSTS,
+  TRADE_POST_ACTIVE_TTL_DAYS,
+  TRADE_POST_INVENTORY_IMPORT_INTERVAL_DAYS,
+} from "./trade-post.constants";
+
+@Injectable()
+export class TradePostService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly inventoryService: InventoryService,
+    private readonly itemService: ItemService,
+  ) {}
+
+  async createTradePost(
+    userId: User["id"],
+    createTradePostRequest: CreateTradePostRequestDto,
+  ) {
+    // Extraction
+    const {
+      [TradePostItemRole.OFFERED]: offeredItems,
+      [TradePostItemRole.REQUESTED]: requestedItems,
+    } = this.getOfferedAndRequestedItems(createTradePostRequest);
+
+    // Checks throw if something isn't right
+    this.checkItemOfferedAndRequested(offeredItems, requestedItems);
+    this.checkNoDuplicateItems(createTradePostRequest);
+    await this.itemService.checkItemsExist(
+      createTradePostRequest.items.map((item) => item.itemDetailsId),
+    );
+    await this.checkUserActiveTradePostCount(userId);
+    await this.checkImportedInventory(userId);
+    await this.checkUserOwnsOfferedItems(userId, offeredItems);
+
+    // If all checks out, then let them create the trade
+    return await this.prisma.tradePost.create({
+      data: {
+        userId,
+        // For fast searching
+        offeredItemIds: offeredItems.map((item) => item.itemDetailsId),
+        requestedItemIds: requestedItems.map((item) => item.itemDetailsId),
+        tradePostItems: {
+          createMany: {
+            data: createTradePostRequest.items,
+          },
+        },
+      },
+      include: { user: true, tradePostItems: true },
+    });
+  }
+
+  /**
+   * Separate the offered items and requested items
+   */
+  private getOfferedAndRequestedItems(
+    createTradePostRequest: CreateTradePostRequestDto,
+  ) {
+    const items: Record<TradePostItemRole, TradePostItemRequestDto[]> = {
+      [TradePostItemRole.OFFERED]: [],
+      [TradePostItemRole.REQUESTED]: [],
+    };
+
+    for (const item of createTradePostRequest.items)
+      items[item.tradeRole].push(item);
+
+    return items;
+  }
+
+  /**
+   * Check that there are items on both sides of the trade
+   */
+  private checkItemOfferedAndRequested(
+    offeredItems: TradePostItemRequestDto[],
+    requestedItems: TradePostItemRequestDto[],
+  ) {
+    if (!offeredItems.length || !requestedItems.length)
+      throw new BadRequestException(
+        "A trade post needs at least one offered and one requested item",
+      );
+  }
+
+  /**
+   * Check that there are no duplicate items in the trade, on all sides
+   */
+  private checkNoDuplicateItems(
+    createTradePostRequest: CreateTradePostRequestDto,
+  ) {
+    const distinctItems = new Set(
+      createTradePostRequest.items.map((item) => item.itemDetailsId),
+    );
+
+    if (distinctItems.size !== createTradePostRequest.items.length)
+      throw new BadRequestException(
+        "An item can only appear once in a trade post",
+      );
+  }
+
+  /**
+   * Check that the user doesn't have too many other active trade posts
+   */
+  private async checkUserActiveTradePostCount(userId: User["id"]) {
+    if (
+      (await this.getUserActiveTradePostCount(userId)) >=
+      MAX_ALLOWED_ACTIVE_TRADE_POSTS
+    )
+      throw new BadRequestException(
+        `Maximum of ${MAX_ALLOWED_ACTIVE_TRADE_POSTS} trade active trade posts reached. Delete a trade post and try again`,
+      );
+  }
+
+  /**
+   * Check that the user has imported their inventory in the required time
+   */
+  private async checkImportedInventory(userId: User["id"]) {
+    const lastFulfilledInventoryRequest =
+      await this.inventoryService.getLastFulfilledInventoryRequest(userId);
+
+    if (
+      !lastFulfilledInventoryRequest ||
+      !lastFulfilledInventoryRequest.completedAt
+    )
+      throw new BadRequestException(
+        "You must first import your inventory to create a trade post",
+      );
+
+    if (
+      lastFulfilledInventoryRequest.completedAt <
+      subDays(new Date(), TRADE_POST_INVENTORY_IMPORT_INTERVAL_DAYS)
+    )
+      throw new BadRequestException(
+        "Previous inventory import is stale. Please re-import your inventory to create a new trade post",
+      );
+  }
+
+  /**
+   * Check that the user owns the items that they are offering up, in sufficient quantities
+   */
+  private async checkUserOwnsOfferedItems(
+    userId: User["id"],
+    offeredItems: TradePostItemRequestDto[],
+  ) {
+    const owned = await this.inventoryService.getUserInventoryQuantities(
+      userId,
+      offeredItems.map((item) => item.itemDetailsId),
+    );
+
+    for (const { itemDetailsId, quantity } of offeredItems) {
+      if ((owned.get(itemDetailsId) ?? 0) < quantity)
+        throw new BadRequestException(
+          `Your imported inventory does not have the ${quantity} of an offered item that you are posting`,
+        );
+    }
+  }
+
+  /**
+   * Get the number of active trade posts that a user has
+   */
+  private async getUserActiveTradePostCount(userId: User["id"]) {
+    return await this.prisma.tradePost.count({
+      where: {
+        userId,
+        deletedAt: null,
+        createdAt: {
+          gt: subDays(new Date(), TRADE_POST_ACTIVE_TTL_DAYS),
+        },
+      },
+    });
+  }
+}

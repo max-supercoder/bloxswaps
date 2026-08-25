@@ -17,6 +17,7 @@ import { RealtimeModule } from "./modules/realtime/realtime.module";
 import { SettingModule } from "./modules/setting/setting.module";
 import { StatModule } from "./modules/stat/stat.module";
 import { TradeModule } from "./modules/trade/trade.module";
+import { TradePostModule } from "./modules/trade-post/trade-post.module";
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { TradeModule } from "./modules/trade/trade.module";
     AffiliateModule,
     PriceModule,
     TradeModule,
+    TradePostModule,
     ItemModule,
     InventoryModule,
     RealtimeModule,

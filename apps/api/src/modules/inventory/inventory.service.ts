@@ -1,4 +1,9 @@
-import { InventoryRequest, User } from "@bloxswaps/database";
+import {
+  InventoryRequest,
+  ItemDetails,
+  User,
+  UserInventory,
+} from "@bloxswaps/database";
 import { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
 import { PrismaService, PubSubService } from "@bloxswaps/nest";
 import type { InventoryRequestCompletedMessage } from "@bloxswaps/pubsub";
@@ -148,6 +153,21 @@ export class InventoryService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
+   * How many of each given item the user holds in their imported inventory
+   */
+  async getUserInventoryQuantities(
+    userId: User["id"],
+    itemDetailsIds: ItemDetails["id"][],
+  ): Promise<Map<ItemDetails["id"], UserInventory["quantity"]>> {
+    const userInventory = await this.prisma.userInventory.findMany({
+      where: { userId, itemDetailsId: { in: itemDetailsIds } },
+      select: { itemDetailsId: true, quantity: true },
+    });
+
+    return new Map(userInventory.map((i) => [i.itemDetailsId, i.quantity]));
+  }
+
+  /**
    * Get the newest inventory unfulfilled inventory request for a user
    */
   async getActiveInventoryRequest(userId: User["id"]) {
@@ -196,5 +216,14 @@ export class InventoryService implements OnModuleInit, OnModuleDestroy {
     } catch {
       throw new NotFoundException("Inventory request not found");
     }
+  }
+  /**
+   * Get the last inventory request that the user fulfilled
+   */
+  async getLastFulfilledInventoryRequest(userId: User["id"]) {
+    return this.prisma.inventoryRequest.findFirst({
+      where: { userId, completedAt: { not: null } },
+      orderBy: { completedAt: "desc" },
+    });
   }
 }
