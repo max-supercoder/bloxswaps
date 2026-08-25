@@ -42,14 +42,30 @@ const usableLinks = (links: SocialLink[]) =>
     .map((link) => ({ label: link.label.trim(), url: link.url.trim() }))
     .filter((link) => link.url);
 
+/**
+ * Prisma reports a taken slug as P2002 with a message naming the invocation and the column. That
+ * text reaches the editor verbatim in development and is replaced by a generic string in
+ * production, so neither case tells them the one thing they can act on: pick another slug.
+ */
+const asSlugConflict = (error: unknown, slug: Author["slug"]) => {
+  if ((error as { code?: string }).code === "P2002")
+    return new Error(`The slug "${slug}" is already taken by another author`);
+
+  return error;
+};
+
 export async function createAuthor(slug: Author["slug"], input: AuthorInput) {
-  const author = await prisma.author.create({
-    data: {
-      slug,
-      ...input,
-      socialLinks: usableLinks(input.socialLinks),
-    },
-  });
+  const author = await prisma.author
+    .create({
+      data: {
+        slug,
+        ...input,
+        socialLinks: usableLinks(input.socialLinks),
+      },
+    })
+    .catch((error: unknown) => {
+      throw asSlugConflict(error, slug);
+    });
 
   await revalidateAll();
 
@@ -65,14 +81,18 @@ export async function updateAuthor(
   slug: Author["slug"],
   input: AuthorInput,
 ) {
-  const author = await prisma.author.update({
-    where: { id: authorId },
-    data: {
-      slug,
-      ...input,
-      socialLinks: usableLinks(input.socialLinks),
-    },
-  });
+  const author = await prisma.author
+    .update({
+      where: { id: authorId },
+      data: {
+        slug,
+        ...input,
+        socialLinks: usableLinks(input.socialLinks),
+      },
+    })
+    .catch((error: unknown) => {
+      throw asSlugConflict(error, slug);
+    });
 
   // A byline rides along on every post card the author appears on, so there is no narrower purge.
   await revalidateAll();
