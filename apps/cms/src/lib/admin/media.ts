@@ -52,13 +52,15 @@ const requireConfig = (key: string, value: string | undefined) => {
 const s3 = () => {
   client ??= new S3Client({
     region: requireConfig("AWS_REGION", env.AWS_REGION),
-    credentials: {
-      accessKeyId: requireConfig("AWS_ACCESS_KEY_ID", env.AWS_ACCESS_KEY_ID),
-      secretAccessKey: requireConfig(
-        "AWS_SECRET_ACCESS_KEY",
-        env.AWS_SECRET_ACCESS_KEY,
-      ),
-    },
+    // Static keys are a local-development convenience. Deployed, the task role supplies credentials
+    // and the SDK's default chain finds them — passing a half-filled pair here would shadow it.
+    credentials:
+      env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY
+        ? {
+            accessKeyId: env.AWS_ACCESS_KEY_ID,
+            secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
+          }
+        : undefined,
   });
 
   return client;
