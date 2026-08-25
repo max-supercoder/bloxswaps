@@ -88,6 +88,10 @@ export default async function EditorPage({
     <PostEditor
       authors={authors}
       categories={categories}
+      // Switching locale re-renders this page with a different translation, but the editor holds
+      // its fields and its Tiptap document in state seeded once from these props. Keying on the
+      // locale remounts it instead, so the initialisers run again against the new translation.
+      key={translation.locale}
       post={editorPost}
       tags={tags}
       translation={translation}
