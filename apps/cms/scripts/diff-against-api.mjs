@@ -127,14 +127,18 @@ async function diff(label, path) {
  * Deviation 3: a non-English listing now includes posts that only have English copy, so the two
  * sides hold different sets of cards and a positional walk would report every one of them.
  *
- * Aligned on slug instead, which keeps this as specific as the other two deviations: a card the
- * new side added is expected, a card on both sides still has to match field for field, and a card
- * that vanished from the new side is a real difference. `meta` counts rise with the extra posts,
- * so a higher total is expected and a lower one is not.
+ * Aligned on slug instead, which keeps this as specific as the other two deviations. A card the
+ * new side added counts as the deviation only when it is the deviation: `pickByLocale` falls back
+ * to English, so a fallback card carries `locale: "en"` while the listing was asked for another
+ * one. An addition that does carry the requested locale is a Swedish post the old API withheld —
+ * an approval or status filter having stopped working — and that is a real difference.
+ *
+ * A card on both sides still has to match field for field, and one that vanished is a difference
+ * unless the extra cards pushed it off the end of a capped listing.
  *
  * `cards` reads the array out of the payload — the listing wraps it in `items`, featured is bare.
  */
-async function diffLocaleListing(label, path, cards) {
+async function diffLocaleListing(label, path, locale, cards) {
   const [oldSide, newSide] = await Promise.all([
     get(OLD, path),
     get(NEW, path),
@@ -155,18 +159,27 @@ async function diffLocaleListing(label, path, cards) {
   const oldCards = bySlug(cards(oldSide.body?.data));
   const newCards = bySlug(cards(newSide.body?.data));
 
-  let added = 0;
-  for (const slug of newCards.keys())
+  let fallbacks = 0;
+  for (const [slug, card] of newCards)
     if (!oldCards.has(slug)) {
-      added++;
-      expected++;
-      console.log(`  + ${slug}  English-only, absent from the old listing`);
+      if (card.locale === locale) {
+        differences++;
+        console.log(`  + ${slug}  in ${locale}, so not the English fallback`);
+      } else {
+        fallbacks++;
+        expected++;
+        console.log(
+          `  + ${slug}  ${card.locale} fallback, absent from the old listing`,
+        );
+      }
     }
 
   // The featured endpoint returns min(available, cap). Both sides returning the same number while
-  // the new one gained cards means that number is the cap, and something had to fall off the end
-  // to make room. The paged listing is asked for more than it holds, so its sizes never match.
-  const isCapped = added > 0 && newCards.size === oldCards.size;
+  // the new one gained fallback cards means that number is the cap, and something had to fall off
+  // the end to make room. The paged listing is asked for more than it holds, so its sizes never
+  // match. Counted from the fallbacks alone: an addition that is not the deviation explains
+  // nothing.
+  const isCapped = fallbacks > 0 && newCards.size === oldCards.size;
 
   for (const [slug, card] of oldCards) {
     const match = newCards.get(slug);
@@ -183,13 +196,22 @@ async function diffLocaleListing(label, path, cards) {
     compare(`data.${slug}`, card, match);
   }
 
+  // Every fallback card is one post the old side omitted, so the total must rise by exactly that
+  // many. Only checkable while the page holds the whole listing — past that the rest of the
+  // fallbacks are on later pages and cannot be counted, which the run says rather than assumes.
   const oldTotal = oldSide.body?.data?.meta?.total;
   const newTotal = newSide.body?.data?.meta?.total;
   if (typeof oldTotal === "number" && typeof newTotal === "number") {
-    if (newTotal >= oldTotal) expected++;
+    if (newCards.size < newTotal)
+      console.log(
+        `  meta.total  ${oldTotal} → ${newTotal}, not checked — the listing runs past one page`,
+      );
+    else if (newTotal === oldTotal + fallbacks) expected++;
     else {
       differences++;
-      console.log(`  meta.total  ${oldTotal} → ${newTotal}, lower`);
+      console.log(
+        `  meta.total  ${oldTotal} → ${newTotal}, expected ${oldTotal + fallbacks}`,
+      );
     }
   }
 
@@ -208,11 +230,13 @@ await diff(`GET /content/posts/en/${slug}`, `/content/posts/en/${slug}`);
 await diffLocaleListing(
   "GET /content/posts/sv?pageSize=100",
   "/content/posts/sv?pageSize=100",
+  "sv",
   (data) => data?.items,
 );
 await diffLocaleListing(
   "GET /content/posts/sv/featured",
   "/content/posts/sv/featured",
+  "sv",
   (data) => data,
 );
 await diff(
