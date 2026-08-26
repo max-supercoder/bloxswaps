@@ -25,6 +25,11 @@ models.
 **#5 is Dispal's call** (2026-08-20): isolate the CMS from the API entirely rather than leave
 workers on `apps/api`.
 
+Until that runner exists nothing moves a post from `SCHEDULED` to `PUBLISHED`, so the
+`content.autoPublishScheduled` setting gates no behaviour. The Settings screen renders it as
+unavailable instead of as a switch — a toggle that writes a value nothing reads would answer the
+question "will this publish itself?" with a yes it cannot keep.
+
 **#3 is Nathanael's call** (2026-08-25), and it supersedes Cognito — which was never more than a
 placeholder for "whatever Ben stands up". He first asked for email + password so Natio could test
 while BloxSwaps is down, then replaced that with an access proxy the same hour. Cloudflare Access

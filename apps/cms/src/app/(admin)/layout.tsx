@@ -24,7 +24,7 @@ const SECTIONS: Section[] = [
   { group: "Content", label: "Page Content", href: null, icon: "pages" },
   { group: "Content", label: "Categories", href: null, icon: "categories" },
   { group: "Content", label: "Authors", href: null, icon: "authors" },
-  { group: "System", label: "Settings", href: null, icon: "settings" },
+  { group: "System", label: "Settings", href: "/settings", icon: "settings" },
 ];
 
 const GROUPS = [...new Set(SECTIONS.map((section) => section.group))];
