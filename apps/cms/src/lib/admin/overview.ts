@@ -1,74 +1,78 @@
-import { DAY_MS } from "@bloxswaps/common";
-import {
-  ACTIVITY_FEED_LIMIT,
-  POSTS_THIS_WEEK_DAYS,
-} from "@cms/constants/content";
-import type { PostRevision, PostTranslation } from "@cms/generated/client";
-import { TranslationStatus } from "@cms/generated/client";
-import { formatDateTime } from "@cms/lib/admin/format";
+import { DAY_MS, defaultLocale } from "@bloxswaps/common";
+import { POSTS_THIS_WEEK_DAYS } from "@cms/constants/content";
+import type { Page } from "@cms/generated/client";
+import { ContentStatus } from "@cms/generated/client";
 import { summarisePosts } from "@cms/lib/admin/posts";
 import { prisma } from "@cms/lib/db";
 
-/// The snapshot column holds the `PostTranslation` row as it was immediately *before* the write,
-/// so the title in the feed is the one the editor saw — not whatever it has since been renamed to.
-interface RevisionSnapshot {
-  title?: unknown;
-}
-
-export interface ActivityEntry {
-  id: PostRevision["id"];
-  postId: PostRevision["postId"];
-  locale: PostRevision["locale"];
-  title: PostTranslation["title"];
-  /// Null when the edit came from the Contentful migration script rather than a signed-in editor.
-  actor: PostRevision["createdByName"];
-  /// Already formatted — the feed renders it, it does not reason about it.
-  at: string;
-}
-
 /**
- * Everything the dashboard reads, in one round trip. Post counts come from `summarisePosts` rather
- * than being counted again here, so the dashboard and the Blog list can never disagree about how
- * many drafts there are.
+ * The counts behind the dashboard's cards, one per content area the sidebar lists. Post counts come
+ * from `summarisePosts` rather than being counted again here, so the dashboard and the Blog list
+ * can never disagree about how many drafts there are.
  */
 export async function getOverview() {
   const since = new Date(Date.now() - POSTS_THIS_WEEK_DAYS * DAY_MS);
 
-  const [posts, postsThisWeek, pages, faqs, liveLocales, revisions] =
-    await Promise.all([
-      summarisePosts(),
-      prisma.post.count({ where: { createdAt: { gte: since } } }),
-      prisma.page.count(),
-      prisma.faq.count(),
-      prisma.postTranslation.groupBy({
-        by: ["locale"],
-        where: { status: TranslationStatus.APPROVED },
-      }),
-      prisma.postRevision.findMany({
-        orderBy: { createdAt: "desc" },
-        take: ACTIVITY_FEED_LIMIT,
-      }),
-    ]);
+  const [
+    posts,
+    postsThisWeek,
+    pagesByStatus,
+    faqs,
+    categoryCount,
+    categoriesWithLivePosts,
+    categoriesWithMeta,
+    authorCount,
+    authorsWithPosts,
+  ] = await Promise.all([
+    summarisePosts(),
+    prisma.post.count({ where: { createdAt: { gte: since } } }),
+    prisma.page.groupBy({ by: ["status"], _count: { _all: true } }),
+    prisma.faq.count(),
+    prisma.category.count(),
+    prisma.post.groupBy({
+      by: ["categoryId"],
+      where: { status: ContentStatus.PUBLISHED },
+    }),
+    // Both fields, in the source locale: a category with only one of them still shows a gap to
+    // whoever writes the search snippet.
+    prisma.categoryTranslation.count({
+      where: {
+        locale: defaultLocale,
+        metaTitle: { not: null },
+        metaDescription: { not: null },
+      },
+    }),
+    prisma.author.count(),
+    prisma.postAuthor.groupBy({ by: ["authorId"] }),
+  ]);
+
+  const pageStatus = Object.fromEntries(
+    pagesByStatus.map((row) => [row.status, row._count._all]),
+  ) as Partial<Record<Page["status"], number>>;
+  const pagesTotal = pagesByStatus.reduce(
+    (sum, row) => sum + row._count._all,
+    0,
+  );
+  const pagesPublished = pageStatus[ContentStatus.PUBLISHED] ?? 0;
 
   return {
     posts,
     postsThisWeek,
-    pages,
-    faqs,
-    /// Locales holding at least one approved translation — what a reader can actually be served.
-    liveLocales: liveLocales.length,
-    activity: revisions.map(
-      (revision): ActivityEntry => ({
-        id: revision.id,
-        postId: revision.postId,
-        locale: revision.locale,
-        title:
-          typeof (revision.snapshot as RevisionSnapshot)?.title === "string"
-            ? ((revision.snapshot as RevisionSnapshot).title as string)
-            : "Untitled",
-        actor: revision.createdByName,
-        at: formatDateTime(revision.createdAt),
-      }),
-    ),
+    pages: {
+      total: pagesTotal,
+      published: pagesPublished,
+      drafts: pagesTotal - pagesPublished,
+      faqs,
+    },
+    categories: {
+      total: categoryCount,
+      withLivePosts: categoriesWithLivePosts.length,
+      missingMeta: categoryCount - categoriesWithMeta,
+    },
+    authors: {
+      total: authorCount,
+      withPosts: authorsWithPosts.length,
+      unused: authorCount - authorsWithPosts.length,
+    },
   };
 }

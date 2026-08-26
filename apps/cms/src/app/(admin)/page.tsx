@@ -1,27 +1,24 @@
-import { locales } from "@bloxswaps/common";
+import { ActivityList } from "@cms/app/(admin)/_components/ActivityList";
 import { PANEL_CLASS } from "@cms/constants/admin";
-import { ACTIVITY_FEED_LIMIT } from "@cms/constants/content";
-import { type ActivityEntry, getOverview } from "@cms/lib/admin/overview";
+import { DASHBOARD_ACTIVITY_LIMIT } from "@cms/constants/content";
+import { listActivity } from "@cms/lib/admin/activity";
+import { getOverview } from "@cms/lib/admin/overview";
 import { cn } from "@heroui/react";
 import { ArrowRightIcon, CheckCircleIcon } from "@phosphor-icons/react/ssr";
 import type { Route } from "next";
 import Link from "next/link";
 
-// Rounded to the nearest whole percent — the tile has no room for decimals and nobody reads them.
-const percentOf = (part: number, total: number) =>
-  total === 0 ? 0 : Math.round((part / total) * 100);
-
 const plural = (count: number, noun: string) =>
   `${count} ${noun}${count === 1 ? "" : "s"}`;
 
 export default async function DashboardPage() {
-  const { posts, postsThisWeek, pages, faqs, liveLocales, activity } =
-    await getOverview();
+  const [{ authors, categories, pages, posts, postsThisWeek }, { entries }] =
+    await Promise.all([getOverview(), listActivity(DASHBOARD_ACTIVITY_LIMIT)]);
 
   /**
-   * The three states that need a person. Scheduled counts as one of them: nothing publishes a
-   * scheduled post yet, so it sits there until an editor does it — which makes it work, not a
-   * status. Machine translations carry no link because the Blog list has no filter for them.
+   * Everything across the CMS that needs a person, not only the blog. Scheduled posts count as work
+   * because nothing publishes them yet, so they sit at their date until an editor does it. Only the
+   * two blog filters can be linked: the Blog list is the one screen on this branch.
    */
   const waiting = [
     posts.inReview > 0 && {
@@ -36,6 +33,18 @@ export default async function DashboardPage() {
       label: `${plural(posts.scheduled, "post")} scheduled, waiting to be published by hand`,
       href: "/posts?status=SCHEDULED" as Route,
     },
+    pages.drafts > 0 && {
+      label: `${plural(pages.drafts, "page")} not published`,
+      href: null,
+    },
+    categories.missingMeta > 0 && {
+      label: `${plural(categories.missingMeta, "category")} without a meta title or description`,
+      href: null,
+    },
+    authors.unused > 0 && {
+      label: `${plural(authors.unused, "author")} with no posts`,
+      href: null,
+    },
   ].filter((item) => item !== false);
 
   return (
@@ -43,7 +52,7 @@ export default async function DashboardPage() {
       <div>
         <h1 className="font-bold text-2xl">Dashboard</h1>
         <p className="mt-1 max-w-xl text-foreground/50 text-xs">
-          Where the library stands, and what has changed recently.
+          Everything the CMS manages, and what has changed recently.
         </p>
       </div>
 
@@ -64,55 +73,87 @@ export default async function DashboardPage() {
         )}
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile
-          hint={
-            postsThisWeek > 0
-              ? `+${postsThisWeek} in the last 7 days`
-              : "None added in the last 7 days"
-          }
+      {/* One card per content section in the sidebar, split by hairlines rather than floated as
+          four surfaces: they are one picture of the library, not four unrelated things. */}
+      <section
+        className={cn(
+          PANEL_CLASS,
+          "grid divide-border/40 sm:grid-cols-2 sm:divide-x xl:grid-cols-4",
+        )}
+      >
+        <Domain
           href={"/posts" as Route}
-          label="Articles"
+          label="Blog"
+          lines={[
+            `${posts.published} published`,
+            `${posts.drafts} ${posts.drafts === 1 ? "draft" : "drafts"} · ${posts.inReview} in review`,
+            postsThisWeek > 0
+              ? `+${postsThisWeek} added this week`
+              : "None added this week",
+          ]}
+          unit="articles"
           value={posts.total}
         />
-        <StatTile
-          hint={`${percentOf(posts.published, posts.total)}% of the library`}
-          href={"/posts?status=PUBLISHED" as Route}
-          label="Published"
-          value={posts.published}
+        {/* The other three screens are not on this branch yet, and a card that navigates nowhere
+            is worse than one that only reports. */}
+        <Domain
+          label="Page Content"
+          lines={[
+            `${pages.published} published`,
+            `${pages.drafts} ${pages.drafts === 1 ? "draft" : "drafts"}`,
+            `${plural(pages.faqs, "FAQ")} across them`,
+          ]}
+          unit="pages"
+          value={pages.total}
         />
-        {/* No link: the Page Content screen is not on this branch yet, and a tile that navigates
-            nowhere is worse than one that only reports. */}
-        <StatTile
-          hint={`${plural(faqs, "FAQ")} across them`}
-          label="Pages"
-          value={pages}
+        <Domain
+          label="Categories"
+          lines={[
+            `${categories.withLivePosts} with a published post`,
+            categories.missingMeta > 0
+              ? `${categories.missingMeta} missing meta`
+              : "All carry meta",
+          ]}
+          unit="games"
+          value={categories.total}
         />
-        <StatTile
-          hint={`of the ${locales.length} the site ships`}
-          label="Locales with posts"
-          value={liveLocales}
+        <Domain
+          label="Authors"
+          lines={[
+            `${authors.withPosts} with a byline`,
+            authors.unused > 0 ? `${authors.unused} never used` : "All in use",
+          ]}
+          unit="writers"
+          value={authors.total}
         />
-      </div>
+      </section>
 
       <section className={cn(PANEL_CLASS, "overflow-hidden")}>
-        <header className="border-border/40 border-b px-5 py-4">
-          <h2 className="font-bold text-foreground text-sm">Recent edits</h2>
-          {/* Revisions are written on every translation save and on nothing else, so this is an
-              edit log. Saying so is cheaper than someone trusting it as an audit trail. */}
-          <p className="mt-0.5 text-[11px] text-foreground/40">
-            The last {ACTIVITY_FEED_LIMIT} saves across every post and locale.
-            Publishing and deleting are not recorded.
-          </p>
+        <header className="flex items-start justify-between gap-4 border-border/40 border-b px-5 py-4">
+          <div>
+            <h2 className="font-semibold text-[15px] text-foreground">
+              Recent activity
+            </h2>
+            <p className="mt-0.5 max-w-2xl text-[11px] text-foreground/40 leading-relaxed">
+              Blog entries name who did it. Pages, categories and authors have
+              no such record, so they show when they last changed.
+            </p>
+          </div>
+
+          <Link
+            className="group flex shrink-0 items-center gap-1.5 font-bold text-accent text-xs transition-colors hover:text-accent-hover"
+            href={"/activity" as Route}
+          >
+            View all
+            <ArrowRightIcon
+              className="transition-transform group-hover:translate-x-0.5"
+              size={11}
+              weight="bold"
+            />
+          </Link>
         </header>
 
-        {activity.length === 0 ? (
-          <p className="px-5 py-8 text-center text-foreground/40 text-xs">
-            No edits recorded yet.
-          </p>
-        ) : (
-          activity.map((entry) => <ActivityRow entry={entry} key={entry.id} />)
-        )}
+        <ActivityList entries={entries} />
       </section>
     </div>
   );
@@ -154,62 +195,55 @@ function WaitingItem({
   );
 }
 
-function StatTile({
-  hint,
+/// Hover steps up the surface ladder rather than tinting a border. Depth is how this system shows
+/// state, and an accent border here would be a second red competing with the View all link.
+function Domain({
   href,
   label,
+  lines,
+  unit,
   value,
 }: {
-  hint: string;
   href?: Route;
   label: string;
+  lines: string[];
+  unit: string;
   value: number;
 }) {
   const content = (
     <>
-      <span className="font-bold text-[11px] text-foreground/50 uppercase tracking-wide">
+      <span className="font-semibold text-[11px] text-foreground/45 uppercase tracking-[0.04em]">
         {label}
       </span>
-      <span className="mt-1 font-bold text-3xl tabular-nums">{value}</span>
-      <span className="mt-1 text-[11px] text-foreground/40">{hint}</span>
+
+      <span className="mt-2 flex items-baseline gap-1.5">
+        <span className="font-semibold text-[2rem] leading-none tabular-nums tracking-[-0.02em]">
+          {value}
+        </span>
+        <span className="text-[11px] text-foreground/40">{unit}</span>
+      </span>
+
+      <span className="mt-3 flex flex-col gap-1 border-border/40 border-t pt-3 text-[11px] text-foreground/50">
+        {lines.map((line) => (
+          <span key={line}>{line}</span>
+        ))}
+      </span>
     </>
   );
 
-  const className = cn(PANEL_CLASS, "flex flex-col px-5 py-4");
+  const className = "flex flex-col px-5 py-5";
 
   if (!href) return <div className={className}>{content}</div>;
 
   return (
     <Link
-      className={cn(className, "transition-colors hover:border-accent/40")}
+      className={cn(
+        className,
+        "transition-colors hover:bg-surface-secondary/50",
+      )}
       href={href}
     >
       {content}
-    </Link>
-  );
-}
-
-/// Links to the exact locale that was edited, not just the post — the editor opens on the row the
-/// entry describes rather than on English.
-function ActivityRow({ entry }: { entry: ActivityEntry }) {
-  return (
-    <Link
-      className="flex items-center gap-3 border-border/40 border-b px-5 py-3 transition-colors last:border-b-0 hover:bg-surface/40"
-      href={`/posts/${entry.postId}?locale=${entry.locale}` as Route}
-    >
-      <span className="size-1.5 shrink-0 rounded-full bg-accent" />
-      <span className="min-w-0 flex-1 truncate text-foreground/70 text-xs">
-        <span className="font-bold text-foreground">
-          {entry.actor ?? "A script"}
-        </span>{" "}
-        edited <span className="font-bold text-foreground">{entry.title}</span>{" "}
-        <span className="text-foreground/40">
-          ({entry.locale.toUpperCase()})
-        </span>
-      </span>
-      <span className="shrink-0 text-[11px] text-foreground/40 tabular-nums">
-        {entry.at}
-      </span>
     </Link>
   );
 }
