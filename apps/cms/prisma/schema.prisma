@@ -180,14 +180,14 @@ model PostTranslation {
 }
 
 model PostRevision {
-  id             String   @id @default(cuid())
-  createdAt      DateTime @default(now()) @map("created_at")
-  postId         String   @map("post_id")
-  post           Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
-  locale         String
-  snapshot       Json // The PostTranslation row as it was immediately before the write
-  createdById    String?  @map("created_by_id")
-  createdByName  String?  @map("created_by_name")
+  id            String   @id @default(cuid())
+  createdAt     DateTime @default(now()) @map("created_at")
+  postId        String   @map("post_id")
+  post          Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  locale        String
+  snapshot      Json // The PostTranslation row as it was immediately before the write
+  createdById   String?  @map("created_by_id")
+  createdByName String?  @map("created_by_name")
 
   @@index([postId, createdAt(sort: Desc)])
   @@map("post_revision")
@@ -326,4 +326,51 @@ model CmsUser {
 enum CmsRole {
   ADMIN
   EDITOR
+}
+
+// =========================================
+// Activity
+// =========================================
+
+/// Who did what, recorded as it happens.
+///
+/// The content tables carry `updatedAt` and nothing else, so without this the CMS can say a
+/// category changed but never who changed it. Every field is denormalised on purpose: identity
+/// lives at the access proxy rather than in a table this database can join, and the subject may be
+/// deleted later. An entry keeps the actor and the label as they read at the time, so the history
+/// of a deleted post stays legible.
+model ActivityLog {
+  id        String          @id @default(cuid())
+  createdAt DateTime        @default(now()) @map("created_at")
+  actorId   String?         @map("actor_id")
+  actorName String          @map("actor_name")
+  action    ActivityAction
+  subject   ActivitySubject
+  subjectId String?         @map("subject_id")
+  label     String // The subject as it read at the time, e.g. a post title or a page path
+  locale    String? // Which copy the action landed on, when it was locale-scoped
+
+  @@index([createdAt(sort: Desc)])
+  @@map("activity_log")
+}
+
+/// Deliberately an enum rather than free text: the feed renders one sentence per member, so a new
+/// action fails the build until it has been given words rather than appearing as a raw code.
+enum ActivityAction {
+  CREATED
+  EDITED
+  SUBMITTED // Sent for review
+  SCHEDULED
+  PUBLISHED
+  UNPUBLISHED
+  DELETED
+}
+
+enum ActivitySubject {
+  POST
+  PAGE
+  FAQ
+  CATEGORY
+  AUTHOR
+  TAG
 }
