@@ -47,7 +47,7 @@ export function initRealtime() {
     }
     sse.connect<RealtimeEvent>("realtime:updates", {
       url: `${API}/realtime/updates`,
-      withCredentials: true,
+      auth: true,
       events: REALTIME_EVENTS,
       heartbeat: true,
       onPayload: (payload) => {

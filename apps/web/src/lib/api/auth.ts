@@ -1,9 +1,8 @@
+import { LoginMethod } from "@bloxswaps/common";
 import type {
+  AccessTokenResponseDto,
   FriendChallengeResponseDto,
-  LoginRequestDto,
   RobloxUsernameRequestDto,
-  SessionResponseDto,
-  UserResponseDto,
 } from "@bloxswaps/dto";
 import { api } from "./instance";
 
@@ -11,18 +10,10 @@ type PassphraseResponse = {
   passphrase: string;
 };
 
-type LoginResponse = {
-  user: UserResponseDto;
-};
-
 export const auth = {
-  getSession: async () => {
-    const response =
-      await api.get<ApiResponse<SessionResponseDto>>("/auth/session");
-    return response.data.data;
-  },
-
-  getPassphrase: async (robloxUsername: string) => {
+  getPassphrase: async (
+    robloxUsername: RobloxUsernameRequestDto["robloxUsername"],
+  ) => {
     const body: RobloxUsernameRequestDto = { robloxUsername };
     const response = await api.post<ApiResponse<PassphraseResponse>>(
       "/auth/passphrase",
@@ -42,16 +33,20 @@ export const auth = {
     return response.data.data.bots;
   },
 
+  // The two proofs are separate endpoints now, so the method picks the route rather than a field.
+  // Only the access token comes back here; the refresh cookie is set by the same response.
   login: async (
-    robloxUsername: LoginRequestDto["robloxUsername"],
-    loginMethod?: LoginRequestDto["loginMethod"],
+    robloxUsername: RobloxUsernameRequestDto["robloxUsername"],
+    loginMethod: LoginMethod = LoginMethod.Passphrase,
   ) => {
-    const body: LoginRequestDto = { robloxUsername, loginMethod };
-    const response = await api.post<ApiResponse<LoginResponse>>(
-      "/auth/login",
+    const body: RobloxUsernameRequestDto = { robloxUsername };
+    const response = await api.post<ApiResponse<AccessTokenResponseDto>>(
+      loginMethod === LoginMethod.FriendRequest
+        ? "/auth/login/friend-challenge"
+        : "/auth/login/passphrase",
       body,
     );
-    return response.data.data;
+    return response.data.data.accessToken;
   },
 
   logout: async () => {

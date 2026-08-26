@@ -1,40 +1,60 @@
 "use server";
 
-import { SESSION_COOKIE_NAME } from "@bloxswaps/common";
+import { REFRESH_TOKEN_COOKIE_KEY } from "@bloxswaps/common";
 import type {
+  AccessTokenResponseDto,
   AffiliateCodeResponseDto,
   InventoryItemDetailsResponseDto,
   ItemDetailsQuantityResponseDto,
-  SessionResponseDto,
 } from "@bloxswaps/dto";
 import env from "@web/env.mts";
 import axios from "axios";
 import { cookies } from "next/headers";
+import { cache } from "react";
+import type { AuthUser } from "../@types/auth";
+import { decodeAccessToken } from "../utils/jwt";
 
-axios.interceptors.request.use(async (req) => {
-  const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME);
+// One literal, because the interceptor recognises this call by its url to avoid recursing into it
+const REFRESH_ENDPOINT = "auth/refresh";
 
-  if (sessionCookie?.value) {
-    req.headers.set(
-      "Cookie",
-      `${sessionCookie.name}=${sessionCookie.value}`,
-      true,
+const api = axios.create({
+  baseURL: env.NEXT_PUBLIC_API_BASE_URI,
+  withCredentials: true,
+});
+
+/**
+ * A Server Component has no access to the browser's in-memory token, so it buys one with the
+ * forwarded refresh cookie. Safe per render only because the API does not rotate refresh tokens —
+ * the same one comes back with its TTL slid, so the browser's copy stays valid. cache() keeps a
+ * page that reads the user and an authenticated resource to a single exchange.
+ */
+const getServerAccessToken = cache(
+  async (): Promise<AccessTokenResponseDto["accessToken"] | null> => {
+    const refreshToken = (await cookies()).get(REFRESH_TOKEN_COOKIE_KEY)?.value;
+    if (!refreshToken) return null;
+
+    const { data } = await api.post<ApiResponse<AccessTokenResponseDto>>(
+      REFRESH_ENDPOINT,
+      undefined,
+      { headers: { Cookie: `${REFRESH_TOKEN_COOKIE_KEY}=${refreshToken}` } },
     );
-  }
-  req.withCredentials = true;
-  req.baseURL = env.NEXT_PUBLIC_API_BASE_URI;
+    return data.data.accessToken;
+  },
+);
 
-  return {
-    ...req,
-    baseURL: env.NEXT_PUBLIC_API_BASE_URI,
-    withCredentials: true,
-  };
+api.interceptors.request.use(async (req) => {
+  // The call that buys the token must not wait on itself
+  if (req.url === REFRESH_ENDPOINT) return req;
+
+  const accessToken = await getServerAccessToken();
+  if (accessToken) req.headers.set("Authorization", `Bearer ${accessToken}`);
+
+  return req;
 });
 
 export async function getItems(): Promise<ItemDetailsQuantityResponseDto[]> {
   const { data } =
-    await axios.get<ApiResponse<ItemDetailsQuantityResponseDto[]>>("items");
+    await api.get<ApiResponse<ItemDetailsQuantityResponseDto[]>>("items");
   return data.data;
 }
 
@@ -42,30 +62,21 @@ export async function getUserItems(): Promise<
   InventoryItemDetailsResponseDto[]
 > {
   const { data } =
-    await axios.get<ApiResponse<InventoryItemDetailsResponseDto[]>>(
-      "inventory",
-    );
+    await api.get<ApiResponse<InventoryItemDetailsResponseDto[]>>("inventory");
   return data.data;
 }
 
-export async function getSession() {
-  const { data } =
-    await axios.get<ApiResponse<SessionResponseDto>>("auth/session");
-  return data.data;
-}
-
-export async function deleteAuthCookie() {
-  const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE_NAME, "", {
-    expires: new Date(0),
-    maxAge: 0,
-  });
-}
-
-export async function hasAuthCookie(): Promise<boolean> {
-  const cookieStore = await cookies();
-  const authCookie = cookieStore.get(SESSION_COOKIE_NAME);
-  return !!authCookie?.value;
+/**
+ * Who the refresh cookie belongs to, read straight off the token it buys. Null when there is no
+ * usable session, so callers guard with a null check rather than a try/catch.
+ */
+export async function getCurrentUser(): Promise<AuthUser | null> {
+  try {
+    const accessToken = await getServerAccessToken();
+    return accessToken ? decodeAccessToken(accessToken) : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function updateLocaleCookie(locale: string) {
@@ -77,14 +88,14 @@ export async function updateLocaleCookie(locale: string) {
 }
 
 export async function getUserAffiliateCode() {
-  const { data } = await axios.get<{ data: AffiliateCodeResponseDto }>(
+  const { data } = await api.get<{ data: AffiliateCodeResponseDto }>(
     "affiliate/codes/owned",
   );
   return data.data.code;
 }
 
 export async function getUserAppliedCode() {
-  const { data } = await axios.get<{ data: AffiliateCodeResponseDto }>(
+  const { data } = await api.get<{ data: AffiliateCodeResponseDto }>(
     "affiliate/codes/applied",
   );
   return data.data.code;

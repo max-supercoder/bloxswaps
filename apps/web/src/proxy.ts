@@ -1,4 +1,4 @@
-import { SESSION_COOKIE_NAME } from "@bloxswaps/common";
+import { REFRESH_TOKEN_COOKIE_KEY } from "@bloxswaps/common";
 import { routing } from "@web/src/i18n/routing";
 import { type NextRequest, NextResponse } from "next/server";
 import { hasLocale } from "next-intl";
@@ -7,7 +7,9 @@ import createMiddleware from "next-intl/middleware";
 const intlMiddleware = createMiddleware(routing);
 
 export function proxy(request: NextRequest) {
-  const hasSessionCookie = request.cookies.has(SESSION_COOKIE_NAME);
+  // The refresh cookie is the only credential that survives a page load, so it is what tells the
+  // middleware a visitor might have a session — the access token lives in memory and never gets here
+  const hasSessionCookie = request.cookies.has(REFRESH_TOKEN_COOKIE_KEY);
   const hasNextRouterPrefetchHeader = request.headers.has(
     "next-router-prefetch",
   );

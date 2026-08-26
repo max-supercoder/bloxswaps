@@ -1,4 +1,6 @@
 import Client from "@web/src/app/[locale]/trade-mm2/client";
+import { getCurrentUser } from "@web/src/app/actions";
+import { AuthBootstrap } from "@web/src/components/auth/AuthBootstrap";
 import { routing } from "@web/src/i18n/routing";
 import generateSEO, {
   generateCanonicalUrl,
@@ -39,9 +41,17 @@ export const generateMetadata = async ({
 
 export const dynamic = "auto";
 
+// Suspended on its own so the page shell streams without waiting on the refresh-cookie exchange
+async function SeedAuth() {
+  return <AuthBootstrap user={await getCurrentUser()} />;
+}
+
 const Index = () => {
   return (
     <>
+      <Suspense fallback={null}>
+        <SeedAuth />
+      </Suspense>
       <Suspense fallback={<TradePageLoader />}>
         <Client />
       </Suspense>

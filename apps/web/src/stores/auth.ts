@@ -1,6 +1,7 @@
+import type { LoginMethod } from "@bloxswaps/common";
 import type {
   FriendChallengeBotResponseDto,
-  LoginRequestDto,
+  RobloxUsernameRequestDto,
 } from "@bloxswaps/dto";
 import { isAxiosError } from "axios";
 import { create } from "zustand";
@@ -10,15 +11,21 @@ import {
   subscribeWithSelector,
 } from "zustand/middleware";
 import type { AuthUser } from "../@types/auth";
-import { deleteAuthCookie } from "../app/actions";
 import { apiService } from "../lib/api";
 import { affiliate } from "../lib/api/affiliate";
 import { auth } from "../lib/api/auth";
+import {
+  refreshAccessToken,
+  setHasExpectedSession,
+  setOnSessionExpired,
+} from "../lib/api/instance";
 import { user as userApi } from "../lib/api/user";
 import { getQueryClient } from "../lib/queryClient";
+import { decodeAccessToken } from "../utils/jwt";
 import { fetchRobloxAvatar } from "../utils/roblox";
 import { useInventoryStore } from "./inventory";
 import { getSessionStorage } from "./storage";
+import { useTokenStore } from "./token";
 import { useTradeStore } from "./trade";
 
 interface AuthState {
@@ -45,13 +52,15 @@ interface AuthState {
 interface AuthActions {
   openLoginModal: () => void;
   closeLoginModal: () => void;
-  getPassphrase: (username: string) => Promise<string>;
+  getPassphrase: (
+    username: RobloxUsernameRequestDto["robloxUsername"],
+  ) => Promise<string>;
   getFriendChallenge: (
-    username: LoginRequestDto["robloxUsername"],
+    username: RobloxUsernameRequestDto["robloxUsername"],
   ) => Promise<FriendChallengeBotResponseDto[]>;
   verifyLogin: (
-    username: string,
-    loginMethod?: LoginRequestDto["loginMethod"],
+    username: RobloxUsernameRequestDto["robloxUsername"],
+    loginMethod?: LoginMethod,
   ) => Promise<boolean>;
   logout: () => Promise<void>;
   setUser: (user: Omit<AuthUser, "avatar"> | null) => void;
@@ -137,6 +146,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         setSiteBalance: (siteBalance: number) => set({ siteBalance }),
 
         clearUser: () => {
+          useTokenStore.getState().setAccessToken(null);
           set({
             user: null,
             isAuthenticated: false,
@@ -156,7 +166,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           }));
         },
 
-        getPassphrase: async (username: string) => {
+        getPassphrase: async (username) => {
           set({ isPassphraseLoading: true, error: null, passphrase: null });
           try {
             const passphraseValue = await auth.getPassphrase(username);
@@ -203,25 +213,26 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           }
         },
 
-        verifyLogin: async (username: string, loginMethod) => {
+        verifyLogin: async (username, loginMethod) => {
           set({ isLoading: true, error: null });
           try {
-            const loginData = await auth.login(username, loginMethod);
+            // The refresh cookie is set by the same response; only the access token comes back here
+            const accessToken = await auth.login(username, loginMethod);
+            useTokenStore.getState().setAccessToken(accessToken);
+
+            const decoded = decodeAccessToken(accessToken);
 
             const [balance, appliedCode] = await Promise.all([
               apiService.user.getBalance(),
               apiService.affiliate.getAppliedCode(),
             ]);
 
-            const userData = loginData.user || {};
-            const avatarUrl = userData.avatarUrl ?? undefined;
+            const avatarUrl = decoded.avatarUrl ?? undefined;
             const user: AuthUser = {
-              id: userData.id,
-              robloxUsername: username,
-              robloxDisplayName: userData.robloxDisplayName || username,
-              robloxUserId: userData.robloxUserId,
+              ...decoded,
+              robloxUsername: decoded.robloxUsername || username,
+              robloxDisplayName: decoded.robloxDisplayName || username,
               avatarUrl,
-              roles: userData.roles || [],
               appliedCode: appliedCode ? appliedCode.code : undefined,
             };
             set({
@@ -262,7 +273,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             useInventoryStore.getState().resetUserState();
             useTradeStore.getState().clearActiveTrade();
             getQueryClient().removeQueries({ queryKey: ["user-inventory"] });
-            await deleteAuthCookie();
             get().clearUser();
           } catch (error: unknown) {
             set({
@@ -323,13 +333,20 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             set({ isLoading: false });
           }
         },
+        // A page load wipes the access token from memory but leaves the refresh cookie, so the
+        // session is rebuilt by spending that cookie once. The token it returns carries the user,
+        // so no separate identity call is needed.
         initializeUser: async () => {
           const isInitialized = get().isInitialized;
           const isClient = typeof window !== "undefined";
 
           if (isInitialized || !isClient) return;
           try {
-            const user = (await auth.getSession()).user;
+            // Shares the interceptor's single-flight promise, so a bootstrap and a 401 retry
+            // landing together spend the refresh cookie once rather than racing for it
+            const accessToken = await refreshAccessToken();
+            const user = decodeAccessToken(accessToken);
+
             const appliedCodeData = await affiliate.getAppliedCode();
             const balance = await userApi.getBalance();
 
@@ -343,14 +360,9 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             set({
               isInitialized: true,
             });
-          } catch (e) {
-            if (isAxiosError(e) && e.response?.status === 403) {
-              useInventoryStore.getState().resetUserState();
-              useTradeStore.getState().clearActiveTrade();
-              getQueryClient().removeQueries({ queryKey: ["user-inventory"] });
-              await deleteAuthCookie();
-              get().clearUser();
-            }
+          } catch {
+            // A failed refresh is the ordinary logged-out visitor, not a fault, and it has already
+            // run the session teardown through setOnSessionExpired below
             set({
               isInitialized: true,
               isLoading: false,
@@ -371,6 +383,17 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     ),
   ),
 );
+
+// A restored-but-tokenless session is exactly the case worth spending a refresh on before a request
+setHasExpectedSession(() => useAuthStore.getState().isAuthenticated);
+
+// When a refresh fails there is no way back to an authenticated request, so drop local session state
+setOnSessionExpired(() => {
+  useInventoryStore.getState().resetUserState();
+  useTradeStore.getState().clearActiveTrade();
+  getQueryClient().removeQueries({ queryKey: ["user-inventory"] });
+  useAuthStore.getState().clearUser();
+});
 
 const unsub = useAuthStore.persist.onFinishHydration(() => {
   useAuthStore.setState({ _hasHydrated: true });

@@ -1,9 +1,10 @@
+import { AuthBootstrap } from "@web/src/components/auth/AuthBootstrap";
 import { redirect } from "@web/src/i18n/navigation";
 import type { Locale } from "@web/src/i18n/utils";
 import generateSEO from "@web/src/utils/seo";
 import { isAxiosError } from "axios";
 import { unauthorized } from "next/navigation";
-import { getSession, getUserAffiliateCode } from "../../../actions";
+import { getCurrentUser, getUserAffiliateCode } from "../../../actions";
 import ErrorPage from "../../error";
 import ProfileClient from "./client";
 
@@ -52,33 +53,21 @@ export default async function ProfilePage({ params, searchParams }: PageProps) {
   const { locale } = await params;
   const query = await searchParams;
   const initialTab = resolveInitialProfileTab(query.tab);
-  try {
-    const session = await getSession();
-    if (!session?.user) {
-      return unauthorized();
-    }
-  } catch (error) {
-    if (isAxiosError(error)) {
-      if (error.response?.status === 403) {
-        return unauthorized();
-      }
-      return (
-        <ErrorPage
-          error={error}
-          reset={() => redirect({ href: "/", locale })}
-        />
-      );
-    }
-    throw error;
+  const user = await getCurrentUser();
+  if (!user) {
+    return unauthorized();
   }
 
   try {
     const affiliateCode = await getUserAffiliateCode();
     return (
-      <ProfileClient
-        affiliateCode={affiliateCode || ""}
-        initialTab={initialTab}
-      />
+      <>
+        <AuthBootstrap user={user} />
+        <ProfileClient
+          affiliateCode={affiliateCode || ""}
+          initialTab={initialTab}
+        />
+      </>
     );
   } catch (error) {
     if (isAxiosError(error)) {
@@ -89,6 +78,11 @@ export default async function ProfilePage({ params, searchParams }: PageProps) {
         />
       );
     }
-    return <ProfileClient affiliateCode="" initialTab={initialTab} />;
+    return (
+      <>
+        <AuthBootstrap user={user} />
+        <ProfileClient affiliateCode="" initialTab={initialTab} />
+      </>
+    );
   }
 }
