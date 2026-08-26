@@ -1,11 +1,8 @@
 import { SSE_KEEPALIVE_INTERVAL_MS, SSE_PING_EVENT } from "@bloxswaps/common";
 import { create } from "zustand";
 import { refreshAccessToken } from "../lib/api/instance";
+import { createSseParser, type SseRecord } from "../utils/sse-parser";
 import { useTokenStore } from "./token";
-
-// SSE terminates lines with CRLF, LF or CR, and separates records with a blank line
-const RECORD_BOUNDARY = /\r\n\r\n|\n\n|\r\r/;
-const LINE_BREAK = /\r\n|\n|\r/;
 
 const RECONNECT_BASE_MS = 1000;
 // Backoff ceiling — a persistently dead endpoint retries here, not in a tight loop.
@@ -68,20 +65,22 @@ export const useSseStore = create<SseState & SseActions>((set, get) => {
     }
   };
 
-  // delayMs 0 reconnects immediately — used after a refresh, where backing off only delays a
-  // connection we now expect to succeed.
-  const reconnect = (key: string, delayMs?: number) => {
+  const scheduleReconnect = (key: string, delayMs: number) => {
     const conn = connections.get(key);
     if (!conn) return;
     conn.config.onClose?.();
     teardown(conn);
     if (conn.closed) return;
     setStatus(key, "reconnecting");
-    conn.reconnectTimeout = setTimeout(
-      () => openStream(key),
-      delayMs ?? reconnectDelay(conn.reconnectAttempts),
-    );
-    if (delayMs === undefined) conn.reconnectAttempts += 1;
+    conn.reconnectTimeout = setTimeout(() => openStream(key), delayMs);
+  };
+
+  const reconnectAfterBackoff = (key: string) => {
+    const conn = connections.get(key);
+    if (!conn) return;
+    const delayMs = reconnectDelay(conn.reconnectAttempts);
+    conn.reconnectAttempts += 1;
+    scheduleReconnect(key, delayMs);
   };
 
   const openStream = async (key: string) => {
@@ -95,7 +94,7 @@ export const useSseStore = create<SseState & SseActions>((set, get) => {
       if (!conn.config.heartbeat) return;
       if (conn.heartbeatTimeout) clearTimeout(conn.heartbeatTimeout);
       conn.heartbeatTimeout = setTimeout(
-        () => reconnect(key),
+        () => reconnectAfterBackoff(key),
         STALE_TIMEOUT_MS,
       );
     };
@@ -110,27 +109,18 @@ export const useSseStore = create<SseState & SseActions>((set, get) => {
       }
     };
 
-    // One record per blank-line-separated block. Keepalive pings only reset the watchdog.
-    const dispatch = (record: string) => {
-      let type: string | undefined;
-      const data: string[] = [];
-
-      for (const line of record.split(LINE_BREAK)) {
-        if (line.startsWith("event:")) type = line.slice(6).trim();
-        else if (line.startsWith("data:")) data.push(line.slice(5).trim());
-      }
-
-      if (type === SSE_PING_EVENT) return bumpHeartbeat();
-      if (!data.length) return;
+    // Keepalive pings only reset the watchdog.
+    const dispatch = ({ event, data }: SseRecord) => {
+      if (event === SSE_PING_EVENT) return bumpHeartbeat();
+      if (!data) return;
 
       // Mirrors EventSource: a stream listing events routes only those, an unnamed one takes
       // plain messages.
       if (conn.config.events) {
-        if (type && conn.config.events.includes(type))
-          emit(data.join("\n"), type);
+        if (event && conn.config.events.includes(event)) emit(data, event);
         return;
       }
-      if (!type || type === "message") emit(data.join("\n"));
+      if (!event || event === "message") emit(data);
     };
 
     try {
@@ -152,12 +142,13 @@ export const useSseStore = create<SseState & SseActions>((set, get) => {
         signal: abort.signal,
       });
 
-      // An expired token is routine on a stream that outlives it — refresh once and come straight
-      // back, rather than backing off from a failure we already know how to fix.
+      // An expired token is routine on a stream that outlives it — spend one refresh before
+      // treating a 401 as a connection failure, and come straight back rather than backing off
+      // from something we have already fixed.
       if (response.status === 401 && conn.config.auth && !conn.refreshed) {
         conn.refreshed = true;
         await refreshAccessToken();
-        return reconnect(key, 0);
+        return scheduleReconnect(key, 0);
       }
 
       if (!response.ok || !response.body)
@@ -169,31 +160,22 @@ export const useSseStore = create<SseState & SseActions>((set, get) => {
       setStatus(key, "open");
       bumpHeartbeat();
 
+      const parse = createSseParser();
       const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-
-        let boundary = RECORD_BOUNDARY.exec(buffer);
-        while (boundary) {
-          dispatch(buffer.slice(0, boundary.index));
-          buffer = buffer.slice(boundary.index + boundary[0].length);
-          boundary = RECORD_BOUNDARY.exec(buffer);
-        }
+        for (const record of parse(value)) dispatch(record);
       }
 
       // The server closed a stream that is supposed to stay open — reconnect.
-      reconnect(key);
+      reconnectAfterBackoff(key);
     } catch (error) {
       // An abort is us calling disconnect, not a failure
       if (abort.signal.aborted) return;
       console.error(`SSE connection failed for ${key}:`, error);
-      reconnect(key);
+      reconnectAfterBackoff(key);
     }
   };
 
