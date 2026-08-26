@@ -52,10 +52,10 @@ export default async function PagesPage({ searchParams }: PagesPageProps) {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="font-bold text-lg">Page Content</h1>
-        <p className="text-[11px] text-foreground/40">
-          Copy, metadata and FAQs for the routes that render CMS content. Every
-          other route ships its own copy.
+        <h1 className="font-bold text-2xl">Page Content</h1>
+        <p className="mt-1 text-foreground/50 text-xs">
+          Look up any page on bloxswaps.com to edit its content, meta and FAQs.
+          Every other route ships its own copy.
         </p>
       </div>
 

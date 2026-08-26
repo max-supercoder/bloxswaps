@@ -170,6 +170,19 @@ export async function createFaq(pageId: Page["id"]) {
   });
 }
 
+/**
+ * Tiptap represents an empty document as a doc holding one empty paragraph, not as null, so a
+ * blank answer cannot be detected by a falsy check — the tree has to be walked for actual text.
+ */
+const hasText = (node: unknown): boolean => {
+  if (!node || typeof node !== "object") return false;
+
+  const candidate = node as { text?: unknown; content?: unknown };
+  if (typeof candidate.text === "string" && candidate.text.trim()) return true;
+
+  return Array.isArray(candidate.content) && candidate.content.some(hasText);
+};
+
 export interface FaqTranslationInput {
   question: FaqTranslation["question"];
   answer: Prisma.InputJsonValue;
@@ -180,6 +193,15 @@ export async function saveFaq(
   locale: FaqTranslation["locale"],
   input: FaqTranslationInput,
 ) {
+  // Both halves are required: an entry with either side missing renders an empty row on the page
+  // and emits a FAQPage item with no question or no acceptedAnswer, which is invalid structured
+  // data rather than merely untidy. The screen disables the button too; this is the real guard,
+  // because a server action is a public endpoint.
+  if (!input.question.trim())
+    throw new Error("A FAQ needs a question before it can be saved");
+  if (!hasText(input.answer))
+    throw new Error("A FAQ needs an answer before it can be saved");
+
   const data = {
     ...input,
     status: TranslationStatus.APPROVED,

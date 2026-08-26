@@ -1,8 +1,8 @@
 "use client";
 
-import { FIELD_INPUT_CLASS } from "@cms/constants/admin";
+import { FIELD_INPUT_CLASS, FIELD_LABEL_CLASS } from "@cms/constants/admin";
 import { CMS_PAGE_SHORTCUTS } from "@cms/constants/pages";
-import { Button, cn } from "@heroui/react";
+import { cn } from "@heroui/react";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -11,6 +11,9 @@ import { useState } from "react";
  * Takes a pasted address rather than a free-text path. The registry behind `resolveCmsPage` is
  * what stops a typo creating a page whose copy nothing would ever render, so the shortcuts are
  * there to make the common case not involve typing at all.
+ *
+ * A plain button, not HeroUI's: React Aria adds attributes on the client that the server render
+ * does not have, and inside a form that produced a hydration mismatch on this screen.
  */
 export function PageLookup({ url }: { url: string }) {
   const router = useRouter();
@@ -20,9 +23,11 @@ export function PageLookup({ url }: { url: string }) {
     router.push(`/pages?url=${encodeURIComponent(value)}` as Route);
 
   return (
-    <div className="flex flex-col gap-2.5">
+    <section className="flex flex-col gap-3 rounded-lg border border-border/40 bg-surface/30 p-4">
+      <span className={FIELD_LABEL_CLASS}>Enter page URL</span>
+
       <form
-        className="flex gap-2"
+        className="flex gap-2.5"
         onSubmit={(event) => {
           event.preventDefault();
           if (input.trim()) open(input.trim());
@@ -31,22 +36,26 @@ export function PageLookup({ url }: { url: string }) {
         <input
           className={cn(FIELD_INPUT_CLASS, "flex-1")}
           onChange={(event) => setInput(event.target.value)}
-          placeholder="Paste a page URL, e.g. bloxswaps.com/pt/mm2-values"
+          placeholder="bloxswaps.com/mm2-values"
           value={input}
         />
-        <Button size="sm" type="submit">
-          Open
-        </Button>
+        <button
+          className="shrink-0 rounded-md border border-accent bg-accent px-4 py-2.5 font-bold text-accent-foreground text-xs transition-colors hover:bg-accent-hover"
+          type="submit"
+        >
+          Look up
+        </button>
       </form>
 
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 text-[11px] text-foreground/35">or jump to</span>
         {CMS_PAGE_SHORTCUTS.map((shortcut) => (
           <button
             className={cn(
-              "rounded-full border border-border/50 px-2.5 py-1 font-bold text-[11px] transition-colors",
+              "rounded-md border px-2.5 py-1 font-bold text-[11px] transition-colors",
               url === shortcut.pattern
                 ? "border-accent/40 bg-accent/10 text-accent"
-                : "text-foreground/60 hover:bg-surface/60",
+                : "border-border/50 text-foreground/60 hover:bg-surface hover:text-foreground/80",
             )}
             key={shortcut.pattern}
             onClick={() => {
@@ -59,6 +68,6 @@ export function PageLookup({ url }: { url: string }) {
           </button>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

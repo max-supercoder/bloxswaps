@@ -65,9 +65,13 @@ const relFromMark = (rel: string | null | undefined): LinkRel =>
 export function RichTextEditor({
   body,
   onChange,
+  size = "full",
 }: {
   body: Prisma.JsonValue;
   onChange: (document: Prisma.InputJsonValue) => void;
+  /// A page body wants room to write in; a FAQ answer is a sentence or two and should not open a
+  /// half-screen canvas to hold them.
+  size?: "full" | "compact";
 }) {
   const imageInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -91,8 +95,11 @@ export function RichTextEditor({
     immediatelyRender: false,
     editorProps: {
       attributes: {
-        class:
-          "prose prose-invert prose-sm max-w-none min-h-[520px] px-5 py-4 focus:outline-none",
+        // A plain string, not cn(): Tiptap types this attribute as string and cn() may return
+        // undefined.
+        class: `prose prose-invert prose-sm max-w-none px-5 py-4 focus:outline-none ${
+          size === "compact" ? "min-h-[9rem]" : "min-h-[520px]"
+        }`,
       },
     },
     onUpdate: ({ editor: instance }) =>
@@ -112,6 +119,9 @@ export function RichTextEditor({
             bulletList: instance.isActive("bulletList"),
             orderedList: instance.isActive("orderedList"),
             link: instance.isActive("link"),
+            // The mark's own value, so the toolbar swatch shows the colour the caret sits in
+            // rather than a fixed grey that never reflects the document.
+            color: instance.getAttributes("textStyle").color ?? null,
             alignment: ALIGNMENTS.find(({ value }) =>
               instance.isActive({ textAlign: value }),
             )?.value,
@@ -171,6 +181,21 @@ export function RichTextEditor({
     setIsLinkOpen(false);
   };
 
+  const blockSelect = (
+    <select
+      aria-label="Block type"
+      className="rounded-md border border-border/50 bg-background px-2 py-1.5 font-semibold text-foreground text-xs outline-none"
+      onChange={(event) => setBlock(event.target.value)}
+      value={active?.block ?? "paragraph"}
+    >
+      {BLOCKS.map((block) => (
+        <option key={block.id} value={block.id}>
+          {block.label}
+        </option>
+      ))}
+    </select>
+  );
+
   const marks = (
     <>
       <ToolbarButton
@@ -197,53 +222,51 @@ export function RichTextEditor({
     </>
   );
 
+  /**
+   * Formatting acts on the text already selected; Table and Image insert new nodes instead. Only
+   * the first group belongs in the selection menu, which is why the two are separated here rather
+   * than each surface building its own row and drifting apart.
+   */
+  const formatting = (
+    <>
+      {blockSelect}
+      <Divider />
+      {marks}
+      <Divider />
+      <ToolbarButton
+        isActive={active?.bulletList}
+        label="Bullet list"
+        onPress={() => editor.chain().focus().toggleBulletList().run()}
+      >
+        <ListBulletsIcon size={15} />
+      </ToolbarButton>
+      <ToolbarButton
+        isActive={active?.orderedList}
+        label="Numbered list"
+        onPress={() => editor.chain().focus().toggleOrderedList().run()}
+      >
+        <ListNumbersIcon size={15} />
+      </ToolbarButton>
+      <Divider />
+      {ALIGNMENTS.map(({ Icon, label, value }) => (
+        <ToolbarButton
+          isActive={active?.alignment === value}
+          key={value}
+          label={label}
+          onPress={() => editor.chain().focus().setTextAlign(value).run()}
+        >
+          <Icon size={15} />
+        </ToolbarButton>
+      ))}
+      <Divider />
+      <ColorPicker activeColor={active?.color ?? null} editor={editor} />
+    </>
+  );
+
   return (
     <div className="overflow-hidden rounded-md border border-border/30 bg-overlay">
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 border-border/30 border-b bg-background/80 px-3 py-2 backdrop-blur">
-        <select
-          aria-label="Block type"
-          className="rounded-md border border-border/50 bg-background px-2 py-1.5 font-semibold text-foreground text-xs outline-none"
-          onChange={(event) => setBlock(event.target.value)}
-          value={active?.block ?? "paragraph"}
-        >
-          {BLOCKS.map((block) => (
-            <option key={block.id} value={block.id}>
-              {block.label}
-            </option>
-          ))}
-        </select>
-
-        <Divider />
-        {marks}
-        <Divider />
-
-        <ToolbarButton
-          isActive={active?.bulletList}
-          label="Bullet list"
-          onPress={() => editor.chain().focus().toggleBulletList().run()}
-        >
-          <ListBulletsIcon size={15} />
-        </ToolbarButton>
-        <ToolbarButton
-          isActive={active?.orderedList}
-          label="Numbered list"
-          onPress={() => editor.chain().focus().toggleOrderedList().run()}
-        >
-          <ListNumbersIcon size={15} />
-        </ToolbarButton>
-
-        <Divider />
-
-        {ALIGNMENTS.map(({ Icon, label, value }) => (
-          <ToolbarButton
-            isActive={active?.alignment === value}
-            key={value}
-            label={label}
-            onPress={() => editor.chain().focus().setTextAlign(value).run()}
-          >
-            <Icon size={15} />
-          </ToolbarButton>
-        ))}
+        {formatting}
 
         <Divider />
 
@@ -272,10 +295,6 @@ export function RichTextEditor({
           )}
           <span className="font-semibold text-xs">Image</span>
         </ToolbarButton>
-
-        <Divider />
-
-        <ColorPicker editor={editor} />
       </div>
 
       <input
@@ -305,8 +324,8 @@ export function RichTextEditor({
         {/* Above the sticky toolbar's z-10, or a selection near the top of the document opens the
             menu behind it. */}
         <div className="relative z-20 flex flex-col rounded-lg border border-border/60 bg-overlay shadow-black/50 shadow-xl">
-          <div className="flex items-center gap-1 p-1.5">
-            {marks}
+          <div className="flex flex-wrap items-center gap-1 p-1.5">
+            {formatting}
             <Divider />
             <ToolbarButton
               isActive={isLinkOpen || active?.link}
@@ -385,29 +404,55 @@ export function RichTextEditor({
   );
 }
 
-/// Colour is a text-style mark, so clearing it means unsetting the mark rather than setting a
-/// "default" colour that would then be baked into the document.
-function ColorPicker({ editor }: { editor: Editor }) {
+/**
+ * Colour is a text-style mark, so clearing it means unsetting the mark rather than setting a
+ * "default" colour that would then be baked into the document.
+ *
+ * The bar under the A carries the selection's own colour, and the swatch matching it is ringed:
+ * without either, the control looks the same whatever the caret sits in, so there is no way to
+ * tell coloured text from body text without selecting it and guessing.
+ */
+function ColorPicker({
+  activeColor,
+  editor,
+}: {
+  activeColor: string | null;
+  editor: Editor;
+}) {
   const [isOpen, setIsOpen] = useState(false);
+
+  // Falls back to the "Body" entry, which is the absence of a colour rather than a value.
+  const current =
+    EDITOR_TEXT_COLORS.find((color) => color.value === activeColor) ??
+    EDITOR_TEXT_COLORS[0];
 
   return (
     <div className="relative">
       <ToolbarButton
         isActive={isOpen}
-        label="Text colour"
+        label={`Text colour: ${current?.label ?? "Body"}`}
         onPress={() => setIsOpen((open) => !open)}
       >
         <span className="font-bold text-xs">A</span>
-        <span className="h-1 w-3.5 rounded-sm bg-foreground/70" />
+        <span
+          className={cn(
+            "h-1 w-3.5 rounded-sm",
+            // A token-backed class when it maps to one of ours, so a future theme swap follows.
+            current?.className ?? "bg-foreground/70",
+          )}
+        />
       </ToolbarButton>
 
       {isOpen && (
         <div className="absolute top-9 left-0 z-20 flex gap-1 rounded-lg border border-border/60 bg-overlay p-1.5 shadow-black/50 shadow-xl">
           {EDITOR_TEXT_COLORS.map((color) => (
             <button
+              aria-pressed={color.value === (activeColor ?? null)}
               className={cn(
                 "h-6 w-6 rounded-md border border-border/50",
                 color.className,
+                color.value === (activeColor ?? null) &&
+                  "ring-2 ring-accent ring-offset-1 ring-offset-overlay",
               )}
               key={color.label}
               onClick={() => {
