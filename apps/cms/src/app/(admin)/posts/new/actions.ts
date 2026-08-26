@@ -1,5 +1,7 @@
 "use server";
 
+import { ActivityAction, ActivitySubject } from "@cms/generated/client";
+import { recordActivity } from "@cms/lib/admin/activity";
 import { type CreatePostInput, createPost } from "@cms/lib/admin/posts";
 import { getSession } from "@cms/lib/auth/session";
 import type { Route } from "next";
@@ -12,6 +14,12 @@ export async function createPostAction(input: CreatePostInput) {
   if (!session) throw new Error("Not signed in");
 
   const post = await createPost(input);
+  await recordActivity(session, {
+    action: ActivityAction.CREATED,
+    subject: ActivitySubject.POST,
+    subjectId: post.id,
+    label: input.translation.title,
+  });
 
   revalidatePath("/posts");
   redirect(`/posts/${post.id}` as Route);
