@@ -87,6 +87,36 @@ export async function listPosts({
   };
 }
 
+/**
+ * What the library holds, regardless of the filters in the URL. The header states the whole
+ * collection, so filtering must not make the totals move — that is what the result count is for.
+ */
+export async function summarisePosts() {
+  const [byStatus, needsReview] = await Promise.all([
+    prisma.post.groupBy({ by: ["status"], _count: { status: true } }),
+    prisma.post.count({
+      where: {
+        translations: {
+          some: { status: TranslationStatus.MACHINE_TRANSLATED },
+        },
+      },
+    }),
+  ]);
+
+  const counts = Object.fromEntries(
+    byStatus.map((row) => [row.status, row._count.status]),
+  ) as Partial<Record<Post["status"], number>>;
+
+  return {
+    total: byStatus.reduce((sum, row) => sum + row._count.status, 0),
+    drafts: counts[ContentStatus.DRAFT] ?? 0,
+    inReview: counts[ContentStatus.IN_REVIEW] ?? 0,
+    scheduled: counts[ContentStatus.SCHEDULED] ?? 0,
+    published: counts[ContentStatus.PUBLISHED] ?? 0,
+    needsReview,
+  };
+}
+
 export const listAuthorOptions = () =>
   prisma.author.findMany({
     orderBy: { name: "asc" },

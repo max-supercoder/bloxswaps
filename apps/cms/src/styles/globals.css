@@ -48,6 +48,48 @@ body {
 }
 
 /**
+ * The component-level half of `apps/web`'s HeroUI overrides. The tokens above were ported without
+ * these, which left every button in this app on HeroUI's default `rounded-3xl` — a pill, where the
+ * rest of the product is 8px — and modal sections on v3's inset padding rather than the
+ * full-width hairlines production uses.
+ */
+@layer components {
+  .button {
+    @apply rounded-lg;
+  }
+
+  /* Padding moves onto each section so the dividers span the dialog rather than being inset, and
+     v3's sibling top-margins are zeroed out to stop them double-spacing the hairlines. */
+  .modal__dialog {
+    @apply max-h-full overflow-visible p-0;
+  }
+
+  .modal__header {
+    @apply border-border border-b px-6 py-5;
+  }
+
+  .modal__body {
+    @apply px-6 py-4;
+  }
+
+  .modal__footer {
+    @apply border-border border-t px-6 py-4;
+  }
+
+  .modal__header + .modal__body,
+  .modal__body + .modal__footer,
+  .modal__header + .modal__footer {
+    @apply mt-0;
+  }
+
+  /* Centred ON the corner point, not inside the padding. z-20 keeps it above sibling sections,
+     which create stacking contexts via their borders. */
+  .modal__close-trigger {
+    @apply -top-4 -right-4 z-20 size-9 rounded-lg;
+  }
+}
+
+/**
  * Editor prose. The public renderer styles a post with typography defaults; matching them here is
  * what makes the editor show the article rather than a wall of text.
  */

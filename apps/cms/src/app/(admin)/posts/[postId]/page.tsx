@@ -1,4 +1,5 @@
 import { defaultLocale } from "@bloxswaps/common";
+import { formatDate } from "@cms/lib/admin/format";
 import {
   listAuthorOptions,
   listCategoryOptions,
@@ -75,13 +76,7 @@ export default async function EditorPage({
     metaDescription: existing?.metaDescription ?? "",
     body: existing?.body ?? { type: "doc", content: [{ type: "paragraph" }] },
     isMachineTranslated: existing?.isMachineTranslated ?? false,
-    lastSaved: existing
-      ? new Intl.DateTimeFormat("en-GB", {
-          day: "numeric",
-          month: "short",
-          year: "numeric",
-        }).format(existing.updatedAt)
-      : null,
+    lastSaved: existing ? formatDate(existing.updatedAt) : null,
   };
 
   return (
