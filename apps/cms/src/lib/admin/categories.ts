@@ -1,3 +1,4 @@
+import { defaultLocale } from "@bloxswaps/common";
 import type { Category, CategoryTranslation } from "@cms/generated/client";
 import { TranslationStatus } from "@cms/generated/client";
 import { revalidateAll } from "@cms/lib/content/revalidate";
@@ -52,7 +53,11 @@ export async function updateCategory(
   input: CategoryInput,
 ) {
   const category = await prisma.category
-    .update({ where: { id: categoryId }, data: input })
+    .update({
+      where: { id: categoryId },
+      data: input,
+      include: { translations: { where: { locale: defaultLocale } } },
+    })
     .catch((error: unknown) => {
       throw asSlugConflict(error, input.slug);
     });
@@ -150,15 +155,22 @@ export async function deleteCategory(
   if (reassignTo === categoryId)
     throw new Error("Posts cannot be moved to the category being deleted");
 
-  await prisma.$transaction(async (tx) => {
+  // The delete returns the row it removed, which is the only chance to read a name that is about
+  // to stop existing.
+  const deleted = await prisma.$transaction(async (tx) => {
     if (posts > 0 && reassignTo)
       await tx.post.updateMany({
         where: { categoryId },
         data: { categoryId: reassignTo },
       });
 
-    await tx.category.delete({ where: { id: categoryId } });
+    return tx.category.delete({
+      where: { id: categoryId },
+      include: { translations: { where: { locale: defaultLocale } } },
+    });
   });
 
   await revalidateAll();
+
+  return deleted;
 }
