@@ -106,9 +106,13 @@ export async function updateAuthor(
  * still renders; it simply has no byline.
  */
 export async function deleteAuthor(authorId: Author["id"]) {
-  await prisma.author.delete({ where: { id: authorId } });
+  // The delete returns the row it removed, which is the only chance to read a name that is about
+  // to stop existing.
+  const author = await prisma.author.delete({ where: { id: authorId } });
 
   await revalidateAll();
+
+  return author;
 }
 
 /// How many of an author's posts would be left with no byline at all if they were removed.

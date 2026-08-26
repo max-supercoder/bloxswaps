@@ -1,6 +1,8 @@
 "use server";
 
 import type { Author } from "@cms/generated/client";
+import { ActivityAction, ActivitySubject } from "@cms/generated/client";
+import { recordActivity } from "@cms/lib/admin/activity";
 import {
   type AuthorInput,
   createAuthor,
@@ -25,8 +27,14 @@ export async function createAuthorAction(
   slug: Author["slug"],
   input: AuthorInput,
 ) {
-  await requireSession();
-  await createAuthor(slug, input);
+  const session = await requireSession();
+  const author = await createAuthor(slug, input);
+  await recordActivity(session, {
+    action: ActivityAction.CREATED,
+    subject: ActivitySubject.AUTHOR,
+    subjectId: author.id,
+    label: author.name,
+  });
 
   revalidatePath("/authors");
 }
@@ -36,15 +44,27 @@ export async function updateAuthorAction(
   slug: Author["slug"],
   input: AuthorInput,
 ) {
-  await requireSession();
-  await updateAuthor(authorId, slug, input);
+  const session = await requireSession();
+  const author = await updateAuthor(authorId, slug, input);
+  await recordActivity(session, {
+    action: ActivityAction.EDITED,
+    subject: ActivitySubject.AUTHOR,
+    subjectId: author.id,
+    label: author.name,
+  });
 
   revalidatePath("/authors");
 }
 
 export async function deleteAuthorAction(authorId: Author["id"]) {
-  await requireSession();
-  await deleteAuthor(authorId);
+  const session = await requireSession();
+  const deleted = await deleteAuthor(authorId);
+  await recordActivity(session, {
+    action: ActivityAction.DELETED,
+    subject: ActivitySubject.AUTHOR,
+    subjectId: authorId,
+    label: deleted.name,
+  });
 
   revalidatePath("/authors");
 }
