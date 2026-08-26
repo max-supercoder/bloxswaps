@@ -42,7 +42,11 @@ export function SidebarLink({
   label: string;
 }) {
   const pathname = usePathname();
-  const isActive = Boolean(href && pathname.startsWith(href));
+  // Every path starts with "/", so the dashboard has to match exactly or it is the active row
+  // on every screen. The rest are prefixes, so /posts stays lit inside the post editor.
+  const isActive = Boolean(
+    href && (href === "/" ? pathname === "/" : pathname.startsWith(href)),
+  );
   const Icon = ICONS[icon];
 
   const className = cn(

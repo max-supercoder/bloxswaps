@@ -26,3 +26,9 @@ export const ALLOWED_STATUS_TRANSITIONS = {
   SCHEDULED: ["DRAFT", "PUBLISHED"],
   PUBLISHED: ["DRAFT"],
 } as const;
+
+// Dashboard: how many recent edits the activity feed lists.
+export const ACTIVITY_FEED_LIMIT = 8;
+
+// Dashboard: the window behind the "+N this week" line on the articles tile.
+export const POSTS_THIS_WEEK_DAYS = 7;

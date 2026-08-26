@@ -9,3 +9,17 @@ const DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {
 });
 
 export const formatDate = (value: Date) => DATE_FORMAT.format(value);
+
+/**
+ * The activity feed lists several edits from the same day, which a date alone renders as identical
+ * rows. Same base format as above so the two never read as different calendars.
+ */
+const DATE_TIME_FORMAT = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+export const formatDateTime = (value: Date) => DATE_TIME_FORMAT.format(value);
