@@ -2,6 +2,7 @@
 
 import { updateContentSettingAction } from "@cms/app/(admin)/settings/actions";
 import { PANEL_CLASS } from "@cms/constants/admin";
+import { CONTENT_SETTING_NAMES } from "@cms/constants/content";
 import type { ContentSettingKey } from "@cms/lib/content/settings";
 import { cn, Switch } from "@heroui/react";
 import { CheckIcon, WarningIcon } from "@phosphor-icons/react";
@@ -9,7 +10,6 @@ import { useState, useTransition } from "react";
 
 interface Toggle {
   key: ContentSettingKey;
-  label: string;
   description: string;
   /// Set when the row would write a value nothing in the app reads. Such a row renders without a
   /// switch — a disabled one still claims an on or off state, which is the lie being avoided.
@@ -23,19 +23,16 @@ interface Toggle {
 const TOGGLES: Toggle[] = [
   {
     key: "content.requireMetaDescription",
-    label: "Require a meta description",
     description:
       "Blocks publishing while an approved translation has none. Off means Google writes the search snippet itself, from whatever it finds in the article.",
   },
   {
     key: "content.faqSchema",
-    label: "FAQ schema markup",
     description:
       "Adds FAQPage structured data to pages that have FAQs, so the questions can appear in search results. Turn it off if the same questions are already marked up elsewhere on the site.",
   },
   {
     key: "content.autoPublishScheduled",
-    label: "Auto-publish scheduled posts",
     description:
       "Posts given a publish date go live on their own, without anyone opening the editor.",
     unavailable:
@@ -109,7 +106,7 @@ export function PublishingSettings({
                     : "text-foreground",
                 )}
               >
-                {toggleItem.label}
+                {CONTENT_SETTING_NAMES[toggleItem.key]}
               </span>
 
               {toggleItem.unavailable && (
@@ -149,7 +146,7 @@ export function PublishingSettings({
 
           {!toggleItem.unavailable && (
             <Switch
-              aria-label={toggleItem.label}
+              aria-label={CONTENT_SETTING_NAMES[toggleItem.key]}
               className="mt-0.5 shrink-0"
               isDisabled={savingKey === toggleItem.key}
               isSelected={settings[toggleItem.key]}

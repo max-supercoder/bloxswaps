@@ -1,5 +1,8 @@
 "use server";
 
+import { CONTENT_SETTING_NAMES } from "@cms/constants/content";
+import { ActivityAction, ActivitySubject } from "@cms/generated/client";
+import { recordActivity } from "@cms/lib/admin/activity";
 import { setContentSetting } from "@cms/lib/admin/settings";
 import { getSession } from "@cms/lib/auth/session";
 import { revalidateAll } from "@cms/lib/content/revalidate";
@@ -16,6 +19,14 @@ export async function updateContentSettingAction(
   if (!session) throw new Error("Not signed in");
 
   await setContentSetting(key, value);
+  // A toggle only means something with its direction, so the action carries it and the label is
+  // just the setting's name.
+  await recordActivity(session, {
+    action: value ? ActivityAction.ENABLED : ActivityAction.DISABLED,
+    subject: ActivitySubject.SETTING,
+    subjectId: key,
+    label: CONTENT_SETTING_NAMES[key],
+  });
 
   // The FAQ toggle changes what `/content/pages` serves, so every page already in the web app's
   // cache is now holding the wrong answer. The other settings only gate actions inside the CMS.
