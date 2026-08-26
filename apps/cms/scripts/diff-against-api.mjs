@@ -104,11 +104,7 @@ function compare(path, a, b) {
   }
 }
 
-/**
- * `deviates` marks an endpoint whose differences are deviation 3 — a non-English post listing.
- * They are still printed in full; they just do not fail the run. Nothing is hidden.
- */
-async function diff(label, path, { deviates = false } = {}) {
+async function diff(label, path) {
   const [oldSide, newSide] = await Promise.all([
     get(OLD, path),
     get(NEW, path),
@@ -122,15 +118,82 @@ async function diff(label, path, { deviates = false } = {}) {
   }
 
   const before = differences;
-  console.log(
-    deviates ? `${label}  [deviation 3 — differences expected]` : label,
-  );
+  console.log(label);
   compare("data", oldSide.body?.data, newSide.body?.data);
   if (differences === before) return console.log("  identical");
-  if (deviates) {
-    expected += differences - before;
-    differences = before;
+}
+
+/**
+ * Deviation 3: a non-English listing now includes posts that only have English copy, so the two
+ * sides hold different sets of cards and a positional walk would report every one of them.
+ *
+ * Aligned on slug instead, which keeps this as specific as the other two deviations: a card the
+ * new side added is expected, a card on both sides still has to match field for field, and a card
+ * that vanished from the new side is a real difference. `meta` counts rise with the extra posts,
+ * so a higher total is expected and a lower one is not.
+ *
+ * `cards` reads the array out of the payload — the listing wraps it in `items`, featured is bare.
+ */
+async function diffLocaleListing(label, path, cards) {
+  const [oldSide, newSide] = await Promise.all([
+    get(OLD, path),
+    get(NEW, path),
+  ]);
+
+  if (oldSide.status !== newSide.status) {
+    differences++;
+    return console.log(
+      `${label}\n  status ${oldSide.status} → ${newSide.status}`,
+    );
   }
+
+  const before = differences;
+  console.log(`${label}  [deviation 3 — English-only posts expected]`);
+
+  const bySlug = (list) =>
+    new Map((list ?? []).map((card) => [card.slug, card]));
+  const oldCards = bySlug(cards(oldSide.body?.data));
+  const newCards = bySlug(cards(newSide.body?.data));
+
+  let added = 0;
+  for (const slug of newCards.keys())
+    if (!oldCards.has(slug)) {
+      added++;
+      expected++;
+      console.log(`  + ${slug}  English-only, absent from the old listing`);
+    }
+
+  // The featured endpoint returns min(available, cap). Both sides returning the same number while
+  // the new one gained cards means that number is the cap, and something had to fall off the end
+  // to make room. The paged listing is asked for more than it holds, so its sizes never match.
+  const isCapped = added > 0 && newCards.size === oldCards.size;
+
+  for (const [slug, card] of oldCards) {
+    const match = newCards.get(slug);
+    if (!match) {
+      if (isCapped) {
+        expected++;
+        console.log(`  - ${slug}  pushed off the end of a full listing`);
+      } else {
+        differences++;
+        console.log(`  - ${slug}  gone from the new listing`);
+      }
+      continue;
+    }
+    compare(`data.${slug}`, card, match);
+  }
+
+  const oldTotal = oldSide.body?.data?.meta?.total;
+  const newTotal = newSide.body?.data?.meta?.total;
+  if (typeof oldTotal === "number" && typeof newTotal === "number") {
+    if (newTotal >= oldTotal) expected++;
+    else {
+      differences++;
+      console.log(`  meta.total  ${oldTotal} → ${newTotal}, lower`);
+    }
+  }
+
+  if (differences === before) console.log("  no unexpected differences");
 }
 
 const list = await get(NEW, "/content/posts/en?pageSize=3");
@@ -140,9 +203,18 @@ if (!slug) throw new Error("No published English posts on the CMS side");
 await diff("GET /content/posts/en?pageSize=3", "/content/posts/en?pageSize=3");
 await diff("GET /content/posts/en/featured", "/content/posts/en/featured");
 await diff(`GET /content/posts/en/${slug}`, `/content/posts/en/${slug}`);
-await diff("GET /content/posts/sv?pageSize=3", "/content/posts/sv?pageSize=3", {
-  deviates: true,
-});
+// A page size the listing cannot truncate, so a card missing from the new side means it is gone
+// rather than pushed onto the next page by the ones deviation 3 adds.
+await diffLocaleListing(
+  "GET /content/posts/sv?pageSize=100",
+  "/content/posts/sv?pageSize=100",
+  (data) => data?.items,
+);
+await diffLocaleListing(
+  "GET /content/posts/sv/featured",
+  "/content/posts/sv/featured",
+  (data) => data,
+);
 await diff(
   "GET /content/pages?path=/mm2-values",
   "/content/pages?path=%2Fmm2-values&locale=en",
