@@ -68,7 +68,7 @@ interface AuthActions {
   clearUser: () => void;
   fetchAvatar: () => Promise<string | undefined>;
   setLoading: (isLoading: boolean) => void;
-  initializeUser: () => void;
+  initializeUser: () => Promise<void>;
   setAppliedCode: (code: string | null) => void;
   setIdentity: (identity: {
     username: string;
@@ -252,6 +252,9 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             }
             return true;
           } catch (error: unknown) {
+            // The balance and affiliate calls run after the token is stored, so a failure there
+            // would otherwise leave a usable token behind a logged-out UI
+            useTokenStore.getState().setAccessToken(null);
             set({
               error:
                 error instanceof Error
@@ -347,8 +350,10 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             const accessToken = await refreshAccessToken();
             const user = decodeAccessToken(accessToken);
 
-            const appliedCodeData = await affiliate.getAppliedCode();
-            const balance = await userApi.getBalance();
+            const [appliedCodeData, balance] = await Promise.all([
+              affiliate.getAppliedCode(),
+              userApi.getBalance(),
+            ]);
 
             get().setUser({
               ...user,

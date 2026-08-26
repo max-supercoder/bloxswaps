@@ -20,6 +20,8 @@ const REFRESH_ENDPOINT = "auth/refresh";
 const api = axios.create({
   baseURL: env.NEXT_PUBLIC_API_BASE_URI,
   withCredentials: true,
+  // Matches the browser client. Without it a stalled API holds an RSC render open indefinitely.
+  timeout: 10_000,
 });
 
 /**
@@ -46,7 +48,9 @@ api.interceptors.request.use(async (req) => {
   // The call that buys the token must not wait on itself
   if (req.url === REFRESH_ENDPOINT) return req;
 
-  const accessToken = await getServerAccessToken();
+  // A failed exchange means no token, not a failed request — public endpoints still work, and
+  // authenticated ones get their own 401 from the API rather than this error standing in for it
+  const accessToken = await getServerAccessToken().catch(() => null);
   if (accessToken) req.headers.set("Authorization", `Bearer ${accessToken}`);
 
   return req;

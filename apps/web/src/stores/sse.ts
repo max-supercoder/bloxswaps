@@ -3,6 +3,10 @@ import { create } from "zustand";
 import { refreshAccessToken } from "../lib/api/instance";
 import { useTokenStore } from "./token";
 
+// SSE terminates lines with CRLF, LF or CR, and separates records with a blank line
+const RECORD_BOUNDARY = /\r\n\r\n|\n\n|\r\r/;
+const LINE_BREAK = /\r\n|\n|\r/;
+
 const RECONNECT_BASE_MS = 1000;
 // Backoff ceiling — a persistently dead endpoint retries here, not in a tight loop.
 const RECONNECT_MAX_MS = 30_000;
@@ -111,7 +115,7 @@ export const useSseStore = create<SseState & SseActions>((set, get) => {
       let type: string | undefined;
       const data: string[] = [];
 
-      for (const line of record.split("\n")) {
+      for (const line of record.split(LINE_BREAK)) {
         if (line.startsWith("event:")) type = line.slice(6).trim();
         else if (line.startsWith("data:")) data.push(line.slice(5).trim());
       }
@@ -175,11 +179,11 @@ export const useSseStore = create<SseState & SseActions>((set, get) => {
 
         buffer += decoder.decode(value, { stream: true });
 
-        let boundary = buffer.indexOf("\n\n");
-        while (boundary !== -1) {
-          dispatch(buffer.slice(0, boundary));
-          buffer = buffer.slice(boundary + 2);
-          boundary = buffer.indexOf("\n\n");
+        let boundary = RECORD_BOUNDARY.exec(buffer);
+        while (boundary) {
+          dispatch(buffer.slice(0, boundary.index));
+          buffer = buffer.slice(boundary.index + boundary[0].length);
+          boundary = RECORD_BOUNDARY.exec(buffer);
         }
       }
 
