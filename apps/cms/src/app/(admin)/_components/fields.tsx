@@ -104,12 +104,15 @@ export interface SelectOption {
  */
 export function SelectField({
   className,
+  hint,
   label,
   onChange,
   options,
   value,
 }: {
   className?: string;
+  /// Shown above the options. For a control whose scope is not obvious from the options alone.
+  hint?: string;
   label: string;
   onChange: (value: SelectOption["id"]) => void;
   options: SelectOption[];
@@ -133,6 +136,11 @@ export function SelectField({
       </Select.Trigger>
 
       <Select.Popover className="min-w-(--trigger-width) border border-border/60 bg-overlay p-1">
+        {hint && (
+          <p className="border-border/40 border-b px-2.5 pt-1 pb-2 text-[11px] text-foreground/40">
+            {hint}
+          </p>
+        )}
         <ListBox className="max-h-72 overflow-y-auto outline-hidden">
           {options.map((option) => (
             <ListBox.Item

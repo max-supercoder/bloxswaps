@@ -48,14 +48,30 @@ export const TRANSLATION_STATUS_STYLES = {
   APPROVED: "bg-success/10 text-success border-success/30",
 } as const;
 
-// Text colours the editor offers. Values are CSS variables so a future light theme reskins
-// existing content rather than leaving hardcoded hex in the document JSON.
+/**
+ * Text colours the editor offers. `value` is what gets written to the document — a CSS variable,
+ * so a future light theme reskins existing content instead of leaving hardcoded hex in the JSON —
+ * and null means no colour mark at all. `swatch` is what the picker paints, which is why Body has
+ * one despite writing nothing.
+ */
 export const EDITOR_TEXT_COLORS = [
-  { label: "Body", value: null, className: "bg-foreground/70" },
-  { label: "Muted", value: "var(--color-muted)", className: "bg-muted" },
-  { label: "Accent", value: "var(--color-accent)", className: "bg-accent" },
-  { label: "Success", value: "var(--color-success)", className: "bg-success" },
-  { label: "Warning", value: "var(--color-warning)", className: "bg-warning" },
+  { label: "Body", value: null, swatch: "var(--color-foreground)" },
+  { label: "Muted", value: "var(--color-muted)", swatch: "var(--color-muted)" },
+  {
+    label: "Accent",
+    value: "var(--color-accent)",
+    swatch: "var(--color-accent)",
+  },
+  {
+    label: "Success",
+    value: "var(--color-success)",
+    swatch: "var(--color-success)",
+  },
+  {
+    label: "Warning",
+    value: "var(--color-warning)",
+    swatch: "var(--color-warning)",
+  },
 ] as const;
 
 export const LINK_REL_OPTIONS = [
