@@ -1,6 +1,10 @@
 "use client";
 
-import { CharacterCount } from "@cms/app/(admin)/_components/fields";
+import { BylinePicker } from "@cms/app/(admin)/_components/BylinePicker";
+import {
+  CharacterCount,
+  SelectField,
+} from "@cms/app/(admin)/_components/fields";
 import { ImageUploadField } from "@cms/app/(admin)/_components/ImageUploadField";
 import { StatusBadge } from "@cms/app/(admin)/posts/_components/PostTable";
 import {
@@ -12,61 +16,73 @@ import {
 import {
   FIELD_INPUT_CLASS,
   FIELD_LABEL_CLASS,
+  PANEL_CLASS,
   TRANSLATION_STATUS_LABELS,
   TRANSLATION_STATUS_STYLES,
 } from "@cms/constants/admin";
-import type { Prisma } from "@cms/generated/client";
+import {
+  META_DESCRIPTION_MAX_LENGTH,
+  META_TITLE_MAX_LENGTH,
+} from "@cms/constants/content";
+import type {
+  Author,
+  Post,
+  PostTranslation,
+  Prisma,
+  Tag,
+} from "@cms/generated/client";
 import type {
   AdminAuthorOption,
   AdminCategoryOption,
   AdminTagOption,
 } from "@cms/lib/admin/posts";
-import { Button, Card, cn, Modal } from "@heroui/react";
-import { TrashIcon } from "@phosphor-icons/react";
+import { Button, Card, cn, Modal, Switch, Tabs } from "@heroui/react";
+import {
+  ArrowLeftIcon,
+  PlusIcon,
+  TrashIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import type { Route } from "next";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { type ReactNode, useState, useTransition } from "react";
 import { RichTextEditor } from "./RichTextEditor";
 
 type TranslationStatus = keyof typeof TRANSLATION_STATUS_LABELS;
 
 export interface LocaleStatus {
-  locale: string;
+  locale: PostTranslation["locale"];
   status: TranslationStatus | null;
   isSource: boolean;
 }
 
 export interface EditorTranslation {
-  locale: string;
-  slug: string;
-  title: string;
+  locale: PostTranslation["locale"];
+  slug: PostTranslation["slug"];
+  title: PostTranslation["title"];
   excerpt: string;
   metaTitle: string;
   metaDescription: string;
   body: Prisma.JsonValue;
-  isMachineTranslated: boolean;
+  isMachineTranslated: PostTranslation["isMachineTranslated"];
+  /// Already formatted — the editor renders it, it does not reason about it.
   lastSaved: string | null;
 }
 
 export interface EditorPost {
-  id: string;
-  status: "DRAFT" | "IN_REVIEW" | "SCHEDULED" | "PUBLISHED";
-  categoryId: string;
-  authorIds: string[];
-  isFeatured: boolean;
-  tagIds: string[];
+  id: Post["id"];
+  status: Post["status"];
+  categoryId: Post["categoryId"];
+  authorIds: Author["id"][];
+  isFeatured: Post["isFeatured"];
+  tagIds: Tag["id"][];
+  /// `datetime-local` shape, not a Date — the input owns the format.
   scheduledFor: string | null;
   featuredImageUrl: string;
   featuredImageAlt: string;
   locales: LocaleStatus[];
 }
-
-// Google truncates around these, so the counters warn rather than hard-limit.
-const META_TITLE_MAX_LENGTH = 60;
-const META_DESCRIPTION_MAX_LENGTH = 160;
-
-const SIDEBAR_CARD = "border border-border/30 bg-overlay p-4";
-const CARD_TITLE = "mb-3 font-semibold text-foreground text-sm";
 
 export function PostEditor({
   authors,
@@ -97,16 +113,24 @@ export function PostEditor({
   const [scheduledFor, setScheduledFor] = useState(post.scheduledFor ?? "");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  // A flag rather than a diff: the body is a Tiptap document, and stringifying a long article on
+  // every keystroke to learn something every change handler already knows would be wasteful.
+  const [isDirty, setIsDirty] = useState(false);
 
   const isLive = post.status === "PUBLISHED";
 
-  const set = (key: keyof EditorTranslation, value: string) =>
+  const set = (key: keyof EditorTranslation, value: string) => {
+    setIsDirty(true);
     setForm((current) => ({ ...current, [key]: value }));
+  };
 
   const setSetting = <K extends keyof typeof settings>(
     key: K,
     value: (typeof settings)[K],
-  ) => setSettings((current) => ({ ...current, [key]: value }));
+  ) => {
+    setIsDirty(true);
+    setSettings((current) => ({ ...current, [key]: value }));
+  };
 
   const run = (action: () => Promise<void>) =>
     startTransition(async () => {
@@ -135,32 +159,55 @@ export function PostEditor({
       featuredImageUrl: settings.featuredImageUrl.trim() || null,
       featuredImageAlt: settings.featuredImageAlt.trim() || null,
     });
+    setIsDirty(false);
   };
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Sticky, because a 2,000-word article scrolls the only Publish button off the screen and
+          an editor should never have to travel to save. The negative margin lets it cover the
+          page padding it would otherwise leave content showing through. */}
+      <div className="-mt-7 sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-border/40 border-b bg-background/95 pt-7 pb-3 backdrop-blur">
         <div className="flex min-w-0 items-center gap-3">
-          <Button
-            onPress={() => router.push("/posts")}
-            size="sm"
-            variant="outline"
+          <Link
+            aria-label="Back to Blog"
+            className="flex shrink-0 items-center gap-1.5 rounded-md border border-border/50 px-2.5 py-1.5 font-bold text-foreground/70 text-xs transition-colors hover:border-accent/40 hover:text-foreground"
+            href="/posts"
           >
-            ‹ Blog
-          </Button>
+            <ArrowLeftIcon size={12} weight="bold" />
+            Blog
+          </Link>
           <div className="min-w-0">
-            <div className="truncate font-bold text-foreground">
+            <div className="truncate font-bold text-foreground text-sm">
               {form.title || "Untitled post"}
             </div>
             <div className="truncate text-[11px] text-foreground/40">
-              bloxswaps.com/blog/{form.slug || "…"}
-              {form.lastSaved && ` · last saved ${form.lastSaved}`}
+              {form.lastSaved ? `Saved ${form.lastSaved}` : "Never saved"}
+              {isDirty && (
+                <span className="ms-1.5 text-warning">· Unsaved changes</span>
+              )}
             </div>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={post.status} />
+
+          {/* Moved out of the sidebar's last card: with 21 locales this is the control an editor
+              reaches for most, and it was the one furthest from their hand. */}
+          <SelectField
+            className="w-auto min-w-40 py-1.5"
+            label="Locale"
+            onChange={(locale) =>
+              router.push(`/posts/${post.id}?locale=${locale}` as Route)
+            }
+            options={post.locales.map((status) => ({
+              id: status.locale,
+              label: `${status.locale.toUpperCase()} · ${localeStatusLabel(status)}`,
+            }))}
+            value={form.locale}
+          />
+
           {post.status === "DRAFT" && (
             <Button
               isDisabled={isPending}
@@ -171,6 +218,16 @@ export function PostEditor({
               variant="ghost"
             >
               Submit for review
+            </Button>
+          )}
+          {isLive && (
+            <Button
+              isDisabled={isPending}
+              onPress={() => run(() => updateStatusAction(post.id, "DRAFT"))}
+              size="sm"
+              variant="ghost"
+            >
+              Unpublish
             </Button>
           )}
           <Button
@@ -184,7 +241,6 @@ export function PostEditor({
           {/* One button, two labels: on a live post there is no status left to change, so it
               simply saves the edit. */}
           <Button
-            className="border border-accent bg-accent text-accent-foreground"
             isDisabled={isPending}
             onPress={() =>
               run(async () => {
@@ -193,63 +249,17 @@ export function PostEditor({
               })
             }
             size="sm"
+            variant="primary"
           >
             {isLive ? "Update" : "Publish"}
           </Button>
-          {isLive && (
-            <Button
-              isDisabled={isPending}
-              onPress={() => run(() => updateStatusAction(post.id, "DRAFT"))}
-              size="sm"
-              variant="ghost"
-            >
-              Unpublish
-            </Button>
-          )}
-          {/* Deleting takes every locale and the revision history with it, so it asks first. */}
-          <Modal>
-            <Modal.Trigger>
-              <Button aria-label="Delete post" size="sm" variant="ghost">
-                <TrashIcon size={14} />
-              </Button>
-            </Modal.Trigger>
-            <Modal.Backdrop className="bg-black/80" variant="opaque">
-              <Modal.Container className="w-full max-w-md" placement="center">
-                <Modal.Dialog>
-                  {({ close }) => (
-                    <>
-                      <Modal.CloseTrigger />
-                      <Modal.Header>
-                        <Modal.Heading className="font-bold text-foreground text-lg">
-                          Delete this post?
-                        </Modal.Heading>
-                      </Modal.Header>
-                      <Modal.Body className="text-foreground/70 text-sm">
-                        “{form.title || "Untitled post"}” and all{" "}
-                        {post.locales.filter((locale) => locale.status).length}{" "}
-                        of its translations will be removed, along with their
-                        revision history. Published URLs will start returning
-                        404s.
-                      </Modal.Body>
-                      <Modal.Footer className="justify-end gap-2">
-                        <Button onPress={close} size="sm" variant="ghost">
-                          Cancel
-                        </Button>
-                        <Button
-                          className="bg-danger text-danger-foreground"
-                          isDisabled={isPending}
-                          onPress={() => run(() => deletePostAction(post.id))}
-                          size="sm"
-                        >
-                          Delete
-                        </Button>
-                      </Modal.Footer>
-                    </>
-                  )}
-                </Modal.Dialog>
-              </Modal.Container>
-            </Modal.Backdrop>
-          </Modal>
+
+          <DeleteButton
+            isPending={isPending}
+            localeCount={post.locales.filter((locale) => locale.status).length}
+            onConfirm={() => run(() => deletePostAction(post.id))}
+            title={form.title}
+          />
         </div>
       </div>
 
@@ -268,150 +278,132 @@ export function PostEditor({
       )}
 
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <RichTextEditor body={translation.body} onChange={setBody} />
-
-        <div className="flex flex-col gap-4">
-          <Card className={SIDEBAR_CARD}>
-            <div className={CARD_TITLE}>Page title</div>
-            <textarea
-              aria-label="Page title"
-              className={cn(FIELD_INPUT_CLASS, "mb-3 resize-y text-sm")}
+        <div className="flex min-w-0 flex-col gap-3">
+          {/* The headline is the post. It used to be a textarea in the fourth card of the right
+              rail, which put the most important field on the screen furthest from the eye. */}
+          <div className={cn(PANEL_CLASS, "flex flex-col gap-2 px-5 py-4")}>
+            <input
+              aria-label="Post title"
+              className="w-full bg-transparent font-bold text-foreground text-2xl outline-none placeholder:text-foreground/20"
               onChange={(event) => set("title", event.target.value)}
-              rows={2}
+              placeholder="Untitled post"
               value={form.title}
             />
-            <div className="mb-1.5 flex items-baseline justify-between gap-2">
-              <span className={cn(FIELD_LABEL_CLASS, "mb-0")}>Slug</span>
-              <span className="truncate text-[10px] text-foreground/30">
+            <div className="flex items-center font-mono text-[11px]">
+              <span className="shrink-0 text-foreground/30">
                 bloxswaps.com/blog/
               </span>
-            </div>
-            <input
-              aria-label="Slug"
-              className={cn(FIELD_INPUT_CLASS, "font-mono")}
-              onChange={(event) => set("slug", event.target.value)}
-              value={form.slug}
-            />
-          </Card>
-
-          <Card className={SIDEBAR_CARD}>
-            <div className={CARD_TITLE}>Featured image</div>
-            <ImageUploadField
-              onChange={(url) => setSetting("featuredImageUrl", url)}
-              value={settings.featuredImageUrl}
-            />
-            <div className="mb-3" />
-            <span className={FIELD_LABEL_CLASS}>Alt text</span>
-            <input
-              aria-label="Alt text"
-              className={FIELD_INPUT_CLASS}
-              onChange={(event) =>
-                setSetting("featuredImageAlt", event.target.value)
-              }
-              value={settings.featuredImageAlt}
-            />
-          </Card>
-
-          <Card className={SIDEBAR_CARD}>
-            <div className={CARD_TITLE}>Organisation</div>
-
-            <span className={FIELD_LABEL_CLASS}>Category</span>
-            <select
-              aria-label="Category"
-              className={cn(FIELD_INPUT_CLASS, "mb-4")}
-              onChange={(event) => setSetting("categoryId", event.target.value)}
-              value={settings.categoryId}
-            >
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
-
-            <span className={FIELD_LABEL_CLASS}>Author</span>
-            <div className="mb-4 flex flex-col gap-1.5">
-              {authors.map((author) => (
-                <label
-                  className="flex items-center gap-2 text-foreground/80 text-xs"
-                  key={author.id}
-                >
-                  <input
-                    checked={settings.authorIds.includes(author.id)}
-                    onChange={(event) =>
-                      setSetting(
-                        "authorIds",
-                        event.target.checked
-                          ? [...settings.authorIds, author.id]
-                          : settings.authorIds.filter((id) => id !== author.id),
-                      )
-                    }
-                    type="checkbox"
-                  />
-                  {author.name}
-                </label>
-              ))}
-            </div>
-
-            <span className={FIELD_LABEL_CLASS}>Tags</span>
-            <div className="mb-2 flex flex-wrap gap-1.5">
-              {settings.tagIds.length === 0 && (
-                <span className="text-[11px] text-foreground/30">No tags</span>
-              )}
-              {settings.tagIds.map((tagId) => (
-                <button
-                  className="flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 font-bold text-[11px] text-accent"
-                  key={tagId}
-                  onClick={() =>
-                    setSetting(
-                      "tagIds",
-                      settings.tagIds.filter((id) => id !== tagId),
-                    )
-                  }
-                  title="Remove tag"
-                  type="button"
-                >
-                  {tags.find((tag) => tag.id === tagId)?.name ?? tagId} ×
-                </button>
-              ))}
-            </div>
-            <div className="mb-4 flex flex-wrap gap-1.5">
-              {tags
-                .filter((tag) => !settings.tagIds.includes(tag.id))
-                .map((tag) => (
-                  <button
-                    className="rounded-full border border-border/50 px-2 py-0.5 font-bold text-[11px] text-foreground/60 transition-colors hover:border-accent/40 hover:text-foreground"
-                    key={tag.id}
-                    onClick={() =>
-                      setSetting("tagIds", [...settings.tagIds, tag.id])
-                    }
-                    type="button"
-                  >
-                    + {tag.name}
-                  </button>
-                ))}
-            </div>
-
-            <label className="mb-4 flex items-center gap-2 text-foreground/70 text-xs">
               <input
-                checked={settings.isFeatured}
-                onChange={(event) =>
-                  setSetting("isFeatured", event.target.checked)
-                }
-                type="checkbox"
+                aria-label="Slug"
+                className="min-w-0 flex-1 bg-transparent text-foreground/70 outline-none placeholder:text-foreground/20"
+                onChange={(event) => set("slug", event.target.value)}
+                placeholder="slug"
+                value={form.slug}
               />
-              Feature in the blog carousel
-            </label>
+            </div>
+          </div>
+
+          <RichTextEditor
+            body={translation.body}
+            onChange={(document) => {
+              setIsDirty(true);
+              setBody(document);
+            }}
+          />
+        </div>
+
+        {/* Five stacked cards made the rail a 1,400px scroll where the locale list — the thing an
+            editor checks most — sat at the very bottom. Three panels fit on one screen. */}
+        <Tabs
+          className={cn(PANEL_CLASS, "overflow-hidden")}
+          defaultSelectedKey="post"
+        >
+          {/* The indicator is a per-item selection marker, so it lives inside each tab — rendered
+              beside them it has no item context and throws. */}
+          <Tabs.List className="border-border/40 border-b px-2">
+            <Tabs.Tab id="post">
+              Post
+              <Tabs.Indicator />
+            </Tabs.Tab>
+            <Tabs.Tab id="seo">
+              SEO
+              <Tabs.Indicator />
+            </Tabs.Tab>
+            <Tabs.Tab id="locales">
+              Locales
+              <Tabs.Indicator />
+            </Tabs.Tab>
+          </Tabs.List>
+
+          <Tabs.Panel className="flex flex-col gap-5 p-5" id="post">
+            <Group label="Featured image">
+              <ImageUploadField
+                onChange={(url) => setSetting("featuredImageUrl", url)}
+                value={settings.featuredImageUrl}
+              />
+              <input
+                aria-label="Alt text"
+                className={FIELD_INPUT_CLASS}
+                onChange={(event) =>
+                  setSetting("featuredImageAlt", event.target.value)
+                }
+                placeholder="Alt text"
+                value={settings.featuredImageAlt}
+              />
+            </Group>
+
+            <Group label="Category">
+              <SelectField
+                label="Category"
+                onChange={(categoryId) => setSetting("categoryId", categoryId)}
+                options={categories.map((category) => ({
+                  id: category.id,
+                  label: category.name,
+                }))}
+                value={settings.categoryId}
+              />
+            </Group>
+
+            <Group label="Byline">
+              <BylinePicker
+                authors={authors}
+                onChange={(authorIds) => setSetting("authorIds", authorIds)}
+                selected={settings.authorIds}
+              />
+            </Group>
+
+            <Group label="Tags">
+              <TagPicker
+                onChange={(tagIds) => setSetting("tagIds", tagIds)}
+                selected={settings.tagIds}
+                tags={tags}
+              />
+            </Group>
+
+            <Switch
+              isSelected={settings.isFeatured}
+              onChange={(isFeatured) => setSetting("isFeatured", isFeatured)}
+              size="sm"
+            >
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+              <Switch.Content className="text-foreground/80 text-xs">
+                Feature in the blog carousel
+              </Switch.Content>
+            </Switch>
 
             {/* Scheduling is the only way to reach SCHEDULED, and it makes no sense once a post
                 is already live. */}
             {!isLive && (
-              <>
-                <span className={FIELD_LABEL_CLASS}>Publish at</span>
+              <Group label="Publish at">
                 <input
                   aria-label="Publish at"
-                  className={cn(FIELD_INPUT_CLASS, "mb-2")}
-                  onChange={(event) => setScheduledFor(event.target.value)}
+                  className={FIELD_INPUT_CLASS}
+                  onChange={(event) => {
+                    setIsDirty(true);
+                    setScheduledFor(event.target.value);
+                  }}
                   type="datetime-local"
                   value={scheduledFor}
                 />
@@ -433,56 +425,72 @@ export function PostEditor({
                 >
                   Schedule
                 </Button>
-              </>
+              </Group>
             )}
-          </Card>
+          </Tabs.Panel>
 
-          <Card className={SIDEBAR_CARD}>
-            <div className={CARD_TITLE}>SEO</div>
-            <div className="mb-1.5 flex items-baseline justify-between">
-              <span className={cn(FIELD_LABEL_CLASS, "mb-0")}>Meta title</span>
-              <CharacterCount
-                length={form.metaTitle.length}
-                max={META_TITLE_MAX_LENGTH}
+          <Tabs.Panel className="flex flex-col gap-4 p-5" id="seo">
+            <div>
+              <div className="mb-1.5 flex items-baseline justify-between">
+                <span className={cn(FIELD_LABEL_CLASS, "mb-0")}>
+                  Meta title
+                </span>
+                <CharacterCount
+                  length={form.metaTitle.length}
+                  max={META_TITLE_MAX_LENGTH}
+                />
+              </div>
+              <input
+                aria-label="Meta title"
+                className={FIELD_INPUT_CLASS}
+                onChange={(event) => set("metaTitle", event.target.value)}
+                placeholder={form.title || "Falls back to the post title"}
+                value={form.metaTitle}
               />
             </div>
-            <input
-              aria-label="Meta title"
-              className={cn(FIELD_INPUT_CLASS, "mb-3")}
-              onChange={(event) => set("metaTitle", event.target.value)}
-              value={form.metaTitle}
-            />
-            <div className="mb-1.5 flex items-baseline justify-between">
-              <span className={cn(FIELD_LABEL_CLASS, "mb-0")}>
-                Meta description
-              </span>
-              <CharacterCount
-                length={form.metaDescription.length}
-                max={META_DESCRIPTION_MAX_LENGTH}
+
+            <div>
+              <div className="mb-1.5 flex items-baseline justify-between">
+                <span className={cn(FIELD_LABEL_CLASS, "mb-0")}>
+                  Meta description
+                </span>
+                <CharacterCount
+                  length={form.metaDescription.length}
+                  max={META_DESCRIPTION_MAX_LENGTH}
+                />
+              </div>
+              <textarea
+                aria-label="Meta description"
+                className={cn(FIELD_INPUT_CLASS, "resize-y")}
+                onChange={(event) => set("metaDescription", event.target.value)}
+                rows={4}
+                value={form.metaDescription}
               />
             </div>
-            <textarea
-              aria-label="Meta description"
-              className={cn(FIELD_INPUT_CLASS, "mb-3 resize-y")}
-              onChange={(event) => set("metaDescription", event.target.value)}
-              rows={4}
-              value={form.metaDescription}
-            />
-            <span className={FIELD_LABEL_CLASS}>Excerpt</span>
-            <textarea
-              aria-label="Excerpt"
-              className={cn(FIELD_INPUT_CLASS, "resize-y")}
-              onChange={(event) => set("excerpt", event.target.value)}
-              rows={3}
-              value={form.excerpt}
-            />
-          </Card>
+
+            <Group label="Excerpt">
+              <textarea
+                aria-label="Excerpt"
+                className={cn(FIELD_INPUT_CLASS, "resize-y")}
+                onChange={(event) => set("excerpt", event.target.value)}
+                rows={3}
+                value={form.excerpt}
+              />
+            </Group>
+          </Tabs.Panel>
 
           {/* Not in the mockup, kept from the panel this replaces: it is the only place an editor
-              can see which locales are missing or awaiting review. */}
-          <Card className={SIDEBAR_CARD}>
-            <div className={CARD_TITLE}>Locales</div>
-            <div className="max-h-72 overflow-y-auto pr-1">
+              can see which locales are missing or awaiting review, all at once. The header's
+              switcher answers "take me to one"; this answers "which ones need me". */}
+          <Tabs.Panel className="flex flex-col gap-2 p-4" id="locales">
+            <p className="px-1 pb-1 text-[11px] text-foreground/40">
+              {
+                post.locales.filter((locale) => locale.status === "APPROVED")
+                  .length
+              }{" "}
+              of {post.locales.length} approved.
+            </p>
+            <div className="max-h-112 overflow-y-auto pr-1">
               {post.locales.map((status) => (
                 <LocaleRow
                   isSelected={status.locale === form.locale}
@@ -492,10 +500,136 @@ export function PostEditor({
                 />
               ))}
             </div>
-          </Card>
-        </div>
+          </Tabs.Panel>
+        </Tabs>
       </div>
     </div>
+  );
+}
+
+const localeStatusLabel = (status: LocaleStatus) =>
+  status.isSource
+    ? "Source"
+    : status.status
+      ? TRANSLATION_STATUS_LABELS[status.status]
+      : "Not translated";
+
+/// A labelled stack. The rail is a column of small field groups, and every one of them was
+/// repeating the same label span and the same gap.
+function Group({ children, label }: { children: ReactNode; label: string }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <span className={cn(FIELD_LABEL_CLASS, "mb-0")}>{label}</span>
+      {children}
+    </div>
+  );
+}
+
+/// Attached tags first, then what is left to attach. Removal is a real button with a real label
+/// rather than a `×` character behind a `title`, which no touch device ever shows.
+function TagPicker({
+  onChange,
+  selected,
+  tags,
+}: {
+  onChange: (tagIds: Tag["id"][]) => void;
+  selected: Tag["id"][];
+  tags: AdminTagOption[];
+}) {
+  const available = tags.filter((tag) => !selected.includes(tag.id));
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap gap-1.5">
+        {selected.length === 0 && (
+          <span className="text-[11px] text-foreground/30">No tags</span>
+        )}
+        {selected.map((tagId) => (
+          <button
+            className="flex items-center gap-1.5 rounded-full bg-accent/15 py-0.5 pr-1.5 pl-2.5 font-bold text-[11px] text-accent transition-colors hover:bg-accent/25"
+            key={tagId}
+            onClick={() => onChange(selected.filter((id) => id !== tagId))}
+            type="button"
+          >
+            {tags.find((tag) => tag.id === tagId)?.name ?? tagId}
+            <XIcon aria-label="Remove tag" size={9} weight="bold" />
+          </button>
+        ))}
+      </div>
+
+      {available.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 border-border/30 border-t pt-2">
+          {available.map((tag) => (
+            <button
+              className="flex items-center gap-1 rounded-full border border-border/50 py-0.5 pr-2.5 pl-1.5 font-bold text-[11px] text-foreground/60 transition-colors hover:border-accent/40 hover:text-foreground"
+              key={tag.id}
+              onClick={() => onChange([...selected, tag.id])}
+              type="button"
+            >
+              <PlusIcon size={9} weight="bold" />
+              {tag.name}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/// Deleting takes every locale and the revision history with it, so it asks first.
+function DeleteButton({
+  isPending,
+  localeCount,
+  onConfirm,
+  title,
+}: {
+  isPending: boolean;
+  localeCount: number;
+  onConfirm: () => void;
+  title: PostTranslation["title"];
+}) {
+  return (
+    <Modal>
+      <Modal.Trigger>
+        <Button aria-label="Delete post" isIconOnly size="sm" variant="ghost">
+          <TrashIcon size={14} />
+        </Button>
+      </Modal.Trigger>
+      <Modal.Backdrop className="bg-black/80" variant="opaque">
+        <Modal.Container className="w-full max-w-md" placement="center">
+          <Modal.Dialog>
+            {({ close }) => (
+              <>
+                <Modal.CloseTrigger />
+                <Modal.Header>
+                  <Modal.Heading className="font-bold text-foreground text-lg">
+                    Delete this post?
+                  </Modal.Heading>
+                </Modal.Header>
+                <Modal.Body className="text-foreground/70 text-sm">
+                  “{title || "Untitled post"}” and all {localeCount} of its
+                  translations will be removed, along with their revision
+                  history. Published URLs will start returning 404s.
+                </Modal.Body>
+                <Modal.Footer className="justify-end gap-2">
+                  <Button onPress={close} size="sm" variant="ghost">
+                    Cancel
+                  </Button>
+                  <Button
+                    isDisabled={isPending}
+                    onPress={onConfirm}
+                    size="sm"
+                    variant="danger"
+                  >
+                    Delete
+                  </Button>
+                </Modal.Footer>
+              </>
+            )}
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
+    </Modal>
   );
 }
 
@@ -505,7 +639,7 @@ function LocaleRow({
   status,
 }: {
   isSelected: boolean;
-  postId: string;
+  postId: Post["id"];
   status: LocaleStatus;
 }) {
   const router = useRouter();
@@ -537,11 +671,7 @@ function LocaleRow({
             : "border-border/50 bg-default/40 text-foreground/40",
         )}
       >
-        {status.isSource
-          ? "Source"
-          : status.status
-            ? TRANSLATION_STATUS_LABELS[status.status]
-            : "Not translated"}
+        {localeStatusLabel(status)}
       </span>
     </button>
   );
