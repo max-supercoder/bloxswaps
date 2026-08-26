@@ -1,7 +1,7 @@
 "use client";
 
 import { FIELD_INPUT_CLASS, FIELD_LABEL_CLASS } from "@cms/constants/admin";
-import { cn } from "@heroui/react";
+import { cn, ListBox, Select } from "@heroui/react";
 import type { ReactNode } from "react";
 
 /// Shared form controls, ported from the admin panel this replaces so the field chrome is defined
@@ -89,5 +89,71 @@ export function CharacterCount({
     >
       {length} / {max}
     </span>
+  );
+}
+
+export interface SelectOption {
+  id: string;
+  label: string;
+}
+
+/**
+ * A native `<select>` draws its menu with the OS palette, which on a dark screen means a white
+ * list in another typeface. This renders the options itself, and keeps the trigger on the shared
+ * field surface so it lines up with whatever input sits beside it.
+ */
+export function SelectField({
+  className,
+  hint,
+  label,
+  onChange,
+  options,
+  value,
+}: {
+  className?: string;
+  /// Shown above the options. For a control whose scope is not obvious from the options alone.
+  hint?: string;
+  label: string;
+  onChange: (value: SelectOption["id"]) => void;
+  options: SelectOption[];
+  value: SelectOption["id"];
+}) {
+  return (
+    <Select
+      aria-label={label}
+      onSelectionChange={(key) => onChange(String(key))}
+      selectedKey={value}
+    >
+      <Select.Trigger
+        className={cn(
+          FIELD_INPUT_CLASS,
+          "flex items-center justify-between gap-2 text-left",
+          className,
+        )}
+      >
+        <Select.Value className="truncate" />
+        <Select.Indicator className="size-3.5 shrink-0 text-foreground/40" />
+      </Select.Trigger>
+
+      <Select.Popover className="min-w-(--trigger-width) border border-border/60 bg-overlay p-1">
+        {hint && (
+          <p className="border-border/40 border-b px-2.5 pt-1 pb-2 text-[11px] text-foreground/40">
+            {hint}
+          </p>
+        )}
+        <ListBox className="max-h-72 overflow-y-auto outline-hidden">
+          {options.map((option) => (
+            <ListBox.Item
+              className="cursor-pointer rounded-md px-2.5 py-1.5 text-xs outline-hidden data-focused:bg-surface data-selected:font-bold data-selected:text-accent"
+              id={option.id}
+              key={option.id}
+              textValue={option.label}
+            >
+              {option.label}
+            </ListBox.Item>
+          ))}
+        </ListBox>
+      </Select.Popover>
+    </Select>
   );
 }

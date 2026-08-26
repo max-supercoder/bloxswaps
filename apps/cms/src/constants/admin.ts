@@ -9,6 +9,17 @@ export const FIELD_INPUT_CLASS =
 export const FIELD_LABEL_CLASS =
   "mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-foreground/50";
 
+/**
+ * The primary action on a list screen. HeroUI's Button renders react-aria's `<button>`, which
+ * cannot carry an href, so an action that navigates styles a Link with this rather than standing a
+ * second button vocabulary next to the first.
+ */
+export const PRIMARY_ACTION_CLASS =
+  "inline-flex items-center gap-1.5 rounded-md border border-accent bg-accent px-4 py-2.5 font-bold text-accent-foreground text-xs transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2";
+
+/// A bordered region on a content screen. Shared so a panel is the same object on every screen.
+export const PANEL_CLASS = "rounded-lg border border-border/40 bg-surface/30";
+
 export const CONTENT_STATUS_LABELS = {
   DRAFT: "Draft",
   IN_REVIEW: "In review",
@@ -37,14 +48,30 @@ export const TRANSLATION_STATUS_STYLES = {
   APPROVED: "bg-success/10 text-success border-success/30",
 } as const;
 
-// Text colours the editor offers. Values are CSS variables so a future light theme reskins
-// existing content rather than leaving hardcoded hex in the document JSON.
+/**
+ * Text colours the editor offers. `value` is what gets written to the document — a CSS variable,
+ * so a future light theme reskins existing content instead of leaving hardcoded hex in the JSON —
+ * and null means no colour mark at all. `swatch` is what the picker paints, which is why Body has
+ * one despite writing nothing.
+ */
 export const EDITOR_TEXT_COLORS = [
-  { label: "Body", value: null, className: "bg-foreground/70" },
-  { label: "Muted", value: "var(--color-muted)", className: "bg-muted" },
-  { label: "Accent", value: "var(--color-accent)", className: "bg-accent" },
-  { label: "Success", value: "var(--color-success)", className: "bg-success" },
-  { label: "Warning", value: "var(--color-warning)", className: "bg-warning" },
+  { label: "Body", value: null, swatch: "var(--color-foreground)" },
+  { label: "Muted", value: "var(--color-muted)", swatch: "var(--color-muted)" },
+  {
+    label: "Accent",
+    value: "var(--color-accent)",
+    swatch: "var(--color-accent)",
+  },
+  {
+    label: "Success",
+    value: "var(--color-success)",
+    swatch: "var(--color-success)",
+  },
+  {
+    label: "Warning",
+    value: "var(--color-warning)",
+    swatch: "var(--color-warning)",
+  },
 ] as const;
 
 export const LINK_REL_OPTIONS = [
