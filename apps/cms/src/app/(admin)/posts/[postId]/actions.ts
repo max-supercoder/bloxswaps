@@ -1,6 +1,13 @@
 "use server";
 
-import type { Post, PostTranslation } from "@cms/generated/client";
+import { defaultLocale } from "@bloxswaps/common";
+import type { ActivityLog, Post, PostTranslation } from "@cms/generated/client";
+import {
+  ActivityAction,
+  ActivitySubject,
+  ContentStatus,
+} from "@cms/generated/client";
+import { recordActivity } from "@cms/lib/admin/activity";
 import {
   deletePost,
   deleteTranslation,
@@ -28,6 +35,22 @@ async function requireSession() {
   return session;
 }
 
+/// Which status a move lands on decides the word. A move to DRAFT from anywhere is an unpublish
+/// in an editor's terms, since that is the only way back off the live site.
+const STATUS_ACTIONS: Record<Post["status"], ActivityLog["action"]> = {
+  [ContentStatus.DRAFT]: ActivityAction.UNPUBLISHED,
+  [ContentStatus.IN_REVIEW]: ActivityAction.SUBMITTED,
+  [ContentStatus.PUBLISHED]: ActivityAction.PUBLISHED,
+  [ContentStatus.SCHEDULED]: ActivityAction.SCHEDULED,
+};
+
+/// The feed names a post by its source title, which is what the Blog list shows too.
+const sourceTitle = (post: { translations: PostTranslation[] }) =>
+  post.translations.find((translation) => translation.locale === defaultLocale)
+    ?.title ??
+  post.translations[0]?.title ??
+  "Untitled";
+
 export async function saveTranslationAction(
   postId: Post["id"],
   locale: PostTranslation["locale"],
@@ -35,6 +58,13 @@ export async function saveTranslationAction(
 ) {
   const session = await requireSession();
   await saveTranslation(postId, locale, input, session);
+  await recordActivity(session, {
+    action: ActivityAction.EDITED,
+    subject: ActivitySubject.POST,
+    subjectId: postId,
+    label: input.title,
+    locale,
+  });
 
   revalidatePath(`/posts/${postId}`);
 }
@@ -44,13 +74,19 @@ export async function updateStatusAction(
   status: Post["status"],
   scheduledFor?: string,
 ) {
-  await requireSession();
+  const session = await requireSession();
   // The picker hands back a local datetime string; the guard wants a Date.
-  await updateStatus(
+  const post = await updateStatus(
     postId,
     status,
     scheduledFor ? new Date(scheduledFor) : null,
   );
+  await recordActivity(session, {
+    action: STATUS_ACTIONS[status],
+    subject: ActivitySubject.POST,
+    subjectId: postId,
+    label: sourceTitle(post),
+  });
 
   revalidatePath(`/posts/${postId}`);
   revalidatePath("/posts");
@@ -60,16 +96,28 @@ export async function updatePostAction(
   postId: Post["id"],
   input: UpdatePostInput,
 ) {
-  await requireSession();
-  await updatePost(postId, input);
+  const session = await requireSession();
+  const post = await updatePost(postId, input);
+  await recordActivity(session, {
+    action: ActivityAction.EDITED,
+    subject: ActivitySubject.POST,
+    subjectId: postId,
+    label: sourceTitle(post),
+  });
 
   revalidatePath(`/posts/${postId}`);
   revalidatePath("/posts");
 }
 
 export async function deletePostAction(postId: Post["id"]) {
-  await requireSession();
-  await deletePost(postId);
+  const session = await requireSession();
+  const deleted = await deletePost(postId);
+  await recordActivity(session, {
+    action: ActivityAction.DELETED,
+    subject: ActivitySubject.POST,
+    subjectId: postId,
+    label: sourceTitle(deleted),
+  });
 
   revalidatePath("/posts");
   redirect("/posts");
@@ -79,8 +127,15 @@ export async function deleteTranslationAction(
   postId: Post["id"],
   locale: PostTranslation["locale"],
 ) {
-  await requireSession();
-  await deleteTranslation(postId, locale);
+  const session = await requireSession();
+  const deleted = await deleteTranslation(postId, locale);
+  await recordActivity(session, {
+    action: ActivityAction.DELETED,
+    subject: ActivitySubject.POST,
+    subjectId: postId,
+    label: deleted.title,
+    locale,
+  });
 
   revalidatePath(`/posts/${postId}`);
   redirect(`/posts/${postId}` as Route);
