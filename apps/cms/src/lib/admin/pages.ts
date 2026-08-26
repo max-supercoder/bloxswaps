@@ -1,4 +1,4 @@
-import { locales } from "@bloxswaps/common";
+import { defaultLocale, locales } from "@bloxswaps/common";
 import { CMS_PAGE_PATTERNS, type CmsPagePattern } from "@cms/constants/pages";
 import type {
   Faq,
@@ -167,6 +167,7 @@ export async function createFaq(pageId: Page["id"]) {
 
   return prisma.faq.create({
     data: { pageId, order: (last?.order ?? -1) + 1 },
+    include: { page: true },
   });
 }
 
@@ -219,15 +220,18 @@ export async function saveFaq(
 }
 
 export async function deleteFaq(faqId: Faq["id"]) {
-  // Read before delete: the path is needed to purge, and the row is gone afterwards.
+  // Read before delete: the path is needed to purge, the source question to say what went, and
+  // the row is gone afterwards.
   const faq = await prisma.faq.findUnique({
     where: { id: faqId },
-    include: { page: true },
+    include: { page: true, translations: { where: { locale: defaultLocale } } },
   });
   if (!faq) throw new Error(`FAQ ${faqId} not found`);
 
   await prisma.faq.delete({ where: { id: faqId } });
   await revalidatePages([faq.page.path]);
+
+  return faq;
 }
 
 /**
