@@ -9,6 +9,17 @@ export const FIELD_INPUT_CLASS =
 export const FIELD_LABEL_CLASS =
   "mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-foreground/50";
 
+/**
+ * The primary action on a list screen. HeroUI's Button renders react-aria's `<button>`, which
+ * cannot carry an href, so an action that navigates styles a Link with this rather than standing a
+ * second button vocabulary next to the first.
+ */
+export const PRIMARY_ACTION_CLASS =
+  "inline-flex items-center gap-1.5 rounded-md border border-accent bg-accent px-4 py-2.5 font-bold text-accent-foreground text-xs transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2";
+
+/// A bordered region on a content screen. Shared so a panel is the same object on every screen.
+export const PANEL_CLASS = "rounded-lg border border-border/40 bg-surface/30";
+
 export const CONTENT_STATUS_LABELS = {
   DRAFT: "Draft",
   IN_REVIEW: "In review",

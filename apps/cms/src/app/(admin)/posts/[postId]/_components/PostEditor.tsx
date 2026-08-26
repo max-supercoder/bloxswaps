@@ -1,6 +1,9 @@
 "use client";
 
-import { CharacterCount } from "@cms/app/(admin)/_components/fields";
+import {
+  CharacterCount,
+  SelectField,
+} from "@cms/app/(admin)/_components/fields";
 import { ImageUploadField } from "@cms/app/(admin)/_components/ImageUploadField";
 import { StatusBadge } from "@cms/app/(admin)/posts/_components/PostTable";
 import {
@@ -184,7 +187,6 @@ export function PostEditor({
           {/* One button, two labels: on a live post there is no status left to change, so it
               simply saves the edit. */}
           <Button
-            className="border border-accent bg-accent text-accent-foreground"
             isDisabled={isPending}
             onPress={() =>
               run(async () => {
@@ -193,6 +195,7 @@ export function PostEditor({
               })
             }
             size="sm"
+            variant="primary"
           >
             {isLive ? "Update" : "Publish"}
           </Button>
@@ -316,18 +319,17 @@ export function PostEditor({
             <div className={CARD_TITLE}>Organisation</div>
 
             <span className={FIELD_LABEL_CLASS}>Category</span>
-            <select
-              aria-label="Category"
-              className={cn(FIELD_INPUT_CLASS, "mb-4")}
-              onChange={(event) => setSetting("categoryId", event.target.value)}
-              value={settings.categoryId}
-            >
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
+            <div className="mb-4">
+              <SelectField
+                label="Category"
+                onChange={(categoryId) => setSetting("categoryId", categoryId)}
+                options={categories.map((category) => ({
+                  id: category.id,
+                  label: category.name,
+                }))}
+                value={settings.categoryId}
+              />
+            </div>
 
             <span className={FIELD_LABEL_CLASS}>Author</span>
             <div className="mb-4 flex flex-col gap-1.5">
