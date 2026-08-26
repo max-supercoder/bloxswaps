@@ -103,8 +103,13 @@ export function RichTextEditor({
           "prose prose-invert prose-sm max-w-none min-h-[520px] px-5 py-4 focus:outline-none",
       },
     },
+    // ProseMirror builds node attrs with `Object.create(null)`, and React will not serialise a
+    // null-prototype object into a server action — it arrives as a client reference that throws
+    // the moment Prisma reads it. The round trip gives every object an ordinary prototype.
     onUpdate: ({ editor: instance }) =>
-      onChange(instance.getJSON() as Prisma.InputJsonValue),
+      onChange(
+        JSON.parse(JSON.stringify(instance.getJSON())) as Prisma.InputJsonValue,
+      ),
   });
 
   // Moving the caret is a selection change and nothing else would re-render the toolbar, so the
