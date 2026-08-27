@@ -1,10 +1,19 @@
-import { Prisma, TradePostItemRole, User } from "@bloxswaps/database";
+import {
+  Prisma,
+  TradePost,
+  TradePostItemRole,
+  User,
+} from "@bloxswaps/database";
 import {
   CreateTradePostRequestDto,
   TradePostItemRequestDto,
 } from "@bloxswaps/dto";
 import { PrismaService } from "@bloxswaps/nest";
-import { BadRequestException, Injectable } from "@nestjs/common";
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { subDays } from "date-fns";
 import { InventoryService } from "../inventory/inventory.service";
 import { ItemService } from "../item/item.service";
@@ -21,6 +30,24 @@ export class TradePostService {
     private readonly inventoryService: InventoryService,
     private readonly itemService: ItemService,
   ) {}
+
+  /**
+   * Get a particular trade post
+   */
+  async getTradePost(tradePostId: TradePost["id"], userId?: User["id"]) {
+    const tradePost = await this.prisma.tradePost.findFirst({
+      where: { id: tradePostId },
+      include: {
+        user: true,
+        tradePostItems: true,
+      },
+    });
+
+    if (!tradePost || (tradePost.deletedAt && tradePost.userId !== userId))
+      throw new NotFoundException("Trade post not found");
+
+    return tradePost;
+  }
 
   async createTradePost(
     userId: User["id"],
