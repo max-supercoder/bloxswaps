@@ -1,4 +1,4 @@
-import { defaultLocale } from "@bloxswaps/common";
+import { defaultLocale, isLocale } from "@bloxswaps/common";
 import { getPublicPage } from "@cms/lib/content/pages";
 import {
   badRequest,
@@ -14,10 +14,10 @@ export async function GET(request: NextRequest) {
   const path = searchParams.get("path");
   if (!path) return badRequest("path is required");
 
-  const page = await getPublicPage(
-    path,
-    searchParams.get("locale") ?? defaultLocale,
-  );
+  const locale = searchParams.get("locale") ?? defaultLocale;
+  if (!isLocale(locale)) return badRequest(`Unsupported locale ${locale}`);
+
+  const page = await getPublicPage(path, locale);
   if (!page) return contentNotFound(`No page registered at ${path}`);
 
   return contentJson(page);

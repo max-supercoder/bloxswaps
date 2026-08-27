@@ -15,6 +15,7 @@ Needs Postgres (`pnpm infra:up` at the repo root) and a database of its own:
 ```bash
 createdb bloxswaps_cms                       # or: docker exec bloxswaps-bloxswaps-db-1 createdb -U postgres bloxswaps_cms
 cp apps/cms/.env.example apps/cms/.env       # then set CMS_DATABASE_URL
+cp packages/cms-database/.env.example packages/cms-database/.env   # the same URL, for the prisma CLI
 pnpm --filter @bloxswaps/cms migrate         # creates the schema, including the citext extension
 pnpm --filter @bloxswaps/cms dev             # http://localhost:3002
 ```
@@ -80,15 +81,19 @@ The stronger check compares it against the API it replaces. Start the old one fr
 node apps/cms/scripts/diff-against-api.mjs http://localhost:3000
 ```
 
-Both read the same source content, so any difference is the port changing behaviour. Three are
+Both read the same source content, so any difference is the port-changing behaviour. Three are
 expected — see the deviations recorded in `docs/cms-port-decisions.md`.
 
 ## Layout
 
+Two of its parts live outside the app, so that shared code can reach them without a package
+depending on an app: the schema and its client are `packages/cms-database`, and the public
+response shapes and their mappers are `packages/common/src/content`. App code still imports the
+client as `@cms/generated/client` — that is a path alias, not a directory.
+
 | Path | What lives there |
 |---|---|
-| `prisma/schema.prisma` | 14 content models, plus a `Setting` table of its own |
 | `src/app/content/**` | the public read endpoints — the frozen contract |
-| `src/lib/content/` | queries and response mappers, ported from the API's content module |
+| `src/lib/content/` | the queries behind them, ported from the API's content module |
 | `src/lib/auth/session.ts` | the auth seam; the only file that reads the Access token |
 | `scripts/` | one-off content copy, and the two verification scripts |

@@ -1,7 +1,7 @@
 import { env } from "@cms/env";
 import type { CmsRole, CmsUser } from "@cms/generated/client";
 import { prisma } from "@cms/lib/db";
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { createRemoteJWKSet, type JWTPayload, jwtVerify } from "jose";
 import { headers } from "next/headers";
 
 /**
@@ -33,9 +33,26 @@ const keySet = (jwksUrl: string) => {
 
 /// Cloudflare Access puts the identity in `email`.
 interface IdentityClaims {
-  email?: string;
+  email: string;
   name?: string;
 }
+
+/**
+ * `jwtVerify` checks the signature, not the shape of what was signed, so a validly signed token
+ * can still carry an `email` that is a number or an object. Reading one straight into a query
+ * would crash on `.split`, and a non-string `name` would break `CmsUser.name`.
+ *
+ * A token with no usable email is no identity at all, which is an ordinary outcome here. A name
+ * that is not a string is merely unusable, so it is dropped and the email supplies one instead.
+ */
+const asIdentity = (payload: JWTPayload): IdentityClaims | null => {
+  if (typeof payload.email !== "string" || !payload.email) return null;
+
+  return {
+    email: payload.email,
+    name: typeof payload.name === "string" ? payload.name : undefined,
+  };
+};
 
 /**
  * Returns null when the request carries no usable identity. Callers render a "no access" page —
@@ -46,7 +63,7 @@ interface IdentityClaims {
  */
 export async function getSession(): Promise<CmsSession | null> {
   const identity = await verifyIdentity();
-  if (!identity?.email) return null;
+  if (!identity) return null;
 
   // Created on first sign-in: whoever the proxy lets through gets an account, at the lowest role.
   // Granting ADMIN is a separate, deliberate act — see scripts/set-role.mjs.
@@ -97,5 +114,5 @@ async function verifyIdentity(): Promise<IdentityClaims | null> {
     issuer: env.AUTH_ISSUER,
   });
 
-  return payload as IdentityClaims;
+  return asIdentity(payload);
 }
