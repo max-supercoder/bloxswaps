@@ -12,7 +12,8 @@
     "studio": "pnpm --filter @bloxswaps/cms-database studio",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
-    "set-role": "node scripts/set-role.mjs"
+    "set-role": "node scripts/set-role.mjs",
+    "check-contract": "node scripts/check-contract.mjs"
   },
   "engines": {
     "node": ">=22.18.0"

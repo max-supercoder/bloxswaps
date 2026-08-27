@@ -101,6 +101,9 @@ await checkStatus(
   404,
 );
 await checkStatus("bad pagination", "/content/posts/en?page=0", 400);
+// The routes fall back to English for a missing translation, so an unknown locale has to be
+// refused at the edge — otherwise it silently serves English under a code that does not exist.
+await checkStatus("unsupported locale", "/content/posts/zz", 400);
 
 console.log("\npages");
 const page = await data(
@@ -109,6 +112,11 @@ const page = await data(
 check("page", keysOf(page), SHAPES.page);
 if (page.faqs.length) check("page.faqs[]", keysOf(page.faqs[0]), SHAPES.faq);
 await checkStatus("page without path", "/content/pages", 400);
+await checkStatus(
+  "page in an unsupported locale",
+  `/content/pages?path=${encodeURIComponent(PAGE_PATH)}&locale=zz`,
+  400,
+);
 await checkStatus(
   "unregistered page",
   "/content/pages?path=/nothing-here",
