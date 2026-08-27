@@ -1,4 +1,9 @@
-import { defaultLocale, HREFLANG_BY_LOCALE } from "../constants/i18n";
+import {
+  defaultLocale,
+  HREFLANG_BY_LOCALE,
+  type Locale,
+  locales,
+} from "../constants/i18n";
 
 export const toHreflang = (locale: string) =>
   HREFLANG_BY_LOCALE[locale] ?? locale;
@@ -20,3 +25,9 @@ export const pickByLocale = <T extends { locale: string }>(
 ) =>
   rows.find((row) => row.locale === locale) ??
   rows.find((row) => row.locale === defaultLocale);
+
+/// Narrows a path segment or query value to a supported locale. Callers that read content fall back
+/// to English on a missing translation, so an unknown code has to be rejected here — otherwise it
+/// silently serves English instead of saying the locale does not exist.
+export const isLocale = (value: string): value is Locale =>
+  locales.includes(value as Locale);
