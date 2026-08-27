@@ -1,0 +1,35 @@
+{
+  "name": "@bloxswaps/cms-database",
+  "version": "1.0.0",
+  "description": "Prisma schema and generated client for the CMS's own database",
+  "private": true,
+  "main": "generated/client/index.js",
+  "types": "generated/client/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./generated/client/index.d.ts",
+      "default": "./generated/client/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "generated",
+    "prisma"
+  ],
+  "scripts": {
+    "prepare": "pnpm generate",
+    "generate": "prisma generate",
+    "migrate": "prisma migrate dev",
+    "deploy": "prisma migrate deploy",
+    "studio": "prisma studio",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write ."
+  },
+  "dependencies": {
+    "@prisma/client": "6.5.0"
+  },
+  "devDependencies": {
+    "prisma": "catalog:prisma",
+    "typescript": "catalog:"
+  }
+}
