@@ -22,9 +22,13 @@ const SECTIONS: Section[] = [
   { group: null, label: "Dashboard", href: null, icon: "dashboard" },
   { group: "Content", label: "Blog", href: "/posts", icon: "blog" },
   { group: "Content", label: "Page Content", href: "/pages", icon: "pages" },
-  { group: "Content", label: "Categories", href: null, icon: "categories" },
-  { group: "Content", label: "Page Content", href: null, icon: "pages" },
-  { group: "Content", label: "Authors", href: null, icon: "authors" },
+  {
+    group: "Content",
+    label: "Categories",
+    href: "/categories",
+    icon: "categories",
+  },
+  { group: "Content", label: "Authors", href: "/authors", icon: "authors" },
   { group: "System", label: "Settings", href: null, icon: "settings" },
 ];
 

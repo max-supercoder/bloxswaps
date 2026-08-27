@@ -75,8 +75,8 @@ export function RichTextEditor({
 }: {
   body: Prisma.JsonValue;
   onChange: (document: Prisma.InputJsonValue) => void;
-  /// A page body wants room to write in; a FAQ answer is a sentence or two and should not open a
-  /// half-screen canvas to hold them.
+  /// A post or page body wants room to write in; a FAQ answer or an author bio is a sentence or
+  /// two and should not open a half-screen canvas to hold them.
   size?: "full" | "compact";
 }) {
   const imageInputRef = useRef<HTMLInputElement>(null);
