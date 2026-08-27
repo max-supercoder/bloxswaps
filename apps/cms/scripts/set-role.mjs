@@ -18,7 +18,7 @@ if (!email || (role !== "ADMIN" && role !== "EDITOR")) {
   process.exit(2);
 }
 
-const { PrismaClient } = await import("../generated/client/index.js");
+const { PrismaClient } = await import("@bloxswaps/cms-database");
 const prisma = new PrismaClient();
 
 const user = await prisma.cmsUser.upsert({

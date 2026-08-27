@@ -1,7 +1,7 @@
+import { toAuthor, toCategory, toRedirect, toTag } from "@bloxswaps/common";
 import type { Author, Category, Redirect, Tag } from "@cms/generated/client";
 import { ContentStatus } from "@cms/generated/client";
 import { prisma } from "@cms/lib/db";
-import { toAuthor, toCategory, toRedirect, toTag } from "./mappers";
 
 // Published posts only. These endpoints are public, so a draft must not be visible even as a
 // number, and the count has to agree with what the post endpoints return for the same slug.

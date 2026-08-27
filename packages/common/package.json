@@ -17,6 +17,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@bloxswaps/cms-database": "workspace:^",
     "@bloxswaps/database": "workspace:^"
   },
   "devDependencies": {
