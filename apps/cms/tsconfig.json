@@ -12,7 +12,7 @@
     "baseUrl": ".",
     "paths": {
       "@cms/env": ["./env.mts"],
-      "@cms/generated/*": ["./generated/*"],
+      "@cms/generated/*": ["../../packages/cms-database/generated/*"],
       "@cms/*": ["./src/*"]
     },
     "strict": true,

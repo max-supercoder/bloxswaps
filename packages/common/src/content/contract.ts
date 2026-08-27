@@ -11,7 +11,7 @@ import type {
   PostTranslation,
   Redirect,
   Tag,
-} from "@cms/generated/client";
+} from "@bloxswaps/cms-database";
 
 /**
  * The shapes the eleven `GET /content/*` endpoints serve. Written down so the mappers below them

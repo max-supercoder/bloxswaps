@@ -1,4 +1,8 @@
-import { defaultLocale, pickByLocale } from "@bloxswaps/common";
+import {
+  type ContentPage,
+  defaultLocale,
+  pickByLocale,
+} from "@bloxswaps/common";
 import type {
   Faq,
   FaqTranslation,
@@ -7,7 +11,6 @@ import type {
 } from "@cms/generated/client";
 import { ContentStatus } from "@cms/generated/client";
 import { prisma } from "@cms/lib/db";
-import type { ContentPage } from "./contract";
 import { getContentSetting } from "./settings";
 
 type PageWithRelations = Page & {

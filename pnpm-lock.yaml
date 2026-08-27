@@ -331,6 +331,9 @@ importers:
 
   apps/cms:
     dependencies:
+      '@bloxswaps/cms-database':
+        specifier: workspace:^
+        version: link:../../packages/cms-database
       '@bloxswaps/common':
         specifier: workspace:^
         version: link:../../packages/common
@@ -383,9 +386,6 @@ importers:
       postcss:
         specifier: ^8.5.6
         version: 8.5.14
-      prisma:
-        specifier: catalog:prisma
-        version: 6.5.0(typescript@5.8.3)
       tailwindcss:
         specifier: ^4.2.2
         version: 4.3.0
@@ -624,8 +624,24 @@ importers:
         specifier: 'catalog:'
         version: 5.8.3
 
+  packages/cms-database:
+    dependencies:
+      '@prisma/client':
+        specifier: 6.5.0
+        version: 6.5.0(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
+    devDependencies:
+      prisma:
+        specifier: catalog:prisma
+        version: 6.5.0(typescript@5.8.3)
+      typescript:
+        specifier: 'catalog:'
+        version: 5.8.3
+
   packages/common:
     dependencies:
+      '@bloxswaps/cms-database':
+        specifier: workspace:^
+        version: link:../cms-database
       '@bloxswaps/database':
         specifier: workspace:^
         version: link:../database
@@ -1227,6 +1243,9 @@ packages:
     engines: {node: '>=14.21.3'}
     cpu: [x64]
     os: [win32]
+
+  '@bloxswaps/cms-database@file:packages/cms-database':
+    resolution: {directory: packages/cms-database, type: directory}
 
   '@bloxswaps/common@file:packages/common':
     resolution: {directory: packages/common, type: directory}
@@ -7943,8 +7962,16 @@ snapshots:
   '@biomejs/cli-win32-x64@2.4.6':
     optional: true
 
+  '@bloxswaps/cms-database@file:packages/cms-database(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)':
+    dependencies:
+      '@prisma/client': 6.5.0(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
+    transitivePeerDependencies:
+      - prisma
+      - typescript
+
   '@bloxswaps/common@file:packages/common(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)':
     dependencies:
+      '@bloxswaps/cms-database': file:packages/cms-database(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
       '@bloxswaps/database': file:packages/database(prisma@6.5.0(typescript@5.8.3))(typescript@5.8.3)
     transitivePeerDependencies:
       - prisma

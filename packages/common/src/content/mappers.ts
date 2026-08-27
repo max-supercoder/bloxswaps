@@ -5,7 +5,7 @@ import type {
   CategoryTranslation,
   Redirect,
   Tag,
-} from "@cms/generated/client";
+} from "@bloxswaps/cms-database";
 import type {
   ContentAuthor,
   ContentBanner,
