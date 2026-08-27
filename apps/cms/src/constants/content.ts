@@ -1,3 +1,5 @@
+import type { ContentSettingKey } from "@cms/lib/content/settings";
+
 // Featured carousel on the blog index
 export const FEATURED_POSTS_LIMIT = 5;
 
@@ -52,3 +54,14 @@ export const ACTIVITY_MIN_PER_KIND = 1;
  * did one thing, not two.
  */
 export const ACTIVITY_COLLAPSE_MS = 60_000;
+
+/**
+ * What each content setting is called, wherever it is named — the screen that toggles it and the
+ * activity feed that records the toggle. One source so a row cannot name a setting differently
+ * from the switch that changed it.
+ */
+export const CONTENT_SETTING_NAMES: Record<ContentSettingKey, string> = {
+  "content.requireMetaDescription": "Require a meta description",
+  "content.faqSchema": "FAQ schema markup",
+  "content.autoPublishScheduled": "Auto-publish scheduled posts",
+};

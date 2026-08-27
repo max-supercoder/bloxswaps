@@ -364,6 +364,8 @@ enum ActivityAction {
   PUBLISHED
   UNPUBLISHED
   DELETED
+  ENABLED // A setting turned on
+  DISABLED // A setting turned off
 }
 
 enum ActivitySubject {
@@ -373,4 +375,5 @@ enum ActivitySubject {
   CATEGORY
   AUTHOR
   TAG
+  SETTING
 }

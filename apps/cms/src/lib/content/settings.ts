@@ -2,7 +2,7 @@ import { prisma } from "@cms/lib/db";
 
 /// The CMS's own settings, split out of the table it used to share with BloxSwaps' `price.spread`.
 /// Values are stored as strings; a missing row means nobody has touched the toggle yet.
-const CONTENT_SETTING_DEFAULTS = {
+export const CONTENT_SETTING_DEFAULTS = {
   "content.autoPublishScheduled": true,
   "content.requireMetaDescription": true,
   "content.faqSchema": true,
