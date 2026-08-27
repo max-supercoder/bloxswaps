@@ -40,6 +40,10 @@ const isTaxonomyCountDeviation = (path, a, b) =>
   typeof b === "number" &&
   b <= a;
 
+/// The only locale `pickByLocale` falls back to. Written out because a plain script cannot import
+/// `defaultLocale` from `@bloxswaps/common`.
+const FALLBACK_LOCALE = "en";
+
 let differences = 0;
 let expected = 0;
 
@@ -128,17 +132,17 @@ async function diff(label, path) {
  * sides hold different sets of cards and a positional walk would report every one of them.
  *
  * Aligned on slug instead, which keeps this as specific as the other two deviations. A card the
- * new side added counts as the deviation only when it is the deviation: `pickByLocale` falls back
- * to English, so a fallback card carries `locale: "en"` while the listing was asked for another
- * one. An addition that does carry the requested locale is a Swedish post the old API withheld —
- * an approval or status filter having stopped working — and that is a real difference.
+ * new side added counts as the deviation only when it is the deviation, and `pickByLocale` falls
+ * back to English and to nothing else — so an English card is the only addition this can explain.
+ * Anything else is a post the old API withheld and the new one serves, whether that is the locale
+ * that was asked for or a locale neither side should be returning, and both are real differences.
  *
  * A card on both sides still has to match field for field, and one that vanished is a difference
  * unless the extra cards pushed it off the end of a capped listing.
  *
  * `cards` reads the array out of the payload — the listing wraps it in `items`, featured is bare.
  */
-async function diffLocaleListing(label, path, locale, cards) {
+async function diffLocaleListing(label, path, cards) {
   const [oldSide, newSide] = await Promise.all([
     get(OLD, path),
     get(NEW, path),
@@ -162,14 +166,16 @@ async function diffLocaleListing(label, path, locale, cards) {
   let fallbacks = 0;
   for (const [slug, card] of newCards)
     if (!oldCards.has(slug)) {
-      if (card.locale === locale) {
-        differences++;
-        console.log(`  + ${slug}  in ${locale}, so not the English fallback`);
-      } else {
+      if (card.locale === FALLBACK_LOCALE) {
         fallbacks++;
         expected++;
         console.log(
-          `  + ${slug}  ${card.locale} fallback, absent from the old listing`,
+          `  + ${slug}  English fallback, absent from the old listing`,
+        );
+      } else {
+        differences++;
+        console.log(
+          `  + ${slug}  in ${card.locale}, so not the English fallback`,
         );
       }
     }
@@ -230,13 +236,11 @@ await diff(`GET /content/posts/en/${slug}`, `/content/posts/en/${slug}`);
 await diffLocaleListing(
   "GET /content/posts/sv?pageSize=100",
   "/content/posts/sv?pageSize=100",
-  "sv",
   (data) => data?.items,
 );
 await diffLocaleListing(
   "GET /content/posts/sv/featured",
   "/content/posts/sv/featured",
-  "sv",
   (data) => data,
 );
 await diff(
