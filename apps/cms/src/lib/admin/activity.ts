@@ -19,7 +19,15 @@ import type { CmsSession } from "@cms/lib/auth/session";
 import { prisma } from "@cms/lib/db";
 
 /// Which content area an entry belongs to. Drives the chip on the row, nothing else.
-export type ActivityKind = "post" | "page" | "category" | "author";
+const ACTIVITY_KINDS = [
+  "post",
+  "page",
+  "category",
+  "author",
+  "setting",
+] as const;
+
+export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 
 export interface ActivityEntry {
   id: string;
@@ -33,7 +41,7 @@ export interface ActivityEntry {
   exact: string;
   /// Sort key, dropped before render.
   time: number;
-  href: string | null;
+  href: string;
 }
 
 /**
@@ -43,7 +51,9 @@ export interface ActivityEntry {
 const ACTION_VERBS: Record<ActivityAction, string> = {
   [ActivityAction.CREATED]: "created",
   [ActivityAction.DELETED]: "deleted",
+  [ActivityAction.DISABLED]: "disabled",
   [ActivityAction.EDITED]: "edited",
+  [ActivityAction.ENABLED]: "enabled",
   [ActivityAction.PUBLISHED]: "published",
   [ActivityAction.SCHEDULED]: "scheduled",
   [ActivityAction.SUBMITTED]: "sent for review",
@@ -57,6 +67,7 @@ const SUBJECT_KINDS: Record<ActivitySubject, ActivityKind> = {
   [ActivitySubject.FAQ]: "page",
   [ActivitySubject.PAGE]: "page",
   [ActivitySubject.POST]: "post",
+  [ActivitySubject.SETTING]: "setting",
   // Tags are assigned from the post editor, so they read as blog work.
   [ActivitySubject.TAG]: "post",
 };
@@ -68,7 +79,23 @@ const SUBJECT_NOUNS: Record<ActivitySubject, string> = {
   [ActivitySubject.FAQ]: "the FAQ on",
   [ActivitySubject.PAGE]: "the page",
   [ActivitySubject.POST]: "the post",
+  [ActivitySubject.SETTING]: "the setting",
   [ActivitySubject.TAG]: "the tag",
+};
+
+/**
+ * Where a row goes when clicked. Only a post has a screen of its own; everything else is edited
+ * from its list, so the list is the closest thing to the subject.
+ */
+const SUBJECT_SCREENS: Record<ActivitySubject, string> = {
+  [ActivitySubject.AUTHOR]: "/authors",
+  [ActivitySubject.CATEGORY]: "/categories",
+  [ActivitySubject.FAQ]: "/pages",
+  [ActivitySubject.PAGE]: "/pages",
+  [ActivitySubject.POST]: "/posts",
+  [ActivitySubject.SETTING]: "/settings",
+  // Tags are assigned from the post editor, so the blog list is where a tag row leads.
+  [ActivitySubject.TAG]: "/posts",
 };
 
 /// Matches the sidebar's vocabulary, so an entry and the section it belongs to are named the same.
@@ -77,6 +104,7 @@ export const ACTIVITY_KIND_LABELS: Record<ActivityKind, string> = {
   category: "Category",
   page: "Page",
   post: "Blog",
+  setting: "Settings",
 };
 
 /**
@@ -170,13 +198,14 @@ const toEntry = (log: ActivityLog): ActivityEntry => ({
     ? `${ACTION_VERBS[log.action]} ${copyIn(log.locale)} of`
     : `${ACTION_VERBS[log.action]} ${SUBJECT_NOUNS[log.subject]}`,
   target: log.label,
-  // A deleted subject has nowhere to go, and neither has anything outside the Blog screens yet.
+  // A live post has a page of its own. A deleted one no longer does, so it falls back to the list
+  // like every other subject.
   href:
     log.subject === ActivitySubject.POST &&
     log.subjectId &&
     log.action !== ActivityAction.DELETED
       ? `/posts/${log.subjectId}${log.locale ? `?locale=${log.locale}` : ""}`
-      : null,
+      : SUBJECT_SCREENS[log.subject],
   ...stamp(log.createdAt),
 });
 
@@ -290,7 +319,7 @@ export async function listActivity(limit: number = ACTIVITY_PAGE_LIMIT) {
     entries.sort((a, b) => b.time - a.time);
 
   // Without a floor the busiest area takes every slot, and the feed stops being an overview.
-  const areas = (["post", "page", "category", "author"] as const).map((kind) =>
+  const areas = ACTIVITY_KINDS.map((kind) =>
     newest(everything.filter((entry) => entry.kind === kind)),
   );
   const floor = areas.flatMap((entries) =>

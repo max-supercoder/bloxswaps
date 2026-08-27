@@ -69,10 +69,6 @@ function ActivityRow({ entry }: { entry: ActivityEntry }) {
   const className =
     "flex items-center gap-3 border-border/40 border-b px-5 py-3 last:border-b-0";
 
-  // Only post entries have somewhere to go: the other screens are not on this branch yet, and a
-  // row that navigates nowhere is worse than one that only reports.
-  if (!entry.href) return <div className={className}>{body}</div>;
-
   return (
     <Link
       className={cn(
