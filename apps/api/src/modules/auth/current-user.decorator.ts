@@ -1,15 +1,11 @@
-import {
-  createParamDecorator,
-  ExecutionContext,
-  UnauthorizedException,
-} from "@nestjs/common";
+import { createParamDecorator, ExecutionContext } from "@nestjs/common";
 import type { Request } from "express";
 import { AuthenticatedUser } from "./auth.types";
 
 export const CurrentUser = createParamDecorator(
-  (_data: unknown, ctx: ExecutionContext): AuthenticatedUser => {
+  (_data: unknown, ctx: ExecutionContext): AuthenticatedUser | undefined => {
     const { jwtPayload } = ctx.switchToHttp().getRequest<Request>();
-    if (!jwtPayload) throw new UnauthorizedException();
+    if (!jwtPayload) return;
 
     const { sub, robloxUsername, robloxDisplayName, roles, avatarUrl } =
       jwtPayload;
