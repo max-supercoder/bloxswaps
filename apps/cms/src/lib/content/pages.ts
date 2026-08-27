@@ -7,6 +7,7 @@ import type {
 } from "@cms/generated/client";
 import { ContentStatus } from "@cms/generated/client";
 import { prisma } from "@cms/lib/db";
+import type { ContentPage } from "./contract";
 import { getContentSetting } from "./settings";
 
 type PageWithRelations = Page & {
@@ -18,7 +19,7 @@ const toPublicPage = (
   page: PageWithRelations,
   locale: PageTranslation["locale"],
   faqSchema: boolean,
-) => {
+): ContentPage => {
   const translation = pickByLocale(page.translations, locale);
 
   return {
@@ -47,7 +48,7 @@ const toPublicPage = (
 export async function getPublicPage(
   path: Page["path"],
   locale: PageTranslation["locale"],
-) {
+): Promise<ContentPage | null> {
   // findFirst, not findUnique: `status` is not part of a unique index, and the filter has to be in
   // the query so a draft can never be returned by accident.
   const [page, faqSchema] = await Promise.all([
