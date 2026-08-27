@@ -1,3 +1,4 @@
+import { isLocale } from "@bloxswaps/common";
 import type { PostTranslation } from "@cms/generated/client";
 import { listPublishedPosts } from "@cms/lib/content/posts";
 import {
@@ -14,6 +15,8 @@ export async function GET(
   { params }: { params: Promise<{ locale: PostTranslation["locale"] }> },
 ) {
   const { locale } = await params;
+  if (!isLocale(locale)) return badRequest(`Unsupported locale ${locale}`);
+
   const { searchParams } = request.nextUrl;
 
   try {
