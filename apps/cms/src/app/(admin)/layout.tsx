@@ -19,7 +19,7 @@ interface Section {
 /// Mirrors the client mockup's shell: a fixed sidebar over the six content areas, with the signed
 /// in editor pinned to the bottom. Only the sections that have been ported are navigable.
 const SECTIONS: Section[] = [
-  { group: null, label: "Dashboard", href: null, icon: "dashboard" },
+  { group: null, label: "Dashboard", href: "/", icon: "dashboard" },
   { group: "Content", label: "Blog", href: "/posts", icon: "blog" },
   { group: "Content", label: "Page Content", href: "/pages", icon: "pages" },
   {

@@ -30,3 +30,25 @@ export const ALLOWED_STATUS_TRANSITIONS = {
 // A URL path segment: lowercase, digits and single hyphens. Categories and tags are addressed by
 // slug, so anything else would produce a route that cannot be reached.
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+// Dashboard: the window behind the "+N this week" line on the articles card.
+export const POSTS_THIS_WEEK_DAYS = 7;
+
+// Dashboard: how many entries the activity panel previews before "View all".
+export const DASHBOARD_ACTIVITY_LIMIT = 6;
+
+// The full activity screen. Set above any realistic backlog, so "View all" means all of it.
+export const ACTIVITY_PAGE_LIMIT = 100;
+
+/**
+ * How many entries each content area is guaranteed. Without a floor, one bulk import stamps every
+ * category and author with the same minute and buries every other area.
+ */
+export const ACTIVITY_MIN_PER_KIND = 1;
+
+/**
+ * How close two identical acts have to be before the feed treats them as one. The editor saves a
+ * post's copy and its post-level fields through two calls, and an editor who presses save twice
+ * did one thing, not two.
+ */
+export const ACTIVITY_COLLAPSE_MS = 60_000;
