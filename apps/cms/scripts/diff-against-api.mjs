@@ -40,6 +40,10 @@ const isTaxonomyCountDeviation = (path, a, b) =>
   typeof b === "number" &&
   b <= a;
 
+/// The only locale `pickByLocale` falls back to. Written out because a plain script cannot import
+/// `defaultLocale` from `@bloxswaps/common`.
+const FALLBACK_LOCALE = "en";
+
 let differences = 0;
 let expected = 0;
 
@@ -104,11 +108,7 @@ function compare(path, a, b) {
   }
 }
 
-/**
- * `deviates` marks an endpoint whose differences are deviation 3 — a non-English post listing.
- * They are still printed in full; they just do not fail the run. Nothing is hidden.
- */
-async function diff(label, path, { deviates = false } = {}) {
+async function diff(label, path) {
   const [oldSide, newSide] = await Promise.all([
     get(OLD, path),
     get(NEW, path),
@@ -122,15 +122,106 @@ async function diff(label, path, { deviates = false } = {}) {
   }
 
   const before = differences;
-  console.log(
-    deviates ? `${label}  [deviation 3 — differences expected]` : label,
-  );
+  console.log(label);
   compare("data", oldSide.body?.data, newSide.body?.data);
   if (differences === before) return console.log("  identical");
-  if (deviates) {
-    expected += differences - before;
-    differences = before;
+}
+
+/**
+ * Deviation 3: a non-English listing now includes posts that only have English copy, so the two
+ * sides hold different sets of cards and a positional walk would report every one of them.
+ *
+ * Aligned on slug instead, which keeps this as specific as the other two deviations. A card the
+ * new side added counts as the deviation only when it is the deviation, and `pickByLocale` falls
+ * back to English and to nothing else — so an English card is the only addition this can explain.
+ * Anything else is a post the old API withheld and the new one serves, whether that is the locale
+ * that was asked for or a locale neither side should be returning, and both are real differences.
+ *
+ * A card on both sides still has to match field for field, and one that vanished is a difference
+ * unless the extra cards pushed it off the end of a capped listing.
+ *
+ * `cards` reads the array out of the payload — the listing wraps it in `items`, featured is bare.
+ */
+async function diffLocaleListing(label, path, cards) {
+  const [oldSide, newSide] = await Promise.all([
+    get(OLD, path),
+    get(NEW, path),
+  ]);
+
+  if (oldSide.status !== newSide.status) {
+    differences++;
+    return console.log(
+      `${label}\n  status ${oldSide.status} → ${newSide.status}`,
+    );
   }
+
+  const before = differences;
+  console.log(`${label}  [deviation 3 — English-only posts expected]`);
+
+  const bySlug = (list) =>
+    new Map((list ?? []).map((card) => [card.slug, card]));
+  const oldCards = bySlug(cards(oldSide.body?.data));
+  const newCards = bySlug(cards(newSide.body?.data));
+
+  let fallbacks = 0;
+  for (const [slug, card] of newCards)
+    if (!oldCards.has(slug)) {
+      if (card.locale === FALLBACK_LOCALE) {
+        fallbacks++;
+        expected++;
+        console.log(
+          `  + ${slug}  English fallback, absent from the old listing`,
+        );
+      } else {
+        differences++;
+        console.log(
+          `  + ${slug}  in ${card.locale}, so not the English fallback`,
+        );
+      }
+    }
+
+  // The featured endpoint returns min(available, cap). Both sides returning the same number while
+  // the new one gained fallback cards means that number is the cap, and something had to fall off
+  // the end to make room. The paged listing is asked for more than it holds, so its sizes never
+  // match. Counted from the fallbacks alone: an addition that is not the deviation explains
+  // nothing.
+  const isCapped = fallbacks > 0 && newCards.size === oldCards.size;
+
+  for (const [slug, card] of oldCards) {
+    const match = newCards.get(slug);
+    if (!match) {
+      if (isCapped) {
+        expected++;
+        console.log(`  - ${slug}  pushed off the end of a full listing`);
+      } else {
+        differences++;
+        console.log(`  - ${slug}  gone from the new listing`);
+      }
+      continue;
+    }
+    compare(`data.${slug}`, card, match);
+  }
+
+  // Every fallback card is one post the old side omitted, so the total must rise by exactly that
+  // many. Only checkable while the page holds the whole listing — past that the rest of the
+  // fallbacks are on later pages and cannot be counted, which the run says rather than assumes.
+  const oldTotal = oldSide.body?.data?.meta?.total;
+  const newTotal = newSide.body?.data?.meta?.total;
+  if (typeof oldTotal === "number" && typeof newTotal === "number") {
+    if (newCards.size < newTotal)
+      console.log(
+        `  meta.total  ${oldTotal} → ${newTotal}, not checked — the listing runs past one page`,
+      );
+    else if (newTotal === oldTotal + fallbacks) expected++;
+    else {
+      differences++;
+      console.log(
+        `  meta.total  ${oldTotal} → ${newTotal}, expected ${oldTotal + fallbacks}`,
+      );
+    }
+  }
+
+  if (differences === before) console.log("  no unexpected differences");
 }
 
 const list = await get(NEW, "/content/posts/en?pageSize=3");
@@ -140,9 +231,18 @@ if (!slug) throw new Error("No published English posts on the CMS side");
 await diff("GET /content/posts/en?pageSize=3", "/content/posts/en?pageSize=3");
 await diff("GET /content/posts/en/featured", "/content/posts/en/featured");
 await diff(`GET /content/posts/en/${slug}`, `/content/posts/en/${slug}`);
-await diff("GET /content/posts/sv?pageSize=3", "/content/posts/sv?pageSize=3", {
-  deviates: true,
-});
+// A page size the listing cannot truncate, so a card missing from the new side means it is gone
+// rather than pushed onto the next page by the ones deviation 3 adds.
+await diffLocaleListing(
+  "GET /content/posts/sv?pageSize=100",
+  "/content/posts/sv?pageSize=100",
+  (data) => data?.items,
+);
+await diffLocaleListing(
+  "GET /content/posts/sv/featured",
+  "/content/posts/sv/featured",
+  (data) => data,
+);
 await diff(
   "GET /content/pages?path=/mm2-values",
   "/content/pages?path=%2Fmm2-values&locale=en",

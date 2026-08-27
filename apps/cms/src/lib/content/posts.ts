@@ -1,4 +1,14 @@
-import { defaultLocale, pickByLocale } from "@bloxswaps/common";
+import {
+  type ContentPost,
+  type ContentPostCard,
+  type ContentPostList,
+  defaultLocale,
+  pickByLocale,
+  toAuthor,
+  toBanner,
+  toCategorySummary,
+  toTagSummary,
+} from "@bloxswaps/common";
 import type {
   Author,
   Category,
@@ -12,14 +22,13 @@ import {
   TranslationStatus,
 } from "@cms/generated/client";
 import { prisma } from "@cms/lib/db";
-import { toAuthor, toBanner, toCategorySummary, toTagSummary } from "./mappers";
 
 // Translations safe to serve publicly — machine output must be approved first.
 const PUBLIC_TRANSLATION_STATUS = TranslationStatus.APPROVED;
 
 /// Every post has an English source; other locales fall back to it rather than 404.
 // The byline is ordered by `position`, 0 being the lead author.
-const BYLINE_INCLUDE = {
+export const BYLINE_INCLUDE = {
   orderBy: { position: "asc" },
   include: { author: true },
 } as const;
@@ -80,7 +89,7 @@ type PostCard = Post & {
 const cardFields = (
   post: Post & { authors: Author[]; category: Category },
   translation: CardTranslation,
-) => ({
+): ContentPostCard => ({
   id: post.id,
   locale: translation.locale,
   slug: translation.slug,
@@ -95,7 +104,10 @@ const cardFields = (
 });
 
 /// Flattens a post onto one locale for a blog card. Null when it has no copy in that locale or English.
-function toPublicPostCard(post: PostCard, locale: PostTranslation["locale"]) {
+function toPublicPostCard(
+  post: PostCard,
+  locale: PostTranslation["locale"],
+): ContentPostCard | null {
   const translation = pickByLocale(post.translations, locale);
   if (!translation) return null;
 
@@ -112,7 +124,7 @@ export async function listPublishedPosts(
   locale: PostTranslation["locale"],
   { page, pageSize }: { page: number; pageSize: number },
   { categorySlug, authorSlug, tagSlug }: PublicPostFilters = {},
-) {
+): Promise<ContentPostList> {
   const where: Prisma.PostWhereInput = {
     ...publicWhere(locale),
     ...(categorySlug ? { category: { slug: categorySlug } } : {}),
@@ -144,7 +156,7 @@ export async function listPublishedPosts(
 export async function listFeaturedPosts(
   locale: PostTranslation["locale"],
   take: number,
-) {
+): Promise<ContentPostCard[]> {
   const posts = await prisma.post.findMany({
     where: { ...publicWhere(locale), isFeatured: true },
     orderBy: { publishedAt: "desc" },
@@ -161,7 +173,7 @@ export async function listFeaturedPosts(
 export async function getPublishedPost(
   locale: PostTranslation["locale"],
   slug: PostTranslation["slug"],
-) {
+): Promise<ContentPost | null> {
   const post = await prisma.post.findFirst({
     where: {
       status: ContentStatus.PUBLISHED,

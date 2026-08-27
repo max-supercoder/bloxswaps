@@ -62,7 +62,7 @@ jobs:
         uses: pnpm/action-setup@v4
 
       - name: Install dependencies
-        run: pnpm --filter @bloxswaps/cms install
+        run: pnpm --filter @bloxswaps/cms-database install
 
       - name: Install OpenVPN
         run: sudo apt-get update && sudo apt-get install -y openvpn
@@ -81,4 +81,4 @@ jobs:
       # The database itself is not created here — `prisma migrate deploy` connects to an existing
       # one. Creating bloxswaps_cms on the instance is a one-off, done before this first runs.
       - name: Run migrations
-        run: pnpm exec prisma migrate deploy --schema ./apps/cms/prisma/schema.prisma
+        run: pnpm --filter @bloxswaps/cms-database deploy

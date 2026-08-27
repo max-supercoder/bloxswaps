@@ -1,0 +1,607 @@
+"use client";
+
+import { SelectField } from "@cms/app/(admin)/_components/fields";
+import { CmsImage } from "@cms/app/(admin)/posts/[postId]/_components/editor/cms-image";
+import { ImageControls } from "@cms/app/(admin)/posts/[postId]/_components/editor/ImageControls";
+import { uploadImageAction } from "@cms/app/(admin)/posts/[postId]/media-actions";
+import {
+  EDITOR_TEXT_COLORS,
+  LINK_REL_OPTIONS,
+  type LinkRel,
+} from "@cms/constants/admin";
+import { EDITOR_TOOLBAR_TOP } from "@cms/constants/editor";
+import { MEDIA_ACCEPT_ATTRIBUTE } from "@cms/constants/media";
+import type { Prisma } from "@cms/generated/client";
+import { cn } from "@heroui/react";
+import {
+  ImageIcon,
+  LinkIcon,
+  ListBulletsIcon,
+  ListNumbersIcon,
+  SpinnerIcon,
+  TableIcon,
+  TextAlignCenterIcon,
+  TextAlignLeftIcon,
+  TextAlignRightIcon,
+  TextBIcon,
+  TextItalicIcon,
+  TextUnderlineIcon,
+} from "@phosphor-icons/react";
+import Link from "@tiptap/extension-link";
+import { TableKit } from "@tiptap/extension-table";
+import { TextAlign } from "@tiptap/extension-text-align";
+import { TextStyleKit } from "@tiptap/extension-text-style";
+import {
+  type Editor,
+  EditorContent,
+  useEditor,
+  useEditorState,
+} from "@tiptap/react";
+// Tiptap v3 moved the menu components to their own subpath export.
+import { BubbleMenu } from "@tiptap/react/menus";
+import StarterKit from "@tiptap/starter-kit";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+
+/// Subheading is h5 — the public renderer already styles five levels, and the mockup's block menu
+/// lists it after H4.
+const BLOCKS = [
+  { id: "paragraph", label: "Paragraph" },
+  { id: "1", label: "Heading 1" },
+  { id: "2", label: "Heading 2" },
+  { id: "3", label: "Heading 3" },
+  { id: "4", label: "Heading 4" },
+  { id: "5", label: "Subheading" },
+] as const;
+
+const ALIGNMENTS = [
+  { value: "left", label: "Align left", Icon: TextAlignLeftIcon },
+  { value: "center", label: "Align centre", Icon: TextAlignCenterIcon },
+  { value: "right", label: "Align right", Icon: TextAlignRightIcon },
+] as const;
+
+/// Both toolbars carry a Link button, so the panel has to know which one asked for it.
+type LinkOwner = "toolbar" | "bubble";
+
+/// `rel` is stored as the mark's attribute, so a link with no rel reads back as dofollow.
+const relFromMark = (rel: string | null | undefined): LinkRel =>
+  LINK_REL_OPTIONS.find(
+    (option) => option !== "dofollow" && rel?.includes(option),
+  ) ?? "dofollow";
+
+export function RichTextEditor({
+  body,
+  onChange,
+}: {
+  body: Prisma.JsonValue;
+  onChange: (document: Prisma.InputJsonValue) => void;
+}) {
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  // Which toolbar owns the open link panel. A single boolean would open the panel under both.
+  const [linkOpenIn, setLinkOpenIn] = useState<LinkOwner | null>(null);
+  const openedForRange = useRef<string | undefined>(undefined);
+  const [linkUrl, setLinkUrl] = useState("");
+  const [linkRel, setLinkRel] = useState<LinkRel>("dofollow");
+  const [isNewTab, setIsNewTab] = useState(false);
+
+  const editor = useEditor({
+    extensions: [
+      StarterKit,
+      TableKit,
+      TextStyleKit,
+      CmsImage,
+      TextAlign.configure({ types: ["heading", "paragraph"] }),
+      // The editor never navigates on click — an editor clicking a link means to edit it.
+      Link.configure({ openOnClick: false }),
+    ],
+    content: (body as object) ?? undefined,
+    // Rendering the editor on the server produces markup React then rejects on hydration.
+    immediatelyRender: false,
+    editorProps: {
+      attributes: {
+        class:
+          "prose prose-invert prose-sm max-w-none min-h-[520px] px-5 py-4 focus:outline-none",
+      },
+    },
+    // ProseMirror builds node attrs with `Object.create(null)`, and React will not serialise a
+    // null-prototype object into a server action — it arrives as a client reference that throws
+    // the moment Prisma reads it. The round trip gives every object an ordinary prototype.
+    onUpdate: ({ editor: instance }) =>
+      onChange(
+        JSON.parse(JSON.stringify(instance.getJSON())) as Prisma.InputJsonValue,
+      ),
+  });
+
+  // Moving the caret is a selection change and nothing else would re-render the toolbar, so the
+  // active state has to come from the editor rather than from React state.
+  const active = useEditorState({
+    editor,
+    selector: ({ editor: instance }) =>
+      instance
+        ? {
+            bold: instance.isActive("bold"),
+            italic: instance.isActive("italic"),
+            underline: instance.isActive("underline"),
+            bulletList: instance.isActive("bulletList"),
+            orderedList: instance.isActive("orderedList"),
+            link: instance.isActive("link"),
+            // Identifies the selection, so the link panel can close when the caret moves off the
+            // text it was opened for.
+            range: `${instance.state.selection.from}:${instance.state.selection.to}`,
+            // The stored mark, so the picker can show what the caret is sitting in rather than a
+            // fixed swatch that means nothing.
+            color: instance.getAttributes("textStyle").color ?? null,
+            alignment: ALIGNMENTS.find(({ value }) =>
+              instance.isActive({ textAlign: value }),
+            )?.value,
+            block: BLOCKS.find(
+              (block) =>
+                block.id !== "paragraph" &&
+                instance.isActive("heading", { level: Number(block.id) }),
+            )?.id,
+          }
+        : null,
+  });
+
+  /**
+   * The panel belongs to the text it was opened for. Derived rather than closed by an effect: it
+   * used to survive a click away and reopen over the next selection still holding the previous
+   * link's URL and rel, so applying it wrote one selection's link onto another's.
+   */
+  const isLinkOpenFor = (owner: LinkOwner) =>
+    linkOpenIn === owner && openedForRange.current === active?.range;
+
+  if (!editor) return null;
+
+  const setBlock = (id: string) => {
+    if (id === "paragraph") return editor.chain().focus().setParagraph().run();
+
+    editor
+      .chain()
+      .focus()
+      .setHeading({ level: Number(id) as 1 | 2 | 3 | 4 | 5 })
+      .run();
+  };
+
+  const openLinkPanel = (owner: LinkOwner) => {
+    // Every field is read back, not just the href: otherwise the panel keeps the last link's
+    // choices, so re-opening a nofollow link shows "dofollow" and applying silently downgrades it.
+    const { href, rel, target } = editor.getAttributes("link");
+    setLinkUrl(href ?? "");
+    setLinkRel(relFromMark(rel));
+    setIsNewTab(target === "_blank");
+    openedForRange.current = active?.range;
+    setLinkOpenIn((current) => (current === owner ? null : owner));
+  };
+
+  const applyLink = () => {
+    const url = linkUrl.trim();
+    if (!url) return;
+
+    editor
+      .chain()
+      .focus()
+      .setLink({
+        href: url,
+        // A rel of "dofollow" is the absence of a rel, not a value to write.
+        rel: linkRel === "dofollow" ? null : linkRel,
+        target: isNewTab ? "_blank" : null,
+      })
+      .run();
+
+    setLinkOpenIn(null);
+  };
+
+  /// Removing is its own action rather than applying an empty URL — clearing a field is not an
+  /// obvious way to ask for a link to be deleted.
+  const removeLink = () => {
+    editor.chain().focus().unsetLink().run();
+    setLinkOpenIn(null);
+  };
+
+  const marks = (
+    <>
+      <ToolbarButton
+        isActive={active?.bold}
+        label="Bold"
+        onPress={() => editor.chain().focus().toggleBold().run()}
+      >
+        <TextBIcon size={15} weight="bold" />
+      </ToolbarButton>
+      <ToolbarButton
+        isActive={active?.italic}
+        label="Italic"
+        onPress={() => editor.chain().focus().toggleItalic().run()}
+      >
+        <TextItalicIcon size={15} weight="bold" />
+      </ToolbarButton>
+      <ToolbarButton
+        isActive={active?.underline}
+        label="Underline"
+        onPress={() => editor.chain().focus().toggleUnderline().run()}
+      >
+        <TextUnderlineIcon size={15} weight="bold" />
+      </ToolbarButton>
+    </>
+  );
+
+  /**
+   * Every control that acts on the current selection, rendered by both toolbars. The two used to
+   * disagree — the bubble offered three marks and a link, the toolbar offered everything but the
+   * link — which meant the answer to "can I do this here" depended on which one you were looking
+   * at. Only Table and Image stay behind, because inserting a block is not something a selection
+   * does to itself.
+   */
+  const controls = (owner: LinkOwner) => (
+    <>
+      {/* A heading is a block, not a mark: it changes what the paragraph *is*, so it cannot apply
+          to part of one. Said here, because picking it with a word selected converts the whole
+          paragraph and nothing else on the screen explained why. */}
+      <SelectField
+        className="w-auto min-w-32 py-1.5 font-semibold"
+        hint="Applies to the whole paragraph"
+        label="Block type"
+        onChange={setBlock}
+        options={BLOCKS.map((block) => ({
+          id: block.id,
+          label: block.label,
+        }))}
+        value={active?.block ?? "paragraph"}
+      />
+
+      <Divider />
+      {marks}
+
+      <ToolbarButton
+        isActive={isLinkOpenFor(owner) || active?.link}
+        label="Link"
+        onPress={() => openLinkPanel(owner)}
+      >
+        <LinkIcon size={15} />
+      </ToolbarButton>
+
+      <Divider />
+
+      <ToolbarButton
+        isActive={active?.bulletList}
+        label="Bullet list"
+        onPress={() => editor.chain().focus().toggleBulletList().run()}
+      >
+        <ListBulletsIcon size={15} />
+      </ToolbarButton>
+      <ToolbarButton
+        isActive={active?.orderedList}
+        label="Numbered list"
+        onPress={() => editor.chain().focus().toggleOrderedList().run()}
+      >
+        <ListNumbersIcon size={15} />
+      </ToolbarButton>
+
+      <Divider />
+
+      {ALIGNMENTS.map(({ Icon, label, value }) => (
+        <ToolbarButton
+          isActive={active?.alignment === value}
+          key={value}
+          label={label}
+          onPress={() => editor.chain().focus().setTextAlign(value).run()}
+        >
+          <Icon size={15} />
+        </ToolbarButton>
+      ))}
+
+      <Divider />
+
+      <ColorPicker activeColor={active?.color ?? null} editor={editor} />
+    </>
+  );
+
+  const linkPanel = (owner: LinkOwner) =>
+    isLinkOpenFor(owner) && (
+      <LinkPanel
+        canRemove={Boolean(active?.link)}
+        isNewTab={isNewTab}
+        onApply={applyLink}
+        onNewTabChange={setIsNewTab}
+        onRelChange={setLinkRel}
+        onRemove={removeLink}
+        onUrlChange={setLinkUrl}
+        rel={linkRel}
+        url={linkUrl}
+      />
+    );
+
+  return (
+    <div className="rounded-md border border-border/30 bg-overlay">
+      <div
+        className="sticky z-10 rounded-t-md border-border/30 border-b bg-background/80 backdrop-blur"
+        style={{ top: EDITOR_TOOLBAR_TOP }}
+      >
+        <div className="flex flex-wrap items-center gap-1 px-3 py-2">
+          {controls("toolbar")}
+
+          <Divider />
+
+          <ToolbarButton
+            label="Insert table"
+            onPress={() =>
+              editor
+                .chain()
+                .focus()
+                .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+                .run()
+            }
+          >
+            <TableIcon size={15} />
+            <span className="font-semibold text-xs">Table</span>
+          </ToolbarButton>
+
+          <ToolbarButton
+            label="Insert image"
+            onPress={() => imageInputRef.current?.click()}
+          >
+            {isUploading ? (
+              <SpinnerIcon className="animate-spin" size={15} />
+            ) : (
+              <ImageIcon size={15} />
+            )}
+            <span className="font-semibold text-xs">Image</span>
+          </ToolbarButton>
+        </div>
+
+        {linkPanel("toolbar")}
+      </div>
+
+      <input
+        accept={MEDIA_ACCEPT_ATTRIBUTE}
+        className="hidden"
+        onChange={async (event) => {
+          const file = event.target.files?.[0];
+          // Cleared first so re-picking the same file fires change again.
+          event.target.value = "";
+          if (!file) return;
+
+          setIsUploading(true);
+          try {
+            const formData = new FormData();
+            formData.set("file", file);
+            const url = await uploadImageAction(formData);
+            editor.chain().focus().setImage({ src: url }).run();
+          } finally {
+            setIsUploading(false);
+          }
+        }}
+        ref={imageInputRef}
+        type="file"
+      />
+
+      {/* An image gets its own popup rather than borrowing the text one — bold and alignment mean
+          nothing to a picture. Two menus need distinct plugin keys or they fight over the same
+          ProseMirror plugin slot. */}
+      <BubbleMenu
+        editor={editor}
+        pluginKey="imageBubbleMenu"
+        shouldShow={({ editor: instance }) => instance.isActive("image")}
+      >
+        <div className="relative z-20">
+          <ImageControls editor={editor} />
+        </div>
+      </BubbleMenu>
+
+      <BubbleMenu
+        editor={editor}
+        pluginKey="textBubbleMenu"
+        shouldShow={({ editor: instance, from, to }) =>
+          from !== to && !instance.isActive("image")
+        }
+      >
+        {/* Above the sticky toolbar's z-10, or a selection near the top of the document opens the
+            menu behind it. Wraps rather than overflows: it carries the same controls as the
+            toolbar now, which is wider than some viewports. */}
+        <div className="relative z-20 flex max-w-xl flex-col rounded-lg border border-border/60 bg-overlay shadow-black/50 shadow-xl">
+          <div className="flex flex-wrap items-center gap-1 p-1.5">
+            {controls("bubble")}
+          </div>
+
+          {linkPanel("bubble")}
+        </div>
+      </BubbleMenu>
+
+      <EditorContent editor={editor} />
+    </div>
+  );
+}
+
+/**
+ * Colour is a text-style mark, so clearing it means unsetting the mark rather than setting a
+ * "default" colour that would then be baked into the document.
+ *
+ * The bar under the A shows what the caret is actually sitting in. It used to be a fixed grey,
+ * which made the control the one thing on the toolbar that could not tell you its own state.
+ */
+function ColorPicker({
+  activeColor,
+  editor,
+}: {
+  activeColor: string | null;
+  editor: Editor;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  // Migrated posts carry hex the palette never offered, so an unrecognised colour is painted as
+  // itself rather than reported as Body.
+  const selected = EDITOR_TEXT_COLORS.find(
+    (color) => color.value === activeColor,
+  );
+
+  return (
+    <div className="relative">
+      <ToolbarButton
+        isActive={isOpen}
+        label={`Text colour${selected ? `: ${selected.label}` : ""}`}
+        onPress={() => setIsOpen((open) => !open)}
+      >
+        <span className="font-bold text-xs">A</span>
+        <span
+          className="h-1 w-3.5 rounded-sm"
+          style={{ background: selected?.swatch ?? activeColor ?? undefined }}
+        />
+      </ToolbarButton>
+
+      {isOpen && (
+        <div className="absolute top-9 left-0 z-20 flex gap-1 rounded-lg border border-border/60 bg-overlay p-1.5 shadow-black/50 shadow-xl">
+          {EDITOR_TEXT_COLORS.map((color) => (
+            <button
+              aria-label={color.label}
+              className={cn(
+                "size-6 rounded-md border-2 transition-colors",
+                color.value === activeColor
+                  ? "border-accent"
+                  : "border-border/50 hover:border-border",
+              )}
+              key={color.label}
+              onClick={() => {
+                if (color.value)
+                  editor.chain().focus().setColor(color.value).run();
+                else editor.chain().focus().unsetColor().run();
+                setIsOpen(false);
+              }}
+              style={{ background: color.swatch }}
+              title={color.label}
+              type="button"
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/// The href plus the three things that decide what the link means to a crawler. Rendered under
+/// whichever toolbar opened it, so both offer the same panel rather than one deferring to the
+/// other's.
+function LinkPanel({
+  canRemove,
+  isNewTab,
+  onApply,
+  onNewTabChange,
+  onRelChange,
+  onRemove,
+  onUrlChange,
+  rel,
+  url,
+}: {
+  canRemove: boolean;
+  isNewTab: boolean;
+  onApply: () => void;
+  onNewTabChange: (isNewTab: boolean) => void;
+  onRelChange: (rel: LinkRel) => void;
+  onRemove: () => void;
+  onUrlChange: (url: string) => void;
+  rel: LinkRel;
+  url: string;
+}) {
+  // Focused on mount rather than with `autoFocus`: the panel exists to take a URL and opens on a
+  // deliberate click, so landing anywhere but the field is a wasted keystroke.
+  const urlRef = useRef<HTMLInputElement>(null);
+  useEffect(() => urlRef.current?.focus(), []);
+
+  return (
+    <div className="flex w-95 max-w-full flex-col gap-2 border-border/50 border-t p-2.5">
+      <input
+        aria-label="Link URL"
+        className="rounded-md border border-border/50 bg-background px-2.5 py-1.5 text-foreground text-xs outline-none focus:border-accent/70"
+        onChange={(event) => onUrlChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            onApply();
+          }
+        }}
+        placeholder="https:// or /mm2/value-list"
+        ref={urlRef}
+        value={url}
+      />
+      <div className="flex flex-wrap items-center gap-1.5">
+        {LINK_REL_OPTIONS.map((option) => (
+          <button
+            className={cn(
+              "rounded-md border px-2 py-1 font-bold text-[11px] transition-colors",
+              rel === option
+                ? "border-accent/60 bg-accent/15 text-accent"
+                : "border-border/50 text-foreground/60 hover:text-foreground",
+            )}
+            key={option}
+            onClick={() => onRelChange(option)}
+            type="button"
+          >
+            {option}
+          </button>
+        ))}
+        <label className="ms-auto flex items-center gap-1.5 text-[11px] text-foreground/60">
+          <input
+            checked={isNewTab}
+            onChange={(event) => onNewTabChange(event.target.checked)}
+            type="checkbox"
+          />
+          New tab
+        </label>
+      </div>
+      <div className="flex items-center justify-end gap-2">
+        {canRemove && (
+          <button
+            className="rounded-md border border-border/50 px-3 py-1.5 font-bold text-[11px] text-foreground/70 transition-colors hover:border-danger/50 hover:text-danger"
+            onClick={onRemove}
+            type="button"
+          >
+            Remove link
+          </button>
+        )}
+        <button
+          className={cn(
+            "rounded-md border px-3 py-1.5 font-bold text-[11px] transition-colors",
+            url.trim()
+              ? "border-accent bg-accent text-accent-foreground"
+              : "cursor-not-allowed border-border/50 text-foreground/30",
+          )}
+          disabled={!url.trim()}
+          onClick={onApply}
+          type="button"
+        >
+          Apply
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const Divider = () => <span className="mx-1.5 h-5 w-px bg-border/60" />;
+
+function ToolbarButton({
+  children,
+  isActive,
+  label,
+  onPress,
+}: {
+  children: ReactNode;
+  isActive?: boolean;
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <button
+      aria-label={label}
+      className={cn(
+        "flex h-8 items-center gap-1.5 rounded-md px-2 transition-colors",
+        isActive
+          ? "bg-accent/15 text-accent"
+          : "text-foreground/70 hover:bg-surface/70 hover:text-foreground",
+      )}
+      onClick={onPress}
+      title={label}
+      type="button"
+    >
+      {children}
+    </button>
+  );
+}
