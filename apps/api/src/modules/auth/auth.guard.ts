@@ -18,21 +18,22 @@ export class AuthGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request: Request = context.switchToHttp().getRequest();
+    const token = this.extractTokenFromHeader(request);
     const isPublic = this.reflector.getAllAndOverride(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),
     ]);
 
-    if (isPublic) return true;
-
-    const request: Request = context.switchToHttp().getRequest();
-
-    const token = this.extractTokenFromHeader(request);
-    if (!token) throw new UnauthorizedException();
+    if (!token) {
+      if (isPublic) return true;
+      throw new UnauthorizedException();
+    }
 
     try {
       request.jwtPayload = await this.jwtService.verifyAsync<JwtPayload>(token);
     } catch {
+      if (isPublic) return true;
       throw new UnauthorizedException();
     }
 
