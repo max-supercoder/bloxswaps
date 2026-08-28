@@ -168,6 +168,15 @@ class TradeSession:
     # When the screen first disagreed with `state`, cleared the moment they
     # agree again. Only a disagreement that PERSISTS moves the state backwards.
     disagreed_since: float | None = None
+    # Whether the COMMIT tap has landed. Not derivable from ``state``: abort()
+    # replaces the state with ABORTING and the fact is gone with it, and it is
+    # the one fact that decides whether a window may be tapped on the way out.
+    has_committed: bool = False
+    # Whether the ACCEPT tap has landed. Its own fact for the same reason
+    # has_committed is: the screen can show a state this session never caused,
+    # and the only thing that separates "our tap landed and we missed it" from
+    # "somebody else's window" is whether we ever tapped.
+    has_accepted: bool = False
     # A cancel that arrived for a leg this session had not yet been told it
     # holds. Remembered rather than obeyed or dropped: obeying it blind would
     # close a DIFFERENT user's window, and dropping it holds this one open for
@@ -188,6 +197,10 @@ class TradeSession:
         self.state_entered_at = now
         if state is TradeState.WINDOW_OPEN and self.window_opened_at is None:
             self.window_opened_at = now
+        if state is TradeState.ACCEPTED:
+            self.has_accepted = True
+        if state is TradeState.CONFIRMING:
+            self.has_committed = True
 
     def window_elapsed(self, now: float) -> float:
         """Seconds this trade window has been open, whatever happened inside."""

@@ -155,6 +155,37 @@ class _Rival:
     image: str
 
 
+# Which states a screen-driven jump may start from, and what this session must
+# already have DONE for the jump to describe it.
+#
+# The predecessor alone is not enough. READY is a legal predecessor of ACCEPTED
+# and ACCEPTED of CONFIRMING, so a window that merely LOOKS like a confirm
+# prompt and then like a committed one walks an unapproved session all the way
+# into CONFIRMING - which sets has_committed, and that disables the declined
+# exit, the whole-window cap, every per-state deadline and the close-the-window
+# path, then claims the payout and reports the trade completed for an offer the
+# API never judged.
+#
+# So each jump also requires the tap that would have caused it. Nothing is lost:
+# both taps set their state at the moment they land, so the screen is only ever
+# confirming something this session already knows it did.
+_CAME_FROM = {
+    TradeState.ACCEPTED: (TradeState.WINDOW_OPEN, TradeState.READY),
+    TradeState.CONFIRMING: (TradeState.ACCEPTED,),
+}
+#
+# Both ask for has_accepted rather than one asking for has_committed. A window
+# that reads CANCEL says our commit landed, and believing that is how a
+# swallowed commit is recovered - but it is only credible from a session that
+# was in the middle of committing. Requiring has_committed instead would refuse
+# the recovery the reconciler exists for, and requiring nothing lets a window
+# that merely LOOKS committed walk an untouched session into CONFIRMING.
+_REQUIRES = {
+    TradeState.ACCEPTED: "has_accepted",
+    TradeState.CONFIRMING: "has_accepted",
+}
+
+
 # What a name has to score when it is the ONLY evidence there is: no rival that
 # could be confused with this item, and no render of it to look at. 11 catalogue
 # items have no picture at all, and refusing every one of them outright would
@@ -406,7 +437,7 @@ class TradeDriver:
         # no claim, no trade_completed, and a session that never cleared. Seen
         # live - the bot repeated "committed, too late to leave" every tick while
         # its items had already moved and the leg was cancelled underneath it.
-        committed = session.state is TradeState.CONFIRMING
+        committed = session.has_committed
 
         if session.declined and not committed:
             return self._leave(driver, frame, out, now, reader=reader)
@@ -492,12 +523,19 @@ class TradeDriver:
         given no say between them. Those two are the agent's own business:
         WINDOW_OPEN is where the leg is reported and the bot's items go in, and
         skipping it would mean the leg never binds at all.
+
+        Only `filled_ready` is a button that was READ. `filled_cooldown` is
+        returned when the button could not be located at all, and `open` is
+        documented by the classifier as "observe, do not act" - it is what a
+        CANCEL frame degrades to when its template misses, which is the one
+        frame that means we have ALREADY accepted. Reading either as "not
+        accepted" is naming a state nothing saw.
         """
         if kind == "confirm":
             return TradeState.ACCEPTED
         if kind == "bot_accepted":
             return TradeState.CONFIRMING
-        if kind in ("filled_ready", "filled_cooldown", "open"):
+        if kind == "filled_ready":
             return TradeState.READY
         return None
 
@@ -532,6 +570,22 @@ class TradeDriver:
             session.disagreed_since = None
             return
         if seen in (TradeState.ACCEPTED, TradeState.CONFIRMING):
+            # A jump has to name a state it could plausibly have come FROM.
+            # Without that, `bot_accepted` on a stale window walked an IDLE or
+            # REQUESTING session straight into CONFIRMING, which has no
+            # approval gate of any kind: it claims the payout and reports the
+            # trade completed for an offer this session never made.
+            if session.state not in _CAME_FROM[seen]:
+                session.disagreed_since = None
+                return
+            if not getattr(session, _REQUIRES[seen]):
+                logger.info(
+                    "state_not_ours screen=%s but this session never %s",
+                    kind,
+                    _REQUIRES[seen].replace("has_", ""),
+                )
+                session.disagreed_since = None
+                return
             if session.state is TradeState.WINDOW_OPEN and not session.started_reported:
                 session.disagreed_since = None
                 return
@@ -554,6 +608,14 @@ class TradeDriver:
         logger.info("state_followed_screen from=accepted to=ready window=%s", kind)
         session.disagreed_since = None
         session.accept_approved = False
+        # And the report with it. _in_ready only asks the API again when what it
+        # sees differs from what it last SENT, so leaving the old report behind
+        # means an unchanged window produces no new request, no approval can
+        # ever arrive, and the trade sits until the whole-window cap kills it.
+        # The commonest trigger - our own ACCEPT tap being swallowed - changes
+        # nothing else on screen, so that is exactly the case it deadlocked.
+        session.reported_offers = None
+        session.reported_partner_accepted = None
         session.enter(TradeState.READY, now)
 
     # ------------------------------------------------------------------ states

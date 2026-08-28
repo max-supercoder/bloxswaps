@@ -313,3 +313,119 @@ def test_every_abort_path_closes_the_window(frames_confirm) -> None:
     driver._close_open_window(_D(), None, _Out())
 
     assert taps, "an abandoned trade must be declined, not left open"
+
+
+def test_a_stale_window_cannot_walk_an_unstarted_session_into_confirming() -> None:
+    """CONFIRMING has no approval gate: it claims the payout and reports the
+    trade completed. Every state must therefore prove it could have GOT there,
+    and the only place a commit is ever tapped is ACCEPTED."""
+    from agent.trade_driver import TradeDriver
+
+    for state in (
+        TradeState.IDLE,
+        TradeState.REQUESTING,
+        TradeState.WINDOW_OPEN,
+        TradeState.READY,
+    ):
+        session = _session()
+        session.started_reported = True
+        driver = object.__new__(TradeDriver)
+        driver.session = session
+        session.enter(state, 100.0)
+
+        driver._reconcile("bot_accepted", 100.4)
+
+        assert session.state is state, f"{state} must not jump to CONFIRMING"
+        assert not session.has_committed
+
+
+
+
+def test_a_window_that_merely_looks_committed_cannot_walk_us_into_confirming() -> None:
+    """The predecessor alone is not enough.
+
+    READY is a legal predecessor of ACCEPTED and ACCEPTED of CONFIRMING, so a
+    window that looks like a confirm prompt and then like a committed one walked
+    an UNAPPROVED session all the way into CONFIRMING - which sets
+    has_committed, and that disables the declined exit, the whole-window cap,
+    every per-state deadline and the close-the-window path, then claims the
+    payout and reports the trade completed for an offer the API never judged.
+
+    Each jump now also requires the tap that would have caused it.
+    """
+    from agent.trade_driver import TradeDriver
+
+    session = _session()
+    session.started_reported = True
+    driver = object.__new__(TradeDriver)
+    driver.session = session
+    session.enter(TradeState.READY, 100.0)
+    assert not session.has_accepted
+
+    driver._reconcile("confirm", 100.4)
+    assert session.state is TradeState.READY, "we never tapped ACCEPT"
+
+    driver._reconcile("bot_accepted", 100.8)
+    assert session.state is TradeState.READY
+    assert not session.has_committed, "and nothing may claim a payout"
+
+
+def test_the_screen_may_still_carry_a_session_that_missed_its_own_confirm() -> None:
+    """The jump this guard must NOT block: our ACCEPT landed, ARE YOU SURE was
+    missed between ticks, and the window already reads CANCEL."""
+    from agent.trade_driver import TradeDriver
+
+    session = _session()
+    driver = object.__new__(TradeDriver)
+    driver.session = session
+    session.enter(TradeState.ACCEPTED, 100.0)
+
+    driver._reconcile("bot_accepted", 100.4)
+
+    assert session.state is TradeState.CONFIRMING
+    assert session.has_committed
+
+
+
+
+def test_a_button_that_could_not_be_read_does_not_drive_the_state() -> None:
+    """`filled_cooldown` is what the classifier returns when the button was not
+    located at all, and `open` is the CANCEL frame with its template missed.
+    Reading either as "we have not accepted" is naming a state nothing saw."""
+    from agent.trade_driver import TradeDriver
+
+    for kind in ("filled_cooldown", "open", "empty"):
+        session = _session()
+        driver = object.__new__(TradeDriver)
+        driver.session = session
+        session.enter(TradeState.ACCEPTED, 100.0)
+
+        for t in (100.2, 100.4, 100.2 + STATE_DISAGREE_S + 1.0):
+            driver._reconcile(kind, t)
+
+        assert session.state is TradeState.ACCEPTED, f"{kind} is not a reading"
+
+
+
+
+def test_rolling_back_throws_the_report_away_as_well_as_the_approval() -> None:
+    """Otherwise the commonest trigger - our own ACCEPT tap being swallowed -
+    deadlocks: nothing else on screen changed, so _in_ready sees a report that
+    still matches, sends no new request, and no approval can ever arrive."""
+    from agent.trade_driver import TradeDriver
+
+    session = _session()
+    driver = object.__new__(TradeDriver)
+    driver.session = session
+    session.reported_offers = {"botItems": [], "userItems": []}
+    session.reported_partner_accepted = True
+    session.accept_approved = True
+    session.approved_for_leg = session.bot_trade_id
+    session.enter(TradeState.ACCEPTED, 100.0)
+
+    driver._reconcile("filled_ready", 100.2)
+    driver._reconcile("filled_ready", 100.2 + STATE_DISAGREE_S + 0.1)
+
+    assert session.state is TradeState.READY
+    assert session.reported_offers is None, "the API judged a screen that is gone"
+    assert session.reported_partner_accepted is None
