@@ -750,8 +750,33 @@ ROBLOX_MENU_ICON = (28, 22)
 
 
 def detect_roblox_menu(frame: np.ndarray, *, root: Path | None = None) -> TemplateMatch | None:
-    """The Roblox in-game menu is open."""
-    return _hit(frame, _specs(root), "menu_tabs", threshold=0.80)
+    """The Roblox in-game menu is open.
+
+    Measured across 28 frames, the tab row separates the two states cleanly:
+
+        menu open     0.677  0.677
+        menu closed   0.332 and below (n=26)
+
+    0.80 sat above BOTH open readings, so an open menu read as closed - and the
+    menu covers the leaderboard, so the bot then reported every player missing
+    from a lobby it simply could not see.
+    """
+    return _hit(frame, _specs(root), "menu_tabs", threshold=0.50)
+
+
+def close_roblox_menu(driver: FlowDriver) -> None:
+    """Shut the menu with the key Roblox binds to it.
+
+    The menu labels its own shortcuts - ESC Resume - so this needs no template
+    and no coordinate, which matters because the menu is Roblox's own UI and
+    scales with the device density rather than the render size.
+    """
+    from agent.inventory_grid import _shell
+
+    try:
+        _shell(driver, "input", "keyevent", "KEYCODE_ESCAPE")
+    except Exception as exc:  # noqa: BLE001 - backing out must not raise
+        logger.info("close_menu_failed reason=%s", exc)
 
 
 def respawn(
@@ -775,15 +800,18 @@ def respawn(
         driver.tap(*ROBLOX_MENU_ICON)
         taps.append(ROBLOX_MENU_ICON)
         if _await(lambda: detect_roblox_menu(driver.screenshot(), root=root), clock, timeout_s) is None:
+            # The tap may have opened it anyway; an unseen menu left open covers
+            # the leaderboard and blinds every lobby read that follows.
+            close_roblox_menu(driver)
             return FlowStepResult(ok=False, action="respawn", detail="menu_did_not_open", taps=taps)
 
     frame = driver.screenshot()
     button = _hit(frame, specs, "menu_respawn_native", threshold=0.80)
     if button is None:
-        resume = _hit(frame, specs, "menu_resume_native", threshold=0.80)
-        if resume is not None:
-            driver.tap(*resume.center)
-            taps.append(resume.center)
+        # Backing out through the key rather than the button: the Resume crop
+        # overlaps its own negatives (0.662 closed against 0.726 open), so a
+        # threshold that finds it reliably would also fire without it.
+        close_roblox_menu(driver)
         return FlowStepResult(ok=False, action="respawn", detail="no_respawn_button", taps=taps)
 
     driver.tap(*button.center)
@@ -799,6 +827,7 @@ def respawn(
         timeout_s,
     )
     if confirm is None:
+        close_roblox_menu(driver)
         return FlowStepResult(
             ok=False, action="respawn", detail="no_confirm_dialog", taps=taps
         )
