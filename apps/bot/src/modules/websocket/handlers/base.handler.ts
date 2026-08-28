@@ -52,6 +52,86 @@ export abstract class BaseEventHandler<
   protected readonly formatTradeItems = formatTradeItemsForLog;
   private static readonly pendingInventoryFetches = new Set<User["id"]>();
 
+  /**
+   * Who has a trade waiting on each bot, by name.
+   *
+   * A screen-reading bot cannot tell a window it should wait on from one it
+   * should close on sight: nothing on screen says whether the player in front
+   * of it has an approved trade. It was guessing with a timeout, which is
+   * wrong in both directions - a stray window held the bot for 17 seconds and
+   * blocked the leaderboard every later request is sent from, while shortening
+   * the timeout risks cutting off a real trade whose leg is still in flight.
+   *
+   * The backend already knows: `getPlayerTradeStatus` resolves it on every
+   * join. So it is told, and the agent stops guessing.
+   */
+  private static readonly expectedTraders = new Map<
+    Bot["id"],
+    Set<User["robloxUsername"]>
+  >();
+
+  /** Tell ``botId`` that this player's trade is real, so a window is worth waiting on. */
+  protected expectTrader(
+    botId: Bot["id"],
+    robloxUsername: User["robloxUsername"],
+  ): void {
+    const names =
+      BaseEventHandler.expectedTraders.get(botId) ??
+      new Set<User["robloxUsername"]>();
+    if (names.has(robloxUsername)) return;
+    names.add(robloxUsername);
+    BaseEventHandler.expectedTraders.set(botId, names);
+    this.announceExpectedTraders(botId, names);
+  }
+
+  /**
+   * Replace what ``botId`` is waiting on, and always tell it - including when
+   * the answer is nobody.
+   *
+   * expectTrader only ever adds, and says nothing when the name is already
+   * known, so a bot that has had no trader since the AGENT started was never
+   * told anything at all. An agent with no list does not know a window is
+   * unauthorised, so it falls back to holding every window open for its full
+   * timeout, and one stranger can sit on the bot. The lobby check knows the
+   * whole truth every cycle, so it sends the whole truth every cycle: that also
+   * survives a restart on either side, which a change-only push cannot.
+   */
+  protected publishTraders(
+    botId: Bot["id"],
+    names: Set<User["robloxUsername"]>,
+  ): void {
+    if (names.size === 0) BaseEventHandler.expectedTraders.delete(botId);
+    else BaseEventHandler.expectedTraders.set(botId, names);
+    this.announceExpectedTraders(botId, names);
+  }
+
+  /** The trade is over, so a window from this player is no longer expected. */
+  protected forgetTrader(
+    botId: Bot["id"],
+    robloxUsername: User["robloxUsername"],
+  ): void {
+    const names = BaseEventHandler.expectedTraders.get(botId);
+    if (!names?.delete(robloxUsername)) return;
+    if (names.size === 0) BaseEventHandler.expectedTraders.delete(botId);
+    this.announceExpectedTraders(botId, names);
+  }
+
+  // Fire-and-forget: the agent falls back to its own timeout if this never
+  // arrives, so a failed push must not fail the trade event carrying it.
+  private announceExpectedTraders(
+    botId: Bot["id"],
+    names: Set<User["robloxUsername"]>,
+  ): void {
+    void this.ctx.gameSessionManager
+      .sendStateUpdate(botId, { expectedTraders: [...names] })
+      .catch((error: unknown) =>
+        this.log("warn", "Could not send the expected traders", {
+          botId,
+          error: error instanceof Error ? error.message : String(error),
+        }),
+      );
+  }
+
   protected toTradeItems(
     items: ReadonlyArray<
       Prisma.TradeItemGetPayload<{ include: { itemDetails: true } }>

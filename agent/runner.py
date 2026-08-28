@@ -34,6 +34,7 @@ from agent.lobby_flow import (
 )
 from agent.state import StateMachine, tick
 from agent.trade_flow import detect_trade_window
+from agent.trade_window import partner_on_screen, same_player
 from agent.trade_driver import TradeDriver
 from agent.trade_session import ExpectedItem, TradeSession, TradeState
 
@@ -84,6 +85,15 @@ class AgentRunner:
         self.trade: TradeDriver | None = None
         self.sm = StateMachine()
         self.bot_trade_id: int | None = None
+        # Players the API has an approved trade with, by name. Nothing on screen
+        # says whether the person who opened a window is owed anything, so
+        # without this the agent can only guess on a timer - and guessing costs
+        # either a held leaderboard or a refused trade.
+        # None until the API has said anything. An EMPTY set means "nobody here
+        # is owed a trade", which is a real answer; None means the question has
+        # not been answered, and the two must not be confused - treating None as
+        # empty declined a live trade whose leg arrived 1.3s after the window.
+        self.expected_traders: frozenset[str] | None = None
 
     # ----------------------------------------------------------------- actions
 
@@ -125,13 +135,15 @@ class AgentRunner:
         """
         self.session.user_items = self._expected(request.data.get("userItems"))
         # Without this the agent waited a fixed grace for add_items_to_trade and
-        # gave up 3s before it arrived.
-        self.session.expected_app_count = int(request.data.get("botItemCount") or 0)
+        # gave up 3s before it arrived. Absent stays None: a request that does
+        # not carry the count has not said the bot owes nothing.
+        owed = request.data.get("botItemCount")
+        self.session.expected_app_count = None if owed is None else int(owed)
         # Logged because a leg judged against the PREVIOUS leg's items refuses
         # every card in front of it, and the only way to tell that apart from a
         # matcher fault is to see what the agent was actually asked for.
         logger.info(
-            "leg_expects user=%s owes=%d",
+            "leg_expects user=%s owes=%s",
             [i.in_game_name for i in self.session.user_items],
             self.session.expected_app_count,
         )
@@ -162,6 +174,51 @@ class AgentRunner:
             self._expect_from(request)
             return done
 
+        # One screen, one trade. A request naming a DIFFERENT player used to
+        # replace the session outright, and the replacement then adopted
+        # whatever window was on screen - which was still the FIRST player's.
+        # Measured live: an item from one leg was tapped into another player's
+        # window. Refusing is the honest answer, and the API is the side that
+        # decides what happens next; a leg still only asking has nothing open
+        # to lose, so it is replaced as before.
+        if (
+            self.session is not None
+            and not live
+            and self.session.state
+            not in (
+                TradeState.IDLE,
+                TradeState.REQUESTING,
+                TradeState.DONE,
+                TradeState.ABORTING,
+            )
+        ):
+            raise ActionError(
+                f"already trading {self.session.target_username} "
+                f"({self.session.state.name}), cannot start {player}"
+            )
+
+        frame = self.driver.screenshot()
+        window = detect_trade_window(frame)
+
+        # A window already up means an earlier ask landed and was accepted -
+        # but only if it is THIS player's window. An unreadable header is no
+        # evidence either way, so it is not adopted either: the API re-sends,
+        # and by the next one the strip usually reads.
+        #
+        # Asked BEFORE anything is built, because a refusal that leaves a
+        # session and a TradeDriver behind is not a refusal, it is a hang. IDLE
+        # carries no deadline, and `state.tick` hands every window, claim and
+        # lobby frame straight to the driver as soon as one exists - so the
+        # stale-window closer never runs, the anti-AFK respawn never runs, and
+        # the only line that clears a session wants DONE or ABORTING, which
+        # nothing can now reach.
+        if window is not None:
+            seen = partner_on_screen(frame, self.reader)
+            if not same_player(seen, player):
+                raise ActionError(
+                    f"the open window is {seen or 'unreadable'}, not {player}"
+                )
+
         if not live:
             self.session = TradeSession(
                 target_username=player,
@@ -180,10 +237,7 @@ class AgentRunner:
                 evidence=Evidence(f"{self.identity.name}-{int(time.time())}"),
             )
 
-        frame = self.driver.screenshot()
-
-        # A window already up means an earlier ask landed and was accepted.
-        if detect_trade_window(frame) is not None:
+        if window is not None:
             self.session.enter(TradeState.WINDOW_OPEN, self.clock.now())
             return done
 
@@ -262,15 +316,28 @@ class AgentRunner:
 
         A request that names no leg at all is taken at face value: the older
         callers send none, and there is nothing to disagree with.
+
+        A cancel that arrives BEFORE the leg is bound is neither obeyed nor
+        thrown away. The id is kept, and honoured the moment the session learns
+        it holds that leg - otherwise the API gives up on a leg and the bot sits
+        in its window until the whole-window cap, which is the same hostage the
+        cap exists to end.
         """
         if self.session is None:
             return False
         named = request.data.get("botTradeId")
         if named is None:
             return True
-        if self.session.bot_trade_id is None:
-            return False
-        return int(named) == int(self.session.bot_trade_id)
+        if int(named) == int(self.session.bot_trade_id or -1):
+            return True
+        # Named a leg this session does not hold - which is not the same as
+        # named nothing. A new session is seeded with the runner's last
+        # remembered id, so "we already have an id" does not mean it is THIS
+        # leg's, and the id is kept for either case: unbound, or bound to
+        # something stale. If the session later turns out to hold that leg, the
+        # cancel was ours all along.
+        self.session.cancel_named_leg = int(named)
+        return False
 
     def _decline(self, request: ActionRequest) -> dict:
         if self._is_for_this_leg(request):
@@ -316,6 +383,14 @@ class AgentRunner:
             if frame.get("type") == "bot_state_update":
                 # The leg this bot is locked to. Every trade event has to carry
                 # it, and no screen shows it.
+                names = frame.get("expectedTraders")
+                if names is not None:
+                    self.expected_traders = frozenset(
+                        str(name) for name in names if name
+                    )
+                    logger.info(
+                        "expected_traders n=%d", len(self.expected_traders)
+                    )
                 reported_leg = frame.get("currentBotTradeId")
                 # A null is "this bot holds no leg", which the backend sends
                 # routinely - including as the FIRST half of moving from one leg
@@ -354,6 +429,13 @@ class AgentRunner:
                         self.session.accept_approved = False
                         self.session.approved_for_leg = None
                     self.session.bot_trade_id = reported_leg
+                    if self.session.cancel_named_leg == reported_leg:
+                        # It was cancelled before we knew we had it.
+                        logger.info(
+                            "cancel_honoured_late leg=%s", reported_leg
+                        )
+                        self.session.declined = True
+                        self.session.cancel_named_leg = None
                 continue
 
             request = parse_action(frame)
@@ -395,6 +477,7 @@ class AgentRunner:
             reader=self.reader,
             trade=self.trade,
             rejoin=self._rejoin,
+            expected_traders=self.expected_traders,
         )
         for name, data in result.events:
             try:
@@ -442,6 +525,7 @@ class AgentRunner:
                 sm=self.sm,
                 reader=self.reader,
                 rejoin=self._rejoin,
+                expected_traders=self.expected_traders,
             )
             self.clock.sleep(2.0)
         raise RuntimeError("never reached the lobby; not announcing this bot as live")

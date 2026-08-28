@@ -13,7 +13,7 @@ from agent.join import LOADING_STALL_S
 from agent.hit_targets import point
 from agent.state import (
     RESPAWN_INTERVAL_S,
-    STALE_WINDOW_S,
+    EXPECTED_WINDOW_S,
     ALLOWED_NEXT,
     Scene,
     StateMachine,
@@ -300,16 +300,42 @@ def test_a_live_trade_owns_the_window_and_the_claims() -> None:
     assert trade.frames[0] is frame
 
 
-def test_a_trade_window_with_no_leg_is_not_touched() -> None:
-    """Someone opened a window on this bot, or one outlived its trade. Nothing
-    legitimate can be tapped without a leg."""
+def test_a_window_from_a_player_with_no_trade_is_closed_at_once() -> None:
+    """Nothing legitimate can be tapped without a leg, and the window covers the
+    leaderboard every later request is sent from - so holding it costs trades.
+
+    The API sends the names it has an approved trade with; nobody is on that
+    list here, so there is nothing to wait for."""
     root = Path(__file__).resolve().parents[1] / "fixtures" / "live800"
     driver = _Screen(_bgr(root / "live1.png"))
 
-    result = tick(driver, clock=FakeClock())
+    result = tick(
+        driver,
+        clock=FakeClock(),
+        sm=StateMachine(),
+        expected_traders=frozenset(),
+    )
 
-    assert result.action == "trade_window"
-    assert result.detail == "no_leg"
+    assert result.action == "leave_trade_window"
+    assert result.taps, "it must actually tap DECLINE"
+
+
+
+
+def test_a_window_is_waited_on_while_the_api_has_not_answered() -> None:
+    """An EMPTY list says "nobody here is owed a trade". None says the API has
+    not been heard from, and the two are not the same thing.
+
+    Measured live: treating them alike declined a real trade 1.3s before its leg
+    arrived, because the agent accepts an INCOMING request and the window
+    therefore opens before any leg exists."""
+    root = Path(__file__).resolve().parents[1] / "fixtures" / "live800"
+    driver = _Screen(_bgr(root / "live1.png"))
+
+    result = tick(driver, clock=FakeClock(), sm=StateMachine())
+
+    assert result.detail == "no_leg", "unknown must not be read as 'no trade'"
+    assert not result.taps
 
 
 def test_an_idle_lobby_respawns_on_the_interval() -> None:
@@ -370,19 +396,37 @@ def test_a_respawn_that_was_never_confirmed_is_not_a_respawn() -> None:
     assert result.detail != "respawned"
 
 
-def test_a_trade_window_with_no_leg_is_left_after_a_grace_period() -> None:
-    """A window with nothing behind it covers the leaderboard every later
-    request is sent from, so the bot silently stops trading. Seen live: the
-    agent sat in one for ten minutes after a trade expired."""
+def test_a_window_from_an_expected_trader_is_waited_on(monkeypatch) -> None:
+    """The API has an approved trade with this player, so the leg is on its way.
+
+    Closing here is worse than waiting: a stray window costs seconds, a window
+    closed on a real trade costs the trade."""
+    import agent.trade_window as tw
+
     root = Path(__file__).resolve().parents[1] / "fixtures" / "live800"
     driver = _Screen(_bgr(root / "live1.png"))
     clock, sm = FakeClock(), StateMachine()
+    monkeypatch.setattr(tw, "partner_on_screen", lambda frame, reader: "opbloxbm")
 
-    # The window has only just appeared; the leg may still be on its way.
-    assert tick(driver, clock=clock, sm=sm).detail == "no_leg"
+    held = tick(
+        driver,
+        clock=clock,
+        sm=sm,
+        reader=object(),
+        expected_traders=frozenset({"opbloxbm"}),
+    )
+    assert held.detail == "no_leg", "a real trade must be waited for"
 
-    clock.sleep(STALE_WINDOW_S + 1)
-    result = tick(driver, clock=clock, sm=sm)
-
+    # But not forever: a leg that never arrives still has to release the bot.
+    clock.sleep(EXPECTED_WINDOW_S + 1)
+    result = tick(
+        driver,
+        clock=clock,
+        sm=sm,
+        reader=object(),
+        expected_traders=frozenset({"opbloxbm"}),
+    )
     assert result.action == "leave_trade_window"
     assert result.taps, "it must actually tap DECLINE"
+
+

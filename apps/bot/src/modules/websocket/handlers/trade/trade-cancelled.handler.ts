@@ -152,6 +152,9 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         botId,
       });
     } finally {
+      // Whatever the outcome, this player's window is no longer expected here.
+      if (currentTradeState)
+        this.forgetTrader(botId, currentTradeState.robloxUsername);
       if (botTradeId != null)
         this.ctx.gameSessionManager.clearBotTrade(botId, botTradeId);
       this.log("info", "Trade state cleared after handling cancelled event", {

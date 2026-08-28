@@ -132,6 +132,9 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
         Number(tradeState.robloxUserId),
         botId,
       );
+      // The trade is over, so a window from this player is no longer worth
+      // holding the bot open for.
+      this.forgetTrader(botId, tradeState.robloxUsername);
     } finally {
       const clearId = resolvedTradeId ?? message.botTradeId;
       if (clearId != null)

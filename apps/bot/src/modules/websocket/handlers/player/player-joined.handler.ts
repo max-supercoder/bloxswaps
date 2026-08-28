@@ -145,6 +145,15 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
       );
       if (joinedLeg)
         await this.ctx.tradeService.markBotTradeJoined(userTrade, joinedLeg.id);
+
+      // Every bot holding a leg for this player, not just the one they joined:
+      // the window opens on whichever bot owns the leg, and that bot is the one
+      // that has to know the player in front of it is owed something.
+      for (const leg of userTrade.botTrades) {
+        if (leg.status !== BotTradeStatus.IN_PROGRESS) continue;
+        if (!lobbyBotIds.has(leg.botId)) continue;
+        this.expectTrader(leg.botId, username);
+      }
     }
 
     if (user && recentRequestId) {

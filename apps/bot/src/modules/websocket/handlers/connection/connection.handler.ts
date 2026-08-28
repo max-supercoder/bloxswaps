@@ -3,7 +3,13 @@ import {
   checkImpersonationPair,
   LOBBY_COUNT_TTL_SECONDS,
 } from "@bloxswaps/common";
-import { type Bot, BotTradeStatus, Role, TradeRole } from "@bloxswaps/database";
+import {
+  type Bot,
+  BotTradeStatus,
+  Role,
+  TradeRole,
+  type User,
+} from "@bloxswaps/database";
 import { PubSubService, RedisService } from "@bloxswaps/nest";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -169,12 +175,45 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         this.markJoinedTrades(statuses, lobbyBotIds),
       ]);
 
+      this.announceTradersInLobby(statuses, lobbyBotIds);
+
       await this.sendTradeRequests(botId, statuses, lobbyBotIds);
     } catch (e) {
       this.logger.error("Lobby check error", e);
     } finally {
       this.lobbyChecksInFlight.delete(botId);
     }
+  }
+
+  /**
+   * Tell each bot which players in front of it have a real trade.
+   *
+   * A screen-reading bot cannot see whether the player who opened a window on
+   * it is owed anything, so without this it guesses on a timer. Sent from the
+   * lobby check rather than only from the join event because the registry is
+   * in memory: a bot-service restart, a reconnect, or a lobby bot rejoining
+   * loses it, and the next check rebuilds it from what the database says.
+   */
+  private announceTradersInLobby(
+    players: PlayerWithTradeStatus[],
+    lobbyBotIds: Set<Bot["id"]>,
+  ): void {
+    const waiting = new Map<Bot["id"], Set<User["robloxUsername"]>>();
+    for (const botId of lobbyBotIds)
+      waiting.set(botId, new Set<User["robloxUsername"]>());
+
+    for (const player of players) {
+      const legs = player.userTrade?.botTrades ?? [];
+      for (const leg of legs) {
+        if (leg.status !== BotTradeStatus.IN_PROGRESS) continue;
+        waiting.get(leg.botId)?.add(player.username);
+      }
+    }
+
+    // Every bot, every scan, empty included. A bot told nothing cannot tell an
+    // unauthorised window from one whose leg is still on its way, so it holds
+    // both - and a player with no trade occupies it for the whole timeout.
+    for (const [botId, names] of waiting) this.publishTraders(botId, names);
   }
 
   private async detectImpersonators(

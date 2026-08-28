@@ -174,11 +174,13 @@ export class GameSessionManagerService implements OnModuleInit {
     botId: Bot["id"],
     updates: {
       currentBotTradeId?: BotTrade["id"] | null;
+      expectedTraders?: User["robloxUsername"][];
     },
   ): Promise<void> {
     try {
       this.recordTradeEvent(botId, "sendStateUpdate", {
         currentBotTradeId: updates.currentBotTradeId,
+        expectedTraders: updates.expectedTraders?.length,
       });
       await this.wsManager.sendMessage(botId, {
         type: "bot_state_update",

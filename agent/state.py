@@ -49,10 +49,17 @@ DEFAULT_THRESHOLD = 0.85
 # respawning is the one this agent can confirm actually happened.
 RESPAWN_INTERVAL_S = 30.0
 
-# How long a trade window with no leg behind it may stay up. Long enough to
-# cover the gap between the window opening and the leg arriving, short enough
-# that a dead one does not block the leaderboard for the next trade.
-STALE_WINDOW_S = 15.0
+# How long a window is held when the API says this player has a trade with us.
+#
+# A window from anyone NOT on that list is closed immediately: the API creates
+# the session before it sends a request, and declines any sender it is not
+# waiting on, so a window with no leg behind it was never authorised. Waiting on
+# one only covers the leaderboard that every later request is sent from.
+# Generous on purpose: the cost of waiting on a real trade is a slower trade,
+# and the cost of closing on one is a trade that cannot happen at all. A window
+# from anyone NOT on that list is closed immediately, so this is never paid for
+# a stray one.
+EXPECTED_WINDOW_S = 20.0
 
 
 class Scene(str, Enum):
@@ -352,6 +359,7 @@ def tick(
     reader=None,
     rejoin=None,
     trade=None,
+    expected_traders: frozenset[str] | None = None,
 ) -> TickResult:
     """Screenshot once, classify, guard legality, dispatch or soft-capture.
 
@@ -438,18 +446,45 @@ def tick(
         return _from_trade(scene, trade.step(driver, reader, frame), from_scene)
 
     if scene == Scene.TRADE_WINDOW:
-        # No leg, so nothing legitimate can be traded here: someone opened a
+        # No leg, so nothing legitimate can be traded here YET: someone opened a
         # window on this bot, or one outlived its trade. Leaving it up is not
-        # neutral — it covers the leaderboard every later request is sent from,
+        # neutral - it covers the leaderboard every later request is sent from,
         # so the bot silently stops trading. Seen live after a trade expired.
-        # The grace period is for the race where the window opens a beat before
-        # the leg arrives.
+        #
+        # Whether to wait is not a guess. The API sends the names of players it
+        # has an approved trade with (`expected_traders`), so a window from
+        # someone on that list is worth holding open while the leg arrives, and
+        # a window from anyone else can be closed on sight. Nothing on screen
+        # could ever say this, which is why it was a timer before.
+        from agent.trade_window import partner_on_screen, same_player
+
+        partner = partner_on_screen(frame, reader) if reader is not None else ""
+        # None is "the API has not said", which is NOT the same as "this player
+        # has no trade". Measured live: treating the two alike declined a real
+        # trade 1.3s before its leg arrived, because the agent accepts an
+        # INCOMING request at `trade_request` and the window therefore opens
+        # before any leg exists. Unknown falls back to waiting.
+        awaited = expected_traders is None or (
+            bool(partner)
+            and any(same_player(partner, name) for name in expected_traders)
+        )
         held = sm.held_for(now) if sm is not None else 0.0
-        if held >= STALE_WINDOW_S:
+        if not awaited or held >= EXPECTED_WINDOW_S:
+            logger.info(
+                "stale_window_closing partner=%r expected=%s held=%.1fs",
+                partner,
+                awaited,
+                held,
+            )
             step = leave_trade_window(driver, clock=clock, root=root, frame=frame)
             return _from_step(scene, step, from_scene=from_scene)
 
-        logger.info("tick_outcome action=trade_window detail=no_leg ok=True")
+        logger.info(
+            "tick_outcome action=trade_window detail=no_leg ok=True partner=%r"
+            " expected=True held=%.1fs",
+            partner,
+            held,
+        )
         return TickResult(
             ok=True,
             scene=scene,

@@ -168,6 +168,11 @@ class TradeSession:
     # When the screen first disagreed with `state`, cleared the moment they
     # agree again. Only a disagreement that PERSISTS moves the state backwards.
     disagreed_since: float | None = None
+    # A cancel that arrived for a leg this session had not yet been told it
+    # holds. Remembered rather than obeyed or dropped: obeying it blind would
+    # close a DIFFERENT user's window, and dropping it holds this one open for
+    # the whole window cap after the API has already given up on it.
+    cancel_named_leg: int | None = None
     started_reported: bool = False
 
     def __post_init__(self) -> None:
