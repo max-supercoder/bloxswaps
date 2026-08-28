@@ -69,3 +69,18 @@ apps/bot/lua/config.*.lua
 packages/database/*-matrix.mjs
 packages/database/run-matrix.mjs
 packages/database/*-matrix*.log
+
+# Ad-hoc database queries written while debugging a specific incident. They are
+# not tools: they hardcode a bot id or a username and rot the moment it changes.
+# The staging scripts below them ARE tools and stay tracked.
+packages/database/*.mjs
+!packages/database/stage*.mjs
+!packages/database/cleanup.mjs
+packages/database/*.json
+!packages/database/package.json
+!packages/database/tsconfig.json
+packages/database/harness_args.txt
+
+# Agent run logs pulled off the emulator host while debugging.
+*.log
+!**/logs/.gitkeep
