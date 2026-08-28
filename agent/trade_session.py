@@ -46,15 +46,11 @@ MAX_SLOTS_PER_SIDE = 4
 
 # Deadlines, seconds. LEG_BIND mirrors the Lua waitForBotTradeId 50 x 0.1s.
 LEG_BIND_TIMEOUT_S = 5.0
-# How long an open window waits for the API to name the items the bot owes.
-# A leg where the bot gives nothing never names any, so this expiring is a
-# normal outcome, not a failure.
 # How long a committed session tolerates ARE YOU SURE still being on screen
 # before assuming its commit tap was swallowed and repeating it.
 COMMIT_RETRY_S = 2.5
 MAX_COMMIT_TAPS = 3
 
-LEG_GRACE_S = 8.0
 # A leg that owes NOTHING never sends an add_items_to_trade at all, so there is
 # nothing in flight to wait for: the API states the count up front and this path
 # only runs when it said zero. Measured, the old 8s grace bound every single
@@ -150,8 +146,13 @@ class TradeSession:
     # still makes the last report stale. Folding it into reported_offers would
     # also break the confirm-time check that the offers have not moved.
     reported_partner_accepted: bool | None = None
-    # What the API says this bot owes. None means it never said.
-    expected_app_count: int = 0
+    # What the API says this bot owes. None means it never SAID - which is not
+    # the same as saying zero, and the two want opposite waits: a leg that owes
+    # nothing should proceed at once, a leg whose count never arrived has to
+    # wait for the items it may still be about to be told about. Defaulting to
+    # 0 made "no answer" mean "nothing to offer", and one caller
+    # (bot-socketio's operator path) sends no count at all.
+    expected_app_count: int | None = None
     accept_approved: bool = False
     # WHICH leg the API approved. An approval is permission to make an
     # irreversible tap, and it is granted for one leg's offer - so it has to

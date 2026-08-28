@@ -722,11 +722,18 @@ class TradeDriver:
             # left the bot in a window it could never fill and the trade died on
             # the backend timeout with the items never offered.
             owed = self.session.expected_app_count
+            # Only a stated ZERO is allowed to hurry. An unstated count is not
+            # zero: it is an answer that has not arrived, and giving up on it
+            # after a second leaves the bot in a window it could have filled.
             grace = LEG_EMPTY_GRACE_S if owed == 0 else LEG_ITEMS_GRACE_S
             if self.session.elapsed(now) < grace:
                 out.detail = f"waiting for the leg (owes {owed})"
                 return out
-            if owed:
+            if owed != 0:
+                # None as well as a positive count. `if owed:` treated "the API
+                # never said" exactly like "the API said zero", so a leg whose
+                # count never arrived waited the long grace and then reported an
+                # EMPTY offer as final instead of giving up on it.
                 self.session.abort(CancelReason.BOT_MISSING_ITEMS, now)
                 out.state, out.action, out.detail = (
                     self.session.state,
