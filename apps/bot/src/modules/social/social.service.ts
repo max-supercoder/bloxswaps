@@ -25,7 +25,10 @@ import {
 import { BotService } from "../bot/bot.service";
 import { TradeService } from "../trade/trade.service";
 import { UserService } from "../user/user.service";
-import { SOCIALS_CONFIG } from "./constants/social.constants";
+import {
+  LOBBY_CHECK_MISSES_BEFORE_RESTART,
+  SOCIALS_CONFIG,
+} from "./constants/social.constants";
 import { CookieManagerService } from "./cookie-manager.service";
 import { FriendRequestService } from "./friend-request.service";
 import { CacheInstance } from "./social-cache.service";
@@ -77,6 +80,9 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     null;
   private lobbyStatusPollingIntervalRef: ReturnType<typeof setInterval> | null =
     null;
+
+  /** Consecutive lobby checks that said "not in lobby", per bot. */
+  private readonly lobbyCheckMisses = new Map<Bot["id"], number>();
 
   private friendRequestCleanupIntervalRef: ReturnType<
     typeof setInterval
@@ -698,10 +704,39 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
             Number(placeId),
             cookie.cookie,
           );
-          // PrivateServer.id is the running instance's JobId, so when the lua has told us which
-          // server it is in this is an identity check rather than a search of a roster Roblox may
-          // have truncated. Falls back to the roster for a bot that has not reported one yet.
+          // This endpoint answers "which private servers can THIS COOKIE see",
+          // which is not the same question as "is the bot in its lobby". When
+          // the lobby is owned by another account it is not in the list at all,
+          // and Roblox returns an empty `players` array and a null `id` for the
+          // entries it does return. Measured against the live fleet:
+          //
+          //   HTTP 200, 2 servers visible to the lobby owner's own cookie
+          //     id=null      owner=prioq02        playing=0  players=[]
+          //     id=ae98c5cb  owner=SwirlyBloxRbx  playing=0  players=[]
+          //
+          // Neither is the server the bot is actually sitting in. So the check
+          // could never return true, and it restarted the bot every ten minutes
+          // for as long as it had been running - taking the lobby owner, and
+          // with it every inventory scan, down for ~43s in every 10 minutes.
+          //
+          // A check that cannot say YES must not be allowed to say NO. Each
+          // path below decides whether the data it needs is even present, and
+          // returns without a verdict when it is not.
           const reportedJobId = this.botService.reportedJobId(owner.id);
+          const canIdentify = servers.some((s) => Boolean(s.id));
+          const canSeeRosters = servers.some((s) => s.players.length > 0);
+
+          if (reportedJobId ? !canIdentify : !canSeeRosters) {
+            this.inOwnServer.delete(owner.id);
+            this.lobbyCheckMisses.delete(owner.id);
+            this.logger.debug(
+              `Lobby check for ${owner.id} took no reading: ` +
+                `${servers.length} server(s) visible, ` +
+                `${reportedJobId ? "none carry a JobId" : "no rosters returned"}`,
+            );
+            return true;
+          }
+
           const isBotInLobby = reportedJobId
             ? servers.some((s) => s.id === reportedJobId)
             : servers.some((s) =>
@@ -709,7 +744,22 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
               );
           this.inOwnServer.set(owner.id, isBotInLobby);
 
-          if (!isBotInLobby) {
+          if (isBotInLobby) {
+            this.lobbyCheckMisses.delete(owner.id);
+          } else {
+            // Restarting a bot is expensive - it drops the socket, so every
+            // inventory scan and every leg on that lobby fails while it comes
+            // back. One reading is not enough to spend that on.
+            const misses = (this.lobbyCheckMisses.get(owner.id) ?? 0) + 1;
+            this.lobbyCheckMisses.set(owner.id, misses);
+            if (misses < LOBBY_CHECK_MISSES_BEFORE_RESTART) {
+              this.logger.warn(
+                `Lobby check for ${owner.id} says not in lobby ` +
+                  `(${misses}/${LOBBY_CHECK_MISSES_BEFORE_RESTART}) - waiting for confirmation`,
+              );
+              return true;
+            }
+            this.lobbyCheckMisses.delete(owner.id);
             await this.socialErrorService.logError(
               new Error("Bot not found in lobby"),
               {

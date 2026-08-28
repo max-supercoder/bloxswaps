@@ -5,6 +5,13 @@
 
 import type { SocialsConfig } from "../types/social.types";
 
+// How many consecutive lobby checks must say "not in lobby" before the bot is
+// restarted. A restart drops the socket, and the lobby owner is the only bot
+// that can scan an inventory, so every scan and every leg on that lobby fails
+// while it comes back - about 43 seconds. Two readings ten minutes apart is a
+// bot that is genuinely gone, not a bot Roblox happened not to list.
+export const LOBBY_CHECK_MISSES_BEFORE_RESTART = 2;
+
 /**
  * Main configuration object for the socials module
  * All timing values are in milliseconds
