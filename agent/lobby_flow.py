@@ -362,16 +362,34 @@ CLAIM_BADGE_BOX = (430, 128, 68, 40)
 def detect_claim(frame: np.ndarray, *, root: Path | None = None) -> TemplateMatch | None:
     """The post-trade claim modal is up.
 
-    A completed trade does not put the received items straight into the
-    inventory: it shows one modal per item with "Claim (n/N)". Until they are
-    claimed the payout is stranded, and the modal is NOT the lobby — a
-    classifier that calls it lobby leaves a real trade half-settled.
+    The items are ALREADY in the inventory. This modal is a notification that
+    they arrived, and claiming only dismisses it - nothing is stranded by
+    leaving it up, and the trade is settled whether it is tapped or not.
+
+    It is still worth clearing, for two reasons that have nothing to do with the
+    payout. It covers the screen, including the leaderboard every later trade
+    request is sent from, so a bot that cannot see it is blind until it goes.
+    And it names what arrived, which is the bot's own first-hand record of the
+    receiving half of a trade - evidence, not custody.
     """
     # Two labels, one meaning: "Claim (n/N)" for a multi-item receipt and a plain
     # "Claim" when only one item came back. They do not match each other, and
     # matching only the first left every single-item payout unclaimed.
+    #
+    # The multi-item label carries a COUNT that changes as the modals are worked
+    # through, so its template can never match exactly - the digits are part of
+    # the crop. Measured over 32 frames:
+    #
+    #   "Claim (1/4)" live      0.713   <- its ceiling, not a poor reading
+    #   a single-item modal     0.566
+    #   no modal at all (30)    0.397 and below
+    #
+    # At 0.80 the count-bearing button was unmatchable, so a four-item
+    # notification sat on screen covering the leaderboard and the bot recorded no
+    # evidence of what it received. The plain label has fixed text, matches
+    # 1.000, and keeps the strict bar.
     specs = _specs(root)
-    return _hit(frame, specs, "claim_button", threshold=0.80) or _hit(
+    return _hit(frame, specs, "claim_button", threshold=0.60) or _hit(
         frame, specs, "claim_button_single", threshold=0.80
     )
 
@@ -407,11 +425,12 @@ def claim_all(
     clock = clock or SystemClock()
     claimed: list[tuple[str, int]] = []
 
-    # The window closing and the payout modal appearing are a race, and a single
+    # The window closing and the notification appearing are a race, and a single
     # look lost it: the same deposit claimed cleanly once and reported
     # "closed_without_receipt" the next time, which withholds the only proof the
-    # receiving half of the trade happened. Waited for ONCE - a give-only leg has
-    # no modal at all, and must not pay this on every trade.
+    # receiving half of the trade happened. The items are not at stake either
+    # way - the evidence is. Waited for ONCE: a give-only leg has no modal at
+    # all, and must not pay this on every trade.
     deadline = clock.now() + first_wait_s
     frame = driver.screenshot()
     while detect_claim(frame, root=root) is None and clock.now() < deadline:
