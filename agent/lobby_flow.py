@@ -104,12 +104,9 @@ def dismiss_join_prompt(
 
     # Play, not the Join beside a friend's name: the bot reaches its own server
     # through its deeplink, and joining whoever happens to be listed would put
-    # it in the wrong game.
-    play = _hit(frame, _specs(root), "join_prompt_play")
-    if play is None:
-        return FlowStepResult(ok=False, action="join_prompt", detail="play_not_found")
-
-    x, y = play.center
+    # it in the wrong game. The heading above already identified the scene, so
+    # this is a pinned tap like every other button, not a second detection.
+    x, y = point_for("join_prompt_play", frame)
     driver.tap(x, y)
     clock.sleep(settle_s)
     return FlowStepResult(ok=True, action="join_prompt", detail="tapped_play", taps=[(x, y)])
