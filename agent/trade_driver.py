@@ -54,6 +54,8 @@ from agent.trade_window import (
     read_offer,
     same_player,
     side_has_accepted,
+    SLOT_H,
+    SLOT_W,
     slot_box,
     slot_is_chroma,
 )
@@ -63,7 +65,22 @@ logger = logging.getLogger(__name__)
 # Where the quantity badge sits on an OFFER slot, which is not where the
 # inventory grid puts it. Passed to the artwork matcher so those pixels are not
 # read as artwork: they say how many, not which.
+#
+# In REFERENCE units, like every other box in trade_window - so it has to be
+# scaled to the crop it is masking. The slot box is scaled (slot_box().scaled())
+# and this was not, which is only invisible because the rig captures at the
+# reference width. On a host rendering wider, the mask would cover a quarter of
+# the badge and the rest would be compared as artwork.
 OFFER_BADGE = (BADGE_W, BADGE_H)
+
+
+def offer_badge(crop) -> tuple[int, int]:
+    """OFFER_BADGE scaled to the crop actually being read."""
+    height, width = crop.shape[:2]
+    return (
+        max(1, round(BADGE_W * width / SLOT_W)),
+        max(1, round(BADGE_H * height / SLOT_H)),
+    )
 
 # How long a slot may stay unidentifiable before the leg is called off by name.
 #
@@ -164,7 +181,7 @@ def _looks_like_itself(
     from agent.artwork import forced_choice
 
     winner, fit, reason = forced_choice(
-        crop, [item], OFFER_BADGE, ACCEPTED_BANNER if banner else None
+        crop, [item], offer_badge(crop), ACCEPTED_BANNER if banner else None
     )
     if winner is item:
         return True
@@ -208,7 +225,7 @@ def _beats_lookalikes(
     from agent.artwork import forced_choice
 
     winner, margin, reason = forced_choice(
-        crop, [item, *rivals], OFFER_BADGE, ACCEPTED_BANNER if banner else None
+        crop, [item, *rivals], offer_badge(crop), ACCEPTED_BANNER if banner else None
     )
     if winner is item:
         return True
@@ -267,7 +284,7 @@ def resolve(
     from agent.artwork import forced_choice
 
     winner, margin, reason = forced_choice(
-        crop, viable, OFFER_BADGE, ACCEPTED_BANNER if banner else None
+        crop, viable, offer_badge(crop), ACCEPTED_BANNER if banner else None
     )
     if winner is None:
         logger.info(
@@ -990,7 +1007,9 @@ class TradeDriver:
             for index, (label, quantity) in enumerate(read_offer(frame, reader, side)):
                 if not normalize(label):
                     return None
-                card_rarity = rarity_from_plate(frame, label_box(side, index))
+                card_rarity = rarity_from_plate(
+                    frame, label_box(side, index).scaled(screen)
+                )
                 card_chroma = slot_is_chroma(frame, side, index)
                 expected = candidates_for(self.session)
                 item = resolve(
