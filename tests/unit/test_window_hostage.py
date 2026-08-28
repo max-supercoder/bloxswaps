@@ -551,3 +551,50 @@ def test_a_cancel_for_a_leg_we_have_not_been_told_we_hold_is_kept() -> None:
     ), "it cannot be obeyed before we know which leg we hold"
     assert runner.session.cancel_named_leg == 77, "but it must not be forgotten"
     assert not runner.session.declined
+
+
+def test_the_offer_is_reported_while_the_accept_cooldown_runs(frames_confirm) -> None:
+    """The button gates the TAP, not the report.
+
+    MEASURED: a withdrawal filled both its slots correctly, then sat for 60
+    seconds saying "not offering accept (filled_cooldown)" with nothing sent to
+    the API at all, and died BOT_TIMEOUT. `filled_cooldown` is also what the
+    classifier returns when the button could not be LOCATED, so a button it never
+    found held the whole trade in silence.
+    """
+    import numpy as np
+
+    from agent import trade_driver
+    from agent.trade_driver import TradeDriver
+
+    clock = _Clock()
+    session = _session()
+    session.enter(TradeState.READY, clock.now())
+
+    frame = np.zeros((450, 800, 3), dtype=np.uint8)
+    offer = {"botItems": [{"name": "Gifts", "quantity": 1, "category": ""}],
+             "userItems": []}
+
+    trade = TradeDriver(session, clock=clock)
+    trade._observe = lambda _f, _r: offer
+    monkey = trade_driver.detect_trade_window
+    trade_driver.detect_trade_window = lambda _f: "filled_cooldown"
+    trade_driver.side_has_accepted = lambda _f, _s: False
+    try:
+        class _Out:
+            def __init__(self):
+                self.state = self.action = self.detail = None
+                self.taps: list = []
+                self.events: list = []
+
+            def event(self, name, **data):
+                self.events.append((name, data))
+
+        out = trade._in_ready(None, None, frame, _Out(), clock.now())
+    finally:
+        trade_driver.detect_trade_window = monkey
+
+    assert [name for name, _ in out.events] == ["trade_accept_requested"], (
+        "the API cannot judge an offer it was never sent"
+    )
+    assert out.taps == [], "and nothing may be tapped while the button is not ready"

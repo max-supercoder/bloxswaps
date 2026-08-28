@@ -796,10 +796,19 @@ class TradeDriver:
         kind = detect_trade_window(frame)
         if kind is None:
             return self._window_vanished(out, now)
-        if kind != "filled_ready":
-            out.detail = f"not offering accept ({kind})"
-            return out
 
+        # The button gates the TAP, not the report. Returning here without
+        # reporting meant the API never saw the offer at all while the accept
+        # cooldown ran - and `filled_cooldown` is also what the classifier
+        # returns when the button simply could not be located, so a button it
+        # never found held the trade in silence until the backend timed it out.
+        # MEASURED: a withdrawal filled both its slots correctly and then sat for
+        # 60 seconds saying "not offering accept (filled_cooldown)" with nothing
+        # sent, and died BOT_TIMEOUT.
+        #
+        # Reporting through the cooldown is also the faster order: the API can
+        # judge the offer while the countdown runs, so the yes is already in hand
+        # when the button turns green.
         observed = self._observe(frame, reader)
         if observed is None:
             out.detail = "a slot holds something that cannot be read"
@@ -869,6 +878,13 @@ class TradeDriver:
             # Whether the partner has accepted decides whether the API will ever
             # approve, so a held trade that times out is unreadable without it.
             out.detail = f"awaiting approval (partner_accepted={partner_accepted})"
+            return out
+
+        if kind != "filled_ready":
+            # Approved, but the button is not offering itself yet: the accept
+            # cooldown is still running, or it could not be located on this
+            # frame. Either way there is nothing to tap, and the approval keeps.
+            out.detail = f"approved, waiting for the button ({kind})"
             return out
 
         button = self._accept_button(frame)
