@@ -33,8 +33,21 @@ class ItemMatchError(Exception):
 
 
 def normalize(text: str) -> str:
-    """Casefold, fold confusable glyphs, drop everything non-alphanumeric."""
-    folded = text.strip().translate(_CONFUSABLES).lower()
+    """Casefold, fold confusable glyphs, drop everything non-alphanumeric.
+
+    Lowercase FIRST. Folding first made the result depend on the case it
+    arrived in: the table carries lowercase `l` but not capital `L`, so a
+    capital L survived the fold and only then became a real `l`, while a
+    lowercase l had already become `i`. `Lantern` normalized to `lantern` and a
+    read of `lantern` to `iantern`, and the two never matched - across 40
+    catalogue items, every one holding a capital L: Lantern, Laser, Lava,
+    Leaves, Lights, Log, Luger, Logchopper, Latte, Lil' Alien.
+
+    Measured over the catalogue, lowercasing first takes those 40 to 0 and
+    creates no new collisions. Folding collapses exactly one distinct pair in
+    1080 items - `Candies` and `Candles` - and those genuinely do look alike.
+    """
+    folded = text.strip().lower().translate(_CONFUSABLES)
     return "".join(c for c in folded if c.isalnum())
 
 
@@ -73,6 +86,22 @@ def match_item_name(ocr_text: str, candidates: list[str]) -> str:
         raise ItemMatchError(
             f"no candidate matches {ocr_text!r} (best {best!r} at {best_score:.2f})"
         )
+
+    # An exact reading is not ambiguous. Measured over 244 real name plates,
+    # every resolution failure that survived a perfect read was this rule
+    # throwing one away: `Carrots` read at 1.00 refused because `Carrot` scores
+    # 0.92 against it, `Pumpkin` refused because of `Pumpking`. The margin
+    # exists to catch a close GUESS, and an exact hit is not one.
+    #
+    # Two candidates that normalize identically are genuinely ambiguous - the
+    # reading cannot separate them - so those still refuse.
+    exact = [name for hit, name in ranked if hit == 1.0]
+    if len(exact) > 1:
+        raise ItemMatchError(
+            f"{ocr_text!r} normalizes identically to {', '.join(sorted(exact))}"
+        )
+    if exact:
+        return exact[0]
 
     runner_up = ranked[1][0] if len(ranked) > 1 else 0.0
     if best_score - runner_up < MIN_MARGIN:

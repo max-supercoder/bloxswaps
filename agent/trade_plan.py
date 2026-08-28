@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from agent.reading import explains
 from agent.item_match import normalize, score
 
 # ItemRarity as the ENUM declares it (schema.prisma) — NOT the order the grid
@@ -91,7 +92,19 @@ def rarity_index(rarity: str | None) -> int:
 
 
 def is_chroma_name(name: str) -> bool:
-    return _CHROMA_MARKER in normalize(name)
+    """Whether a DISPLAY NAME names the chroma variant.
+
+    A whole word, or the end of one - `Chroma`, `Boneblade Chroma` - and not a
+    substring anywhere in it. MEASURED over the catalogue: as a plain substring
+    this matched `Chromatic` and nothing else, so it had two false positives and
+    ZERO true ones. Both `Chromatic_G_2023` and `Chromatic_K_2023` were made
+    unidentifiable by it: the chroma chip is a hard gate, the card has no chip,
+    the plan line insisted on one, and every card of them was refused.
+    """
+    return any(
+        word == _CHROMA_MARKER or word.endswith(_CHROMA_MARKER)
+        for word in (normalize(part) for part in name.split())
+    )
 
 
 def plan_order(items: list[PlanItem]) -> list[PlanItem]:
@@ -144,11 +157,55 @@ def matches(
     # live — a tap meant for Rainbow landed on Rainbow Gun once the grid
     # reflowed. Extra letters on the card mean it is a DIFFERENT item, and MM2
     # has many such pairs (Flowerwood/FlowerwoodGun, Rainbow/Rainbow Gun).
+    #
     seen, want = normalize(label), normalize(wanted)
+    if seen and want and seen != want and len(seen) == len(want):
+        # Same length means nothing was LOST - merges and drops both shorten -
+        # and every glyph this reader actually confuses is already folded away
+        # by `normalize` (l/1/|/! to i, 0 to o, 5 to s, 8 to b, 2 to z). So a
+        # difference that survives at equal length is a real difference, not a
+        # misread, unless the generative model can account for it.
+        #
+        # This is what was wrongly pairing the numbered families. `Glitch1` and
+        # `Glitch2` normalize to `giitchi` and `giitchz`, neither explains the
+        # other, and they were being matched on the symmetric score alone -
+        # 0.857, over the 0.72 floor - which put them in the rival table, which
+        # made both items UNSERVABLE and refused every trade holding one.
+        # Measured over the catalogue: 0 honest reads refused, 248 cross-item
+        # acceptances removed, including all of Sparkle 1-10 against each other.
+        if not (explains(wanted, label) or explains(label, wanted)):
+            return False
+
     if seen and want and seen != want:
         longer, shorter = (seen, want) if len(seen) > len(want) else (want, seen)
-        if longer.startswith(shorter) and len(longer) - len(shorter) >= 3:
-            return False
+        if longer.startswith(shorter):
+            # The card shows MORE than the item is called. Reading damages a
+            # name by merging and dropping strokes, both of which only ever
+            # SHORTEN it, so no reading of this item could have produced what
+            # is on screen: it is a different item. Counting the extra
+            # characters instead let the worst pair in the game through -
+            # `normalize` folds l to i, so "eternai" and "eternaiii" differ by
+            # two and slipped under a three-character rule - and the artwork
+            # cannot clean that up afterwards: measured on the live crop, an
+            # Eternal II card scores 0.962 against Eternal II's render and
+            # 0.905 against plain Eternal's, a margin of 0.057 against a 0.120
+            # requirement.
+            #
+            # Running the reading model on the READING to let it shrink once
+            # more is not the answer either. The reader already spends its one
+            # drop getting to what it handed over, and a second one composes
+            # into the two-drop path reading.py exists to forbid: an
+            # `Eternal II` plate read `eternaii` would explain plain `Eternal`.
+            if seen == longer:
+                return False
+            # The card shows LESS. That IS what reading does, so this side
+            # stays as it was: an item with lookalikes cannot be settled by its
+            # picture, so its name has to explain the loss, and everything else
+            # is held to the length rule.
+            if item.lookalikes and not explains(wanted, label):
+                return False
+            if len(longer) - len(shorter) >= 3:
+                return False
 
     return score(label, wanted) >= minimum
 
@@ -162,8 +219,8 @@ def best_match(
     minimum: float = 0.72,
 ):
     """The plan item this card is, or None. Ties resolve to nothing."""
-    scored = [
-        (score(label, base_name(i.display_name)), i)
+    allowed = [
+        i
         for i in items
         if matches(
             label,
@@ -173,8 +230,45 @@ def best_match(
             minimum=minimum,
         )
     ]
-    if not scored:
+    if not allowed:
         return None
+
+    # Which of these could have PRODUCED this reading. `score` is symmetric, so
+    # it cannot tell which way the damage went and ranks a read that lost
+    # information best against the shorter name that never had it: measured on
+    # a live card, 'Eternal III' read as 'Eternal m' and scored 0.933 against
+    # plain `Eternal` and 0.778 against itself - its own name came fourth.
+    #
+    # Generation is directional and gets it right, because only `Eternal III`
+    # can produce `Eternal m`. It decides only when exactly ONE candidate
+    # explains the reading; two would be a genuine ambiguity and fall through
+    # to the score, and none means the reading is damaged in a way this model
+    # does not know about, which is not licence to guess.
+    explained = [i for i in allowed if explains(base_name(i.display_name), label)]
+    if len(explained) == 1:
+        # Unless the one name that explains the reading is a SHORTENING of
+        # another name on the table. Generation is directional but the model is
+        # not complete: it does not know about a clipped tail, so a `Snowflakes`
+        # card read `Snowflake` has no explanation for its own name while
+        # `Snowflake` explains it exactly, and the wrong item wins uniquely.
+        # Measured over the catalogue, that shape is the whole of the damage -
+        # it turned 30 answers wrong, 6 of them from a refusal the score path
+        # had already reached, on `Sparkle10`/`Sparkle1`, `Candles`/`Candle`,
+        # `Ornament1`/`Ornament` and `Eternal II`/`Eternal`. Refusing these
+        # leaves them to the artwork, which is what the rival table is for.
+        mine = normalize(base_name(explained[0].display_name))
+        shortened = any(
+            other != mine and other.startswith(mine)
+            for other in (
+                normalize(base_name(i.display_name))
+                for i in allowed
+                if i is not explained[0]
+            )
+        )
+        if not shortened:
+            return explained[0]
+
+    scored = [(score(label, base_name(i.display_name)), i) for i in allowed]
     scored.sort(key=lambda pair: pair[0], reverse=True)
     if len(scored) > 1 and scored[0][0] - scored[1][0] < 0.08:
         return None
