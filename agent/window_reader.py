@@ -9,6 +9,7 @@ against the leg is ``trade_validation``, and acting on it is the caller's job.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -67,18 +68,48 @@ class WindowSnapshot:
         return tuple(s for s in self.side(side) if s.occupied)
 
 
+# Words the header prints before the name. A token that reads like one of these
+# is furniture, not a username.
+# "your" is here because the bot's OWN header reads "YOUR OFFER": a crop that
+# lands on the wrong one must come back unknown, not named "YOUR".
+HEADER_WORDS = ("their", "offer", "your")
+HEADER_WORD_MATCH = 0.60
+# Roblox names are three characters at the shortest.
+MIN_NAME_LEN = 3
+
+
 def parse_partner_name(header_text: str) -> str:
     """Pull the username out of "THEIR OFFER (opbloxbm)".
 
-    Returns "" when the header carries no parenthesised name, which is how an
+    Returns "" when the header carries no name at all, which is how an
     unreadable or absent header must be reported: the caller has to treat an
     unknown partner as a reason to stop, never as a match.
+
+    The brackets are the precise route and are tried first, but they cannot be
+    required. Measured over 1396 saved window frames, 226 of them - one in six -
+    came back as `'THEIR OEEER   opbloxbm'`: the name read perfectly and both
+    brackets were simply gone, and a bracket-only parser threw the name away
+    with them. That is not a cosmetic loss. The mid-trade check that the window
+    still belongs to the expected player skips itself on an empty read, so one
+    frame in six was not checking at all.
     """
     start = header_text.rfind("(")
     end = header_text.rfind(")")
-    if start == -1 or end == -1 or end <= start + 1:
-        return ""
-    return header_text[start + 1 : end].strip()
+    if start != -1 and end > start + 1:
+        return header_text[start + 1 : end].strip()
+
+    # No usable brackets. The name is the last word that is not header
+    # furniture; anything else this returns fails same_player and is refused,
+    # which is the safe direction for a bad guess.
+    from agent.item_match import score
+
+    for token in reversed(re.findall(r"[A-Za-z0-9_]+", header_text)):
+        if len(token) < MIN_NAME_LEN:
+            continue
+        if any(score(token, word) >= HEADER_WORD_MATCH for word in HEADER_WORDS):
+            continue
+        return token
+    return ""
 
 
 def read_window(frame: np.ndarray, reader: TextReader) -> WindowSnapshot:

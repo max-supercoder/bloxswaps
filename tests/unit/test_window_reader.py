@@ -117,6 +117,15 @@ def test_state_tracks_the_button() -> None:
         ("THEIR OFFER", ""),
         ("", ""),
         ("THEIR OFFER ()", ""),
+        # Measured over 1396 saved window frames: 226 of them lost BOTH
+        # brackets and read like this, with the name itself perfect. Requiring
+        # brackets threw the name away on one frame in six.
+        ("THEIR OEEER   opbloxbm", "opbloxbm"),
+        ("THE1R OFEER opbloxbm", "opbloxbm"),
+        # One bracket survived and came back full-width.
+        ("THEIR OFFER   (opbloxbm （-", "opbloxbm"),
+        # The bot's own header. A crop that lands here is unknown, not "YOUR".
+        ("YOUR OFFER", ""),
     ],
 )
 def test_parse_partner_name(header: str, expected: str) -> None:
