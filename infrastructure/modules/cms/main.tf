@@ -143,7 +143,8 @@ resource "aws_vpc_security_group_egress_rule" "cms_outbound" {
   security_group_id = aws_security_group.cms.id
   cidr_ipv4         = "0.0.0.0/0"
   ip_protocol       = "-1"
-  description       = "RDS, S3, the public site, and the load balancer's signing keys"
+  # No apostrophes: AWS rejects them in security group rule descriptions
+  description       = "RDS, S3, the public site, and the load balancer signing keys"
 }
 
 # =========================================
