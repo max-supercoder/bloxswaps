@@ -73,6 +73,10 @@ class Scene(str, Enum):
     CLAIM = "claim"
     LOADING = "loading"
     LOBBY = "lobby"
+    # Roblox's own app, outside any game. Where a join starts and where a lost
+    # one lands, and NOT an unnamed scene - it was the great majority of what
+    # the agent had been saving as one.
+    ROBLOX_APP = "roblox_app"
     UNKNOWN = "unknown"
 
 
@@ -88,6 +92,7 @@ ALLOWED_NEXT: dict[Scene, frozenset[Scene]] = {
             Scene.JOIN_PROMPT,
             Scene.CLAIM,
             Scene.LOADING,
+            Scene.ROBLOX_APP,
         }
     ),
     Scene.TRADE_REQUEST: frozenset(
@@ -96,6 +101,7 @@ ALLOWED_NEXT: dict[Scene, frozenset[Scene]] = {
             Scene.TRADE_WINDOW,
             Scene.LOBBY,
             Scene.LOADING,
+            Scene.ROBLOX_APP,
         }
     ),
     Scene.TRADE_WINDOW: frozenset(
@@ -104,6 +110,7 @@ ALLOWED_NEXT: dict[Scene, frozenset[Scene]] = {
             Scene.LOBBY,
             Scene.CLAIM,
             Scene.LOADING,
+            Scene.ROBLOX_APP,
         }
     ),
     Scene.DEVICE_SELECT: frozenset(
@@ -112,6 +119,7 @@ ALLOWED_NEXT: dict[Scene, frozenset[Scene]] = {
             Scene.JOIN_PROMPT,
             Scene.LOADING,
             Scene.LOBBY,
+            Scene.ROBLOX_APP,
         }
     ),
     Scene.CLAIM: frozenset(
@@ -120,6 +128,7 @@ ALLOWED_NEXT: dict[Scene, frozenset[Scene]] = {
             Scene.LOBBY,
             Scene.TRADE_REQUEST,
             Scene.LOADING,
+            Scene.ROBLOX_APP,
         }
     ),
     Scene.JOIN_PROMPT: frozenset(
@@ -128,6 +137,7 @@ ALLOWED_NEXT: dict[Scene, frozenset[Scene]] = {
             Scene.DEVICE_SELECT,
             Scene.LOADING,
             Scene.LOBBY,
+            Scene.ROBLOX_APP,
         }
     ),
     Scene.LOADING: frozenset(
@@ -137,6 +147,7 @@ ALLOWED_NEXT: dict[Scene, frozenset[Scene]] = {
             Scene.DEVICE_SELECT,
             Scene.TRADE_REQUEST,
             Scene.TRADE_WINDOW,
+            Scene.ROBLOX_APP,
         }
     ),
     Scene.DISCONNECT: frozenset(
@@ -145,6 +156,16 @@ ALLOWED_NEXT: dict[Scene, frozenset[Scene]] = {
             Scene.LOADING,
             Scene.LOBBY,
             Scene.DEVICE_SELECT,
+            Scene.ROBLOX_APP,
+        }
+    ),
+    Scene.ROBLOX_APP: frozenset(
+        {
+            Scene.ROBLOX_APP,
+            Scene.JOIN_PROMPT,
+            Scene.DEVICE_SELECT,
+            Scene.LOADING,
+            Scene.LOBBY,
         }
     ),
     # From unknown, any recovery scene is legal.
@@ -176,6 +197,21 @@ class StateMachine:
     # When the CURRENT scene was first seen. A scene that does not change is
     # indistinguishable from one that is stuck without this.
     entered_at: float = 0.0
+    # When the client was last INSIDE the game. See out_of_game_for.
+    out_of_game_since: float | None = None
+
+    def out_of_game_for(self, now: float) -> float:
+        """How long the client has been outside the game, however it looks.
+
+        LOADING and ROBLOX_APP are one condition with two faces, and they
+        alternate while a join limps along. `held_for` restarts on every change
+        of scene, so timing them apart meant the stall clock was reset by the
+        very flapping that proves it is stuck.
+        """
+        if self.scene not in (Scene.LOADING, Scene.ROBLOX_APP):
+            return 0.0
+        started = self.out_of_game_since
+        return 0.0 if started is None else now - started
 
     def held_for(self, now: float) -> float:
         """How long the current scene has been up."""
@@ -189,6 +225,13 @@ class StateMachine:
         """
         if candidate != self.scene:
             self.entered_at = now
+        # Kept across the flapping, so a join that alternates between the app
+        # and the loading screen still ages.
+        out_of_game = candidate in (Scene.LOADING, Scene.ROBLOX_APP)
+        if not out_of_game:
+            self.out_of_game_since = None
+        elif self.out_of_game_since is None:
+            self.out_of_game_since = now
         if self.scene is None:
             decision = TransitionDecision(
                 accepted=True,
@@ -199,52 +242,63 @@ class StateMachine:
             self.scene = candidate
             return decision
 
-        if is_legal_transition(self.scene, candidate):
-            reason = "ok"
-            if candidate == Scene.DISCONNECT and candidate not in ALLOWED_NEXT.get(
-                self.scene, frozenset()
-            ):
-                reason = "disconnect_any"
-            elif candidate == Scene.UNKNOWN:
-                reason = "unknown_soft"
-            decision = TransitionDecision(
-                accepted=True,
-                from_scene=self.scene,
-                to_scene=candidate,
-                reason=reason,
+        reason = "ok"
+        if not is_expected_transition(self.scene, candidate):
+            # Counted and logged, and then ACTED ON. See is_expected_transition.
+            self.illegal_count += 1
+            reason = "unexpected"
+            logger.warning(
+                "unexpected_transition from=%s to=%s count=%s - acting on it anyway",
+                self.scene.value,
+                candidate.value,
+                self.illegal_count,
             )
-            self.scene = candidate
-            return decision
-
-        self.illegal_count += 1
+        elif candidate == Scene.DISCONNECT and candidate not in ALLOWED_NEXT.get(
+            self.scene, frozenset()
+        ):
+            reason = "disconnect_any"
+        elif candidate == Scene.UNKNOWN:
+            reason = "unknown_soft"
         decision = TransitionDecision(
-            accepted=False,
+            accepted=True,
             from_scene=self.scene,
             to_scene=candidate,
-            reason="illegal",
+            reason=reason,
         )
-        logger.warning(
-            "illegal_transition from=%s to=%s count=%s",
-            self.scene.value,
-            candidate.value,
-            self.illegal_count,
-        )
+        self.scene = candidate
         return decision
 
 
-def is_legal_transition(current: Scene | None, candidate: Scene) -> bool:
-    """Return True if ``current → candidate`` is allowed.
+def is_expected_transition(current: Scene | None, candidate: Scene) -> bool:
+    """Whether ``current -> candidate`` is a sequence we have seen before.
 
-    Rules:
-    - First observation (``current is None``) always legal.
-    - ``UNKNOWN`` and ``DISCONNECT`` are always legal targets.
-    - Otherwise candidate must be in ``ALLOWED_NEXT[current]``.
+    Not a permission. A scene is read from its own anchor on the frame in front
+    of the agent, and a scene that was READ is real whether or not the previous
+    one predicted it - so this says "surprising", and surprising is logged, not
+    obeyed.
+
+    It used to veto the handler. MEASURED on the captures the agent saved: a
+    REAL incoming trade request, Accept and Decline on screen, arrived while the
+    machine's last scene was the join prompt. `join_prompt -> trade_request` was
+    not in the table, so the request was refused for 20 consecutive seconds
+    until it expired - one trade lost, and nothing in the unknown bucket to say
+    why. The same shape cost ~40s of refusing to tap Play on
+    `loading -> join_prompt`.
+
+    A wrong reading is not what this protected against either: every handler
+    locates its own button by template and refuses when it cannot, so acting on
+    a misread scene taps nothing.
     """
     if current is None:
         return True
     if candidate in (Scene.UNKNOWN, Scene.DISCONNECT):
         return True
     return candidate in ALLOWED_NEXT.get(current, frozenset())
+
+
+def is_legal_transition(current: Scene | None, candidate: Scene) -> bool:
+    """Kept for callers that ask the old question. Every transition is legal."""
+    return True
 
 
 @dataclass
@@ -292,6 +346,10 @@ def detect_loading(frame: np.ndarray, *, root: Path | None = None) -> TemplateMa
     specs = _specs(root)
     return (
         _hit(frame, specs, "loading_character", threshold=0.85)
+        # The caption changes - Character, Inventory - and the box does not, so
+        # matching the WORDS misses every other stage of the same screen. The
+        # dagger is on all of them.
+        or _hit(frame, specs, "loading_logo", threshold=0.75)
         or _hit(frame, specs, "loading_1", threshold=0.75)
         or _hit(frame, specs, "loading_2", threshold=0.75)
     )
@@ -313,6 +371,10 @@ def classify_scene(frame: np.ndarray, *, root: Path | None = None) -> Scene:
         return Scene.CLAIM
     if detect_join_prompt(frame, root=root) is not None:
         return Scene.JOIN_PROMPT
+    # Before device select and loading: the app draws neither, and a bot that
+    # has fallen out of the game is not in any in-game scene at all.
+    if _hit(frame, _specs(root), "roblox_app", threshold=0.80) is not None:
+        return Scene.ROBLOX_APP
     if detect_device_select(frame, root=root) is not None:
         return Scene.DEVICE_SELECT
     if detect_loading(frame, root=root) is not None:
@@ -502,9 +564,10 @@ def tick(
         return _from_step(scene, step, from_scene=from_scene)
 
     if scene == Scene.CLAIM:
-        # Reached with no live trade: a payout left over from one that ended
-        # before this process did. Unclaimed items are stranded and the modal
-        # blocks the screen, so it is cleared here too.
+        # Reached with no live trade: a notification left over from one that
+        # ended before this process did. The items are already in the inventory,
+        # so nothing is at stake - but the modal covers the screen, so it is
+        # cleared here too.
         claimed = claim_all(driver, clock=clock, root=root, reader=reader)
         logger.info("tick_outcome action=claim detail=%d ok=True", len(claimed))
         return TickResult(
@@ -546,10 +609,19 @@ def tick(
             from_scene=from_scene,
         )
 
-    if scene == Scene.LOADING:
+    if scene in (Scene.LOADING, Scene.ROBLOX_APP):
         # A stuck loading screen looks exactly like a slow one, and only
-        # another join clears it.
-        stalled = sm is not None and sm.held_for(now) >= LOADING_STALL_S
+        # another join clears it. The Roblox app is the same problem wearing a
+        # different face: the client is OUT of the game and nothing in the game
+        # will bring it back.
+        #
+        # Both, and TOGETHER, because the two labels alternate while a join
+        # limps along - and timing them separately meant the clock restarted on
+        # every flip, so the stall never matured. MEASURED on the agent's own
+        # captures: 814 consecutive frames of the app's home screen, 203
+        # SECONDS, with no action taken and no rejoin fired, while a leg was
+        # live on the backend.
+        stalled = sm is not None and sm.out_of_game_for(now) >= LOADING_STALL_S
         if stalled and rejoin is not None:
             rejoin()
             sm.entered_at = now

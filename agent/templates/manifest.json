@@ -526,6 +526,14 @@
       "note": "MM2's own 'Loading Character...' screen, which follows device select. Distinct from the Roblox splash the loading_1/2 captures hold: those never matched this, so a booting bot classified UNKNOWN. 1.000 live, 0.30 worst case elsewhere.",
       "at": [262, 349]
     },
+    "loading_logo": {
+      "path": "loading native/loading logo.png",
+      "kind": "crop",
+      "scene": "LOADING",
+      "resolution": "800x450",
+      "at": [330, 60],
+      "note": "The MM2 dagger, which every load screen draws whatever the caption says. loading_character matches the words \"Loading Character...\" inside a box, so \"Loading Inventory...\" in the SAME box missed it and load frames piled up as unknown scenes. The logo is red on the splash and grey under the caption; greyscale correlation still reads 0.949 between them, against 0.28 and 0.22 on real trade frames."
+    },
     "respawn_confirm_native": {
       "path": "respawn native/confirm respawn.png",
       "kind": "crop",
@@ -533,6 +541,13 @@
       "resolution": "800x450",
       "note": "The blue Respawn on 'Are you sure you want to respawn your character?'. The menu tabs are GONE on this dialog, so 'the menu closed' is not evidence a respawn happened - this button being tapped is.",
       "at": [243, 252]
+    },
+    "roblox_app": {
+      "path": "roblox app/roblox wordmark.png",
+      "kind": "full_frame",
+      "scene": "ROBLOX_APP",
+      "resolution": "800x450",
+      "note": "The ROBLOX wordmark on the app's own home screen, matched anywhere in the frame because an open profile panel shifts it. 1.000 on the home screen with and without that panel, 0.45-0.52 on in-game frames - which do carry the small Roblox icon, hence the gap being worth measuring. Without it, 1,184 of the 1,297 frames the agent had saved as unknown scenes were this screen during a join, which buries any scene that is genuinely new."
     }
   }
 }

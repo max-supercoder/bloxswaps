@@ -189,32 +189,47 @@ def test_tick_unknown_captures_soft(tmp_path: Path) -> None:
     assert list(tmp_path.glob("unknown_*.png"))
 
 
-def test_is_legal_transition_boot_and_specials() -> None:
-    assert is_legal_transition(None, Scene.LOBBY)
-    assert is_legal_transition(Scene.LOBBY, Scene.UNKNOWN)
-    assert is_legal_transition(Scene.TRADE_WINDOW, Scene.DISCONNECT)
-    assert is_legal_transition(Scene.LOBBY, Scene.TRADE_REQUEST)
-    assert is_legal_transition(Scene.TRADE_REQUEST, Scene.TRADE_WINDOW)
-    assert not is_legal_transition(Scene.TRADE_WINDOW, Scene.TRADE_REQUEST)
-    assert not is_legal_transition(Scene.TRADE_WINDOW, Scene.DEVICE_SELECT)
-    assert not is_legal_transition(Scene.DEVICE_SELECT, Scene.TRADE_WINDOW)
+def test_an_unexpected_sequence_is_noted_but_still_acted_on() -> None:
+    """A scene is read from its own anchor on the frame in front of the agent,
+    so a scene that was READ is real whether or not the previous one predicted
+    it.
+
+    MEASURED on the agent's own captures: a REAL incoming trade request, Accept
+    and Decline on screen, arrived while the machine's last scene was the join
+    prompt. `join_prompt -> trade_request` was not in the table, the request was
+    refused for 20 consecutive seconds until it expired, and one trade was lost.
+    """
+    from agent.state import is_expected_transition
+
+    assert is_expected_transition(None, Scene.LOBBY)
+    assert is_expected_transition(Scene.LOBBY, Scene.TRADE_REQUEST)
+    assert is_expected_transition(Scene.TRADE_REQUEST, Scene.TRADE_WINDOW)
+
+    # Surprising, and every one of these has been seen live.
+    assert not is_expected_transition(Scene.TRADE_WINDOW, Scene.TRADE_REQUEST)
+    assert not is_expected_transition(Scene.JOIN_PROMPT, Scene.TRADE_REQUEST)
+
+    # And none of them is a reason to do nothing.
+    assert is_legal_transition(Scene.TRADE_WINDOW, Scene.TRADE_REQUEST)
+    assert is_legal_transition(Scene.JOIN_PROMPT, Scene.TRADE_REQUEST)
+    assert is_legal_transition(Scene.DEVICE_SELECT, Scene.TRADE_WINDOW)
 
 
 def test_allowed_next_covers_all_scenes() -> None:
     assert set(ALLOWED_NEXT) == set(Scene)
 
 
-def test_state_machine_rejects_illegal_and_keeps_scene() -> None:
+def test_the_machine_counts_a_surprise_and_follows_the_screen() -> None:
     sm = StateMachine()
     boot = sm.consider(Scene.TRADE_WINDOW)
     assert boot.accepted and boot.reason == "boot"
     assert sm.scene == Scene.TRADE_WINDOW
 
-    bad = sm.consider(Scene.TRADE_REQUEST)
-    assert not bad.accepted
-    assert bad.reason == "illegal"
-    assert sm.scene == Scene.TRADE_WINDOW
-    assert sm.illegal_count == 1
+    surprising = sm.consider(Scene.TRADE_REQUEST)
+    assert surprising.accepted, "the request is on the screen; refusing it loses a trade"
+    assert surprising.reason == "unexpected"
+    assert sm.scene == Scene.TRADE_REQUEST, "the machine follows what was read"
+    assert sm.illegal_count == 1, "and it is still counted, so it can be looked at"
 
     ok = sm.consider(Scene.LOBBY)
     assert ok.accepted
@@ -229,29 +244,31 @@ def test_state_machine_allows_unknown_soft() -> None:
     assert sm.scene == Scene.UNKNOWN
 
 
-def test_tick_illegal_transition_skips_handler(specs, tmp_path: Path) -> None:
-    """TRADE_WINDOW → TRADE_REQUEST is illegal: soft-capture, no accept tap."""
+def test_tick_acts_on_a_request_that_arrives_out_of_sequence(
+    specs, tmp_path: Path
+) -> None:
+    """TRADE_WINDOW -> TRADE_REQUEST is surprising, and the request is still real.
+
+    This used to soft-capture and skip the handler. Measured live on
+    join_prompt -> trade_request: 20 seconds of refusing a request that was on
+    the screen, until it expired.
+    """
     request = _bgr(specs["trade_request"].path)
     clock = FakeClock()
-    driver = ScriptedDriver([request])
+    driver = ScriptedDriver([request] * 6)
     sm = StateMachine(scene=Scene.TRADE_WINDOW)
     result = tick(
         driver,
         clock=clock,
-        policy="accept",
+        policy="decline",
         sm=sm,
         unknown_dir=tmp_path,
     )
-    assert result.ok
-    assert result.action == "illegal_transition"
-    assert result.transition_accepted is False
+    assert result.transition_accepted is True
     assert result.scene == Scene.TRADE_REQUEST
-    assert result.from_scene == Scene.TRADE_WINDOW
-    assert driver.taps == []
-    assert sm.scene == Scene.TRADE_WINDOW
-    assert sm.illegal_count == 1
-    assert result.unknown_path is not None
-    assert result.unknown_path.is_file()
+    assert sm.scene == Scene.TRADE_REQUEST
+    assert sm.illegal_count == 1, "counted, so an odd sequence can still be found"
+    assert result.action == "trade_request", "and the request was handled"
 
 
 def test_tick_legal_transition_dispatches(specs) -> None:
@@ -318,8 +335,6 @@ def test_a_window_from_a_player_with_no_trade_is_closed_at_once() -> None:
 
     assert result.action == "leave_trade_window"
     assert result.taps, "it must actually tap DECLINE"
-
-
 
 
 def test_a_window_is_waited_on_while_the_api_has_not_answered() -> None:
@@ -430,3 +445,27 @@ def test_a_window_from_an_expected_trader_is_waited_on(monkeypatch) -> None:
     assert result.taps, "it must actually tap DECLINE"
 
 
+def test_a_join_that_flaps_between_the_app_and_loading_still_ages() -> None:
+    """MEASURED on the agent's own captures: 814 consecutive frames of the
+    Roblox app home screen, 203 SECONDS, no action and no rejoin, while a leg
+    was live on the backend. The two labels alternate while a join limps along,
+    and `held_for` restarts on every change - so the stall clock was reset by
+    the very flapping that proves it is stuck."""
+    from agent.join import LOADING_STALL_S
+    from agent.state import Scene, StateMachine
+
+    sm = StateMachine()
+    sm.consider(Scene.LOBBY, 0.0)
+    assert sm.out_of_game_for(0.0) == 0.0
+
+    at = 1.0
+    sm.consider(Scene.ROBLOX_APP, at)
+    for step in range(1, 40):
+        at += LOADING_STALL_S / 8
+        sm.consider(Scene.LOADING if step % 2 else Scene.ROBLOX_APP, at)
+
+    assert sm.held_for(at) < LOADING_STALL_S, "each label is young"
+    assert sm.out_of_game_for(at) >= LOADING_STALL_S, "the condition is not"
+
+    sm.consider(Scene.LOBBY, at + 1)
+    assert sm.out_of_game_for(at + 1) == 0.0, "back in the game clears it"
