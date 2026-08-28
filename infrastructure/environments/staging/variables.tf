@@ -39,3 +39,40 @@ variable "ssh_key_name" {
   type        = string
   default     = "bloxswaps-staging-vpn-server-key-pair"
 }
+
+variable "cms_container_image" {
+  description = "ECR image the CMS service runs. The deploy workflow replaces this per release; terraform only seeds the first task definition"
+  type        = string
+}
+
+# Empty on the first apply: the Identity Center application needs the Cognito ACS URL, which does
+# not exist until that apply has run. Set it and apply again to switch federation on.
+variable "cms_saml_metadata_url" {
+  description = "SAML metadata URL of the IAM Identity Center application that federates editors into the CMS"
+  type        = string
+  default     = ""
+}
+
+variable "cms_domain_name" {
+  description = "The hostname the CMS is served on, which fixes the Cognito callback URL"
+  type        = string
+  default     = "cms.staging.bloxswaps.com"
+}
+
+variable "cms_s3_bucket" {
+  description = "Bucket editor image uploads are written to, under a cms/ prefix"
+  type        = string
+  default     = "bloxswaps-blog-assets"
+}
+
+variable "cms_s3_public_url" {
+  description = "Public base URL those uploads are served from"
+  type        = string
+  default     = "https://bloxswaps-blog-assets.s3.us-east-2.amazonaws.com"
+}
+
+variable "cms_web_app_url" {
+  description = "Public site base URL, called to purge its cache on publish"
+  type        = string
+  default     = ""
+}

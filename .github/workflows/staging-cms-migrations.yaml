@@ -1,0 +1,84 @@
+name: Bloxswaps Staging CMS Migrations
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  migrate-staging-cms:
+    name: 'Deploy Staging CMS DB Migrations'
+    runs-on: ubuntu-latest
+    environment: Staging
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::225135750159:role/GithubActionsBloxswapsStagingMigrations
+          role-session-name: gh-${{ github.run_id }}-${{ github.run_attempt }}
+          aws-region: us-east-2
+
+      - name: Fetch DB Connection Details
+        id: db-setup
+        run: |
+          echo "Locating Database: bloxswaps-staging-db..."
+
+          DB_INFO=$(aws rds describe-db-instances \
+            --db-instance-identifier bloxswaps-staging-db \
+            --query "DBInstances[0].{Endpoint:Endpoint.Address, SecretArn:MasterUserSecret.SecretArn}" \
+            --output json)
+
+          DB_HOST=$(echo $DB_INFO | jq -r '.Endpoint')
+          SECRET_ARN=$(echo $DB_INFO | jq -r '.SecretArn')
+
+          echo "Found Host: $DB_HOST"
+          echo "Found Secret ARN: $SECRET_ARN"
+
+          SECRET_JSON=$(aws secretsmanager get-secret-value \
+            --secret-id "$SECRET_ARN" \
+            --query SecretString \
+            --output text)
+
+          DB_USER=$(echo "$SECRET_JSON" | jq -r '.username')
+          DB_PASS=$(echo "$SECRET_JSON" | jq -r '.password')
+
+          ENCODED_PASS=$(node -p "encodeURIComponent('$DB_PASS')")
+          # Same instance as the API, its own logical database — decision #2 in docs/cms-port-decisions.md
+          FULL_DB_URL="postgresql://${DB_USER}:${ENCODED_PASS}@${DB_HOST}:5432/bloxswaps_cms"
+
+          echo "::add-mask::$DB_PASS"
+          echo "::add-mask::$FULL_DB_URL"
+          echo "CMS_DATABASE_URL=$FULL_DB_URL" >> $GITHUB_ENV
+
+          echo "Database URL constructed and exported."
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install dependencies
+        run: pnpm --filter @bloxswaps/cms-database install
+
+      - name: Install OpenVPN
+        run: sudo apt-get update && sudo apt-get install -y openvpn
+
+      - name: Connect to VPN
+        run: |
+          # Write cert to file
+          echo "${{ secrets.ACTIONS_STAGING_OVPN_CONFIG }}" | base64 --decode > client-config.ovpn
+
+          # Start VPN in background
+          sudo openvpn --config client-config.ovpn --daemon
+
+          echo "Waiting 10s for VPN handshake..."
+          sleep 10
+
+      # The database itself is not created here — `prisma migrate deploy` connects to an existing
+      # one. Creating bloxswaps_cms on the instance is a one-off, done before this first runs.
+      - name: Run migrations
+        run: pnpm --filter @bloxswaps/cms-database deploy

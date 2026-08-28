@@ -110,3 +110,24 @@ module "bot_api" {
   proxy_secret_arn = module.proxy.proxy_secret_arn
   proxy_url        = "https://proxy.staging.bloxswaps.com"
 }
+
+module "cms" {
+  source = "../../modules/cms"
+
+  environment     = var.environment
+  cluster_arn     = module.cluster.cluster_arn
+  vpc_id          = module.network.vpc_id
+  private_subnets = module.network.private_subnets
+  public_subnets  = module.network.public_subnets
+  certificate_arn = module.certificate.certificate_arn
+  region          = var.region
+
+  container_image = var.cms_container_image
+
+  domain_name       = var.cms_domain_name
+  saml_metadata_url = var.cms_saml_metadata_url
+
+  web_app_url   = var.cms_web_app_url
+  s3_bucket     = var.cms_s3_bucket
+  s3_public_url = var.cms_s3_public_url
+}
