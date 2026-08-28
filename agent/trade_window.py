@@ -337,6 +337,51 @@ def offer_count(frame: np.ndarray, side: str) -> int:
     return sum(slot_occupied(frame, side, i) for i in range(SLOTS_PER_SIDE))
 
 
+def offer_units(frame: np.ndarray, reader, side: str) -> int:
+    """How many ITEMS a side is offering, counting stacks.
+
+    Slots are not units. A second copy of an item already in the offer lands
+    inside the slot it is in and leaves the slot count alone, so a caller
+    watching slots cannot see it arrive - which is why adding the second of
+    anything used to be reported as landed without anything having looked.
+
+    Only the badges are read, not the labels: this answers "how much is in
+    there", and the label costs an OCR pass per slot to answer a question
+    nobody asked here.
+    """
+    screen = (frame.shape[1], frame.shape[0])
+    total = 0
+    for index in range(SLOTS_PER_SIDE):
+        if not slot_occupied(frame, side, index):
+            continue
+        badge = reader.read(badge_box(side, index).scaled(screen).crop(frame)).strip()
+        total += quantity_from_badge(badge)
+    return total
+
+
+def badges_readable(frame: np.ndarray, reader, side: str) -> bool:
+    """Whether every occupied slot's quantity badge actually read as a number.
+
+    `quantity_from_badge` answers ONE for an unreadable badge, which is the
+    right answer for a slot holding a single item and an invisible lie for a
+    stack. A caller watching for the offer to GROW needs to know the difference
+    between "it did not change" and "I could not tell".
+    """
+    screen = (frame.shape[1], frame.shape[0])
+    for index in range(SLOTS_PER_SIDE):
+        if not slot_occupied(frame, side, index):
+            continue
+        crop = badge_box(side, index).scaled(screen).crop(frame)
+        if crop is None:
+            return False
+        text = reader.read(crop).strip()
+        # A single item draws no badge at all, so empty is readable. Anything
+        # that is there but holds no digit is not.
+        if text and not any(c.isdigit() for c in text):
+            return False
+    return True
+
+
 def read_offer(frame: np.ndarray, reader, side: str) -> list[tuple[str, int]]:
     """The (label, quantity) of every occupied slot on one side."""
     screen = (frame.shape[1], frame.shape[0])
