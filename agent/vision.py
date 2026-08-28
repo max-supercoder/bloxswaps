@@ -75,14 +75,34 @@ def _as_bgr_u8(frame: np.ndarray) -> np.ndarray:
     return arr
 
 
+# Decoded templates, keyed by path and mtime. A template is read on every single
+# match_named call and there are 14 of those per lobby tick, so this is 14 file
+# reads and 14 PNG decodes a tick for bytes that only change when someone edits
+# the corpus. Keyed on mtime rather than path alone so an edited asset is still
+# picked up without a restart.
+_decoded: dict[tuple[str, int], np.ndarray] = {}
+
+
 def _load_bgr(path: Path) -> np.ndarray:
     try:
         import cv2
     except ImportError as exc:
         raise ImportError("opencv (cv2) required for template matching") from exc
+
+    try:
+        key = (str(path), path.stat().st_mtime_ns)
+    except OSError as exc:
+        raise FileNotFoundError(f"failed to read template image: {path}") from exc
+    hit = _decoded.get(key)
+    if hit is not None:
+        return hit
+
     img = cv2.imread(str(path), cv2.IMREAD_COLOR)
     if img is None:
         raise FileNotFoundError(f"failed to read template image: {path}")
+    # Never handed out for writing: callers resize into a new array.
+    img.flags.writeable = False
+    _decoded[key] = img
     return img
 
 
