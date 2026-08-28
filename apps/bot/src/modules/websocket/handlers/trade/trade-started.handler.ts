@@ -79,6 +79,8 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       currentBotTradeId: botTrade.id,
     });
 
+    await this.assertEveryItemIsIdentifiable(bot, userTrade, botTrade);
+
     const expectedUserItems = this.toTradeItems(botTrade.items, TradeRole.USER);
     await this.assertUserInventory(
       botId,
@@ -477,6 +479,58 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       });
       return null;
     }
+  }
+
+  /**
+   * Refuse a leg naming an item this bot could never identify.
+   *
+   * Only for screen readers: an executor bot addresses items by name and has no
+   * opinion about what they look like. For a screen reader the refusal is not a
+   * judgement call - see LookalikesService.unidentifiable - and taking the leg
+   * anyway means opening a window, walking the whole inventory, and dying
+   * BOT_MISSING_ITEMS with the trade's clock spent.
+   *
+   * The leg is CANCELLED, not re-routed. This used to say the API would "route
+   * it to a bot that can do it"; nothing does. `rejectLeg` cancels the leg, or
+   * the whole trade when a deposit cascade applies, and no reallocation step
+   * exists anywhere. Re-routing would also have nothing to route to while
+   * `bots:tradable` holds a single screen-reading bot, which is the current
+   * fleet: the only other enabled bot is the lobby owner, and a lobby owner
+   * never trades. Worth building when a second tradable bot exists, and not
+   * before - it would be untested machinery on the allocation path.
+   */
+  private async assertEveryItemIsIdentifiable(
+    bot: Bot,
+    userTrade: TradeWithAllRelations,
+    botTrade: BotTradeFromTrade,
+  ): Promise<void> {
+    const lookalikes = this.ctx.lookalikes;
+    if (!lookalikes) return;
+    if (!(await this.ctx.botService.isScreenReader(bot.id))) return;
+
+    const blind = await lookalikes.unidentifiable(botTrade.items);
+    if (blind.length === 0) return;
+
+    this.log("warn", "This bot cannot identify an item on this leg", {
+      botId: bot.id,
+      botTradeId: botTrade.id,
+      items: this.formatTradeItems(this.toTradeItems(blind)),
+    });
+    await this.rejectLeg(
+      bot.id,
+      userTrade,
+      botTrade,
+      TradeCancelReason.BOT_CANNOT_IDENTIFY,
+      userTrade.user.robloxUserId,
+    );
+    throw new Error(
+      `Bot ${bot.id} cannot identify ${blind
+        .map(
+          (item: BotTradeFromTrade["items"][number]) =>
+            item.itemDetails.inGameName,
+        )
+        .join(", ")} on any frame`,
+    );
   }
 
   private async assertUserInventory(

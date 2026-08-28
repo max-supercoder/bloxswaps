@@ -454,6 +454,10 @@
             "TITLE": "Der Bot konnte das Inventar nicht laden.",
             "DESCRIPTION": "Der Bot konnte sein Inventar nicht laden. Dies ist in der Regel nur vorübergehend – versuchen Sie es in Kürze erneut."
           },
+          "BOT_CANNOT_IDENTIFY": {
+            "TITLE": "Der Bot konnte einen Artikel nicht identifizieren",
+            "DESCRIPTION": "Einer der Artikel in diesem Handel sieht identisch aus wie ein anderer Artikel auf dem Bildschirm des Bots, daher hat dieser den Handel zurückgegeben, anstatt das Risiko einzugehen, den falschen Artikel zu versenden. Versuchen Sie es erneut mit einem anderen Artikel."
+          },
           "BOT_TIMEOUT": {
             "TITLE": "Zeitüberschreitung beim Handel",
             "DESCRIPTION": "Das Handelsfenster war zu lange geöffnet, ohne dass der Handel abgeschlossen wurde. Stellen Sie sicher, dass Ihre Artikel bereit sind, und bestätigen Sie den Handel schnell."

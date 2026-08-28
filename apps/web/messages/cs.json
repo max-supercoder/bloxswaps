@@ -454,6 +454,10 @@
             "TITLE": "Bot nemohl načíst inventář",
             "DESCRIPTION": "Botovi se nepodařilo načíst inventář. Obvykle jde o dočasný problém — zkuste to za chvíli znovu."
           },
+          "BOT_CANNOT_IDENTIFY": {
+            "TITLE": "Bot nemohl identifikovat položku",
+            "DESCRIPTION": "Jedna z položek v tomto obchodu vypadá stejně jako jiná položka na obrazovce bota, proto obchod vrátil, aby neriskoval odeslání nesprávné položky. Zkuste to znovu s jinou položkou."
+          },
           "BOT_TIMEOUT": {
             "TITLE": "Vypršel časový limit obchodu",
             "DESCRIPTION": "Obchodní okno zůstalo příliš dlouho otevřené bez dokončení. Připravte si položky a obchod rychle potvrďte."

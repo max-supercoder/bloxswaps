@@ -454,6 +454,10 @@
             "TITLE": "O bot não conseguia carregar o inventário",
             "DESCRIPTION": "O bot não foi capaz de carregar o seu inventário. Isso geralmente é temporário - tente novamente em um momento."
           },
+          "BOT_CANNOT_IDENTIFY": {
+            "TITLE": "O bot não conseguiu identificar um item",
+            "DESCRIPTION": "Um dos itens desta transação parece idêntico a outro item no ecrã do bot, pelo que este devolveu a transação em vez de correr o risco de enviar o item errado. Tente novamente com um item diferente."
+          },
           "BOT_TIMEOUT": {
             "TITLE": "A negociação expirou",
             "DESCRIPTION": "A janela de troca ficou aberta demasiado tempo sem ser concluída. Certifique-se de que os seus itens estão prontos e confirme a troca rapidamente."

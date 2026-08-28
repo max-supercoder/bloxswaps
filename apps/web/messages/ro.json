@@ -454,6 +454,10 @@
             "TITLE": "Botul nu a putut încărca inventarul",
             "DESCRIPTION": "Botul nu și-a putut încărca inventarul. De obicei este temporar — încearcă din nou peste puțin timp."
           },
+          "BOT_CANNOT_IDENTIFY": {
+            "TITLE": "Botul nu a putut identifica un element",
+            "DESCRIPTION": "Unul dintre articolele din această tranzacție pare identic cu un alt articol de pe ecranul botului, așa că acesta a respins tranzacția, pentru a nu risca să trimită articolul greșit. Încercați din nou cu un alt articol."
+          },
           "BOT_TIMEOUT": {
             "TITLE": "Schimbul a expirat",
             "DESCRIPTION": "Fereastra de schimb a rămas deschisă prea mult fără finalizare. Asigură-te că obiectele sunt pregătite și confirmă rapid schimbul."

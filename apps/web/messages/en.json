@@ -454,6 +454,10 @@
             "TITLE": "Bot couldn't load inventory",
             "DESCRIPTION": "The bot wasn't able to load its inventory. This is usually temporary — try again in a moment."
           },
+          "BOT_CANNOT_IDENTIFY": {
+            "TITLE": "Bot couldn't identify an item",
+            "DESCRIPTION": "One of the items on this trade looks identical to another item on the bot's screen, so it handed the trade back rather than risk sending the wrong one. Try again with a different item."
+          },
           "BOT_TIMEOUT": {
             "TITLE": "Trade timed out",
             "DESCRIPTION": "The trade window was open too long without being completed. Make sure your items are ready and confirm the trade quickly."

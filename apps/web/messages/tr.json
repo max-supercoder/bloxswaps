@@ -454,6 +454,10 @@
             "TITLE": "Bot envanteri yükleyemedi",
             "DESCRIPTION": "Bot envanterini yükleyemedi. Bu genellikle geçici bir durumdur — kısa bir süre sonra tekrar deneyin."
           },
+          "BOT_CANNOT_IDENTIFY": {
+            "TITLE": "Bot bir öğeyi tanımlayamadı",
+            "DESCRIPTION": "Bu ticaretteki öğelerden biri, botun ekranındaki başka bir öğeyle aynı görünüyor; bu nedenle, yanlış öğeyi gönderme riskini almaktansa işlemi geri gönderdi. Farklı bir öğeyle tekrar deneyin."
+          },
           "BOT_TIMEOUT": {
             "TITLE": "Takas zaman aşımına uğradı",
             "DESCRIPTION": "Takas penceresi tamamlanmadan çok uzun süre açık kaldı. Eşyalarınızın hazır olduğundan emin olun ve takası hızlıca onaylayın."

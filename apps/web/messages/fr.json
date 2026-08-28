@@ -454,6 +454,10 @@
             "TITLE": "Le bot n'a pas pu charger l'inventaire.",
             "DESCRIPTION": "Le bot n'a pas pu charger son inventaire. Ce problème est généralement temporaire. Veuillez réessayer dans quelques instants."
           },
+          "BOT_CANNOT_IDENTIFY": {
+            "TITLE": "Le bot n'a pas pu identifier un élément",
+            "DESCRIPTION": "L'un des objets de cette transaction semble identique à un autre objet affiché sur l'écran du bot ; celui-ci a donc renvoyé la transaction plutôt que de prendre le risque d'envoyer le mauvais objet. Réessayez avec un autre objet."
+          },
           "BOT_TIMEOUT": {
             "TITLE": "Délai d'expiration de la transaction",
             "DESCRIPTION": "La fenêtre de transaction est restée ouverte trop longtemps sans être finalisée. Assurez-vous que vos articles sont prêts et confirmez rapidement la transaction."

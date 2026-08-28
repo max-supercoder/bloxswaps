@@ -454,6 +454,10 @@
             "TITLE": "Bot tidak dapat memuat inventaris",
             "DESCRIPTION": "Bot tidak dapat memuat inventarisnya. Ini biasanya sementara — coba lagi sebentar lagi."
           },
+          "BOT_CANNOT_IDENTIFY": {
+            "TITLE": "Bot tidak dapat mengidentifikasi suatu item",
+            "DESCRIPTION": "Salah satu item dalam perdagangan ini terlihat identik dengan item lain di layar bot, sehingga bot mengembalikan perdagangan tersebut daripada mengambil risiko mengirimkan item yang salah. Coba lagi dengan item yang berbeda."
+          },
           "BOT_TIMEOUT": {
             "TITLE": "Trade kehabisan waktu",
             "DESCRIPTION": "Jendela trade terbuka terlalu lama tanpa diselesaikan. Pastikan item Anda siap dan konfirmasi trade dengan cepat."

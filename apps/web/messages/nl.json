@@ -454,6 +454,10 @@
             "TITLE": "Bot kon inventaris niet laden",
             "DESCRIPTION": "De bot kon zijn inventaris niet laden. Dit is meestal tijdelijk — probeer het zo opnieuw."
           },
+          "BOT_CANNOT_IDENTIFY": {
+            "TITLE": "De bot kon een item niet identificeren",
+            "DESCRIPTION": "Een van de items in deze transactie lijkt identiek aan een ander item op het scherm van de bot, dus heeft de bot de transactie teruggestuurd om te voorkomen dat het verkeerde item zou worden verzonden. Probeer het opnieuw met een ander item."
+          },
           "BOT_TIMEOUT": {
             "TITLE": "Trade verlopen",
             "DESCRIPTION": "Het tradevenster stond te lang open zonder voltooid te worden. Zorg dat je items klaarstaan en bevestig de trade snel."

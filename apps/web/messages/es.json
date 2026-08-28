@@ -454,6 +454,10 @@
             "TITLE": "El bot no pudo cargar el inventario.",
             "DESCRIPTION": "El bot no ha podido cargar su inventario. Suele ser algo temporal, inténtalo de nuevo en unos momentos."
           },
+          "BOT_CANNOT_IDENTIFY": {
+            "TITLE": "El bot no ha podido identificar un elemento",
+            "DESCRIPTION": "Uno de los artículos de esta operación parece idéntico a otro que se muestra en la pantalla del bot, por lo que ha devuelto la operación para evitar enviar el artículo equivocado. Inténtalo de nuevo con un artículo diferente."
+          },
           "BOT_TIMEOUT": {
             "TITLE": "Tiempo de negociación agotado.",
             "DESCRIPTION": "La ventana de intercambio ha estado abierta demasiado tiempo sin completarse. Asegúrate de que tus artículos estén listos y confirma el intercambio rápidamente."

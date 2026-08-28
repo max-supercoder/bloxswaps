@@ -454,6 +454,10 @@
             "TITLE": "Hindi na-load ng bot ang inventory",
             "DESCRIPTION": "Hindi na-load ng bot ang inventory nito. Karaniwan itong pansamantala — subukan muli mamaya."
           },
+          "BOT_CANNOT_IDENTIFY": {
+            "TITLE": "Hindi matukoy ng bot ang isang item",
+            "DESCRIPTION": "Ang isa sa mga item sa kalakalan na ito ay mukhang kapareho ng isa pang item sa screen ng bot, kaya ibinalik nito ang kalakalan kaysa ipagsapalaran na magpadala ng mali. Subukan muli gamit ang ibang item."
+          },
           "BOT_TIMEOUT": {
             "TITLE": "Nag-time out ang trade",
             "DESCRIPTION": "Masyadong matagal na bukas ang trade window nang hindi nakukumpleto. Siguraduhing handa ang items mo at i-confirm agad ang trade."

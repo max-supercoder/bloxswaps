@@ -454,6 +454,10 @@
             "TITLE": "Bot nie mógł załadować ekwipunku",
             "DESCRIPTION": "Bot nie był w stanie załadować swojego ekwipunku. Zwykle jest to tymczasowe - spróbuj ponownie za chwilę."
           },
+          "BOT_CANNOT_IDENTIFY": {
+            "TITLE": "Bot nie zdołał zidentyfikować elementu",
+            "DESCRIPTION": "Jeden z przedmiotów w tej transakcji wygląda identycznie jak inny przedmiot na ekranie bota, więc bot odrzucił transakcję, aby nie ryzykować wysłania niewłaściwego przedmiotu. Spróbuj ponownie z innym przedmiotem."
+          },
           "BOT_TIMEOUT": {
             "TITLE": "Transakcja zakończona przed czasem",
             "DESCRIPTION": "Okno handlu było otwarte zbyt długo, ale nie zostało ukończone. Upewnij się, że przedmioty są gotowe i szybko potwierdź transakcję."

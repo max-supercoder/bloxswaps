@@ -454,6 +454,10 @@
             "TITLE": "Bot tidak dapat memuatkan inventori",
             "DESCRIPTION": "Bot tidak dapat memuatkan inventorinya. Ini biasanya sementara — cuba lagi sebentar lagi."
           },
+          "BOT_CANNOT_IDENTIFY": {
+            "TITLE": "Bot tidak dapat mengenal pasti item",
+            "DESCRIPTION": "Salah satu item dalam dagangan ini kelihatan sama dengan item lain pada skrin bot, jadi ia memulangkan dagangan itu daripada mengambil risiko menghantar yang salah. Cuba semula dengan item yang berbeza."
+          },
           "BOT_TIMEOUT": {
             "TITLE": "Dagangan tamat masa",
             "DESCRIPTION": "Tetingkap dagangan terbuka terlalu lama tanpa diselesaikan. Pastikan item anda sedia dan sahkan dagangan dengan cepat."

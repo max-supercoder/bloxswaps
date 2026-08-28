@@ -454,6 +454,10 @@
             "TITLE": "Boten kunde inte läsa in inventariet",
             "DESCRIPTION": "Boten kunde inte läsa in sitt inventarie. Det är vanligtvis tillfälligt – försök igen om en stund."
           },
+          "BOT_CANNOT_IDENTIFY": {
+            "TITLE": "Boten kunde inte identifiera ett objekt",
+            "DESCRIPTION": "En av varorna i den här affären ser identisk ut med en annan vara på botens skärm, så den avbröt affären istället för att riskera att skicka fel vara. Försök igen med en annan vara."
+          },
           "BOT_TIMEOUT": {
             "TITLE": "Tidsgränsen för bytet löpte ut",
             "DESCRIPTION": "Bytesfönstret var öppet för länge utan att bytet slutfördes. Se till att dina föremål är redo och bekräfta bytet snabbt."

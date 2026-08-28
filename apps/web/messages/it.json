@@ -454,6 +454,10 @@
             "TITLE": "Il bot non ha potuto caricare l'inventario",
             "DESCRIPTION": "Il bot non è riuscito a caricare il suo inventario. Di solito è temporaneo — riprova tra poco."
           },
+          "BOT_CANNOT_IDENTIFY": {
+            "TITLE": "Il bot non è riuscito a identificare un elemento",
+            "DESCRIPTION": "Uno degli oggetti di questa transazione sembra identico a un altro oggetto presente sullo schermo del bot, quindi quest'ultimo ha annullato la transazione piuttosto che rischiare di inviare quello sbagliato. Riprova con un oggetto diverso."
+          },
           "BOT_TIMEOUT": {
             "TITLE": "Tempo dello scambio scaduto",
             "DESCRIPTION": "La finestra di scambio è rimasta aperta troppo a lungo senza completamento. Assicurati che i tuoi oggetti siano pronti e conferma lo scambio rapidamente."
