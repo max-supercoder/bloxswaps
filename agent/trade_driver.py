@@ -194,6 +194,14 @@ _REQUIRES = {
 UNGUARDED_NAME_MATCH = 0.95
 
 
+# Closing a window on the way out is a one-shot: the runner drops the session on
+# the next tick. So it is confirmed the same way every other tap in the deposit
+# path is, and bounded the same way - about 1.2s of looking per attempt.
+CLOSE_ATTEMPTS = 3
+CLOSE_CONFIRM_TRIES = 8
+CLOSE_CONFIRM_S = 0.15
+
+
 def _looks_like_itself(
     item: ExpectedItem, crop: np.ndarray | None, banner: bool
 ) -> bool:
@@ -488,8 +496,25 @@ class TradeDriver:
         frame from the start of the tick would send this at a window that has
         already gone.
         """
+        if self.session.has_committed:
+            # Past the commit the items may already have moved, and a decline
+            # then deallocates the leg out from under them. _in_confirming has
+            # its own timeout that aborts, so a committed session DOES reach
+            # here - and tapping would be the one action the rest of this file
+            # says three times must never happen.
+            logger.info("abort_left_window_open committed reason=%s", self.session.cancel_reason)
+            return
+
         frame = driver.screenshot()
-        if detect_trade_window(frame) is None:
+        kind = detect_trade_window(frame)
+        if kind is None:
+            return
+        if kind == "bot_accepted":
+            # CANCEL in the ACCEPT box: this bot's commit has landed and the
+            # partner is who the window is waiting on. Whatever this session
+            # believes, the screen says committed, and the screen is the one
+            # that watched the tap.
+            logger.info("abort_left_window_open screen says this side committed")
             return
 
         # Same guard as every other decline: closing is bot-scoped, so a window
@@ -503,13 +528,34 @@ class TradeDriver:
             )
             return
 
-        button = self._decline_button(frame)
-        if button is None:
-            logger.info("abort_left_window_open decline_button_not_located")
-            return
-        driver.tap(*button.center)
-        out.taps = [*out.taps, button.center]
-        logger.info("abort_closed_window reason=%s", self.session.cancel_reason)
+        # Tapped, then CHECKED, then tapped again. The runner drops this session
+        # on the very next tick, so there is no second chance later: a decline
+        # that is swallowed - and taps ARE swallowed, which is why the deposit
+        # path retries its own - leaves the window up with nothing left in
+        # existence that could close it, and the window covers the leaderboard
+        # every later request is sent from.
+        for attempt in range(CLOSE_ATTEMPTS):
+            button = self._decline_button(frame)
+            if button is None:
+                logger.info("abort_left_window_open decline_button_not_located")
+                return
+            driver.tap(*button.center)
+            out.taps = [*out.taps, button.center]
+            for _ in range(CLOSE_CONFIRM_TRIES):
+                self.clock.sleep(CLOSE_CONFIRM_S)
+                frame = driver.screenshot()
+                if detect_trade_window(frame) is None:
+                    logger.info(
+                        "abort_closed_window reason=%s attempt=%d",
+                        self.session.cancel_reason,
+                        attempt + 1,
+                    )
+                    return
+            logger.info("abort_decline_did_not_land attempt=%d", attempt + 1)
+        logger.info(
+            "abort_left_window_open decline never landed reason=%s",
+            self.session.cancel_reason,
+        )
 
     def _state_on_screen(self, kind: str) -> TradeState | None:
         """What the window says about OUR side, or None if it says nothing.

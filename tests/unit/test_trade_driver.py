@@ -519,7 +519,11 @@ def test_a_committed_trade_that_the_partner_abandons_is_reported(frames) -> None
     assert driver.taps.count(CONFIRM_BUTTON) == MAX_COMMIT_TAPS, (
         "retries must be bounded"
     )
-    assert DECLINE_BUTTON in driver.taps, "giving up must close the window"
+    # Giving up is not the same as taking it back. The items may already have
+    # moved on the commit tap, so the window is left exactly as it is and the
+    # backend is told - a decline here deallocates the leg out from under a
+    # trade that may have already paid.
+    assert DECLINE_BUTTON not in driver.taps, "a committed window must not be declined"
     assert session.state is TradeState.ABORTING
     assert any(name == "trade_cancelled" for name, _ in outs[-1].events)
 

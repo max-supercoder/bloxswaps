@@ -429,3 +429,105 @@ def test_rolling_back_throws_the_report_away_as_well_as_the_approval() -> None:
     assert session.state is TradeState.READY
     assert session.reported_offers is None, "the API judged a screen that is gone"
     assert session.reported_partner_accepted is None
+
+
+def test_a_committed_window_is_never_declined_on_the_way_out(frames_confirm) -> None:
+    """_in_confirming has its own timeout, so a COMMITTED session does reach the
+    close-the-window path. Tapping there deallocates the leg out from under a
+    trade whose items may already have moved."""
+    from agent.trade_driver import TradeDriver
+
+    clock = _Clock()
+    session = _session()
+    session.enter(TradeState.CONFIRMING, clock.now())
+    session.reported_offers = {"botItems": [], "userItems": []}
+
+    taps: list[tuple[int, int]] = []
+
+    class _D:
+        def screenshot(self):
+            return frames_confirm
+
+        def tap(self, x, y):
+            taps.append((x, y))
+
+    driver = TradeDriver(session, clock=clock)
+    driver.session.abort(CancelReason.BOT_TIMEOUT, clock.now())
+    driver._close_open_window(_D(), None, _Out())
+
+    assert taps == [], "a committed trade must not be taken back"
+
+
+
+
+def test_the_abort_path_through_step_leaves_a_committed_window_alone(
+    frames_confirm,
+) -> None:
+    """Through step(), not by calling the closer directly: by the time step()
+    looks, the state is ABORTING and nothing in it remembers the commit."""
+    from agent.trade_driver import TradeDriver
+    from agent.trade_session import CONFIRM_TIMEOUT_S, MAX_COMMIT_TAPS
+
+    clock = _Clock()
+    session = _session()
+    session.reported_offers = {"botItems": [], "userItems": []}
+    session.enter(TradeState.CONFIRMING, clock.now())
+
+    taps: list[tuple[int, int]] = []
+
+    class _D:
+        def screenshot(self):
+            return frames_confirm
+
+        def tap(self, x, y):
+            taps.append((x, y))
+
+    class _Reader:
+        def read(self, *a, **k):
+            return []
+
+    driver = TradeDriver(session, clock=clock)
+    for _ in range(MAX_COMMIT_TAPS + 1):
+        clock.sleep(CONFIRM_TIMEOUT_S + 1)
+        driver.step(_D(), _Reader())
+
+    assert session.state is TradeState.ABORTING
+    # Only the bounded commit re-taps, which are the same button the commit
+    # already pressed. Nothing that closes the window.
+    assert len(set(taps)) <= 1, f"a committed window was tapped elsewhere: {set(taps)}"
+
+
+
+
+def test_a_swallowed_decline_is_tapped_again(frames_confirm) -> None:
+    """The runner drops the session on the very next tick, so this is a one-shot.
+
+    Taps ARE swallowed - the deposit path retries its own for exactly that
+    reason - and a decline that does not land leaves the window covering the
+    leaderboard every later request is sent from, with nothing left in existence
+    that could close it.
+    """
+    import numpy as np
+
+    from agent.trade_driver import TradeDriver
+
+    clock = _Clock()
+    session = _session()
+    session.enter(TradeState.READY, clock.now())
+
+    taps: list[tuple[int, int]] = []
+    empty = np.zeros_like(frames_confirm)
+
+    class _D:
+        def screenshot(self):
+            # The window only goes away once the SECOND tap has landed.
+            return empty if len(taps) >= 2 else frames_confirm
+
+        def tap(self, x, y):
+            taps.append((x, y))
+
+    driver = TradeDriver(session, clock=clock)
+    driver.session.abort(CancelReason.USER_MISSING_ITEMS, clock.now())
+    driver._close_open_window(_D(), None, _Out())
+
+    assert len(taps) == 2, f"it must try again, not walk away: {taps}"
