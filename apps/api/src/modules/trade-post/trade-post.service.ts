@@ -49,6 +49,24 @@ export class TradePostService {
     return tradePost;
   }
 
+  /**
+   * Soft delete a post, if the user requesting it owns it
+   */
+  async deleteTradePost(tradePostId: TradePost["id"], userId: User["id"]) {
+    const { count } = await this.prisma.tradePost.updateMany({
+      where: {
+        deletedAt: null, // Hasn't been previously deleted
+        id: tradePostId,
+        userId,
+      },
+      data: {
+        deletedAt: new Date(),
+      },
+    });
+
+    if (!count) throw new NotFoundException("Trade post not found");
+  }
+
   async createTradePost(
     userId: User["id"],
     createTradePostRequest: CreateTradePostRequestDto,

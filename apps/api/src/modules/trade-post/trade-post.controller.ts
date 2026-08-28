@@ -6,6 +6,7 @@ import {
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Post,
@@ -39,5 +40,13 @@ export class TradePostController {
     @CurrentUser() user?: AuthenticatedUser,
   ) {
     return await this.tradePostService.getTradePost(tradePostId, user?.id);
+  }
+
+  @Delete(":tradePostId")
+  async deleteTradePost(
+    @Param("tradePostId") tradePostId: TradePost["id"],
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    await this.tradePostService.deleteTradePost(tradePostId, user.id);
   }
 }
