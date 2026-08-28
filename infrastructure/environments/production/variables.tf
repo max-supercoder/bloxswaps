@@ -59,14 +59,18 @@ variable "cms_container_image" {
   type        = string
 }
 
-variable "cms_auth_jwks_url" {
-  description = "Cloudflare Access signing keys for the team the CMS application lives in"
+# Empty on the first apply: the Identity Center application needs the Cognito ACS URL, which does
+# not exist until that apply has run. Set it and apply again to switch federation on.
+variable "cms_saml_metadata_url" {
+  description = "SAML metadata URL of the IAM Identity Center application that federates editors into the CMS"
   type        = string
+  default     = ""
 }
 
-variable "cms_auth_audience" {
-  description = "The Access application AUD tag. Every application in a team is signed by the same key, so this is the only thing scoping a token to the CMS"
+variable "cms_domain_name" {
+  description = "The hostname the CMS is served on, which fixes the Cognito callback URL"
   type        = string
+  default     = "cms.bloxswaps.com"
 }
 
 variable "cms_s3_bucket" {

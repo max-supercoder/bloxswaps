@@ -97,8 +97,8 @@ export default async function AdminLayout({
 
         <div className="mt-auto border-border/50 border-t pt-2">
           <AccountMenu
-            canSignOut={Boolean(isProduction && env.AUTH_JWKS_URL)}
             session={session}
+            signOutUrl={env.AUTH_LOGOUT_URL ?? null}
           />
         </div>
       </aside>
@@ -114,16 +114,16 @@ export default async function AdminLayout({
 
 /**
  * Rendered rather than redirected to: Access is what signs people in, so there is nowhere to send
- * them. In practice this is a local dev server with no AUTH_DEV_EMAIL set — in front of Access,
- * an unauthenticated request never reaches the app at all.
+ * them. In practice this is a local dev server with no AUTH_DEV_EMAIL set — behind the load
+ * balancer, an unauthenticated request never reaches the app at all.
  */
 function NoAccess() {
   return (
     <main className="mx-auto flex max-w-md flex-col gap-2 px-6 py-24 text-center">
       <h1 className="font-semibold text-xl">No access</h1>
       <p className="text-foreground/60 text-sm">
-        This request carried no verified identity. Reach the CMS through
-        Cloudflare Access, or set AUTH_DEV_EMAIL when running it locally.
+        This request carried no verified identity. Reach the CMS through the
+        load balancer, or set AUTH_DEV_EMAIL when running it locally.
       </p>
     </main>
   );

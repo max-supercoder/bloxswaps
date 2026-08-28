@@ -33,9 +33,9 @@ export default async function SettingsPage() {
       label: "Sign-in",
       value: isLocalIdentity
         ? `Local development — ${env.AUTH_DEV_EMAIL}`
-        : "Cloudflare Access",
-      isReady: isLocalIdentity || Boolean(env.AUTH_JWKS_URL),
-      note: "No identity can be verified, so every request lands on the no-access page. Needs AUTH_JWKS_URL.",
+        : "Cognito, through the load balancer",
+      isReady: isLocalIdentity || Boolean(env.AUTH_ALB_ARN),
+      note: "No identity can be verified, so every request lands on the no-access page. Needs AUTH_ALB_ARN.",
     },
     {
       label: "Public site",

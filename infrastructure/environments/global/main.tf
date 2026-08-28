@@ -19,6 +19,11 @@ module "ecr_botops" {
   name   = "bloxswaps-botops"
 }
 
+module "ecr_cms" {
+  source = "../../modules/ecr"
+  name   = "bloxswaps-cms"
+}
+
 module "iam_roles" {
   source = "../../modules/iam"
 }

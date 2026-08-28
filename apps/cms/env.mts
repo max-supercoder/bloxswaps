@@ -6,15 +6,18 @@ export const env = createEnv({
   server: {
     CMS_DATABASE_URL: z.string().url(),
 
-    // Identity comes from Cloudflare Access in front of the app, which verifies the person and
-    // injects a signed JWT. The header name is configurable because that is the one thing an
-    // access proxy is likely to change; the token must still be a JWT verifiable against a JWKS.
-    AUTH_HEADER: z.string().default("cf-access-jwt-assertion"),
-    AUTH_JWKS_URL: z.string().url().optional(),
-    // `min(1)` is load-bearing on both: jose skips a check on an empty string but still demands the
-    // claim, so `AUTH_AUDIENCE=""` reads as configured while verifying nothing. Fail at boot.
-    AUTH_ISSUER: z.string().min(1).optional(),
-    AUTH_AUDIENCE: z.string().min(1).optional(),
+    // Identity comes from the load balancer in front of the app, which authenticates the person
+    // through Cognito and injects a signed assertion. The header name is configurable because that
+    // is the one thing an access proxy is likely to change.
+    AUTH_HEADER: z.string().default("x-amzn-oidc-data"),
+    // Which load balancer to trust. Every one in a region signs with keys from the same endpoint,
+    // so without this any of them could mint an assertion the app would accept. The region is read
+    // from the ARN. `min(1)` is load-bearing: an empty string reads as configured while naming
+    // nothing to check against.
+    AUTH_ALB_ARN: z.string().min(1).optional(),
+    // Cognito's logout endpoint. Absent by default: the load balancer session simply expires, so
+    // without one there is nothing for a sign-out button to do and it is not rendered.
+    AUTH_LOGOUT_URL: z.string().url().optional(),
 
     // Development only — there is no proxy in front of a local dev server. Ignored outside
     // development, so a stray value in a deployed environment is not a way in.
@@ -38,9 +41,8 @@ export const env = createEnv({
   runtimeEnv: {
     CMS_DATABASE_URL: process.env.CMS_DATABASE_URL,
     AUTH_HEADER: process.env.AUTH_HEADER,
-    AUTH_JWKS_URL: process.env.AUTH_JWKS_URL,
-    AUTH_ISSUER: process.env.AUTH_ISSUER,
-    AUTH_AUDIENCE: process.env.AUTH_AUDIENCE,
+    AUTH_ALB_ARN: process.env.AUTH_ALB_ARN,
+    AUTH_LOGOUT_URL: process.env.AUTH_LOGOUT_URL,
     AUTH_DEV_EMAIL: process.env.AUTH_DEV_EMAIL,
     AUTH_DEV_NAME: process.env.AUTH_DEV_NAME,
     WEB_APP_URL: process.env.WEB_APP_URL,

@@ -6,16 +6,122 @@ resource "aws_secretsmanager_secret" "cms_secret" {
 }
 
 # =========================================
+# Identity
+# =========================================
+
+resource "aws_cognito_user_pool" "cms" {
+  name = "bloxswaps-${var.environment}-cms"
+
+  # Every editor federates in from Identity Center, so there is nothing to sign up for here
+  admin_create_user_config {
+    allow_admin_create_user_only = true
+  }
+}
+
+resource "aws_cognito_user_pool_domain" "cms" {
+  domain       = "bloxswaps-${var.environment}-cms"
+  user_pool_id = aws_cognito_user_pool.cms.id
+}
+
+# Absent on the first apply — see var.saml_metadata_url. Until it exists nobody can sign in, which
+# is the safe direction: admin_create_user_only leaves the pool with no local accounts either.
+resource "aws_cognito_identity_provider" "identity_center" {
+  count = var.saml_metadata_url == "" ? 0 : 1
+
+  user_pool_id  = aws_cognito_user_pool.cms.id
+  provider_name = "IdentityCenter"
+  provider_type = "SAML"
+
+  provider_details = {
+    MetadataURL = var.saml_metadata_url
+    IDPSignout  = "true"
+  }
+
+  # Only email. The CMS has no notion of groups: the first person through is created at EDITOR and
+  # promotion is a separate deliberate act, so there is nothing else to map.
+  attribute_mapping = {
+    email = "email"
+  }
+}
+
+resource "aws_cognito_user_pool_client" "cms" {
+  name         = "bloxswaps-${var.environment}-cms-alb"
+  user_pool_id = aws_cognito_user_pool.cms.id
+
+  generate_secret                      = true
+  allowed_oauth_flows                  = ["code"]
+  allowed_oauth_flows_user_pool_client = true
+  allowed_oauth_scopes                 = ["openid", "email", "profile"]
+  supported_identity_providers         = aws_cognito_identity_provider.identity_center[*].provider_name
+
+  # The ALB always completes the code exchange on this path, so it is the only callback worth allowing
+  callback_urls = ["https://${var.domain_name}/oauth2/idpresponse"]
+}
+
+# =========================================
 # Network
 # =========================================
 
-# There is no ingress rule here, and that is the point. The tunnel sidecar establishes an outbound
-# connection to Cloudflare and traffic arrives back down it, so the task has no reachable address
-# at all — which is what makes trusting the Cf-Access-Jwt-Assertion header sound. An origin that
-# can be reached directly lets anyone set that header themselves.
+resource "aws_security_group" "alb" {
+  name        = "bloxswaps-${var.environment}-cms-alb-sg"
+  description = "Allow HTTP/HTTPS from the internet"
+
+  vpc_id = var.vpc_id
+
+  tags = {
+    Name = "bloxswaps-${var.environment}-cms-alb-sg"
+  }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "alb_http_ipv4" {
+  security_group_id = aws_security_group.alb.id
+  from_port         = 80
+  to_port           = 80
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "tcp"
+  description       = "Allow IPv4 HTTP from internet"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "alb_https_ipv4" {
+  security_group_id = aws_security_group.alb.id
+  from_port         = 443
+  to_port           = 443
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "tcp"
+  description       = "Allow IPv4 HTTPS from internet"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "alb_http_ipv6" {
+  security_group_id = aws_security_group.alb.id
+  from_port         = 80
+  to_port           = 80
+  cidr_ipv6         = "::/0"
+  ip_protocol       = "tcp"
+  description       = "Allow IPv6 HTTP from internet"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "alb_https_ipv6" {
+  security_group_id = aws_security_group.alb.id
+  from_port         = 443
+  to_port           = 443
+  cidr_ipv6         = "::/0"
+  ip_protocol       = "tcp"
+  description       = "Allow IPv6 HTTPS from internet"
+}
+
+resource "aws_vpc_security_group_egress_rule" "alb_outbound" {
+  security_group_id = aws_security_group.alb.id
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "-1"
+  description       = "Allow ALB to CMS targets"
+}
+
+# The only ingress is from the load balancer, and that is what makes trusting the
+# x-amzn-oidc-data assertion sound. An origin that can be reached directly lets anyone set that
+# header themselves and walk in as whoever they like.
 resource "aws_security_group" "cms" {
   name        = "bloxswaps-${var.environment}-cms-fargate-sg"
-  description = "Egress only - reached through the Cloudflare tunnel, never directly"
+  description = "Allow traffic from ALB"
 
   vpc_id = var.vpc_id
 
@@ -24,11 +130,118 @@ resource "aws_security_group" "cms" {
   }
 }
 
+resource "aws_vpc_security_group_ingress_rule" "cms_from_alb" {
+  security_group_id            = aws_security_group.cms.id
+  referenced_security_group_id = aws_security_group.alb.id
+  from_port                    = var.port
+  to_port                      = var.port
+  ip_protocol                  = "tcp"
+  description                  = "Allow traffic from ALB"
+}
+
 resource "aws_vpc_security_group_egress_rule" "cms_outbound" {
   security_group_id = aws_security_group.cms.id
   cidr_ipv4         = "0.0.0.0/0"
   ip_protocol       = "-1"
-  description       = "Tunnel to Cloudflare, plus RDS, S3 and the public site"
+  description       = "RDS, S3, the public site, and the load balancer's signing keys"
+}
+
+# =========================================
+# Load balancer
+# =========================================
+
+module "alb" {
+  source  = "terraform-aws-modules/alb/aws"
+  version = "10.3.0"
+
+  name    = "bloxswaps-${var.environment}-cms-alb"
+  vpc_id  = var.vpc_id
+  subnets = var.public_subnets
+
+  security_groups            = [aws_security_group.alb.id]
+  enable_deletion_protection = var.environment == "production"
+
+  listeners = {
+    cms-http-https-redirect = {
+      port     = 80
+      protocol = "HTTP"
+      redirect = {
+        port        = "443"
+        protocol    = "HTTPS"
+        status_code = "HTTP_301"
+      }
+    }
+    cms-https = {
+      port            = 443
+      protocol        = "HTTPS"
+      certificate_arn = var.certificate_arn
+
+      # The default action for everything the rules below do not claim: authenticate, then forward
+      authenticate_cognito = {
+        on_unauthenticated_request = "authenticate"
+        scope                      = "openid email profile"
+        session_cookie_name        = "bloxswaps-${var.environment}-cms-session"
+        session_timeout            = 43200
+        user_pool_arn              = aws_cognito_user_pool.cms.arn
+        user_pool_client_id        = aws_cognito_user_pool_client.cms.id
+        user_pool_domain           = aws_cognito_user_pool_domain.cms.domain
+      }
+      forward = {
+        target_group_key = "cms-tg"
+      }
+
+      rules = {
+        # The eleven GET /content/* endpoints are the public read contract apps/web consumes
+        # anonymously. This rule forwards with no authenticate action, so it skips Cognito — the
+        # listener's default would otherwise bounce the website to a sign-in page and the blog
+        # would go dark. Evaluated before the default because rules always are.
+        content-public = {
+          priority = 100
+
+          # A bare forward. The action carries no authenticate_cognito block, and that absence is
+          # what makes the rule public — the module emits one action block per non-null key.
+          actions = [
+            {
+              forward = {
+                target_group_key = "cms-tg"
+              }
+            }
+          ]
+
+          conditions = [
+            {
+              path_pattern = {
+                values = ["/content/*"]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+
+  target_groups = {
+    cms-tg = {
+      name              = "bloxswaps-${var.environment}-cms-tg"
+      protocol          = "HTTP"
+      target_type       = "ip"
+      port              = var.port
+      create_attachment = false
+
+      # Health checks reach the target past the listener's Cognito action, so this route is unauthenticated
+      health_check = {
+        enabled             = true
+        path                = "/healthz"
+        matcher             = "200"
+        interval            = 30
+        timeout             = 5
+        healthy_threshold   = 2
+        unhealthy_threshold = 2
+      }
+
+      deregistration_delay = 10
+    }
+  }
 }
 
 # =========================================
@@ -83,7 +296,13 @@ module "ecs" {
     }
   ]
 
-  # No load_balancer block: there is no target group to register with.
+  load_balancer = {
+    service = {
+      target_group_arn = module.alb.target_groups["cms-tg"].arn
+      container_name   = "bloxswaps-${var.environment}-cms-container"
+      container_port   = var.port
+    }
+  }
 
   container_definitions = {
     "bloxswaps-${var.environment}-cms-container" = {
@@ -110,8 +329,9 @@ module "ecs" {
       environment = [
         { name = "PORT", value = tostring(var.port) },
         { name = "AWS_REGION", value = var.region },
-        { name = "AUTH_JWKS_URL", value = var.auth_jwks_url },
-        { name = "AUTH_AUDIENCE", value = var.auth_audience },
+        # Which load balancer to trust. Every ALB in a region signs with keys served from the same
+        # endpoint, so without this any of them could mint an assertion the app would accept.
+        { name = "AUTH_ALB_ARN", value = module.alb.arn },
         { name = "WEB_APP_URL", value = var.web_app_url },
         { name = "S3_BUCKET", value = var.s3_bucket },
         { name = "S3_PUBLIC_URL", value = var.s3_public_url }
@@ -132,36 +352,6 @@ module "ecs" {
       ]
 
       cloudwatch_log_group_name              = "/ecs/bloxswaps-${var.environment}-cms"
-      cloudwatch_log_group_retention_in_days = 60
-    }
-
-    # Both containers share the task's network namespace, so the tunnel reaches the CMS on loopback
-    # and the CMS never needs a published port. Essential: if the tunnel dies the task is
-    # unreachable, and recycling it is better than leaving a service nothing can get to.
-    "bloxswaps-${var.environment}-cms-tunnel" = {
-      image     = var.cloudflared_image
-      essential = true
-
-      command = ["tunnel", "--no-autoupdate", "--metrics", "0.0.0.0:2000", "run"]
-
-      # Which hostname maps to which port is configured on the Cloudflare side, because a
-      # token-run tunnel takes its ingress rules from there rather than from a local config file.
-      secrets = [
-        {
-          name      = "TUNNEL_TOKEN"
-          valueFrom = "${aws_secretsmanager_secret.cms_secret.arn}:cloudflareTunnelToken::"
-        }
-      ]
-
-      healthCheck = {
-        command     = ["CMD-SHELL", "cloudflared --version || exit 1"]
-        interval    = 30
-        timeout     = 5
-        retries     = 3
-        startPeriod = 20
-      }
-
-      cloudwatch_log_group_name              = "/ecs/bloxswaps-${var.environment}-cms-tunnel"
       cloudwatch_log_group_retention_in_days = 60
     }
   }

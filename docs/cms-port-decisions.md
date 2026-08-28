@@ -18,7 +18,7 @@ models.
 |---|---|---|
 | 1 | `apps/cms` in this monorepo first; extracted once hosting is settled | Yes — a move, not a rewrite |
 | 2 | Its own database (`bloxswaps_cms`) on the Postgres instance already running | Yes, except for the consequence below |
-| 3 | Cloudflare Access in front of the app; `getSession()` verifies its JWT and reads the email | Yes — one file |
+| 3 | An ALB authenticating through Cognito federated to Identity Center; `getSession()` verifies its assertion and reads the email | Yes — one file, plus the module that fronts it |
 | 4 | The eleven `GET /content/*` endpoints are the frozen read contract | No |
 | 5 | Translation and scheduled publish move to Lambda + EventBridge | Yes — job bodies stay pure, the trigger is a deploy-time choice |
 
@@ -30,27 +30,34 @@ Until that runner exists nothing moves a post from `SCHEDULED` to `PUBLISHED`, s
 unavailable instead of as a switch — a toggle that writes a value nothing reads would answer the
 question "will this publish itself?" with a yes it cannot keep.
 
-**#3 is Nathanael's call** (2026-08-25), and it supersedes Cognito — which was never more than a
-placeholder for "whatever Ben stands up". He first asked for email + password so Natio could test
-while BloxSwaps is down, then replaced that with an access proxy the same hour. Cloudflare Access
-was picked over an ALB because it needs no infrastructure stood up first.
+**#3 is Nathanael's call, twice.** On 2026-08-25 he first asked for email + password so Natio could
+test while BloxSwaps is down, then replaced that with an access proxy the same hour, and Cloudflare
+Access was picked over an ALB because it needed no infrastructure stood up first. On 2026-08-27,
+having looked at Cloudflare properly, he reversed it: *"i think we might have made a mistake
+choosing cloudflare, is it possible to protect it behind the aws dev-admin login?"* The CMS now runs
+the house pattern.
 
-**The ALB was considered and rejected (2026-08-25).** `apps/botops` already runs the AWS version of
-this — `infrastructure/modules/botops` stands up Cognito federated to Identity Center behind an
-ALB, and `apps/botops/src/server/access.ts` already verifies the `x-amzn-oidc-data` assertion — so
-the recommendation was to clone it and stay on the house pattern. Max chose Cloudflare anyway. The
-ALB branch was written and then deleted rather than left as a configurable option nobody exercises;
-`git log` has it if the decision is ever revisited.
+**What that means in practice.** `apps/botops` already runs this — `infrastructure/modules/botops`
+stands up Cognito federated to Identity Center behind an ALB, and `apps/botops/src/server/access.ts`
+verifies the `x-amzn-oidc-data` assertion. `modules/cms` is that module's identity and network half,
+and `session.ts` is that verification, both adapted rather than invented. Nobody administers a
+Cloudflare account, and editors sign in with the AWS account they already have.
 
-What Cloudflare buys in exchange: the origin ends up with **no inbound rule at all**, which is a
-stronger lockdown than ALB-only ingress. The task sits in a private subnet and a `cloudflared`
-sidecar dials out, so there is no address to reach and therefore no way to forge the identity header
-by talking to the origin directly.
+**What the reversal costs.** The origin no longer has *no* inbound rule — it admits the ALB's
+security group, which is the normal pattern but strictly weaker than a tunnel with no address to
+reach at all. Set against that: an ALB, a Cognito pool and an Identity Center application are real
+resources where the tunnel was none, and Identity Center needs **two applies**, because the
+application wants the Cognito ACS URL that only the first apply creates.
 
-What it costs: a tunnel, two Access applications, and an AUD tag — none of which this team runs
-today, and the CMS becomes the only service off the house pattern. The `/content/*` carve-out is
-the fiddly part, because Access protects a hostname rather than a path and so needs a second
-application with a Bypass policy. All five manual steps are in `apps/cms/README.md` § Deploying.
+**The `/content/*` carve-out survives the change, in a better form.** Access protects a hostname, so
+Cloudflare needed a second application with a Bypass policy; an ALB matches paths natively, so it is
+one listener rule at priority 100 that forwards without the authenticate action. Either way it is
+the step that breaks the public blog rather than the CMS if it is missed. The manual steps are in
+`apps/cms/README.md` § Deploying.
+
+**A note for anyone reading the earlier version of this file.** It claimed the rejected ALB branch
+was recoverable from `git log`. It is not — no such commit exists on any branch, remote, the reflog
+or in dangling objects (checked 2026-08-27). The work was redone from the botops module.
 
 ---
 

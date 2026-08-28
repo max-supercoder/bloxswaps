@@ -153,12 +153,14 @@ module "cms" {
   cluster_arn     = module.cluster.cluster_arn
   vpc_id          = module.network.vpc_id
   private_subnets = module.network.private_subnets
+  public_subnets  = module.network.public_subnets
+  certificate_arn = var.certificate_arn
   region          = var.region
 
   container_image = var.cms_container_image
 
-  auth_jwks_url = var.cms_auth_jwks_url
-  auth_audience = var.cms_auth_audience
+  domain_name       = var.cms_domain_name
+  saml_metadata_url = var.cms_saml_metadata_url
 
   web_app_url   = var.cms_web_app_url
   s3_bucket     = var.cms_s3_bucket
