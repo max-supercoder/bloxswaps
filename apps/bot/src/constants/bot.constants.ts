@@ -53,6 +53,22 @@ export const MAX_WS_BACKPRESSURE_BYTES = 1024 * 1024;
 // Maximum retries for bot inventory sync
 export const BOT_INVENTORY_SYNC_MAX_RETRIES = 3;
 
+/**
+ * When to read a user's inventory again after a trade they were paid in.
+ *
+ * MM2 does not put received items into a player's inventory when a trade
+ * settles: it shows one Claim modal per item and the payout sits there until
+ * each is tapped. The bot claims its own; a person taps theirs whenever they
+ * notice. So the read fired at completion is taken in the window where the
+ * items they GAVE are already gone and the items they RECEIVED have not
+ * arrived, and that snapshot replaces their whole inventory.
+ *
+ * Nothing can observe the tap, so the answer is to look again rather than to
+ * invent the quantities: each read is the live truth at that moment, and one of
+ * these lands after a person has got round to it.
+ */
+export const USER_CLAIM_REFRESH_MS = [45 * 1000, 3 * 60 * 1000];
+
 // A reconnect only clears the attempt counter once its socket has held this long - one that registers then drops sooner (a crash-looping app) stays a failed attempt, so the loop climbs to EMULATOR_REBOOT_ON_ATTEMPT and power-cycles instead of resetting on every flap - 20 seconds.
 export const RECONNECT_STABLE_WINDOW_MS = 20 * 1000;
 

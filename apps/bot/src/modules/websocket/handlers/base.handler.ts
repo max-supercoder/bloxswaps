@@ -15,7 +15,10 @@ import type {
 } from "@bloxswaps/database";
 import { Logger } from "@nestjs/common";
 import type { BotWebSocket } from "../../../common/types/connection.types";
-import { SETTLEMENT_READ_TIMEOUT_MS } from "../../../constants/bot.constants";
+import {
+  SETTLEMENT_READ_TIMEOUT_MS,
+  USER_CLAIM_REFRESH_MS,
+} from "../../../constants/bot.constants";
 import { ItemsMapSchema } from "../../../schemas/shared/common.schema";
 import type { EventType, TradeItem, WebSocketMessage } from "../schemas";
 import {
@@ -50,7 +53,18 @@ export abstract class BaseEventHandler<
 > {
   protected readonly logger = new Logger(this.constructor.name);
   protected readonly formatTradeItems = formatTradeItemsForLog;
-  private static readonly pendingInventoryFetches = new Set<User["id"]>();
+  // Keyed by user, and holding the LATEST refresh asked for while one was in
+  // flight. A Set could only answer "busy", and busy was answered by dropping
+  // the newer request - which is the fresher truth. The bot is carried with it
+  // because a queued refresh is not necessarily for the bot that started the
+  // one in flight: legs of a multi-bot trade complete inside each other's read
+  // window, and asking the wrong bot is a read that cannot succeed.
+  private static readonly pendingInventoryFetches = new Map<
+    User["id"],
+    {
+      next: { botId: Bot["id"]; robloxUsername: User["robloxUsername"] } | null;
+    }
+  >();
 
   /**
    * Who has a trade waiting on each bot, by name.
@@ -185,44 +199,113 @@ export abstract class BaseEventHandler<
     botId: Bot["id"],
     robloxUsername: User["robloxUsername"],
   ) {
+    // The LOBBY OWNER reads inventories, not the bot that ran the trade.
+    //
+    // Reading a player's inventory is an executor action and a screen-reading
+    // bot cannot perform it - the panel shows an item's display name but never
+    // its type, and inventory resolves on (inGameName, type). Asking the trade
+    // bot first therefore always failed for an agent bot, and failed slowly:
+    // the action has a 45s budget, so every post-trade refresh burned that
+    // before it even reached the bot that could answer.
+    const owner = await this.ctx.botService.getLobbyOwnerFor(botId);
+    if (owner) {
+      const read = await this.ctx.gameSessionManager
+        .getUserInventory(owner, robloxUsername)
+        .catch(() => null);
+      if (read?.success && read.data?.items) return read;
+    }
+
+    // No lobby owner, or it could not answer. An executor bot can read its own
+    // player list, so it is worth asking rather than giving up.
     const direct = await this.ctx.gameSessionManager
       .getUserInventory(botId, robloxUsername)
       .catch(() => null);
-    if (direct?.success && direct.data?.items) return direct;
-
-    const owner = await this.ctx.botService.getLobbyOwnerFor(botId);
-    if (!owner) return direct ?? { success: false as const };
-    return this.ctx.gameSessionManager.getUserInventory(owner, robloxUsername);
+    return direct ?? { success: false as const };
   }
 
+  /**
+   * Re-read a user's inventory from the game and store it.
+   *
+   * A refresh asked for while one is in flight is QUEUED, never dropped. The
+   * read can take two round-trips at up to 45s each, and the legs of one trade
+   * routinely complete inside that window - so dropping the newer request left
+   * the stored inventory as of the first leg, with nothing to correct it: after
+   * a user's initial import, a completed trade is the only thing that ever
+   * refreshes them.
+   */
   public async fetchAndUpdateUserInventory(
     botId: Bot["id"],
     userId: User["id"],
     robloxUsername: User["robloxUsername"],
-  ) {
-    if (BaseEventHandler.pendingInventoryFetches.has(userId)) return;
-    BaseEventHandler.pendingInventoryFetches.add(userId);
+  ): Promise<void> {
+    const inFlight = BaseEventHandler.pendingInventoryFetches.get(userId);
+    if (inFlight) {
+      inFlight.next = { botId, robloxUsername };
+      return;
+    }
+    const state: {
+      next: { botId: Bot["id"]; robloxUsername: User["robloxUsername"] } | null;
+    } = { next: null };
+    BaseEventHandler.pendingInventoryFetches.set(userId, state);
 
-    return this.readUserInventory(botId, robloxUsername)
-      .then((inventoryResponse) => {
-        if (inventoryResponse.success && inventoryResponse.data?.items) {
-          return this.ctx.inventoryService.updateUserInventory(
-            userId,
-            inventoryResponse.data.items,
-          );
-        }
-      })
-      .catch((error: unknown) => {
-        this.log("error", "Failed to fetch and update user inventory", {
+    try {
+      const response = await this.readUserInventory(botId, robloxUsername);
+      if (response.success && response.data?.items) {
+        await this.ctx.inventoryService.updateUserInventory(
+          userId,
+          response.data.items,
+        );
+      } else {
+        // Said out loud. A failed read used to resolve silently, so every way
+        // this can fail - no lobby owner, the player left, the executor timed
+        // out - produced no output at all, and the bug read as intermittent and
+        // unexplained because nothing counted it.
+        this.log("warn", "User inventory not refreshed: the game read failed", {
           botId,
           userId,
           robloxUsername,
-          error,
         });
-      })
-      .finally(() => {
-        BaseEventHandler.pendingInventoryFetches.delete(userId);
+      }
+    } catch (error: unknown) {
+      this.log("error", "Failed to fetch and update user inventory", {
+        botId,
+        userId,
+        robloxUsername,
+        error,
       });
+    } finally {
+      BaseEventHandler.pendingInventoryFetches.delete(userId);
+    }
+
+    // One queued follow-up, not a chain. Whatever arrived while this ran is the
+    // freshest ask, and running it once is enough; recursing per queued request
+    // would let a busy user hold a read loop open indefinitely.
+    const queued = state.next;
+    if (queued)
+      await this.fetchAndUpdateUserInventory(
+        queued.botId,
+        userId,
+        queued.robloxUsername,
+      );
+  }
+
+  /**
+   * Read the user's inventory again later, for the items they have not claimed.
+   *
+   * See USER_CLAIM_REFRESH_MS: a payout is not in a player's inventory until
+   * they tap Claim, so the read at completion is taken mid-flight. Nothing can
+   * observe the tap, so this looks again instead of inventing the quantities.
+   */
+  protected scheduleUserInventoryRefresh(
+    botId: Bot["id"],
+    userId: User["id"],
+    robloxUsername: User["robloxUsername"],
+  ): void {
+    for (const delay of USER_CLAIM_REFRESH_MS) {
+      setTimeout(() => {
+        void this.fetchAndUpdateUserInventory(botId, userId, robloxUsername);
+      }, delay).unref();
+    }
   }
 
   /**

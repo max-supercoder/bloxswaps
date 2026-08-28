@@ -13,7 +13,7 @@ import { ItemsMapSchema } from "../../../../schemas/shared/common.schema";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import type { BotTradeWithAllRelations } from "../../../trade/trade.types";
 import { TradeTimeoutService } from "../../../trade/trade-timeout.service";
-import type { TradeCompletedMessage, TradeItem } from "../../schemas";
+import type { TradeCompletedMessage } from "../../schemas";
 import {
   collectItemsToCheck,
   hasAnyMovement,
@@ -24,11 +24,6 @@ import type { TradeState } from "../../websocket.types";
 type InventoryItem = NonNullable<
   TradeState["gameData"]["botInventory"]
 >[number];
-
-interface StockBaselines {
-  botInventory: InventoryItem[];
-  userInventory: InventoryItem[];
-}
 
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";
@@ -85,6 +80,15 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
       // Inventory refresh is a display-only side-effect that self-handles its
       // errors — don't hold the per-bot queue slot for its emulator round-trip.
       void this.fetchAndUpdateUserInventory(
+        botId,
+        tradeState.userId,
+        tradeState.robloxUsername,
+      );
+      // And again later. This read is taken while the user's payout is still
+      // sitting behind Claim modals nobody has tapped, so on its own it stores
+      // an inventory with the given items gone and the received ones not yet
+      // arrived.
+      this.scheduleUserInventoryRefresh(
         botId,
         tradeState.userId,
         tradeState.robloxUsername,

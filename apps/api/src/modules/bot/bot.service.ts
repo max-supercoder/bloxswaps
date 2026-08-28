@@ -38,16 +38,25 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Choose live (websocket-connected) bots ordered by least in-progress load,
-   * using the same redis bots:load / bots:live source as trade allocation.
+   * Live lobby owners, least loaded first, for scanning a user's inventory.
+   *
+   * Ordered by the same redis bots:load / bots:live source as trade allocation.
    * Offline bots are excluded — a user joining one would sit in an empty server.
+   *
+   * Lobby owners ONLY. Reading a player's inventory is an executor action, and
+   * a screen-reading bot cannot perform it: the panel shows an item's display
+   * name but never its type, and inventory resolves on (inGameName, type). This
+   * used to return every live bot ordered by load, so the bot handed to a user
+   * for an inventory scan was whichever happened to be idlest - and once a
+   * screen reader was the idlest, the user was sent to a bot that could not
+   * scan them.
    */
-  async getBotsOrderedByLoad(tx?: Prisma.TransactionClient) {
+  async getInventoryScanBots(tx?: Prisma.TransactionClient) {
     const client = tx || this.prisma;
     const redis = this.redis.getClient();
     const [bots, byLoad, liveBotIds] = await Promise.all([
       client.bot.findMany({
-        where: { enabled: true },
+        where: { enabled: true, lobbyOwner: true },
         select: {
           id: true,
           name: true,

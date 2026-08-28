@@ -98,10 +98,10 @@ export class InventoryService implements OnModuleInit, OnModuleDestroy {
       },
     });
 
-    const bot = (await this.botService.getBotsOrderedByLoad()).at(0);
+    const bot = (await this.botService.getInventoryScanBots()).at(0);
     if (!bot)
       throw new NotFoundException(
-        "No bots available to create inventory request",
+        "No lobby bot is available to scan an inventory right now",
       );
 
     if (oldRequest) return new InventoryRequestBotResponseDto(oldRequest, bot);
@@ -153,9 +153,11 @@ export class InventoryService implements OnModuleInit, OnModuleDestroy {
   async getActiveInventoryRequest(userId: User["id"]) {
     const inventoryRequest = await this.findActiveInventoryRequest(userId);
 
-    const bot = (await this.botService.getBotsOrderedByLoad()).at(0);
+    const bot = (await this.botService.getInventoryScanBots()).at(0);
     if (!bot)
-      throw new NotFoundException("No bots available for inventory request");
+      throw new NotFoundException(
+        "No lobby bot is available to scan an inventory right now",
+      );
 
     return new InventoryRequestBotResponseDto(inventoryRequest, bot);
   }
