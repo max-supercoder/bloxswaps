@@ -177,9 +177,17 @@ def detect_disconnect(
     live disconnect on another map. The button crop is the invariant part.
     """
     specs = _specs(root)
-    # The modal is opaque, so a native crop matches whatever map is behind it:
-    # 1.000 on two live idle-kicks, against 0.522 for the resampled 1600x900 one.
-    return _hit(frame, specs, "dc_reconnect", threshold=0.85) or _hit(
+    # The modal is only MOSTLY opaque - the map shows through it faintly - so
+    # the crop scores by how similar the map behind it is, not just by the
+    # button. Measured across 21 frames, matching at its own scale and origin:
+    #
+    #   with the modal      0.810  0.810  0.837  1.000  1.000
+    #   without it (16)     0.525 and below
+    #
+    # 0.85 sat inside the positive range and rejected three real disconnects,
+    # which left the bot sitting on a modal it could not see. The gap between
+    # the two populations is 0.525 to 0.810, so the bar goes in the middle.
+    return _hit(frame, specs, "dc_reconnect", threshold=0.75) or _hit(
         frame, specs, "reconnect_button", threshold=0.75
     )
 
