@@ -92,8 +92,23 @@ def load_manifest(root: Path | None = None) -> dict[str, Any]:
     return data
 
 
+# Parsed manifests, keyed by root and mtime. Every detector calls this through
+# its own _specs() helper, so a single lobby tick re-read and re-parsed the
+# manifest and rebuilt 75 TemplateSpec objects 8-10 times.
+_parsed: dict[tuple[str, int], dict[str, TemplateSpec]] = {}
+
+
 def list_templates(root: Path | None = None) -> dict[str, TemplateSpec]:
     base = resolve_template_root(root)
+    try:
+        key = (str(base), (base / "manifest.json").stat().st_mtime_ns)
+    except OSError:
+        key = None
+    if key is not None:
+        hit = _parsed.get(key)
+        if hit is not None:
+            return hit
+
     manifest = load_manifest(base)
     default_reference = parse_resolution(
         (manifest.get("environment") or {}).get("resolution"), (1600, 900)
@@ -117,6 +132,8 @@ def list_templates(root: Path | None = None) -> dict[str, TemplateSpec]:
                 "resolution", "at",
             }},
         )
+    if key is not None:
+        _parsed[key] = out
     return out
 
 
