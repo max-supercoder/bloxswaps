@@ -49,4 +49,12 @@ export class TradePostController {
   ) {
     await this.tradePostService.deleteTradePost(tradePostId, user.id);
   }
+
+  @Post(":tradePostId/refresh")
+  async refreshTradePost(
+    @Param("tradePostId") tradePostId: TradePost["id"],
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    await this.tradePostService.refreshTradePost(tradePostId, user.id);
+  }
 }

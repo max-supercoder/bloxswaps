@@ -14,13 +14,14 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { subDays } from "date-fns";
+import { subDays, subHours } from "date-fns";
 import { InventoryService } from "../inventory/inventory.service";
 import { ItemService } from "../item/item.service";
 import {
   MAX_ALLOWED_ACTIVE_TRADE_POSTS,
   TRADE_POST_ACTIVE_TTL_DAYS,
   TRADE_POST_INVENTORY_IMPORT_INTERVAL_DAYS,
+  TRADE_POST_REFRESH_TIMEOUT_HOURS,
 } from "./trade-post.constants";
 
 @Injectable()
@@ -65,6 +66,42 @@ export class TradePostService {
     });
 
     if (!count) throw new NotFoundException("Trade post not found");
+  }
+
+  /**
+   * Refresh trade post lastRefreshedAt for higher priority search ordering
+   */
+  async refreshTradePost(tradePostId: TradePost["id"], userId: User["id"]) {
+    const tradePost = await this.prisma.tradePost.findFirst({
+      where: {
+        id: tradePostId,
+        userId,
+        deletedAt: null,
+      },
+    });
+
+    if (!tradePost) throw new NotFoundException("Trade post not found");
+
+    if (
+      tradePost.lastRefreshedAt >=
+      subHours(new Date(), TRADE_POST_REFRESH_TIMEOUT_HOURS)
+    )
+      throw new BadRequestException(
+        `Trade post can only be refreshed every ${TRADE_POST_REFRESH_TIMEOUT_HOURS} hours`,
+      );
+
+    return await this.prisma.tradePost.update({
+      where: {
+        id: tradePostId,
+      },
+      data: {
+        lastRefreshedAt: new Date(),
+      },
+      include: {
+        user: true,
+        tradePostItems: true,
+      },
+    });
   }
 
   async createTradePost(
