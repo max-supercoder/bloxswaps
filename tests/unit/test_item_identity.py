@@ -95,3 +95,19 @@ def test_an_unreadable_plate_refuses_a_rarity_gated_item(rarity) -> None:
     if rarity == "UNKNOWN_BAND":
         pytest.skip("only None is producible by rarity_from_plate")
     assert not _card("Bat", PlanItem("Bat", 1, "GODLY"), rarity=rarity)
+
+
+def test_an_exact_reading_beats_a_close_fuzzy_one():
+    """`Carrots` read perfectly lost to the margin rule because of `Carrot`."""
+    from agent.item_match import match_item_name
+
+    assert match_item_name("Carrots", ["Carrots", "Carrot"]) == "Carrots"
+    assert match_item_name("Pumpkin", ["Pumpkin", "Pumpking"]) == "Pumpkin"
+
+
+def test_two_candidates_that_normalize_identically_still_refuse():
+    """The reading cannot separate them, so naming either would be a guess."""
+    from agent.item_match import ItemMatchError, match_item_name
+
+    with pytest.raises(ItemMatchError):
+        match_item_name("Stickers", ["Stickers", "stickers"])

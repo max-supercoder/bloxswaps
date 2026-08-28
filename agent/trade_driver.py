@@ -155,13 +155,11 @@ class _Rival:
     image: str
 
 
-# How close a card's text must be to name an item NOTHING will be ranked
-# against. The rival list is built on an EXACT display-name match while the text
-# gate accepts a 0.72 fuzzy ratio, and every pair in that gap used to be named
-# with no picture ever consulted: MEASURED over the catalogue, 528 substitutions
-# across 225 items, including `Eternal II` answering a leg for `Eternal III`
-# (0.947) and `Luger` answering `RedLuger` (0.769). Above this the name is taken
-# as its own evidence; below it the picture has to agree.
+# What a name has to score when it is the ONLY evidence there is: no rival that
+# could be confused with this item, and no render of it to look at. 11 catalogue
+# items have no picture at all, and refusing every one of them outright would
+# make them untradeable. Above this the reading is essentially exact; below it
+# there is nothing left to check it with and the card is refused.
 UNGUARDED_NAME_MATCH = 0.95
 
 
@@ -206,15 +204,36 @@ def _beats_lookalikes(
         for row in item.lookalikes
         if row.get("image")
     ]
+    if item.lookalikes and not rivals:
+        # The API named lookalikes and none of them carry a render, so the
+        # ranking that would separate them cannot be run. That is a refusal,
+        # not a free pass - falling through to the unguarded branch below would
+        # name the item on its label alone precisely when the catalogue is
+        # known to hold something that prints the same card.
+        logger.info(
+            "lookalike_unrenderable item=%s named=%d",
+            item.in_game_name,
+            len(item.lookalikes),
+        )
+        return False
     if not rivals:
-        # Nothing in the catalogue prints this item's card, so there is no
-        # ranking to do - but "no rival" is not "no check". The name that got
-        # here only had to score 0.72, so a near-miss reading of a DIFFERENT
-        # item lands here and used to be accepted outright. A name that is
-        # essentially exact stands on its own; anything looser has to be
-        # confirmed by the picture.
-        if score(label, item.label) >= UNGUARDED_NAME_MATCH:
-            return True
+        # Nothing the agent's own gates can confuse with this item, so there is
+        # no ranking to do - but "no rival" is not "no check". The name that got
+        # here only had to score 0.72, and the picture is the only thing that
+        # was not consulted on the way.
+        #
+        # An exact-looking name used to stand on its own here. It cannot when
+        # there is a picture: the label is OCR'd as fragments and joined, so a
+        # card can hand back a SHORTER name that is exactly some other item's -
+        # `Sparkle10` read as `Sparkle1` scores 1.000 - and the rival table is
+        # built from a MODEL of that failure, not from the failure itself. The
+        # model does not have to be complete for the picture to catch what it
+        # missed.
+        #
+        # With no picture the name is the only evidence in existence, and
+        # refusing on principle would just make those 11 items untradeable.
+        if crop is None or not item.image:
+            return score(label, item.label) >= UNGUARDED_NAME_MATCH
         return _looks_like_itself(item, crop, banner)
     if crop is None or not item.image:
         logger.info(

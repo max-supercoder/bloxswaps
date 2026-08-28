@@ -58,12 +58,30 @@ def test_distinct_items_are_all_kept() -> None:
     assert len(candidates_for(session)) == 2
 
 
-def test_a_duplicated_candidate_used_to_refuse_the_slot() -> None:
+def test_a_duplicated_candidate_used_to_refuse_the_slot(monkeypatch) -> None:
     """The failure this guards against, stated directly.
 
     Listed once the item resolves; listed twice the two entries share a render
     and the ranker cannot separate them, so nothing is named.
+
+    The picture is stubbed to agree, because what is under test is the FIELD -
+    one entry or two - and a synthetic all-black crop would refuse either way,
+    which would make this pass for a reason that has nothing to do with the bug.
     """
+    import agent.artwork
+
+    monkeypatch.setattr(
+        agent.artwork,
+        "forced_choice",
+        # One candidate: the picture agrees. More than one, all drawn from the
+        # same render: the twin gate, exactly as the real ranker behaves here.
+        lambda crop, candidates, *a, **k: (
+            (candidates[0], 1.0, None)
+            if len(candidates) == 1
+            else (None, 0.0, "same_picture")
+        ),
+    )
+
     once = resolve(
         "Skully", rarity="LEGENDARY", chroma=False, expected=(SKULLY,), crop=CROP
     )
