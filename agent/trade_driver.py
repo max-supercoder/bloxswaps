@@ -193,7 +193,6 @@ _REQUIRES = {
 # there is nothing left to check it with and the card is refused.
 UNGUARDED_NAME_MATCH = 0.95
 
-
 # Closing a window on the way out is a one-shot: the runner drops the session on
 # the next tick. So it is confirmed the same way every other tap in the deposit
 # path is, and bounded the same way - about 1.2s of looking per attempt.
@@ -762,14 +761,25 @@ class TradeDriver:
                     reason=CancelReason.BOT_MISSING_ITEMS.value,
                 )
                 return out
-            # add_plan keys what it added by the label it read off the card;
-            # the session tracks items by in-game name. Storing the label here
-            # would leave any item whose two names differ looking un-offered.
-            self.session.offered.extend(
-                item.in_game_name
+            # add_plan answers by plan key, which is this item's identity, so
+            # what went in is known exactly rather than inferred from the name
+            # printed on the card.
+            by_key = {
+                plan_item(item).key: item
                 for item in self.session.remaining_app_items
-                if item.label in added
-            )
+            }
+            for key, count in added.items():
+                item = by_key.get(key)
+                if item is None:
+                    continue
+                self.session.offered.append(item.in_game_name)
+                self.session.deposited.append(
+                    {
+                        "name": item.in_game_name,
+                        "quantity": count,
+                        "category": item.category or "",
+                    }
+                )
             out.action, out.detail = "offer", f"added {added}"
             frame = driver.screenshot()
 
@@ -1149,11 +1159,18 @@ class TradeDriver:
         # fine - a silent, resolution-shaped dead end.
         screen = (frame.shape[1], frame.shape[0])
         for side, key in (("bot", "botItems"), ("partner", "userItems")):
+            if side == "bot":
+                mine = self._own_offer(frame, reader)
+                if mine is not None:
+                    sides[key] = mine
+                    continue
+
             # A side that has accepted has the game's green "HAS ACCEPTED" strip
             # painted across its own items, so those rows say nothing about
             # which item is there.
             banner = side_has_accepted(frame, side)
             entries: Side = []
+            expected = candidates_for(self.session)
             for index, (label, quantity) in enumerate(read_offer(frame, reader, side)):
                 if not normalize(label):
                     return None
@@ -1161,7 +1178,6 @@ class TradeDriver:
                     frame, label_box(side, index).scaled(screen)
                 )
                 card_chroma = slot_is_chroma(frame, side, index)
-                expected = candidates_for(self.session)
                 item = resolve(
                     label,
                     rarity=card_rarity,
@@ -1197,6 +1213,59 @@ class TradeDriver:
             sides[key] = entries
         self._note_unreadable(unreadable)
         return sides
+
+    def _own_offer(self, frame, reader) -> Side | None:
+        """This bot's own side of the window, from what it PUT THERE.
+
+        The bot chose these cards out of its own grid, and each one was ranked
+        against its full lookalike field before it was tapped. Re-deriving that
+        identity from a 78x78 crop and an OCR label afterwards throws away the
+        one thing the bot actually knows, and asks the reading that CANNOT
+        answer it: `Stickers_G_2024`, `Stickers_G_2025` and
+        `Summer_Stickers_K_2023` are three different items that print one card,
+        so the pixels can only ever say "a Stickers" - and a leg naming two of
+        them was refused on its own deposit.
+
+        The screen still has the last word on how much is in the window: the
+        names come from provenance, the SHAPE is checked against the slots. If
+        the two disagree, this says nothing and the caller reads the pixels as
+        before - a disagreement is not licence to report what we meant to put
+        in rather than what is there.
+
+        None also when nothing has been deposited, so a give-nothing leg and a
+        deposit that has not happened yet both fall through unchanged.
+        """
+        deposited = self.session.deposited
+        if not deposited:
+            return None
+
+        # Merged by identity first. A leg can be filled in more than one pass -
+        # add_items_to_trade arrives, some of it is placed, the rest follows -
+        # and the same item deposited twice is TWO records but ONE slot holding
+        # two units. Comparing record count to slot count would then call a
+        # perfectly good offer a disagreement and go back to reading pixels.
+        merged: dict[tuple[str, str], dict] = {}
+        for entry in deposited:
+            key = (str(entry["name"]), str(entry.get("category", "")))
+            if key in merged:
+                merged[key]["quantity"] += int(entry["quantity"])
+            else:
+                merged[key] = dict(entry)
+
+        mine = list(merged.values())
+        slots = read_offer(frame, reader, "bot")
+        units = sum(quantity for _label, quantity in slots)
+        owed = sum(int(entry["quantity"]) for entry in mine)
+        if len(slots) != len(mine) or units != owed:
+            logger.info(
+                "own_offer_disagrees slots=%d units=%d deposited=%d owed=%d",
+                len(slots),
+                units,
+                len(mine),
+                owed,
+            )
+            return None
+        return mine
 
     def _note_unreadable(self, side: str | None) -> None:
         """Start or clear the clock on a slot nothing can identify."""

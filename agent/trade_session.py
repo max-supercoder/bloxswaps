@@ -137,6 +137,11 @@ class TradeSession:
     bot_trade_id: int | None = None
     state_entered_at: float = 0.0
     offered: list[str] = field(default_factory=list)
+    # What this bot PUT IN, in the shape the offer is reported in. The bot
+    # chose these cards out of its own grid and proved each one against its
+    # lookalikes before tapping, so this side of the window is known rather
+    # than deduced - and it is the only side of it that ever can be.
+    deposited: list[dict] = field(default_factory=list)
     taps: list[tuple[int, int]] = field(default_factory=list)
     cancel_reason: CancelReason | None = None
     # The exact screen last sent up, and whether the API approved it. Approval
