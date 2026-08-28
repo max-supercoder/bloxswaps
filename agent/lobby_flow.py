@@ -12,6 +12,7 @@ import numpy as np
 from agent.clock import Clock, SystemClock
 from agent.hit_targets import point_for
 from agent.templates_registry import list_templates, resolve_template_root
+from agent.trade_window import REFERENCE_HEIGHT, Box
 from agent.vision import TemplateMatch, match_named
 
 logger = logging.getLogger(__name__)
@@ -500,26 +501,30 @@ def cancel_request(
 
 # The leaderboard panel, measured at 800x450 dpi 120. Names occupy the left of
 # it; the score column on the right is excluded so a two-digit score cannot be
-# read as part of a username.
-LEADERBOARD_X = 628
-LEADERBOARD_W = 132
-LEADERBOARD_TOP = 8
-LEADERBOARD_BOTTOM = 112
+# read as part of a username. Reference units, like every other box here — they
+# are scaled to the frame before use, because a host rendering wider draws the
+# panel somewhere else entirely and sliced raw they cut empty background.
+LEADERBOARD_BOX = Box(628, 8, 132, 104)
 LEADERBOARD_ROW_MIN_H = 6
 LEADERBOARD_ROW_MAX_H = 16
 LEADERBOARD_TEXT_MIN = 165
 
 
+def leaderboard_box(frame: np.ndarray) -> Box:
+    """The leaderboard panel in this frame's own pixels."""
+    return LEADERBOARD_BOX.scaled((frame.shape[1], frame.shape[0]))
+
+
 def leaderboard_rows(frame: np.ndarray) -> list[tuple[int, int]]:
-    """(top, bottom) of each text band in the leaderboard, top to bottom.
+    """(top, bottom) of each text band in the leaderboard, in FRAME pixels.
 
     Rows are found rather than assumed: players join and leave, so a row's
     position is a function of how many people are above it.
     """
     import cv2
 
-    region = frame[LEADERBOARD_TOP:LEADERBOARD_BOTTOM,
-                   LEADERBOARD_X:LEADERBOARD_X + LEADERBOARD_W]
+    panel = leaderboard_box(frame)
+    region = panel.crop(frame)
     if region.size == 0:
         return []
     grey = cv2.cvtColor(region, cv2.COLOR_BGR2GRAY)
@@ -536,23 +541,25 @@ def leaderboard_rows(frame: np.ndarray) -> list[tuple[int, int]]:
     if start is not None:
         bands.append((start, len(lit) - 1))
 
+    # A row is text, so its height scales with the text, not with the panel.
+    scale = frame.shape[0] / REFERENCE_HEIGHT
+    low = max(1, round(LEADERBOARD_ROW_MIN_H * scale))
+    high = round(LEADERBOARD_ROW_MAX_H * scale)
     return [
-        (LEADERBOARD_TOP + a, LEADERBOARD_TOP + b)
-        for a, b in bands
-        if LEADERBOARD_ROW_MIN_H <= (b - a + 1) <= LEADERBOARD_ROW_MAX_H
+        (panel.y + a, panel.y + b) for a, b in bands if low <= (b - a + 1) <= high
     ]
 
 
 def find_player_row(frame: np.ndarray, reader, username: str) -> tuple[int, int] | None:
     """Tap point for a player's leaderboard row, found by reading the names."""
     from agent.item_match import normalize, score
-    from agent.trade_window import Box
 
-    screen = (frame.shape[1], frame.shape[0])
+    panel = leaderboard_box(frame)
     best = None
     for top, bottom in leaderboard_rows(frame):
-        box = Box(LEADERBOARD_X, top - 2, LEADERBOARD_W, bottom - top + 5)
-        text = reader.read(box.scaled(screen).crop(frame)).strip()
+        # Already frame pixels; scaling again would move the row off the name.
+        box = Box(panel.x, top - 2, panel.w, bottom - top + 5)
+        text = reader.read(box.crop(frame)).strip()
         if not normalize(text):
             continue
         hit = score(text, username)
@@ -571,17 +578,18 @@ def _name_centre_x(frame: np.ndarray, top: int, bottom: int) -> int:
     """
     import cv2
 
-    band = frame[top : bottom + 1, LEADERBOARD_X : LEADERBOARD_X + LEADERBOARD_W]
+    panel = leaderboard_box(frame)
+    band = frame[top : bottom + 1, panel.x : panel.x + panel.w]
     if band.size == 0:
-        return LEADERBOARD_X + LEADERBOARD_W // 2
+        return panel.x + panel.w // 2
     grey = cv2.cvtColor(band, cv2.COLOR_BGR2GRAY)
     lit = np.where((grey > LEADERBOARD_TEXT_MIN).any(axis=0))[0]
     if lit.size == 0:
-        return LEADERBOARD_X + LEADERBOARD_W // 2
+        return panel.x + panel.w // 2
     # Names are left-aligned and the score is far right; keep the left run only.
-    left = lit[lit < LEADERBOARD_W * 0.7]
+    left = lit[lit < panel.w * 0.7]
     span = left if left.size else lit
-    return int(LEADERBOARD_X + (span.min() + span.max()) // 2)
+    return int(panel.x + (span.min() + span.max()) // 2)
 
 
 # The username shown at the top of an open player panel.
