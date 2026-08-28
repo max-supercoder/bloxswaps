@@ -55,6 +55,10 @@ jobs:
           echo "::add-mask::$DB_PASS"
           echo "::add-mask::$FULL_DB_URL"
           echo "CMS_DATABASE_URL=$FULL_DB_URL" >> $GITHUB_ENV
+          # psql reads PGPASSWORD on its own, so the create step below needs no credentials of its own
+          echo "DB_HOST=$DB_HOST" >> $GITHUB_ENV
+          echo "DB_USER=$DB_USER" >> $GITHUB_ENV
+          echo "PGPASSWORD=$DB_PASS" >> $GITHUB_ENV
 
           echo "Database URL constructed and exported."
 
@@ -64,8 +68,8 @@ jobs:
       - name: Install dependencies
         run: pnpm --filter @bloxswaps/cms-database install
 
-      - name: Install OpenVPN
-        run: sudo apt-get update && sudo apt-get install -y openvpn
+      - name: Install OpenVPN and the Postgres client
+        run: sudo apt-get update && sudo apt-get install -y openvpn postgresql-client
 
       - name: Connect to VPN
         run: |
@@ -78,7 +82,19 @@ jobs:
           echo "Waiting 10s for VPN handshake..."
           sleep 10
 
-      # The database itself is not created here — `prisma migrate deploy` connects to an existing
-      # one. Creating bloxswaps_cms on the instance is a one-off, done before this first runs.
+      # `prisma migrate deploy` connects to a database, it does not create one, and the CMS owns a
+      # separate logical database on the shared instance. Done here rather than by hand because this
+      # job is the only place that already holds both VPN access and the master credentials. Guarded
+      # on the catalog rather than run blind: Postgres has no CREATE DATABASE IF NOT EXISTS.
+      - name: Create the database if it does not exist
+        run: |
+          EXISTS=$(psql -h "$DB_HOST" -U "$DB_USER" -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'bloxswaps_cms'")
+          if [ "$EXISTS" = "1" ]; then
+            echo "bloxswaps_cms already exists."
+          else
+            psql -h "$DB_HOST" -U "$DB_USER" -d postgres -c "CREATE DATABASE bloxswaps_cms"
+            echo "Created bloxswaps_cms."
+          fi
+
       - name: Run migrations
         run: pnpm --filter @bloxswaps/cms-database deploy
