@@ -22,13 +22,13 @@ const initials = (name: CmsSession["name"]) =>
  * identity rather than floating somewhere in the chrome.
  */
 export function AccountMenu({
-  canSignOut,
   session,
+  signOutUrl,
 }: {
-  /// Only true where Cloudflare Access is actually in front of the app. A local dev server has no
-  /// session to end, and an button that does nothing is worse than no button.
-  canSignOut: boolean;
   session: CmsSession;
+  /// Null where no logout endpoint is configured, which is the default: the load balancer session
+  /// expires on its own, and a button that does nothing is worse than no button.
+  signOutUrl: string | null;
 }) {
   return (
     <Popover>
@@ -87,11 +87,11 @@ export function AccountMenu({
           </div>
 
           <div className="border-border/50 border-t px-4 py-3">
-            {canSignOut ? (
+            {signOutUrl ? (
               <Button
                 className="w-full"
                 onPress={() => {
-                  window.location.href = "/cdn-cgi/access/logout";
+                  window.location.href = signOutUrl;
                 }}
                 size="sm"
                 variant="outline"
@@ -101,8 +101,8 @@ export function AccountMenu({
               </Button>
             ) : (
               <p className="text-[11px] text-foreground/35 leading-relaxed">
-                Identity comes from Cloudflare Access. This server has none in
-                front of it, so there is no session to end.
+                Identity comes from the load balancer, and its session expires
+                on its own. There is nothing to end from here.
               </p>
             )}
           </div>

@@ -32,10 +32,11 @@ URLs passed as `-e` flags.
 
 ## Access
 
-Nobody signs in to the CMS. Cloudflare Access verifies the person at the edge and injects a signed
-JWT; `src/lib/auth/session.ts` checks that signature and reads the email out of it. An account is
-created on first sign-in at `EDITOR`, so granting access means adding someone to the Access policy,
-not provisioning them here. Promotion is deliberate and separate:
+Nobody signs in to the CMS. The load balancer authenticates the person through Cognito federated to
+IAM Identity Center and injects a signed assertion; `src/lib/auth/session.ts` checks that signature
+and reads the email out of it. This is the same pattern `apps/botops` runs. An account is created on
+first sign-in at `EDITOR`, so granting access means adding someone to the Identity Center
+assignment, not provisioning them here. Promotion is deliberate and separate:
 
 ```bash
 pnpm --filter @bloxswaps/cms set-role someone@bloxswaps.com ADMIN
@@ -43,17 +44,16 @@ pnpm --filter @bloxswaps/cms set-role someone@bloxswaps.com ADMIN
 
 Three things have to be true of the deployment, and none of them are enforced by this code:
 
-1. **The origin has no reachable address.** Access verifies at the edge and injects a header — if
-   the origin can be reached directly, anyone can set that header themselves and walk straight in.
-   The task runs behind a Cloudflare Tunnel in a private subnet with an egress-only security group,
-   so there is nothing to reach.
-2. **`AUTH_AUDIENCE` is the application AUD tag.** Access signs every application in a team with
-   the same key, so the audience claim is the only thing distinguishing a token minted for the CMS
-   from one minted for anything else in the team.
+1. **The origin is reachable only through the load balancer.** The ALB authenticates and injects a
+   header — if the task can be reached directly, anyone can set that header themselves and walk
+   straight in. It sits in a private subnet whose security group admits only the ALB's.
+2. **`AUTH_ALB_ARN` names our load balancer.** Every ALB in a region signs with keys served from the
+   same endpoint, so checking the assertion's `signer` against this ARN is the only thing
+   distinguishing one minted for the CMS from one minted by any other load balancer in the account.
 3. **`GET /content/*` is exempt.** Those eleven endpoints are the public read contract the website
-   consumes anonymously, and Access protects a hostname. Define **two** applications on the same
-   host — `cms.<domain>/content` with a Bypass/Everyone policy, and `cms.<domain>` with the real
-   allow policy. Access matches the more specific path first.
+   consumes anonymously, and the listener's authenticate action covers everything by default. Add a
+   listener rule matching `/content/*` that forwards to the target group with no authenticate
+   action, at a lower priority number than the default. Miss it and the blog breaks, not the CMS.
 
 ## Verifying it
 
@@ -83,36 +83,43 @@ expected — see the deviations recorded in `docs/cms-port-decisions.md`.
 
 ## Deploying
 
-Fargate on the cluster the rest of BloxSwaps already runs on, reached through a Cloudflare Tunnel
-rather than a load balancer. The task definition carries two containers: the CMS, and a
-`cloudflared` sidecar that dials out to Cloudflare and serves traffic back down that connection.
-They share the task network namespace, so the tunnel reaches the app on loopback and the app
-publishes no port to the VPC at all.
+Fargate on the cluster the rest of BloxSwaps already runs on, behind its own Application Load
+Balancer. The listener authenticates through Cognito federated to IAM Identity Center, so a request
+reaches the task only once AWS has established who is making it — the same arrangement
+`apps/botops` runs.
 
 | Piece | Where |
 |---|---|
 | Image | `apps/cms/Dockerfile` — `output: "standalone"`, prisma client force-traced in |
-| Infrastructure | `infrastructure/modules/cms` — ECS service, tunnel sidecar, egress-only SG |
+| Infrastructure | `infrastructure/modules/cms` — ALB, Cognito pool, ECS service, security groups |
 | Image build + service update | `.github/workflows/production-cms-deploy.yaml` |
 | Schema | `.github/workflows/production-cms-migrations.yaml` |
 
-Standing it up the first time needs five things done by hand, none of which the code can do:
+Standing it up the first time needs four things done by hand, none of which the code can do:
 
 1. **Create the database.** `CREATE DATABASE bloxswaps_cms` on the existing instance — decision #2.
    `prisma migrate deploy` connects to a database, it does not create one.
-2. **Create the ECR repository** `bloxswaps-cms`, which the deploy workflow pushes to.
-3. **Create the tunnel** in Cloudflare Zero Trust, route the hostname to `http://localhost:3002`,
-   and take its token. A token-run tunnel takes its ingress rules from the dashboard rather than
-   from a config file in the image, so the hostname mapping lives there.
-4. **Create the two Access applications** described above, and copy the AUD tag of the CMS one into
-   `cms_auth_audience`. Without it the app refuses to start in production, deliberately.
-5. **Seed the secret.** `bloxswaps/production/cms-secret` needs `databaseUrl`,
-   `cloudflareTunnelToken` and `revalidateSecret`. All three keys must exist even if
-   `revalidateSecret` is empty — ECS resolves every key at task start, so a missing one stops the
-   task booting rather than degrading.
+2. **Apply `infrastructure/environments/global`**, which creates the ECR repository
+   `bloxswaps-cms` the deploy workflow pushes to. It lives there rather than in the production
+   environment because repositories are shared across environments.
+3. **Seed the secret.** `bloxswaps/production/cms-secret` needs `databaseUrl` and
+   `revalidateSecret`. Both keys must exist even if `revalidateSecret` is empty — ECS resolves every
+   key at task start, so a missing one stops the task booting rather than degrading.
+4. **Point DNS** at the load balancer, at the hostname `cms_domain_name` names. It fixes the Cognito
+   callback URL, so a mismatch fails the sign-in redirect rather than anything more obvious.
 
-Then `terraform apply`, the migrations workflow, and the deploy workflow. The first person through
-Access gets an `EDITOR` account automatically; promote with `set-role`.
+Then **apply twice**, because Identity Center and Cognito each need something the other creates:
+
+1. `terraform apply` with `cms_saml_metadata_url` empty. This creates the pool, the ALB and the
+   service. Nobody can sign in yet, which is the safe direction — the pool has no local accounts
+   either.
+2. Create the Identity Center application (in **eu-west-2**, where the instance lives) using the
+   `cms_cognito_acs_url` and `cms_cognito_entity_id` outputs, assign the people who should have
+   access, and take its SAML metadata URL.
+3. `terraform apply` again with `cms_saml_metadata_url` set. Federation switches on.
+
+Then the migrations workflow and the deploy workflow. The first person through gets an `EDITOR`
+account automatically; promote with `set-role`.
 
 ## Layout
 

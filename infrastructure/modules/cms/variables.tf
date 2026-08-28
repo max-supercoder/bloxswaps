@@ -14,7 +14,12 @@ variable "cluster_arn" {
 }
 
 variable "private_subnets" {
-  description = "Subnets for the Fargate tasks. Private by design — the tunnel dials out, nothing dials in"
+  description = "Subnets for the Fargate tasks. Private by design — only the load balancer reaches them"
+  type        = list(string)
+}
+
+variable "public_subnets" {
+  description = "Subnets for the load balancer"
   type        = list(string)
 }
 
@@ -28,38 +33,39 @@ variable "container_image" {
   type        = string
 }
 
-variable "cloudflared_image" {
-  description = "The tunnel sidecar image. Pinned rather than :latest so a task restart cannot change it underneath the service"
+variable "certificate_arn" {
+  description = "ACM certificate for the HTTPS listener"
   type        = string
-  default     = "cloudflare/cloudflared:2025.8.1"
+}
+
+variable "domain_name" {
+  description = "The hostname the CMS is served on, which fixes the Cognito callback URL"
+  type        = string
+  default     = "cms.bloxswaps.com"
+}
+
+variable "saml_metadata_url" {
+  description = "SAML metadata URL of the IAM Identity Center application that federates editors into the CMS. Empty on the first apply — the Identity Center application needs the Cognito ACS URL, which does not exist until that apply has run"
+  type        = string
+  default     = ""
 }
 
 variable "port" {
-  description = "Port the CMS listens on. Reached only over the task loopback, by the sidecar"
+  description = "Port the CMS listens on, reached from the load balancer"
   type        = number
   default     = 3002
 }
 
 variable "cpu" {
-  description = "Fargate CPU units, shared by both containers"
+  description = "Fargate CPU units"
   type        = number
   default     = 512
 }
 
 variable "memory" {
-  description = "Fargate memory in MiB, shared by both containers"
+  description = "Fargate memory in MiB"
   type        = number
   default     = 1024
-}
-
-variable "auth_jwks_url" {
-  description = "Cloudflare Access signing keys, https://<team>.cloudflareaccess.com/cdn-cgi/access/certs"
-  type        = string
-}
-
-variable "auth_audience" {
-  description = "The Access application's AUD tag. Every application in a team is signed by the same key, so this is the only thing scoping a token to the CMS"
-  type        = string
 }
 
 variable "web_app_url" {
@@ -74,6 +80,6 @@ variable "s3_bucket" {
 }
 
 variable "s3_public_url" {
-  description = "Public base URL those uploads are served from"
+  description = "Public base URL the uploaded images are served from"
   type        = string
 }

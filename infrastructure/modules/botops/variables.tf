@@ -44,7 +44,7 @@ variable "saml_metadata_url" {
   description = "SAML metadata URL of the IAM Identity Center application that federates operators in"
   type        = string
   # Empty until the Identity Center application exists, which needs this pool's ACS URL first
-  default     = ""
+  default = ""
 }
 
 variable "container_image" {
