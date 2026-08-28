@@ -136,14 +136,26 @@ def label_box(side: str, index: int) -> Box:
     return Box(slot.x, slot.y + SLOT_H + LABEL_GAP, SLOT_W, LABEL_H)
 
 
-def chroma_chip_box(plate: Box) -> Box:
-    """Where the Chroma chip sits, given the name plate under the artwork."""
-    return Box(plate.x + CHROMA_CHIP_DX, plate.y + CHROMA_CHIP_DY, CHROMA_CHIP_W, CHROMA_CHIP_H)
+def chroma_chip_box(plate: Box, scale: float = 1.0) -> Box:
+    """Where the Chroma chip sits, given the name plate under the artwork.
+
+    ``scale`` is what the plate is drawn at: the offsets are reference-sized, so
+    a plate measured off a larger frame needs them grown to match.
+    """
+    return Box(
+        plate.x + round(CHROMA_CHIP_DX * scale),
+        plate.y + round(CHROMA_CHIP_DY * scale),
+        max(1, round(CHROMA_CHIP_W * scale)),
+        max(1, round(CHROMA_CHIP_H * scale)),
+    )
 
 
 def hue_band_count(frame: np.ndarray, box: Box) -> int:
-    """How many hue bands a region spans. A rainbow spans many, artwork few."""
-    region = box.scaled((frame.shape[1], frame.shape[0])).crop(frame)
+    """How many hue bands a region spans. A rainbow spans many, artwork few.
+
+    ``box`` is in the frame's own pixels, like every other reader here.
+    """
+    region = box.crop(frame)
     if region.size == 0:
         return 0
     hsv = cv2.cvtColor(region, cv2.COLOR_BGR2HSV)
@@ -157,7 +169,13 @@ def hue_band_count(frame: np.ndarray, box: Box) -> int:
 
 def slot_is_chroma(frame: np.ndarray, side: str, index: int) -> bool:
     """Whether the item in this trade slot carries the rainbow Chroma chip."""
-    bands = hue_band_count(frame, chroma_chip_box(label_box(side, index)))
+    screen = (frame.shape[1], frame.shape[0])
+    bands = hue_band_count(
+        frame,
+        chroma_chip_box(
+            label_box(side, index).scaled(screen), screen[0] / REFERENCE_WIDTH
+        ),
+    )
     return bands >= CHROMA_MIN_HUE_BANDS
 
 
@@ -445,8 +463,11 @@ PLATE_GLYPH_MAX_SATURATION = 60
 
 
 def plate_colour(frame: np.ndarray, box: Box) -> tuple[int, int] | None:
-    """Median (hue, saturation) of a name plate, ignoring its white glyphs."""
-    region = box.scaled((frame.shape[1], frame.shape[0])).crop(frame)
+    """Median (hue, saturation) of a name plate, ignoring its white glyphs.
+
+    ``box`` is in the frame's own pixels, like every other reader here.
+    """
+    region = box.crop(frame)
     if region.size == 0:
         return None
     trim_y = max(1, round(region.shape[0] * PLATE_TRIM_Y))
