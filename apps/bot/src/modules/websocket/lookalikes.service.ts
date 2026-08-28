@@ -1,30 +1,56 @@
 import type { ItemDetails } from "@bloxswaps/database";
 import { PrismaService } from "@bloxswaps/nest";
 import { Injectable, Logger } from "@nestjs/common";
+import { CONFUSABLE, GENERATED_FOR } from "./lookalikes.generated";
 
 /** One catalogue item a screen-reading bot could mistake for another. */
 export interface Lookalike {
   itemDetailsId: ItemDetails["id"];
-  image: NonNullable<ItemDetails["image"]>;
+  image: ItemDetails["image"];
 }
 
 /**
- * Items that are indistinguishable on screen from one another.
+ * How the generated table addresses an item: `${inGameName}|${type}`.
+ *
+ * The table is keyed by name so a person can read it. Name alone is not unique
+ * - Bunny, Snowman, Ghosty, Santa and Doge each name two different items - so
+ * the key is the pair the database itself calls unique,
+ * `@@unique([inGameName, type])`.
+ */
+const keyOf = (item: Pick<ItemDetails, "inGameName" | "type">) =>
+  `${item.inGameName}|${item.type}`;
+
+/**
+ * Items the agent's own gates cannot tell apart, so the artwork has to.
  *
  * A trade window prints a display name, a rarity plate and a chroma chip, and
- * nothing else. 388 items share all three with at least one other item and
- * differ only in artwork - `Stickers_G_2025` is a Gun, `Summer_Stickers_K_2023`
- * is a Knife, and both render as "Stickers" on a grey plate.
+ * nothing else. Two ways that fails:
  *
- * Measured live: a leg for the Gun was settled with the Knife, because the bot
- * had one candidate, the text matched it, and nothing looked at the picture.
- * Knowing an item HAS lookalikes is what makes that check possible, and only
- * this side can know it - the bot sees a card, not a catalogue.
+ * - The cards are identical. `Stickers_G_2025` is a Gun,
+ *   `Summer_Stickers_K_2023` is a Knife, and both render as "Stickers" on a
+ *   grey plate. Measured live: a leg for the Gun was settled with the Knife,
+ *   because the bot had one candidate, the text matched it, and nothing looked
+ *   at the picture.
+ * - The cards differ but the READING does not. The label is OCR'd as fragments
+ *   and joined, so a lost fragment gives a shorter name that lands exactly on a
+ *   different item: `Eternal II` read as `Eternal`, `Sparkle10` as `Sparkle1`,
+ *   `Green Luger` as `Luger`. Those print different names, so grouping on the
+ *   name leaves them unguarded - and an exact-looking name is then taken as
+ *   proof and the picture never consulted.
+ *
+ * Which pairs those are is a property of the AGENT'S matcher, not of this
+ * service, so it is not restated here: `scripts/build_lookalikes.py` runs the
+ * real gate chain over the real catalogue and writes `lookalikes.generated.ts`.
+ * Only this side can know any of it - the bot sees a card, not a catalogue.
  */
 @Injectable()
 export class LookalikesService {
   private readonly logger = new Logger(LookalikesService.name);
   private groups: Map<ItemDetails["id"], Lookalike[]> | null = null;
+  /** Catalogue items the shipped table has never seen. See load(). */
+  private unguarded = new Set<ItemDetails["id"]>();
+  /** Items the database says a screen reader may not be given, as ids. */
+  private unservable = new Set<ItemDetails["id"]>();
 
   constructor(private readonly prisma: PrismaService) {}
 
@@ -42,7 +68,39 @@ export class LookalikesService {
    */
   async siblingsOf(itemDetailsId: ItemDetails["id"]): Promise<Lookalike[]> {
     const groups = await this.load();
+    if (this.unguarded.has(itemDetailsId))
+      // Newer than the shipped table, so nothing knows what it can be confused
+      // with. Answering "no lookalikes" would be a claim we cannot support, and
+      // the agent takes that as licence to name the item on its label alone.
+      // One rival with no render says the honest thing instead: there IS
+      // something to rank against and it cannot be ranked, which the agent
+      // already treats as a refusal. Throwing here would take the lobby loop
+      // down with it for every other player.
+      return [{ itemDetailsId, image: "" }];
     return groups.get(itemDetailsId) ?? [];
+  }
+
+  /**
+   * Of ``items``, the ones a screen-reading bot can never identify.
+   *
+   * Measured offline by scripts/measure_servable.py: their own card cannot beat
+   * their own lookalike field by the artwork's margin at either geometry.
+   * `Sandy_G_2024` fits its own render at 0.978 with a `CandyCorn_G_2022` at
+   * 0.860 and lands three thousandths under the floor - every frame, forever.
+   *
+   * So a leg naming one of these does not fail sometimes. It fails after the
+   * window is open and the whole inventory has been walked, with the trade's
+   * clock spent, which is the most expensive place to find out.
+   *
+   * Takes the whole list because the table's names have to be resolved against
+   * the catalogue first, and that is one await for a leg rather than one per
+   * item.
+   */
+  async unidentifiable<T extends { itemDetailsId: ItemDetails["id"] }>(
+    items: T[],
+  ): Promise<T[]> {
+    await this.load();
+    return items.filter((item) => this.unservable.has(item.itemDetailsId));
   }
 
   private async load(): Promise<Map<ItemDetails["id"], Lookalike[]>> {
@@ -51,45 +109,76 @@ export class LookalikesService {
     const items = await this.prisma.itemDetails.findMany({
       select: {
         id: true,
+        inGameName: true,
+        type: true,
         displayName: true,
         rarity: true,
         chroma: true,
         image: true,
+        tradable: true,
       },
     });
 
-    // Grouped on exactly what the screen can read, so the key mirrors the
-    // agent's own gates. Derived from the catalogue on every boot rather than
-    // curated, because a hand-maintained list goes stale silently and a missed
-    // row is an unguarded item.
-    const byKey = new Map<string, typeof items>();
-    for (const item of items) {
-      const key = `${item.displayName.toLowerCase().replace(/[^a-z0-9]/g, "")}|${item.rarity}|${item.chroma}`;
-      const bucket = byKey.get(key);
-      if (bucket) bucket.push(item);
-      else byKey.set(key, [item]);
+    const byKey = new Map(items.map((item) => [keyOf(item), item]));
+    const groups = new Map<ItemDetails["id"], Lookalike[]>();
+    for (const [key, rivals] of Object.entries(CONFUSABLE)) {
+      const item = byKey.get(key);
+      if (!item) continue;
+      const renderable = rivals
+        .map((rival) => byKey.get(rival))
+        .filter((other) => other?.image);
+      if (renderable.length !== rivals.length)
+        // An empty list and a list whose members have no render are the same
+        // thing to the agent - "nothing to rank against" - and it then names
+        // the item on its label alone, which is the one case we KNOW is
+        // ambiguous. Said out loud, because the fix is to give the item a
+        // render, not to let it through.
+        this.logger.warn(
+          `${item.displayName}: ${rivals.length - renderable.length} of ` +
+            `${rivals.length} lookalikes are missing from the catalogue or have no render`,
+        );
+      groups.set(
+        item.id,
+        renderable.map((other) => ({
+          itemDetailsId: (other as (typeof items)[number]).id,
+          image: (other as (typeof items)[number]).image,
+        })),
+      );
     }
 
-    const groups = new Map<ItemDetails["id"], Lookalike[]>();
-    let ambiguous = 0;
-    for (const bucket of byKey.values()) {
-      if (bucket.length < 2) continue;
-      ambiguous += bucket.length;
-      for (const item of bucket) {
-        groups.set(
-          item.id,
-          bucket
-            .filter((other) => other.id !== item.id && other.image)
-            .map((other) => ({
-              itemDetailsId: other.id,
-              image: other.image as string,
-            })),
-        );
-      }
+    // From the DATABASE, not from the generated table.
+    //
+    // Where two items share a name, a rarity, a type and a picture, only one of
+    // them can ever be traded, and which one is an operational decision - so it
+    // has to be editable as data rather than requiring a regenerate, a rebuild
+    // and a deploy. `StickersX25` and `StickersT2025` are exactly that pair:
+    // byte-identical renders, both printing "Stickers" on a COMMON knife.
+    //
+    // The generated UNSERVABLE list seeded this column and is no longer read.
+    this.unservable = new Set(
+      items.filter((item) => !item.tradable).map((item) => item.id),
+    );
+
+    // Catalogue items the shipped rival table has never seen. Still generated,
+    // because WHICH items can be confused with which is a property of the
+    // agent's matcher; only the tradable decision moved to the database.
+    const seen = new Set(GENERATED_FOR);
+    const unseen = items.filter((item) => !seen.has(keyOf(item)));
+    if (unseen.length) {
+      // Logged AND remembered. Detecting the staleness and then serving the
+      // stale table anyway leaves those items guarded by nothing, which is the
+      // failure this check exists to prevent - so siblingsOf refuses for them
+      // instead, and a refused item is a retried trade rather than a wrong one.
+      this.unguarded = new Set(unseen.map((item) => item.id));
+      this.logger.error(
+        `Lookalike table is stale: ${unseen.length} catalogue item(s) it has never seen, ` +
+          `starting with ${unseen[0].displayName}. They will be refused. ` +
+          "Run scripts/export-catalogue.mjs then scripts/build_lookalikes.py.",
+      );
     }
 
     this.logger.log(
-      `Lookalike map: ${ambiguous} of ${items.length} items share display name, rarity and chroma`,
+      `Lookalike map: ${groups.size} of ${items.length} items can be confused with another`,
     );
     this.groups = groups;
     return groups;

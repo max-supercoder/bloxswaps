@@ -303,6 +303,16 @@ model ItemDetails {
   year               Int?
   stockLimit         Int                 @map("stock_limit")
   manualPrice        Boolean             @default(false) @map("manual_price")
+  // Whether a screen-reading bot may be given a leg naming this item. False
+  // means it cannot tell the item from a lookalike on any frame, so the leg is
+  // handed back before a window is opened.
+  //
+  // Held here rather than in the generated rival table because it is an
+  // operational decision, not a measurement. Where two items share a name, a
+  // rarity, a type AND a picture - StickersX25 and StickersT2025 are exactly
+  // that - only one of them can ever be traded, and WHICH one is a business
+  // call. The measurement only says the pair is inseparable.
+  tradable           Boolean             @default(true)
   tradeItems         TradeItem[]
   prices             Price[]
   userInventories    UserInventory[]
