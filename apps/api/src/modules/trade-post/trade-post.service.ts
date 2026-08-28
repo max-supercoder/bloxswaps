@@ -4,10 +4,7 @@ import {
   TradePostItemRole,
   User,
 } from "@bloxswaps/database";
-import {
-  CreateTradePostRequestDto,
-  TradePostItemRequestDto,
-} from "@bloxswaps/dto";
+import { TradePostItemRequestDto, TradePostRequestDto } from "@bloxswaps/dto";
 import { PrismaService } from "@bloxswaps/nest";
 import {
   BadRequestException,
@@ -33,6 +30,42 @@ export class TradePostService {
   ) {}
 
   /**
+   * Create a trade post, if the user is within their active post limit
+   */
+  async createTradePost(
+    userId: User["id"],
+    tradePostRequest: TradePostRequestDto,
+  ) {
+    const { offeredItems, requestedItems } = await this.validateAndExtractItems(
+      userId,
+      tradePostRequest,
+    );
+
+    // Counting and creating must be atomic, or concurrent requests both pass the limit
+    return await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
+
+      await this.checkUserActiveTradePostCount(userId, tx);
+
+      // If all checks out, then let them create the trade
+      return await tx.tradePost.create({
+        data: {
+          userId,
+          // For fast searching
+          offeredItemIds: offeredItems.map((item) => item.itemDetailsId),
+          requestedItemIds: requestedItems.map((item) => item.itemDetailsId),
+          tradePostItems: {
+            createMany: {
+              data: tradePostRequest.items,
+            },
+          },
+        },
+        include: { user: true, tradePostItems: true },
+      });
+    });
+  }
+
+  /**
    * Get a particular trade post
    */
   async getTradePost(tradePostId: TradePost["id"], userId?: User["id"]) {
@@ -48,6 +81,36 @@ export class TradePostService {
       throw new NotFoundException("Trade post not found");
 
     return tradePost;
+  }
+
+  /**
+   * Replace a post's items, if the user requesting it owns it
+   */
+  async updateTradePost(
+    tradePostId: TradePost["id"],
+    userId: User["id"],
+    tradePostRequest: TradePostRequestDto,
+  ) {
+    await this.getOwnedTradePost(tradePostId, userId);
+
+    const { offeredItems, requestedItems } = await this.validateAndExtractItems(
+      userId,
+      tradePostRequest,
+    );
+
+    return await this.prisma.$transaction(async (tx) => {
+      await tx.tradePostItem.deleteMany({ where: { tradePostId } });
+
+      return await tx.tradePost.update({
+        where: { id: tradePostId, userId, deletedAt: null },
+        data: {
+          tradePostItems: { createMany: { data: tradePostRequest.items } },
+          offeredItemIds: offeredItems.map((item) => item.itemDetailsId),
+          requestedItemIds: requestedItems.map((item) => item.itemDetailsId),
+        },
+        include: { user: true, tradePostItems: true },
+      });
+    });
   }
 
   /**
@@ -72,15 +135,7 @@ export class TradePostService {
    * Refresh trade post lastRefreshedAt for higher priority search ordering
    */
   async refreshTradePost(tradePostId: TradePost["id"], userId: User["id"]) {
-    const tradePost = await this.prisma.tradePost.findFirst({
-      where: {
-        id: tradePostId,
-        userId,
-        deletedAt: null,
-      },
-    });
-
-    if (!tradePost) throw new NotFoundException("Trade post not found");
+    const tradePost = await this.getOwnedTradePost(tradePostId, userId);
 
     if (
       tradePost.lastRefreshedAt >=
@@ -104,64 +159,56 @@ export class TradePostService {
     });
   }
 
-  async createTradePost(
+  /**
+   * Get a live post that the user owns, or throw
+   */
+  private async getOwnedTradePost(
+    tradePostId: TradePost["id"],
     userId: User["id"],
-    createTradePostRequest: CreateTradePostRequestDto,
   ) {
-    // Extraction
-    const {
-      [TradePostItemRole.OFFERED]: offeredItems,
-      [TradePostItemRole.REQUESTED]: requestedItems,
-    } = this.getOfferedAndRequestedItems(createTradePostRequest);
+    const tradePost = await this.prisma.tradePost.findFirst({
+      where: { id: tradePostId, userId, deletedAt: null },
+    });
+
+    if (!tradePost) throw new NotFoundException("Trade post not found");
+
+    return tradePost;
+  }
+
+  /**
+   * Run every trade post check, returning the items split by role
+   */
+  private async validateAndExtractItems(
+    userId: User["id"],
+    tradePostRequest: TradePostRequestDto,
+  ) {
+    const { offeredItems, requestedItems } =
+      this.getOfferedAndRequestedItems(tradePostRequest);
 
     // Checks throw if something isn't right
     this.checkItemOfferedAndRequested(offeredItems, requestedItems);
-    this.checkNoDuplicateItems(createTradePostRequest);
+    this.checkNoDuplicateItems(tradePostRequest);
     await this.itemService.checkItemsExist(
-      createTradePostRequest.items.map((item) => item.itemDetailsId),
+      tradePostRequest.items.map((item) => item.itemDetailsId),
     );
     await this.checkImportedInventory(userId);
     await this.checkUserOwnsOfferedItems(userId, offeredItems);
 
-    // Counting and creating must be atomic, or concurrent requests both pass the limit
-    return await this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
-
-      await this.checkUserActiveTradePostCount(userId, tx);
-
-      // If all checks out, then let them create the trade
-      return await tx.tradePost.create({
-        data: {
-          userId,
-          // For fast searching
-          offeredItemIds: offeredItems.map((item) => item.itemDetailsId),
-          requestedItemIds: requestedItems.map((item) => item.itemDetailsId),
-          tradePostItems: {
-            createMany: {
-              data: createTradePostRequest.items,
-            },
-          },
-        },
-        include: { user: true, tradePostItems: true },
-      });
-    });
+    return { offeredItems, requestedItems };
   }
 
   /**
    * Separate the offered items and requested items
    */
-  private getOfferedAndRequestedItems(
-    createTradePostRequest: CreateTradePostRequestDto,
-  ) {
-    const items: Record<TradePostItemRole, TradePostItemRequestDto[]> = {
-      [TradePostItemRole.OFFERED]: [],
-      [TradePostItemRole.REQUESTED]: [],
+  private getOfferedAndRequestedItems(tradePostRequest: TradePostRequestDto) {
+    return {
+      offeredItems: tradePostRequest.items.filter(
+        (item) => item.tradeRole === TradePostItemRole.OFFERED,
+      ),
+      requestedItems: tradePostRequest.items.filter(
+        (item) => item.tradeRole === TradePostItemRole.REQUESTED,
+      ),
     };
-
-    for (const item of createTradePostRequest.items)
-      items[item.tradeRole].push(item);
-
-    return items;
   }
 
   /**
@@ -180,14 +227,12 @@ export class TradePostService {
   /**
    * Check that there are no duplicate items in the trade, on all sides
    */
-  private checkNoDuplicateItems(
-    createTradePostRequest: CreateTradePostRequestDto,
-  ) {
+  private checkNoDuplicateItems(tradePostRequest: TradePostRequestDto) {
     const distinctItems = new Set(
-      createTradePostRequest.items.map((item) => item.itemDetailsId),
+      tradePostRequest.items.map((item) => item.itemDetailsId),
     );
 
-    if (distinctItems.size !== createTradePostRequest.items.length)
+    if (distinctItems.size !== tradePostRequest.items.length)
       throw new BadRequestException(
         "An item can only appear once in a trade post",
       );
@@ -227,16 +272,14 @@ export class TradePostService {
       !lastFulfilledInventoryRequest ||
       !lastFulfilledInventoryRequest.completedAt
     )
-      throw new BadRequestException(
-        "You must first import your inventory to create a trade post",
-      );
+      throw new BadRequestException("You must first import your inventory");
 
     if (
       lastFulfilledInventoryRequest.completedAt <
       subDays(new Date(), TRADE_POST_INVENTORY_IMPORT_INTERVAL_DAYS)
     )
       throw new BadRequestException(
-        "Previous inventory import is stale. Please re-import your inventory to create a new trade post",
+        "Previous inventory import is stale. Please re-import your inventory",
       );
   }
 

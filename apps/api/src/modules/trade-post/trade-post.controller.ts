@@ -1,14 +1,12 @@
 import { TradePost } from "@bloxswaps/database";
-import {
-  CreateTradePostRequestDto,
-  TradePostResponseDto,
-} from "@bloxswaps/dto";
+import { TradePostRequestDto, TradePostResponseDto } from "@bloxswaps/dto";
 import {
   Body,
   Controller,
   Delete,
   Get,
   Param,
+  Patch,
   Post,
   SerializeOptions,
   ValidationPipe,
@@ -26,8 +24,7 @@ export class TradePostController {
   @SerializeOptions({ type: TradePostResponseDto })
   async createTradePost(
     @CurrentUser() user: AuthenticatedUser,
-    @Body(new ValidationPipe({ whitelist: true }))
-    args: CreateTradePostRequestDto,
+    @Body(new ValidationPipe({ whitelist: true })) args: TradePostRequestDto,
   ) {
     return await this.tradePostService.createTradePost(user.id, args);
   }
@@ -50,11 +47,26 @@ export class TradePostController {
     await this.tradePostService.deleteTradePost(tradePostId, user.id);
   }
 
+  @Patch(":tradePostId")
+  @SerializeOptions({ type: TradePostResponseDto })
+  async updateTradePost(
+    @Param("tradePostId") tradePostId: TradePost["id"],
+    @CurrentUser() user: AuthenticatedUser,
+    @Body(new ValidationPipe({ whitelist: true })) args: TradePostRequestDto,
+  ) {
+    return await this.tradePostService.updateTradePost(
+      tradePostId,
+      user.id,
+      args,
+    );
+  }
+
   @Post(":tradePostId/refresh")
+  @SerializeOptions({ type: TradePostResponseDto })
   async refreshTradePost(
     @Param("tradePostId") tradePostId: TradePost["id"],
     @CurrentUser() user: AuthenticatedUser,
   ) {
-    await this.tradePostService.refreshTradePost(tradePostId, user.id);
+    return await this.tradePostService.refreshTradePost(tradePostId, user.id);
   }
 }

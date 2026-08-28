@@ -7,7 +7,7 @@ import {
 } from "class-validator";
 import { TradePostItemRequestDto } from "./trade-post-item-request.dto";
 
-export class CreateTradePostRequestDto {
+export class TradePostRequestDto {
   @Expose()
   @IsArray()
   @ArrayMinSize(2, {
