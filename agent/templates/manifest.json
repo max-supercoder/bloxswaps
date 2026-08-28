@@ -253,6 +253,13 @@
       "scene": "TRADE_WINDOW",
       "at": [824, 366]
     },
+    "join_prompt": {
+      "path": "join prompt/join prompt.png",
+      "kind": "full_frame",
+      "scene": "JOIN_PROMPT",
+      "resolution": "800x450",
+      "note": "Whole 'Joining a friend?' launch prompt — reference frame for the Play tap target"
+    },
     "join_prompt_title": {
       "path": "join prompt/join prompt title.png",
       "kind": "crop",
@@ -267,8 +274,8 @@
       "kind": "crop",
       "scene": "JOIN_PROMPT",
       "resolution": "800x450",
-      "note": "Play button — dismisses the prompt and continues the launch",
-      "at": [290, 373]
+      "note": "Play button — cut from join prompt.png so crop and frame agree; the tap is pinned, not matched",
+      "at": [291, 373]
     },
     "player_panel_trade": {
       "path": "player panel/player panel trade button.png",

@@ -47,6 +47,17 @@ HIT_TARGETS: tuple[HitTarget, ...] = (
         note="Left Tablet card on Choose Your Device",
     ),
     HitTarget(
+        action_id="join_prompt_play",
+        case_group="join_prompt",
+        x=800,
+        y=788,
+        before_template_id="join_prompt",
+        after_template_id="loading_1",
+        button_crop_id="join_prompt_play",
+        after_optional=True,
+        note="Play on Joining a friend?",
+    ),
+    HitTarget(
         action_id="open_server",
         case_group="lobby_setting",
         x=187,

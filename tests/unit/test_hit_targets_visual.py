@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 import pytest
 
-from agent.hit_targets import HIT_TARGETS, HitTarget
+from agent.hit_targets import HIT_TARGETS, HitTarget, point
 from agent.templates_registry import list_templates, resolve_template_root
 from agent.vision import match_named
 
@@ -96,10 +96,14 @@ def test_hit_target_on_before_frame(target: HitTarget, specs) -> None:
         color=target.color_match,
     )
     assert hit is not None, f"{target.action_id}: crop {target.button_crop_id} not found"
-    in_box = _point_in_bbox(target.x, target.y, hit.loc_xy, hit.size_wh)
-    near = _point_near_center(target.x, target.y, *hit.center)
+    # The table stores reference coordinates; the before-frame is whatever
+    # resolution that scene was captured at, so compare in the frame's space.
+    height, width = frame.shape[:2]
+    x, y = point(target.action_id, screen=(width, height))
+    in_box = _point_in_bbox(x, y, hit.loc_xy, hit.size_wh)
+    near = _point_near_center(x, y, *hit.center)
     assert in_box or near, (
-        f"{target.action_id}: ({target.x},{target.y}) outside crop "
+        f"{target.action_id}: ({x},{y}) outside crop "
         f"bbox={hit.loc_xy}+{hit.size_wh} center={hit.center}"
     )
 
