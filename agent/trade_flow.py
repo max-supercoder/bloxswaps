@@ -13,6 +13,7 @@ from agent.clock import Clock, SystemClock
 from agent.templates_registry import list_templates, resolve_template_root
 from agent.trade_window import (
     ACCEPT_READY_GREEN_FRACTION,
+    Box,
     green_fraction,
     offer_count,
 )
@@ -210,12 +211,57 @@ def classify_trade_scene(
 INCOMING_SENDER_BOX = (620, 106, 150, 26)
 
 
-def incoming_request_sender(frame: np.ndarray, reader) -> str:
-    """Who sent the incoming trade request, or "" if unreadable."""
-    from agent.trade_window import Box
+# The sender's name sits directly under the heading, one heading-height down and
+# about six tenths of one tall. Measured on a live request at 800x450.
+SENDER_NAME_DY = 1.0
+SENDER_NAME_DH = 0.6
 
-    screen = (frame.shape[1], frame.shape[0])
-    return reader.read(Box(*INCOMING_SENDER_BOX).scaled(screen).crop(frame)).strip()
+
+def request_sender_box(header: TemplateMatch) -> Box:
+    """Where the sender's name is, placed from the heading that was found."""
+    x, y = header.loc_xy
+    width, height = header.size_wh
+    return Box(x, y + round(SENDER_NAME_DY * height), width, max(1, round(SENDER_NAME_DH * height)))
+
+
+def incoming_request_sender(frame: np.ndarray, reader) -> str:
+    """Who sent the incoming trade request, or "" if unreadable.
+
+    Placed from the heading rather than from a stored box. MM2 moved the name
+    onto its own line, so the stored box now covers the HEADING - it read back
+    "NEW TRADE REQUEST FRC", which matches no username, and every request was
+    declined as an impersonator. The heading is the one part that matches
+    reliably, and everything in the panel is positioned from it.
+    """
+    header = _hit(frame, _specs(None), "tr_incoming_header", threshold=0.70)
+    if header is None:
+        return ""
+    return reader.read(request_sender_box(header).crop(frame)).strip()
+
+
+# Where Accept and Decline sit relative to the request heading, in units of the
+# heading itself. Measured on a live 800x450 request: two heading-heights below
+# its top, and 0.32 / 0.81 of its width across.
+#
+# Anchored on the heading because the buttons cannot be matched directly —
+# Roblox sizes a button's box with the layout and the glyphs inside it with the
+# device density, so a corpus crop of one is the wrong shape on any device with
+# a different density and peaks at 0.50. The heading is all text and scales as
+# one, so it still matches, and it carries the scale the offsets need.
+REQUEST_BUTTON_DY = 2.0
+REQUEST_BUTTON_DX = {"accept": 0.318, "decline": 0.806}
+
+
+def request_button(header: TemplateMatch, which: str) -> tuple[int, int]:
+    """Tap point for Accept or Decline, placed from the heading that was found."""
+    if which not in REQUEST_BUTTON_DX:
+        raise ValueError(f"which must be accept|decline, got {which!r}")
+    x, y = header.loc_xy
+    width, height = header.size_wh
+    return (
+        round(x + REQUEST_BUTTON_DX[which] * width),
+        round(y + REQUEST_BUTTON_DY * height),
+    )
 
 
 def handle_trade_request(
@@ -269,15 +315,20 @@ def handle_trade_request(
     button = _hit(frame, specs, native, threshold=0.80, color=True) or _hit(
         frame, specs, legacy, threshold=0.75
     )
-    if button is None:
-        return FlowStepResult(
-            ok=False, action="trade_request", detail=f"{policy}_button_not_found"
-        )
-    x, y = button.center
+    if button is not None:
+        x, y = button.center
+    else:
+        header = _hit(frame, specs, "tr_incoming_header", threshold=0.70)
+        if header is None:
+            return FlowStepResult(
+                ok=False, action="trade_request", detail=f"{policy}_button_not_found"
+            )
+        x, y = request_button(header, policy)
     driver.tap(x, y)
     taps = [(x, y)]
-    clock.sleep(settle_s)
-
+    # No settle here. The loop below already polls at POLL_S for exactly the
+    # condition this slept for, so the sleep only guaranteed the fast case was
+    # never taken - on the critical path of every user-initiated trade.
     deadline = clock.now() + timeout_s
     while clock.now() < deadline:
         frame = driver.screenshot()
