@@ -5,6 +5,7 @@ import type { Post } from "@cms/generated/client";
 import { formatDate } from "@cms/lib/admin/format";
 import {
   type AdminPostListItem,
+  isOverdue,
   listAuthorOptions,
   listCategoryOptions,
   listLocaleOptions,
@@ -47,6 +48,7 @@ function toRow(post: AdminPostListItem): PostRow {
       (translation) => translation.status === "MACHINE_TRANSLATED",
     ),
     status: post.status,
+    isOverdue: isOverdue(post),
     modified: formatDate(post.updatedAt),
   };
 }
