@@ -13,7 +13,6 @@ import {
   LINK_REL_OPTIONS,
   type LinkRel,
 } from "@cms/constants/admin";
-import { EDITOR_TOOLBAR_TOP } from "@cms/constants/editor";
 import { MEDIA_ACCEPT_ATTRIBUTE } from "@cms/constants/media";
 import type { Prisma } from "@cms/generated/client";
 import { cn } from "@heroui/react";
@@ -76,12 +75,17 @@ export function RichTextEditor({
   body,
   onChange,
   size = "full",
+  stickyTop = 0,
 }: {
   body: Prisma.JsonValue;
   onChange: (document: Prisma.InputJsonValue) => void;
   /// A post or page body wants room to write in; a FAQ answer or an author bio is a sentence or
   /// two and should not open a half-screen canvas to hold them.
   size?: "full" | "compact";
+  /// How far down the toolbar pins itself. Only a screen with its own sticky header has anything
+  /// to clear; pinning to 78 where there is no header leaves the body scrolling through the gap
+  /// above the toolbar, which reads as a toolbar floating in the middle of the text.
+  stickyTop?: number;
 }) {
   const imageInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -164,6 +168,11 @@ export function RichTextEditor({
    */
   const isLinkOpenFor = (owner: LinkOwner) =>
     linkOpenIn === owner && openedForRange.current === active?.range;
+
+  // A FAQ answer is a sentence or two: across every answer in the database the only nodes are
+  // paragraphs and text, and the only mark is bold. Table, image, lists, alignment and headings
+  // offer it things it has never contained.
+  const isCompact = size === "compact";
 
   if (!editor) return null;
 
@@ -251,19 +260,23 @@ export function RichTextEditor({
       {/* A heading is a block, not a mark: it changes what the paragraph *is*, so it cannot apply
           to part of one. Said here, because picking it with a word selected converts the whole
           paragraph and nothing else on the screen explained why. */}
-      <SelectField
-        className="w-auto min-w-32 py-1.5 font-semibold"
-        hint="Applies to the whole paragraph"
-        label="Block type"
-        onChange={setBlock}
-        options={BLOCKS.map((block) => ({
-          id: block.id,
-          label: block.label,
-        }))}
-        value={active?.block ?? "paragraph"}
-      />
+      {!isCompact && (
+        <>
+          <SelectField
+            className="w-auto min-w-32 py-1.5 font-semibold"
+            hint="Applies to the whole paragraph"
+            label="Block type"
+            onChange={setBlock}
+            options={BLOCKS.map((block) => ({
+              id: block.id,
+              label: block.label,
+            }))}
+            value={active?.block ?? "paragraph"}
+          />
+          <Divider />
+        </>
+      )}
 
-      <Divider />
       {marks}
 
       <ToolbarButton
@@ -274,39 +287,43 @@ export function RichTextEditor({
         <LinkIcon size={15} />
       </ToolbarButton>
 
-      <Divider />
+      {!isCompact && (
+        <>
+          <Divider />
 
-      <ToolbarButton
-        isActive={active?.bulletList}
-        label="Bullet list"
-        onPress={() => editor.chain().focus().toggleBulletList().run()}
-      >
-        <ListBulletsIcon size={15} />
-      </ToolbarButton>
-      <ToolbarButton
-        isActive={active?.orderedList}
-        label="Numbered list"
-        onPress={() => editor.chain().focus().toggleOrderedList().run()}
-      >
-        <ListNumbersIcon size={15} />
-      </ToolbarButton>
+          <ToolbarButton
+            isActive={active?.bulletList}
+            label="Bullet list"
+            onPress={() => editor.chain().focus().toggleBulletList().run()}
+          >
+            <ListBulletsIcon size={15} />
+          </ToolbarButton>
+          <ToolbarButton
+            isActive={active?.orderedList}
+            label="Numbered list"
+            onPress={() => editor.chain().focus().toggleOrderedList().run()}
+          >
+            <ListNumbersIcon size={15} />
+          </ToolbarButton>
 
-      <Divider />
+          <Divider />
 
-      {ALIGNMENTS.map(({ Icon, label, value }) => (
-        <ToolbarButton
-          isActive={active?.alignment === value}
-          key={value}
-          label={label}
-          onPress={() => editor.chain().focus().setTextAlign(value).run()}
-        >
-          <Icon size={15} />
-        </ToolbarButton>
-      ))}
+          {ALIGNMENTS.map(({ Icon, label, value }) => (
+            <ToolbarButton
+              isActive={active?.alignment === value}
+              key={value}
+              label={label}
+              onPress={() => editor.chain().focus().setTextAlign(value).run()}
+            >
+              <Icon size={15} />
+            </ToolbarButton>
+          ))}
 
-      <Divider />
+          <Divider />
 
-      <ColorPicker activeColor={active?.color ?? null} editor={editor} />
+          <ColorPicker activeColor={active?.color ?? null} editor={editor} />
+        </>
+      )}
     </>
   );
 
@@ -327,44 +344,52 @@ export function RichTextEditor({
 
   return (
     <div className="rounded-md border border-border/30 bg-overlay">
-      <div
-        className="sticky z-10 rounded-t-md border-border/30 border-b bg-background/80 backdrop-blur"
-        style={{ top: EDITOR_TOOLBAR_TOP }}
-      >
-        <div className="flex flex-wrap items-center gap-1 px-3 py-2">
-          {controls("toolbar")}
+      {/* No strip on a FAQ answer: two sentences of plain text do not need a permanent bar above
+          them, and selecting a word still raises the bubble menu with the same controls. */}
+      {!isCompact && (
+        <div
+          className="sticky z-10 rounded-t-md border-border/30 border-b bg-background/80 backdrop-blur"
+          style={{ top: stickyTop }}
+        >
+          <div className="flex flex-wrap items-center gap-1 px-3 py-2">
+            {controls("toolbar")}
 
-          <Divider />
+            {!isCompact && (
+              <>
+                <Divider />
 
-          <ToolbarButton
-            label="Insert table"
-            onPress={() =>
-              editor
-                .chain()
-                .focus()
-                .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
-                .run()
-            }
-          >
-            <TableIcon size={15} />
-            <span className="font-semibold text-xs">Table</span>
-          </ToolbarButton>
+                <ToolbarButton
+                  label="Insert table"
+                  onPress={() =>
+                    editor
+                      .chain()
+                      .focus()
+                      .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+                      .run()
+                  }
+                >
+                  <TableIcon size={15} />
+                  <span className="font-semibold text-xs">Table</span>
+                </ToolbarButton>
 
-          <ToolbarButton
-            label="Insert image"
-            onPress={() => imageInputRef.current?.click()}
-          >
-            {isUploading ? (
-              <SpinnerIcon className="animate-spin" size={15} />
-            ) : (
-              <ImageIcon size={15} />
+                <ToolbarButton
+                  label="Insert image"
+                  onPress={() => imageInputRef.current?.click()}
+                >
+                  {isUploading ? (
+                    <SpinnerIcon className="animate-spin" size={15} />
+                  ) : (
+                    <ImageIcon size={15} />
+                  )}
+                  <span className="font-semibold text-xs">Image</span>
+                </ToolbarButton>
+              </>
             )}
-            <span className="font-semibold text-xs">Image</span>
-          </ToolbarButton>
-        </div>
+          </div>
 
-        {linkPanel("toolbar")}
-      </div>
+          {linkPanel("toolbar")}
+        </div>
+      )}
 
       <input
         accept={MEDIA_ACCEPT_ATTRIBUTE}
