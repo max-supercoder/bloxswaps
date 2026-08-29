@@ -24,6 +24,7 @@ import {
   META_DESCRIPTION_MAX_LENGTH,
   META_TITLE_MAX_LENGTH,
 } from "@cms/constants/content";
+import { EDITOR_TOOLBAR_TOP } from "@cms/constants/editor";
 import type {
   Author,
   Post,
@@ -309,6 +310,7 @@ export function PostEditor({
               setIsDirty(true);
               setBody(document);
             }}
+            stickyTop={EDITOR_TOOLBAR_TOP}
           />
         </div>
 
