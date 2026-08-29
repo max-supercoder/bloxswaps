@@ -92,13 +92,20 @@ export async function listPosts({
  * collection, so filtering must not make the totals move — that is what the result count is for.
  */
 export async function summarisePosts() {
-  const [byStatus, needsReview] = await Promise.all([
+  const [byStatus, needsReview, overdue] = await Promise.all([
     prisma.post.groupBy({ by: ["status"], _count: { status: true } }),
     prisma.post.count({
       where: {
         translations: {
           some: { status: TranslationStatus.MACHINE_TRANSLATED },
         },
+      },
+    }),
+    // The same condition as `isOverdue`, asked of the whole table rather than one row.
+    prisma.post.count({
+      where: {
+        status: ContentStatus.SCHEDULED,
+        scheduledFor: { lte: new Date() },
       },
     }),
   ]);
@@ -112,6 +119,8 @@ export async function summarisePosts() {
     drafts: counts[ContentStatus.DRAFT] ?? 0,
     inReview: counts[ContentStatus.IN_REVIEW] ?? 0,
     scheduled: counts[ContentStatus.SCHEDULED] ?? 0,
+    /// Scheduled, and the date has been and gone — see isOverdue.
+    overdue,
     published: counts[ContentStatus.PUBLISHED] ?? 0,
     needsReview,
   };

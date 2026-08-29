@@ -12,13 +12,19 @@ const plural = (count: number, noun: string) =>
   `${count} ${noun}${count === 1 ? "" : "s"}`;
 
 export default async function DashboardPage() {
-  const [{ authors, categories, pages, posts, postsThisWeek }, { entries }] =
-    await Promise.all([getOverview(), listActivity(DASHBOARD_ACTIVITY_LIMIT)]);
+  const [
+    { authors, autoPublishScheduled, categories, pages, posts, postsThisWeek },
+    { entries },
+  ] = await Promise.all([
+    getOverview(),
+    listActivity(DASHBOARD_ACTIVITY_LIMIT),
+  ]);
 
   /**
    * Everything across the CMS that needs a person, not only the blog. Scheduled posts count as work
-   * because nothing publishes them yet, so they sit at their date until an editor does it. Only the
-   * two blog filters can be linked: the Blog list is the one screen on this branch.
+   * because the schedule may be switched off, in which case they sit at their date until an editor
+   * publishes them. Only the two blog filters can be linked: the Blog list is the one screen on
+   * this branch.
    */
   const waiting = [
     posts.inReview > 0 && {
@@ -29,10 +35,18 @@ export default async function DashboardPage() {
       label: `${plural(posts.needsReview, "post")} with a machine translation to check`,
       href: null,
     },
-    posts.scheduled > 0 && {
-      label: `${plural(posts.scheduled, "post")} scheduled, waiting to be published by hand`,
-      href: "/posts?status=SCHEDULED" as Route,
-    },
+    // A post that will publish itself is not waiting on anyone, so it earns a line here only
+    // when the schedule is switched off — or when its date has passed and it still has not gone
+    // live, which means something refused it and only a person can say what.
+    autoPublishScheduled
+      ? posts.overdue > 0 && {
+          label: `${plural(posts.overdue, "post")} past its publish date and still not live`,
+          href: "/posts?status=SCHEDULED" as Route,
+        }
+      : posts.scheduled > 0 && {
+          label: `${plural(posts.scheduled, "post")} scheduled, waiting to be published by hand`,
+          href: "/posts?status=SCHEDULED" as Route,
+        },
     pages.drafts > 0 && {
       label: `${plural(pages.drafts, "page")} not published`,
       href: null,
