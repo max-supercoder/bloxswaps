@@ -53,6 +53,21 @@ resource "aws_vpc_security_group_ingress_rule" "db_from_botops" {
   description = "Allow PostgreSQL access from botops ECS Service"
 }
 
+# Gated on a flag for the same reason as botops above: on a first apply the CMS security group does
+# not exist yet, and a count that reads an unknown attribute fails the whole plan.
+resource "aws_vpc_security_group_ingress_rule" "db_from_cms" {
+  count = var.enable_cms ? 1 : 0
+
+  security_group_id = aws_security_group.db.id
+
+  referenced_security_group_id = var.cms_sg_id
+
+  from_port   = 5432
+  to_port     = 5432
+  ip_protocol = "tcp"
+  description = "Allow PostgreSQL access from the CMS ECS Service"
+}
+
 # Grafana is optional per-environment, so skip when no Grafana SG is supplied
 resource "aws_vpc_security_group_ingress_rule" "db_from_grafana" {
   count = var.grafana_sg_id == null ? 0 : 1

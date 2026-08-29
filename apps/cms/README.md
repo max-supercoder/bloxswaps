@@ -95,17 +95,15 @@ reaches the task only once AWS has established who is making it — the same arr
 | Image build + service update | `.github/workflows/production-cms-deploy.yaml` |
 | Schema | `.github/workflows/production-cms-migrations.yaml` |
 
-Standing it up the first time needs four things done by hand, none of which the code can do:
+Standing it up the first time needs three things done by hand, none of which the code can do:
 
-1. **Create the database.** `CREATE DATABASE bloxswaps_cms` on the existing instance — decision #2.
-   `prisma migrate deploy` connects to a database, it does not create one.
-2. **Apply `infrastructure/environments/global`**, which creates the ECR repository
+1. **Apply `infrastructure/environments/global`**, which creates the ECR repository
    `bloxswaps-cms` the deploy workflow pushes to. It lives there rather than in the production
    environment because repositories are shared across environments.
-3. **Seed the secret.** `bloxswaps/production/cms-secret` needs `databaseUrl` and
+2. **Seed the secret.** `bloxswaps/production/cms-secret` needs `databaseUrl` and
    `revalidateSecret`. Both keys must exist even if `revalidateSecret` is empty — ECS resolves every
    key at task start, so a missing one stops the task booting rather than degrading.
-4. **Point DNS** at the load balancer, at the hostname `cms_domain_name` names. It fixes the Cognito
+3. **Point DNS** at the load balancer, at the hostname `cms_domain_name` names. It fixes the Cognito
    callback URL, so a mismatch fails the sign-in redirect rather than anything more obvious.
 
 Then **apply twice**, because Identity Center and Cognito each need something the other creates:
@@ -118,7 +116,8 @@ Then **apply twice**, because Identity Center and Cognito each need something th
    access, and take its SAML metadata URL.
 3. `terraform apply` again with `cms_saml_metadata_url` set. Federation switches on.
 
-Then the migrations workflow and the deploy workflow. The first person through gets an `EDITOR`
+Then the migrations workflow — which creates `bloxswaps_cms` if it is absent, since it is the only
+place that already holds both VPN access and the master credentials — and the deploy workflow. The first person through gets an `EDITOR`
 account automatically; promote with `set-role`.
 
 ## Layout

@@ -63,3 +63,15 @@ variable "enable_botops" {
   type        = bool
   default     = false
 }
+
+variable "cms_sg_id" {
+  description = "The CMS service Security Group ID"
+  type        = string
+  default     = null
+}
+
+variable "enable_cms" {
+  description = "Whether this environment runs the CMS, which decides if the CMS ingress rule exists"
+  type        = bool
+  default     = false
+}
