@@ -3,6 +3,7 @@ import { POSTS_THIS_WEEK_DAYS } from "@cms/constants/content";
 import type { Page } from "@cms/generated/client";
 import { ContentStatus } from "@cms/generated/client";
 import { summarisePosts } from "@cms/lib/admin/posts";
+import { getContentSetting } from "@cms/lib/content/settings";
 import { prisma } from "@cms/lib/db";
 
 /**
@@ -14,6 +15,7 @@ export async function getOverview() {
   const since = new Date(Date.now() - POSTS_THIS_WEEK_DAYS * DAY_MS);
 
   const [
+    autoPublishScheduled,
     posts,
     postsThisWeek,
     pagesByStatus,
@@ -24,6 +26,8 @@ export async function getOverview() {
     authorCount,
     authorsWithPosts,
   ] = await Promise.all([
+    // Whether a scheduled post needs a person at all is the setting, not the date.
+    getContentSetting("content.autoPublishScheduled"),
     summarisePosts(),
     prisma.post.count({ where: { createdAt: { gte: since } } }),
     prisma.page.groupBy({ by: ["status"], _count: { _all: true } }),
@@ -56,6 +60,7 @@ export async function getOverview() {
   const pagesPublished = pageStatus[ContentStatus.PUBLISHED] ?? 0;
 
   return {
+    autoPublishScheduled,
     posts,
     postsThisWeek,
     pages: {
