@@ -1,3 +1,4 @@
+import { ContentStatus, TranslationStatus } from "@cms/generated/client";
 import {
   CONTENT_SETTING_DEFAULTS,
   type ContentSettingKey,
@@ -38,4 +39,28 @@ export async function setContentSetting(
     update: { value: String(value) },
     create: { key, value: String(value) },
   });
+}
+
+/**
+ * Published posts a reader can already reach that the meta-description check would reject.
+ * Turning the setting on does not unpublish them, so the screen has to say they exist.
+ *
+ * Counted in memory rather than with `count`: the guard treats a whitespace-only description as
+ * missing and SQL has no trim here, so a database count would quietly disagree with the rule it is
+ * reporting on.
+ */
+export async function countPublishedPostsMissingMeta() {
+  const posts = await prisma.post.findMany({
+    where: { status: ContentStatus.PUBLISHED },
+    select: {
+      translations: {
+        where: { status: TranslationStatus.APPROVED },
+        select: { metaDescription: true },
+      },
+    },
+  });
+
+  return posts.filter((post) =>
+    post.translations.some(({ metaDescription }) => !metaDescription?.trim()),
+  ).length;
 }

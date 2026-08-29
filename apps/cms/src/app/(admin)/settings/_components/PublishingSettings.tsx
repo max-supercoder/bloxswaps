@@ -6,7 +6,7 @@ import { CONTENT_SETTING_NAMES } from "@cms/constants/content";
 import type { ContentSettingKey } from "@cms/lib/content/settings";
 import { cn, Switch } from "@heroui/react";
 import { CheckIcon, WarningIcon } from "@phosphor-icons/react";
-import { useState, useTransition } from "react";
+import { type ReactNode, useState, useTransition } from "react";
 
 interface Toggle {
   key: ContentSettingKey;
@@ -41,8 +41,12 @@ const TOGGLES: Toggle[] = [
 ];
 
 export function PublishingSettings({
+  missingMeta,
   values,
 }: {
+  /// Published posts the check would reject. They stay live when it is switched on, so the row
+  /// says so rather than letting the switch imply it cleaned them up.
+  missingMeta: number;
   values: Record<ContentSettingKey, boolean>;
 }) {
   const [settings, setSettings] = useState(values);
@@ -132,16 +136,19 @@ export function PublishingSettings({
               {toggleItem.description}
             </p>
 
-            {toggleItem.unavailable && (
-              <p className="mt-2.5 flex max-w-lg gap-2 rounded-md border border-warning/25 bg-warning/5 px-2.5 py-2 text-[11px] text-warning/90 leading-relaxed">
-                <WarningIcon
-                  className="mt-px shrink-0"
-                  size={12}
-                  weight="fill"
-                />
-                {toggleItem.unavailable}
-              </p>
-            )}
+            {toggleItem.unavailable && <Note>{toggleItem.unavailable}</Note>}
+
+            {toggleItem.key === "content.requireMetaDescription" &&
+              missingMeta > 0 && (
+                <Note>
+                  {missingMeta === 1
+                    ? "1 published post has"
+                    : `${missingMeta} published posts have`}{" "}
+                  no meta description. They stay live either way — this check
+                  runs when a post is published or one of its translations is
+                  saved, not over what is already out there.
+                </Note>
+              )}
           </div>
 
           {!toggleItem.unavailable && (
@@ -161,5 +168,16 @@ export function PublishingSettings({
         </div>
       ))}
     </section>
+  );
+}
+
+/// Both notes on this screen say the same kind of thing — something is true that the switch beside
+/// it does not tell you — so they look the same.
+function Note({ children }: { children: ReactNode }) {
+  return (
+    <p className="mt-2.5 flex max-w-lg gap-2 rounded-md border border-warning/25 bg-warning/5 px-2.5 py-2 text-[11px] text-warning/90 leading-relaxed">
+      <WarningIcon className="mt-px shrink-0" size={12} weight="fill" />
+      {children}
+    </p>
   );
 }
