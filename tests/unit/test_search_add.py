@@ -7,8 +7,21 @@ import numpy as np
 from agent.trade_window import SLOTS_PER_SIDE, label_box
 import pytest
 
-from agent.inventory_grid import SEARCH_XY, add_one_by_search, search_candidates
+from agent.inventory_grid import (
+    SEARCH_XY,
+    Search,
+    add_one_by_search,
+    search_candidates,
+)
 from agent.trade_plan import PlanItem
+from agent import inventory_grid as ig
+
+
+class _Want:
+    """The only thing add_one_by_search reads off an item outside the locate."""
+
+    def __init__(self, display_name: str) -> None:
+        self.display_name = display_name
 
 
 class _Clock:
@@ -61,7 +74,9 @@ def test_two_candidates_are_refused_rather_than_guessed(monkeypatch) -> None:
 
     added = add_one_by_search(screen, None, PlanItem("Stickers", 1), clock=_Clock())
 
-    assert added is False
+    assert added is Search.AMBIGUOUS, (
+        "several cards matched, so the walk would meet the same question"
+    )
     # The search field itself is fair game; a CARD is not.
     assert screen.taps == [SEARCH_XY], "must not tap a card when it is ambiguous"
 
@@ -71,8 +86,14 @@ def test_no_candidate_falls_back_instead_of_tapping(monkeypatch) -> None:
     monkeypatch.setattr("agent.inventory_grid.search_candidates", lambda *a, **k: [])
     screen = _Screen()
 
-    assert add_one_by_search(screen, None, PlanItem("Ghost", 1), clock=_Clock()) is False
-    assert screen.taps == [SEARCH_XY], "no card tapped when nothing matched"
+    assert (
+        add_one_by_search(screen, None, PlanItem("Ghost", 1), clock=_Clock())
+        is Search.NOT_FOUND
+    ), "nothing matched, so walking the grid is worth its cost"
+    # A stub screen never repaints, so the filter never reads as applied and the
+    # search is typed again - which is the point. What must not happen is a
+    # CARD being tapped.
+    assert set(screen.taps) == {SEARCH_XY}, "no card tapped when nothing matched"
 
 
 def test_a_single_candidate_is_tapped_at_its_card_centre(monkeypatch) -> None:
@@ -80,7 +101,10 @@ def test_a_single_candidate_is_tapped_at_its_card_centre(monkeypatch) -> None:
     monkeypatch.setattr("agent.inventory_grid.search_candidates", lambda *a, **k: [(240, 1)])
     screen = _Screen()
 
-    assert add_one_by_search(screen, None, PlanItem("Rainbow", 1), clock=_Clock()) is True
+    assert (
+        add_one_by_search(screen, None, PlanItem("Rainbow", 1), clock=_Clock())
+        is Search.ADDED
+    )
     assert screen.taps[0] == SEARCH_XY
     assert len(screen.taps) == 2, "the search field, then the card"
 
@@ -182,9 +206,9 @@ def test_a_fully_satisfied_plan_leaves_no_outstanding_keys(monkeypatch) -> None:
 
     seen: dict = {}
     monkeypatch.setattr(ig, "select_tab", lambda *a, **k: None)
-    monkeypatch.setattr(ig, "add_one_by_search", lambda *a, **k: True)
+    monkeypatch.setattr(ig, "add_one_by_search", lambda *a, **k: Search.ADDED)
 
-    def _capture(_driver, _reader, added, outstanding):
+    def _capture(_driver, _reader, added, outstanding, _by_key, _started=None):
         seen["added"], seen["outstanding"] = added, outstanding
         return added
 
@@ -237,9 +261,9 @@ def test_a_leg_that_owes_items_waits_instead_of_declaring_nothing_to_offer() -> 
     """Measured: add_items_to_trade arrived 12s after the window opened, and the
     8s grace made the bot declare "nothing_to_offer" 3s early. It then sat in a
     window it could never fill until the backend timed the trade out."""
-    from agent.trade_session import LEG_GRACE_S, LEG_ITEMS_GRACE_S
+    from agent.trade_session import LEG_EMPTY_GRACE_S, LEG_ITEMS_GRACE_S
 
-    assert LEG_ITEMS_GRACE_S > LEG_GRACE_S, "owing items must wait longer"
+    assert LEG_ITEMS_GRACE_S > LEG_EMPTY_GRACE_S, "owing items must wait longer"
     assert LEG_ITEMS_GRACE_S >= 20, "must cover a measured 12s dispatch"
 
 
@@ -256,10 +280,10 @@ def test_a_request_from_the_wrong_player_is_declined(monkeypatch) -> None:
 
     monkeypatch.setattr(trade_flow, "detect_trade_request", lambda *a, **k: object())
     monkeypatch.setattr(trade_flow, "incoming_request_sender", lambda *a, **k: "attacker")
-    seen = {}
+    seen = []
 
     def _fake_hit(_frame, _specs, tid, **_kw):
-        seen["tid"] = tid
+        seen.append(tid)
         return None
 
     monkeypatch.setattr(trade_flow, "_hit", _fake_hit)
@@ -272,7 +296,13 @@ def test_a_request_from_the_wrong_player_is_declined(monkeypatch) -> None:
         clock=_Clock(),
     )
 
-    assert "decline" in seen["tid"], "a stranger's request must not be accepted"
+    # The heading may also be looked up, to place the button when its own crop
+    # does not match; what matters is which BUTTON was wanted.
+    buttons = [tid for tid in seen if "accept" in tid or "decline" in tid]
+    assert buttons, seen
+    assert all("decline" in tid for tid in buttons), (
+        "a stranger's request must not be accepted: %s" % seen
+    )
 
 
 def test_search_narrows_same_name_cards_by_artwork(monkeypatch) -> None:
@@ -303,7 +333,7 @@ def test_search_narrows_same_name_cards_by_artwork(monkeypatch) -> None:
     monkeypatch.setattr(
         inventory_grid,
         "row_card_box",
-        lambda _y, col: Box(col * 100, 0, 78, 74),
+        lambda _frame, _y, col: Box(col * 100, 0, 78, 74),
     )
     monkeypatch.setattr(
         artwork, "reference", lambda url: {"g0": cards[0], "k1": cards[1]}.get(url)
@@ -347,11 +377,13 @@ def test_three_leg_lines_sharing_one_display_name_are_all_added(monkeypatch) -> 
 
     seen: dict = {}
     monkeypatch.setattr(inventory_grid, "select_tab", lambda *a, **k: None)
-    monkeypatch.setattr(inventory_grid, "add_one_by_search", lambda *a, **k: True)
+    monkeypatch.setattr(
+        inventory_grid, "add_one_by_search", lambda *a, **k: Search.ADDED
+    )
     monkeypatch.setattr(
         inventory_grid,
         "_finish",
-        lambda _d, _r, added, outstanding: seen.update(
+        lambda _d, _r, added, outstanding, _by_key, _started=None: seen.update(
             added=added, outstanding=outstanding
         )
         or added,
@@ -360,7 +392,9 @@ def test_three_leg_lines_sharing_one_display_name_are_all_added(monkeypatch) -> 
     inventory_grid.add_plan(_Screen(), None, plan, clock=_Clock())
 
     assert seen["outstanding"] == {}, "every line must be satisfied"
-    assert seen["added"] == {"Stickers": 3}, "all three, not one"
+    # Keyed by identity, which is the whole point: three lines, three keys,
+    # and the caller can say WHICH Stickers went in rather than only how many.
+    assert seen["added"] == {"a": 1, "b": 1, "c": 1}, "all three, named"
 
 
 def test_the_walk_will_not_tap_a_card_the_search_just_refused(monkeypatch) -> None:
@@ -386,7 +420,9 @@ def test_the_walk_will_not_tap_a_card_the_search_just_refused(monkeypatch) -> No
     monkeypatch.setattr(inventory_grid, "read_row_quantity", lambda *a: 1)
     monkeypatch.setattr(inventory_grid, "select_tab", lambda *a, **k: None)
     monkeypatch.setattr(inventory_grid, "scroll_to_top", lambda *a, **k: None)
-    monkeypatch.setattr(inventory_grid, "add_one_by_search", lambda *a, **k: False)
+    monkeypatch.setattr(
+        inventory_grid, "add_one_by_search", lambda *a, **k: Search.NOT_FOUND
+    )
     monkeypatch.setattr(inventory_grid, "_finish", lambda *a, **k: None)
     # The picture says this card is NOT the wanted item.
     monkeypatch.setattr(inventory_grid, "_artwork_filter", lambda _f, _h, _w: [])
@@ -406,6 +442,13 @@ def test_the_walk_will_not_tap_a_card_the_search_just_refused(monkeypatch) -> No
 
     assert screen.taps == [], "a card the picture rejected must not be tapped"
 
+
+
+def _by_key(names: dict) -> dict:
+    """The plan lines _finish needs to know what each key is CALLED on a card."""
+    from agent.trade_plan import PlanItem
+
+    return {key: PlanItem(name, 1, item_id=key) for key, name in names.items()}
 
 def test_an_ocr_slip_in_the_offer_does_not_lose_a_trade(monkeypatch) -> None:
     """The read-back compares one OCR read against another, and demanded they
@@ -430,10 +473,10 @@ def test_an_ocr_slip_in_the_offer_does_not_lose_a_trade(monkeypatch) -> None:
     screen = _Screen()
 
     added = inventory_grid._finish(
-        screen, None, {"Gifts": 1, "Stockings": 1}, outstanding={}
+        screen, None, {"g": 1, "s": 1}, {}, _by_key({"g": "Gifts", "s": "Stockings"})
     )
 
-    assert added == {"Gifts": 1, "Stockings": 1}
+    assert added == {"g": 1, "s": 1}
 
 
 def test_the_read_back_still_catches_an_item_that_never_landed(monkeypatch) -> None:
@@ -448,7 +491,11 @@ def test_the_read_back_still_catches_an_item_that_never_landed(monkeypatch) -> N
 
     with pytest.raises(inventory_grid.GridReadError, match="not in the offer"):
         inventory_grid._finish(
-            screen, None, {"Gifts": 1, "Stockings": 1}, outstanding={}
+            screen,
+            None,
+            {"g": 1, "s": 1},
+            {},
+            _by_key({"g": "Gifts", "s": "Stockings"}),
         )
 
 
@@ -468,5 +515,163 @@ def test_a_swallowed_tap_is_retried_rather_than_reported_as_added(monkeypatch) -
 
     added = add_one_by_search(screen, None, PlanItem("Rainbow", 1), clock=_Clock())
 
-    assert added is False, "a tap that never filled a slot is not an add"
+    assert added is Search.NOT_FOUND, "a tap that never filled a slot is not an add"
     assert len(screen.taps) > 1, "it must try again rather than give up on one tap"
+
+
+def test_an_ambiguous_search_does_not_fall_through_to_the_walk(monkeypatch) -> None:
+    """The walk shows the same cards and asks the same question.
+
+    MEASURED live: a leg for `Eternal` searched cleanly, got four Eternals back,
+    could not tell them apart, and then swiped through the entire inventory to
+    arrive at the identical question - burning the trade's clock on the way and
+    pushing the leg into the backend's timeout.
+    """
+    from agent import inventory_grid
+
+    walked = []
+    monkeypatch.setattr(
+        inventory_grid, "add_one_by_search", lambda *a, **k: Search.AMBIGUOUS
+    )
+    monkeypatch.setattr(
+        inventory_grid,
+        "scroll_to_top",
+        lambda *a, **k: walked.append("scrolled"),
+    )
+
+    try:
+        inventory_grid.add_plan(
+            _Screen(), None, [PlanItem("Eternal", 1)], clock=_Clock()
+        )
+    except Exception:
+        # _finish raises on an unsatisfied plan, which is the point: it refuses.
+        pass
+
+    assert walked == [], "an unresolvable search must not start scrolling"
+
+
+def test_nothing_found_still_falls_through_to_the_walk(monkeypatch) -> None:
+    """Search cannot reach every item, and the walk meets every card."""
+    from agent import inventory_grid
+
+    walked = []
+    monkeypatch.setattr(
+        inventory_grid, "add_one_by_search", lambda *a, **k: Search.NOT_FOUND
+    )
+    monkeypatch.setattr(
+        inventory_grid,
+        "scroll_to_top",
+        lambda *a, **k: walked.append("scrolled"),
+    )
+
+    try:
+        inventory_grid.add_plan(
+            _Screen(), None, [PlanItem("Ghost", 1)], clock=_Clock()
+        )
+    except Exception:
+        pass
+
+    assert walked == ["scrolled"], "a search that reached nothing must still walk"
+
+
+def test_a_missed_tap_searches_again_rather_than_walking(monkeypatch):
+    """The partner adding an item reflows the grid under a located card.
+
+    Measured live: three taps hit the wrong row, then the leg walked the whole
+    inventory to reach the same card - 17 seconds to redo a one second search.
+    """
+    calls = {"locate": 0}
+
+    def fake_locate(driver, reader, want, clock, expect_new_slot):
+        calls["locate"] += 1
+        return ig.Search.MISSED if calls["locate"] == 1 else ig.Search.ADDED
+
+    monkeypatch.setattr(ig, "_locate_and_tap", fake_locate)
+    assert ig.add_one_by_search(None, None, _Want("Stickers"), clock=None) is ig.Search.ADDED
+    assert calls["locate"] == 2, "a missed tap must trigger a fresh search"
+
+
+def test_an_absent_item_is_not_searched_for_again(monkeypatch):
+    """Only a MISSED tap is worth repeating; NOT_FOUND means the filter cannot reach it."""
+    calls = {"locate": 0}
+
+    def fake_locate(driver, reader, want, clock, expect_new_slot):
+        calls["locate"] += 1
+        return ig.Search.NOT_FOUND
+
+    monkeypatch.setattr(ig, "_locate_and_tap", fake_locate)
+    assert ig.add_one_by_search(None, None, _Want("Stickers"), clock=None) is ig.Search.NOT_FOUND
+    assert calls["locate"] == 1, "an absent item must not be searched for repeatedly"
+
+
+def test_a_missed_tap_gives_up_as_not_found(monkeypatch):
+    """Callers outside this module never see MISSED."""
+    monkeypatch.setattr(
+        ig, "_locate_and_tap", lambda *a, **k: ig.Search.MISSED
+    )
+    assert ig.add_one_by_search(None, None, _Want("Stickers"), clock=None) is ig.Search.NOT_FOUND
+
+
+def test_a_cell_that_changed_under_the_finger_is_not_tapped(monkeypatch) -> None:
+    """The Fire Bear incident.
+
+    Identity is proved on one frame, and the eight label reads, plates and chips
+    that prove it cost about a second. The partner adding an item in that window
+    re-renders the grid and DROPS THE FILTER while leaving the typed text in the
+    box, so the survivors stop being compacted to column 0 and the whole
+    inventory slides back under the coordinate. A leg owing an `Eyeball`
+    searched it, got one hit so the tap went to column 0, and a `Fire Bear`
+    landed in the offer - column 0 of the unfiltered pets tab. It was never
+    identified as anything, it was tapped unread.
+    """
+    screen = _Screen()
+    monkeypatch.setattr(ig, "search_candidates", lambda *a, **k: [(200, 0)])
+    monkeypatch.setattr(ig, "select_tab", lambda *a, **k: None)
+    monkeypatch.setattr(ig, "type_search", lambda *a, **k: True)
+    # The cell no longer holds what was chosen, which is the whole point.
+    monkeypatch.setattr(ig, "_cell_still_holds", lambda *a, **k: False)
+
+    outcome = add_one_by_search(
+        screen,
+        object(),
+        PlanItem(display_name="Eyeball", rarity="RARE", chroma=False),
+        clock=_Clock(),
+    )
+
+    # MISSED makes add_one_by_search search again; once the retries are spent it
+    # reports NOT_FOUND. The outcome is not the point - not tapping is.
+    assert outcome is Search.NOT_FOUND
+    assert screen.taps == [], "a card that changed under the finger was tapped anyway"
+
+
+def test_the_end_of_leg_check_refuses_a_near_named_wrong_item() -> None:
+    """The last line of defence, which was comparing names loosely.
+
+    A symmetric similarity score cannot tell an OCR slip from a different item:
+    `Eternal III` scores 0.947 against `Eternal II` and `Sparkle10` 0.941
+    against `Sparkle1`, both far over the 0.72 floor this used, so the wrong
+    item passed and the unit count matched too. The directional gate asks
+    whether the wanted item could have been READ as that label, which keeps the
+    slip and refuses the substitute.
+    """
+    from agent.trade_plan import PlanItem, matches, wants_chroma
+
+    def accepted(offer_label: str, wanted: str) -> bool:
+        item = PlanItem(display_name=wanted, rarity="GODLY", chroma=False)
+        return matches(
+            offer_label,
+            item,
+            card_is_chroma=wants_chroma(item),
+            card_rarity="GODLY",
+        )
+
+    for offer, wanted in (
+        ("Eternal III", "Eternal II"),
+        ("Sparkle10", "Sparkle1"),
+        ("Ornament2", "Ornament"),
+        ("Rainbow Gun", "Rainbow"),
+    ):
+        assert not accepted(offer, wanted), f"{offer!r} accepted for a {wanted!r} leg"
+
+    for offer, wanted in (("gifs", "Gifts"), ("Eterna", "Eternal")):
+        assert accepted(offer, wanted), f"an OCR slip {offer!r} was refused"

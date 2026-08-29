@@ -18,7 +18,7 @@ def _card(column: int) -> np.ndarray:
 
     frame = cv2.imread(FIXTURE)
     assert frame is not None
-    box = row_card_box(277, column)
+    box = row_card_box(frame, 277, column)
     return frame[box.y : box.y + box.h, box.x : box.x + box.w]
 
 
