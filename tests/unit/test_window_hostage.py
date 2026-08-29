@@ -531,3 +531,23 @@ def test_a_swallowed_decline_is_tapped_again(frames_confirm) -> None:
     driver._close_open_window(_D(), None, _Out())
 
     assert len(taps) == 2, f"it must try again, not walk away: {taps}"
+
+
+def test_a_cancel_for_a_leg_we_have_not_been_told_we_hold_is_kept() -> None:
+    """The one case the scoping check used to drop on the floor.
+
+    The API binds the leg and answers with its id in a later bot_state_update,
+    so a cancel can arrive first. Obeying it blind would close a DIFFERENT
+    user's window; dropping it holds this one open until the whole-window cap,
+    which is the same hostage the cap exists to end.
+    """
+    from agent.runner import AgentRunner
+
+    runner = object.__new__(AgentRunner)
+    runner.session = _session(None)
+
+    assert not runner._is_for_this_leg(
+        ActionRequest("m", "cancel_trade", {"botTradeId": 77})
+    ), "it cannot be obeyed before we know which leg we hold"
+    assert runner.session.cancel_named_leg == 77, "but it must not be forgotten"
+    assert not runner.session.declined
