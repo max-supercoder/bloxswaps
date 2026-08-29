@@ -29,8 +29,11 @@ export interface PostRow {
   modified: string;
 }
 
+// Every column is minmax(0,…): a bare `fr` is really minmax(auto,…), which refuses to shrink past
+// its content, so a narrow window made the row overlap itself instead of truncating. The floor then
+// keeps the columns readable rather than crushing six of them, and the Card scrolls to reach them.
 const GRID =
-  "grid grid-cols-[minmax(0,2fr)_1.1fr_1fr_0.8fr_0.85fr_0.8fr_auto] items-center gap-3";
+  "grid min-w-[56rem] grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,0.85fr)_minmax(0,0.8fr)_auto] items-center gap-3";
 
 export function PostTable({
   isFiltered,
@@ -40,7 +43,7 @@ export function PostTable({
   posts: PostRow[];
 }) {
   return (
-    <Card className="overflow-hidden border border-border/30 bg-overlay">
+    <Card className="overflow-x-auto border border-border/30 bg-overlay">
       <div
         className={cn(
           GRID,
