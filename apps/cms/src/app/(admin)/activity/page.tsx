@@ -10,7 +10,7 @@ export default async function ActivityPage() {
   const { entries, isTruncated } = await listActivity();
 
   return (
-    <div className="flex max-w-4xl flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-bold text-2xl">Activity</h1>
