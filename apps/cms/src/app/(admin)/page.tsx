@@ -48,7 +48,7 @@ export default async function DashboardPage() {
   ].filter((item) => item !== false);
 
   return (
-    <div className="flex max-w-6xl flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <div>
         <h1 className="font-bold text-2xl">Dashboard</h1>
         <p className="mt-1 max-w-xl text-foreground/50 text-xs">
@@ -74,11 +74,19 @@ export default async function DashboardPage() {
       </section>
 
       {/* One card per content section in the sidebar, split by hairlines rather than floated as
-          four surfaces: they are one picture of the library, not four unrelated things. */}
+          four surfaces: they are one picture of the library, not four unrelated things.
+          The hairlines are placed by position rather than with `divide-x`, which only knows DOM
+          order: at two columns it draws down the panel edge and nothing between the two rows. */}
       <section
         className={cn(
           PANEL_CLASS,
-          "grid divide-border/40 sm:grid-cols-2 sm:divide-x xl:grid-cols-4",
+          "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4",
+          // Every rule names a child, so all the selectors weigh the same and no layer cancels
+          // another by accident: stacked they divide by row, two up by row and column, four up
+          // by column alone.
+          "[&>*:nth-child(n)]:border-border/40 [&>*:not(:last-child)]:border-b",
+          "sm:[&>*:nth-child(3)]:border-b-0 sm:[&>*:nth-child(odd)]:border-e",
+          "xl:[&>*:nth-child(-n+2)]:border-b-0 xl:[&>*:nth-child(2)]:border-e",
         )}
       >
         <Domain
