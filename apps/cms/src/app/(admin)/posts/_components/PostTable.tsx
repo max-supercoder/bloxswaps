@@ -3,6 +3,8 @@
 import {
   CONTENT_STATUS_LABELS,
   CONTENT_STATUS_STYLES,
+  OVERDUE_LABEL,
+  OVERDUE_STYLE,
   PRIMARY_ACTION_CLASS,
 } from "@cms/constants/admin";
 import type { Category, Post, PostTranslation } from "@cms/generated/client";
@@ -26,6 +28,8 @@ export interface PostRow {
   totalLocales: number;
   needsReview: boolean;
   status: Post["status"];
+  /// Scheduled, and its date has passed. See OVERDUE_LABEL.
+  isOverdue: boolean;
   modified: string;
 }
 
@@ -109,7 +113,7 @@ export function PostTable({
           <TranslationCoverage post={post} />
 
           <div>
-            <StatusBadge status={post.status} />
+            <StatusBadge isOverdue={post.isOverdue} status={post.status} />
           </div>
 
           <div className="text-foreground/50 text-xs">{post.modified}</div>
@@ -158,15 +162,23 @@ function EmptyList({ isFiltered }: { isFiltered: boolean }) {
   );
 }
 
-export function StatusBadge({ status }: { status: Post["status"] }) {
+export function StatusBadge({
+  isOverdue,
+  status,
+}: {
+  /// Only meaningful on a scheduled post. Replaces the label rather than sitting beside it: two
+  /// badges on one row would read as two states, and the post only has one.
+  isOverdue?: boolean;
+  status: Post["status"];
+}) {
   return (
     <span
       className={cn(
         "inline-block rounded-full border px-2.5 py-0.5 font-bold text-[11px] tracking-wide",
-        CONTENT_STATUS_STYLES[status],
+        isOverdue ? OVERDUE_STYLE : CONTENT_STATUS_STYLES[status],
       )}
     >
-      {CONTENT_STATUS_LABELS[status]}
+      {isOverdue ? OVERDUE_LABEL : CONTENT_STATUS_LABELS[status]}
     </span>
   );
 }

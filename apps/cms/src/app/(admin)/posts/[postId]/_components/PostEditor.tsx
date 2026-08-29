@@ -79,6 +79,9 @@ export interface EditorPost {
   tagIds: Tag["id"][];
   /// `datetime-local` shape, not a Date — the input owns the format.
   scheduledFor: string | null;
+  /// Scheduled, and the date has passed. Derived on the server: the browser clock is not the one
+  /// the schedule runs on.
+  isOverdue: boolean;
   featuredImageUrl: string;
   featuredImageAlt: string;
   locales: LocaleStatus[];
@@ -191,7 +194,7 @@ export function PostEditor({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge status={post.status} />
+          <StatusBadge isOverdue={post.isOverdue} status={post.status} />
 
           {/* Moved out of the sidebar's last card: with 21 locales this is the control an editor
               reaches for most, and it was the one furthest from their hand. */}

@@ -293,3 +293,10 @@ export const listTagOptions = () =>
   });
 
 export type AdminTagOption = Pick<Tag, "id" | "name">;
+
+/// Scheduled, and its moment has been and gone — the schedule tried and something refused it. A
+/// derived state rather than a stored one: nothing writes it, so nothing can leave it stale.
+export const isOverdue = (post: Pick<Post, "status" | "scheduledFor">) =>
+  post.status === ContentStatus.SCHEDULED &&
+  post.scheduledFor !== null &&
+  post.scheduledFor <= new Date();
