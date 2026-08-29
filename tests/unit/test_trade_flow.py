@@ -40,7 +40,12 @@ def test_detect_trade_request(specs) -> None:
     frame = _bgr(specs["trade_request"].path)
     hit = detect_trade_request(frame)
     assert hit is not None
-    assert hit.template_id in ("trade_request", "trade_request_accept", "trade_request_sidebar")
+    assert hit.template_id in (
+        "trade_request",
+        "trade_request_accept",
+        "trade_request_sidebar",
+        "tr_incoming_accept",
+    )
     assert detect_trade_request(_bgr(specs["lobby"].path)) is None
 
 
@@ -104,7 +109,11 @@ def test_handle_trade_request_accept(specs) -> None:
     result = handle_trade_request(driver, policy="accept", clock=clock)
     assert result.ok, result.detail
     assert result.detail == "accepted_window"
-    assert driver.taps == [point("accept_request")]
+    # The button is located rather than assumed, so the tap is its measured
+    # centre; it has to agree with the pinned coordinate, not equal it.
+    (tap,) = driver.taps
+    pinned = point("accept_request")
+    assert max(abs(tap[0] - pinned[0]), abs(tap[1] - pinned[1])) <= 8, (tap, pinned)
 
 
 def test_handle_trade_request_decline(specs) -> None:

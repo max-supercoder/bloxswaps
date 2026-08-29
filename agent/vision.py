@@ -22,7 +22,9 @@ REFERENCE_HEIGHT = 900
 # proportional guess scored 0.319 and landed 330px from the button; at 0.40x it
 # scored 0.839 on the button itself. So the factor is searched, not assumed —
 # the band is relative to the proportional guess.
-UI_SCALE_SEARCH_BAND = (0.70, 1.20)
+# The upper bound covers the largest deviation measured: 1.34x proportional,
+# for the join prompt on an 800x450 emulator against an 800x450 corpus.
+UI_SCALE_SEARCH_BAND = (0.70, 1.40)
 UI_SCALE_SEARCH_STEP = 0.02
 
 # Resampling a template across resolutions costs fidelity, so a scaled match
@@ -30,6 +32,7 @@ UI_SCALE_SEARCH_STEP = 0.02
 # hit that is clearly the real element, and stop searching once one is that good.
 SCALE_LEARN_MIN_SCORE = 0.75
 SCALE_CONFIDENT_SCORE = 0.95
+
 
 # Below this a resized template is too small to carry a usable signature.
 MIN_TEMPLATE_EDGE = 8
@@ -49,9 +52,9 @@ KNOWN_UI_SCALE: dict[tuple[int, int, int, int], float] = {
     (800, 450, 1600, 900): 0.49,
 }
 
-# The UI scale is a property of the render resolution, not of any one template,
-# so it is measured once and reused across the corpus.
-_learned_ui_scale: dict[tuple[int, int, int, int], float] = dict(KNOWN_UI_SCALE)
+# Measured per template — see _scale_key for why one number per resolution is
+# not enough. Seeded empty; KNOWN_UI_SCALE is tried first as a guess instead.
+_learned_ui_scale: dict[tuple[str, int, int, int, int], float] = {}
 
 
 @dataclass(frozen=True)
@@ -156,15 +159,26 @@ def _resized(template: np.ndarray, factor: float) -> np.ndarray | None:
 
 
 def _scale_key(
-    frame: np.ndarray, reference: tuple[int, int]
-) -> tuple[int, int, int, int]:
-    """What a learned factor belongs to: this frame size from this reference."""
+    template_id: str, frame: np.ndarray, reference: tuple[int, int]
+) -> tuple[str, int, int, int, int]:
+    """What a learned factor belongs to: this template at this frame size.
+
+    Keyed per template, not per resolution. Roblox scales a button's box with
+    the layout and the text inside it with the device density, so two elements
+    of one screen need different factors — measured on the join prompt, whose
+    heading needs 1.34 where its Play button needs 1.00. Sharing one number
+    let whichever element matched first lock every other one to its factor.
+    """
     frame_h, frame_w = frame.shape[:2]
-    return (frame_w, frame_h, *reference)
+    return (template_id, frame_w, frame_h, *reference)
 
 
 def _search_factors(
-    frame: np.ndarray, reference: tuple[int, int], *, full_frame: bool = False
+    template_id: str,
+    frame: np.ndarray,
+    reference: tuple[int, int],
+    *,
+    full_frame: bool = False,
 ) -> list[float]:
     """Absolute resize factors to try, best guess first.
 
@@ -174,9 +188,11 @@ def _search_factors(
     """
     frame_h, frame_w = frame.shape[:2]
     ref_w, ref_h = reference
-    if (frame_w, frame_h) == (ref_w, ref_h):
-        return [1.0]
 
+    # Matching the capture resolution does NOT imply matching its UI scale.
+    # Measured: the join prompt heading is 170px in the corpus and 228px on an
+    # emulator rendering the same 800x450, because the two devices differ in
+    # density. Assuming 1.0 there made the template unmatchable at any threshold.
     proportional = frame_w / ref_w
 
     # A whole-screen capture scales with the SCREEN; a crop of a UI element
@@ -189,15 +205,21 @@ def _search_factors(
     if full_frame:
         return [proportional]
 
-    # The UI scale is one number per resolution, so once it is measured there is
-    # nothing left to search. This is not just a saving: a detector that does
-    # NOT match sweeps every candidate before giving up, and the lobby frame
-    # runs three such detectors per tick — 1.3s, against a 15-20ms capture.
-    learned = _learned_ui_scale.get(_scale_key(frame, reference))
+    # Once this template's factor is measured there is nothing left to search.
+    # This is not just a saving: a detector that does NOT match sweeps every
+    # candidate before giving up, and the lobby frame runs three such detectors
+    # per tick — 1.3s, against a 15-20ms capture.
+    learned = _learned_ui_scale.get(_scale_key(template_id, frame, reference))
     if learned is not None:
         return [learned]
 
     factors: list[float] = []
+    # A resolution that has been measured before is the best first guess, but
+    # only a guess: the band still follows it, so a template this factor does
+    # not suit is found rather than missed.
+    seed = KNOWN_UI_SCALE.get((frame_w, frame_h, ref_w, ref_h))
+    if seed is not None:
+        factors.append(seed)
     low, high = UI_SCALE_SEARCH_BAND
     steps = round((high - low) / UI_SCALE_SEARCH_STEP)
     for i in range(steps + 1):
@@ -251,32 +273,50 @@ def match_named(
         return None
 
     raw = _load_bgr(spec.path)
-    key = _scale_key(frame, spec.reference)
+    key = _scale_key(spec.id, frame, spec.reference)
 
-    best: TemplateMatch | None = None
-    best_factor = 1.0
-    for factor in _search_factors(frame, spec.reference, full_frame=full_frame):
-        tmpl = _resized(raw, factor)
-        if tmpl is None:
-            continue
+    def sweep(factors: list[float]) -> tuple[TemplateMatch | None, float]:
+        best: TemplateMatch | None = None
+        best_factor = 1.0
+        for factor in factors:
+            tmpl = _resized(raw, factor)
+            if tmpl is None:
+                continue
 
-        window, offset = _search_window(frame, spec, factor, tmpl.shape[:2])
-        # Ask for every score, not just passing ones: the band is a search, and
-        # the winner is only known after comparing candidates.
-        hit = match_template(window, tmpl, threshold=-1.0, color=color)
-        if hit is None:
-            continue
-        if offset != (0, 0):
-            hit = TemplateMatch(
-                template_id=hit.template_id,
-                score=hit.score,
-                loc_xy=(hit.loc_xy[0] + offset[0], hit.loc_xy[1] + offset[1]),
-                size_wh=hit.size_wh,
-            )
-        if best is None or hit.score > best.score:
-            best, best_factor = hit, factor
-        if best.score >= SCALE_CONFIDENT_SCORE:
-            break
+            window, offset = _search_window(frame, spec, factor, tmpl.shape[:2])
+            # Ask for every score, not just passing ones: the band is a search,
+            # and the winner is only known after comparing candidates.
+            hit = match_template(window, tmpl, threshold=-1.0, color=color)
+            if hit is None:
+                continue
+            if offset != (0, 0):
+                hit = TemplateMatch(
+                    template_id=hit.template_id,
+                    score=hit.score,
+                    loc_xy=(hit.loc_xy[0] + offset[0], hit.loc_xy[1] + offset[1]),
+                    size_wh=hit.size_wh,
+                )
+            if best is None or hit.score > best.score:
+                best, best_factor = hit, factor
+            if best.score >= SCALE_CONFIDENT_SCORE:
+                break
+        return best, best_factor
+
+    learned = _learned_ui_scale.get(key)
+    best, best_factor = sweep(
+        _search_factors(spec.id, frame, spec.reference, full_frame=full_frame)
+    )
+
+    # A remembered factor is an optimisation, never a verdict. It can be learned
+    # from a weak peak on a frame the element was not even on, and once it is,
+    # trying only that factor makes the element permanently unmatchable.
+    # MEASURED: a trade request scored 0.760 against a 0.80 bar on every frame
+    # for 30s, where sweeping the band scored 0.810 and accepted it.
+    if learned is not None and (best is None or best.score < threshold):
+        _learned_ui_scale.pop(key, None)
+        best, best_factor = sweep(
+            _search_factors(spec.id, frame, spec.reference, full_frame=full_frame)
+        )
 
     if best is None or best.score < threshold:
         return None

@@ -124,7 +124,11 @@ def test_tick_trade_request_accept(specs) -> None:
     assert result.ok
     assert result.action == "trade_request"
     assert result.detail == "accepted_window"
-    assert driver.taps == [point("accept_request")]
+    # The button is located rather than assumed, so the tap is its measured
+    # centre; it has to agree with the pinned coordinate, not equal it.
+    (tap,) = driver.taps
+    pinned = point("accept_request")
+    assert max(abs(tap[0] - pinned[0]), abs(tap[1] - pinned[1])) <= 8, (tap, pinned)
 
 
 def test_tick_device_select_taps_tablet(specs) -> None:
@@ -261,7 +265,11 @@ def test_tick_legal_transition_dispatches(specs) -> None:
     assert result.transition_accepted
     assert result.action == "trade_request"
     assert result.detail == "accepted_window"
-    assert driver.taps == [point("accept_request")]
+    # The button is located rather than assumed, so the tap is its measured
+    # centre; it has to agree with the pinned coordinate, not equal it.
+    (tap,) = driver.taps
+    pinned = point("accept_request")
+    assert max(abs(tap[0] - pinned[0]), abs(tap[1] - pinned[1])) <= 8, (tap, pinned)
     assert sm.scene == Scene.TRADE_REQUEST
 
 

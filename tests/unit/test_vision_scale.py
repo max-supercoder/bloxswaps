@@ -88,7 +88,13 @@ def test_the_proportional_guess_alone_would_have_missed_it(tmp_path) -> None:
     assert float(cv2.minMaxLoc(result)[1]) < 0.75
 
 
-def test_a_native_resolution_frame_is_not_searched(tmp_path) -> None:
+def test_a_native_resolution_frame_is_still_searched(tmp_path) -> None:
+    """Same resolution does not mean same UI scale, so 1.0 is found, not assumed.
+
+    Measured: the join prompt heading is 170px in the corpus and 228px on an
+    emulator rendering the same 800x450, because the devices differ in density.
+    Short-circuiting to 1.0 there made the template unmatchable at any threshold.
+    """
     badge = _badge()
     spec = _spec(tmp_path, badge)
     frame = _noise(REFERENCE_WIDTH, REFERENCE_HEIGHT)
@@ -97,21 +103,28 @@ def test_a_native_resolution_frame_is_not_searched(tmp_path) -> None:
     hit = match_named(frame, spec, threshold=0.75)
 
     assert hit is not None
-    # Matched at its own size — no band was swept.
     assert hit.size_wh == (badge.shape[1], badge.shape[0])
     assert vision._learned_ui_scale == {
-        (REFERENCE_WIDTH, REFERENCE_HEIGHT, REFERENCE_WIDTH, REFERENCE_HEIGHT): 1.0
+        (spec.id, REFERENCE_WIDTH, REFERENCE_HEIGHT, REFERENCE_WIDTH, REFERENCE_HEIGHT): 1.0
     }
 
 
-def test_the_measured_factor_is_remembered_for_the_resolution(tmp_path) -> None:
+def test_the_measured_factor_is_remembered_per_template(tmp_path) -> None:
+    """One number per resolution is not enough: elements of one screen differ.
+
+    Roblox sizes a button's box with the layout and the glyphs inside it with
+    the device density, so the join prompt's heading needs 1.34 where its own
+    Play button needs 1.00. Shared, whichever matched first locked the other.
+    """
     badge = _badge()
     spec = _spec(tmp_path, badge)
     frame = _frame_containing(badge, 0.39, at=(404, 266))
 
     match_named(frame, spec, threshold=0.75)
 
-    learned = vision._learned_ui_scale[(800, 450, REFERENCE_WIDTH, REFERENCE_HEIGHT)]
+    learned = vision._learned_ui_scale[
+        (spec.id, 800, 450, REFERENCE_WIDTH, REFERENCE_HEIGHT)
+    ]
     assert learned == pytest.approx(0.39, abs=0.02)
 
 
@@ -157,11 +170,26 @@ def test_a_template_scaled_below_the_floor_is_skipped(tmp_path) -> None:
     assert match_named(_noise(800, 450, seed=5), spec, threshold=0.75) is None
 
 
-def test_the_measured_factor_is_seeded_so_a_blank_frame_costs_nothing(tmp_path) -> None:
-    """A frame where nothing matches must not re-sweep the band every tick."""
+def test_a_measured_resolution_is_tried_first_but_is_only_a_guess(tmp_path) -> None:
+    """The seed leads so the common case is cheap, and the band still follows.
+
+    Returning the seed alone made it unfalsifiable: a template it did not suit
+    could never be found, however far off it was.
+    """
     assert vision.KNOWN_UI_SCALE[(800, 450, REFERENCE_WIDTH, REFERENCE_HEIGHT)] == 0.49
-    vision._learned_ui_scale.update(vision.KNOWN_UI_SCALE)
     factors = vision._search_factors(
-        _noise(800, 450), (REFERENCE_WIDTH, REFERENCE_HEIGHT)
+        "some_template", _noise(800, 450), (REFERENCE_WIDTH, REFERENCE_HEIGHT)
     )
-    assert factors == [0.49]
+    assert factors[0] == 0.49
+    assert len(factors) > 1
+
+
+def test_a_learned_factor_is_the_only_one_tried(tmp_path) -> None:
+    """Once THIS template's factor is known there is nothing left to search."""
+    spec = _spec(tmp_path, _badge())
+    key = (spec.id, 800, 450, REFERENCE_WIDTH, REFERENCE_HEIGHT)
+    vision._learned_ui_scale[key] = 0.39
+    factors = vision._search_factors(
+        spec.id, _noise(800, 450), (REFERENCE_WIDTH, REFERENCE_HEIGHT)
+    )
+    assert factors == [0.39]
