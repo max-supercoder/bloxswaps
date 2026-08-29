@@ -37,7 +37,9 @@ export async function updateStatus(
   if (!hasSource && status !== ContentStatus.DRAFT)
     throw new Error(`This post has no ${defaultLocale} translation to publish`);
 
-  if (status === ContentStatus.PUBLISHED)
+  // Scheduling too, not only publishing: a scheduled post publishes itself, and refusing it at
+  // its date leaves the editor with a post that never goes live and nothing on screen saying why.
+  if (status === ContentStatus.PUBLISHED || status === ContentStatus.SCHEDULED)
     await assertMetaDescriptions(post.translations);
 
   const updated = await prisma.post.update({

@@ -1,6 +1,5 @@
 "use server";
 
-import { defaultLocale } from "@bloxswaps/common";
 import type { ActivityLog, Post, PostTranslation } from "@cms/generated/client";
 import {
   ActivityAction,
@@ -11,6 +10,7 @@ import { recordActivity } from "@cms/lib/admin/activity";
 import {
   deletePost,
   deleteTranslation,
+  sourceTitle,
   type UpdatePostInput,
   updatePost,
 } from "@cms/lib/admin/posts";
@@ -43,13 +43,6 @@ const STATUS_ACTIONS: Record<Post["status"], ActivityLog["action"]> = {
   [ContentStatus.PUBLISHED]: ActivityAction.PUBLISHED,
   [ContentStatus.SCHEDULED]: ActivityAction.SCHEDULED,
 };
-
-/// The feed names a post by its source title, which is what the Blog list shows too.
-const sourceTitle = (post: { translations: PostTranslation[] }) =>
-  post.translations.find((translation) => translation.locale === defaultLocale)
-    ?.title ??
-  post.translations[0]?.title ??
-  "Untitled";
 
 export async function saveTranslationAction(
   postId: Post["id"],

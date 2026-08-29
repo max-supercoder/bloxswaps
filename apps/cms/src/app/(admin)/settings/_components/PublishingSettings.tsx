@@ -34,9 +34,7 @@ const TOGGLES: Toggle[] = [
   {
     key: "content.autoPublishScheduled",
     description:
-      "Posts given a publish date go live on their own, without anyone opening the editor.",
-    unavailable:
-      "Nothing runs the schedule yet, so a scheduled post sits at its date until someone publishes it by hand. Shown rather than hidden because that is worth knowing before you schedule one.",
+      "Posts given a publish date go live on their own, without anyone opening the editor. Off means a scheduled post waits at its date until someone publishes it by hand.",
   },
 ];
 
@@ -44,9 +42,9 @@ export function PublishingSettings({
   missingMeta,
   values,
 }: {
-  /// Published posts the check would reject. They stay live when it is switched on, so the row
-  /// says so rather than letting the switch imply it cleaned them up.
-  missingMeta: number;
+  /// Posts the check would reject, split by what switching it on does to each: the live ones stay
+  /// live, the scheduled ones stop publishing at their date. Neither is obvious from a switch.
+  missingMeta: { published: number; scheduled: number };
   values: Record<ContentSettingKey, boolean>;
 }) {
   const [settings, setSettings] = useState(values);
@@ -138,17 +136,9 @@ export function PublishingSettings({
 
             {toggleItem.unavailable && <Note>{toggleItem.unavailable}</Note>}
 
-            {toggleItem.key === "content.requireMetaDescription" &&
-              missingMeta > 0 && (
-                <Note>
-                  {missingMeta === 1
-                    ? "1 published post has"
-                    : `${missingMeta} published posts have`}{" "}
-                  no meta description. They stay live either way — this check
-                  runs when a post is published or one of its translations is
-                  saved, not over what is already out there.
-                </Note>
-              )}
+            {toggleItem.key === "content.requireMetaDescription" && (
+              <MissingMetaNote {...missingMeta} />
+            )}
           </div>
 
           {!toggleItem.unavailable && (
@@ -179,5 +169,40 @@ function Note({ children }: { children: ReactNode }) {
       <WarningIcon className="mt-px shrink-0" size={12} weight="fill" />
       {children}
     </p>
+  );
+}
+
+/// Two independent sentences, not one with a clause hanging off it: either count can be zero, and
+/// a sentence that reads as a continuation of one that was never printed is worse than no note.
+function MissingMetaNote({
+  published,
+  scheduled,
+}: {
+  published: number;
+  scheduled: number;
+}) {
+  if (!published && !scheduled) return null;
+
+  const posts = (count: number) => `${count} post${count === 1 ? "" : "s"}`;
+
+  return (
+    <Note>
+      {published > 0 && (
+        <>
+          {posts(published)} already published{" "}
+          {published === 1 ? "has" : "have"} no meta description. Switching this
+          on leaves {published === 1 ? "it" : "them"} live — the check runs when
+          a post is published or scheduled, not over what is already out there.{" "}
+        </>
+      )}
+      {scheduled > 0 && (
+        <>
+          {posts(scheduled)} scheduled {scheduled === 1 ? "has" : "have"} no
+          meta description, so {scheduled === 1 ? "it" : "they"} will not
+          publish at {scheduled === 1 ? "its" : "their"} date until someone
+          writes one.
+        </>
+      )}
+    </Note>
   );
 }

@@ -309,3 +309,10 @@ export const isOverdue = (post: Pick<Post, "status" | "scheduledFor">) =>
   post.status === ContentStatus.SCHEDULED &&
   post.scheduledFor !== null &&
   post.scheduledFor <= new Date();
+
+/// The feed names a post by its source title, which is what the Blog list shows too.
+export const sourceTitle = (post: { translations: PostTranslation[] }) =>
+  post.translations.find((translation) => translation.locale === defaultLocale)
+    ?.title ??
+  post.translations[0]?.title ??
+  "Untitled";
