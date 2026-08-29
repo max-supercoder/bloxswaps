@@ -33,20 +33,28 @@ export type SectionIcon = keyof typeof ICONS;
 /// this replaces shows all of them, and hiding them would misrepresent what the CMS covers. The
 /// badge is what turns "greyed out for some reason" into a statement.
 export function SidebarLink({
+  collapsed,
   href,
   icon,
   label,
 }: {
+  /// Icon only. The label becomes the tooltip, which is the only thing naming the row.
+  collapsed: boolean;
   href: Route | null;
   icon: SectionIcon;
   label: string;
 }) {
   const pathname = usePathname();
-  const isActive = Boolean(href && pathname.startsWith(href));
+  // Exact for the overview, prefix for the rest: every path starts with "/", so a prefix match
+  // would light up the overview on every screen alongside the section actually open.
+  const isActive = Boolean(
+    href && (href === "/" ? pathname === "/" : pathname.startsWith(href)),
+  );
   const Icon = ICONS[icon];
 
   const className = cn(
-    "group relative flex items-center gap-2.5 rounded-lg py-2 pr-2.5 pl-3 transition-colors",
+    "group relative flex items-center gap-2.5 rounded-lg py-2 transition-colors",
+    collapsed ? "justify-center px-0" : "pr-2.5 pl-3",
     isActive && "bg-surface/70",
     href && !isActive && "hover:bg-surface/40",
     !href && "cursor-default",
@@ -73,20 +81,22 @@ export function SidebarLink({
         weight={isActive ? "fill" : "regular"}
       />
 
-      <span
-        className={cn(
-          "truncate text-[13px]",
-          isActive
-            ? "font-semibold text-foreground"
-            : href
-              ? "font-medium text-foreground/70 group-hover:text-foreground"
-              : "font-medium text-foreground/30",
-        )}
-      >
-        {label}
-      </span>
+      {!collapsed && (
+        <span
+          className={cn(
+            "truncate text-[13px]",
+            isActive
+              ? "font-semibold text-foreground"
+              : href
+                ? "font-medium text-foreground/70 group-hover:text-foreground"
+                : "font-medium text-foreground/30",
+          )}
+        >
+          {label}
+        </span>
+      )}
 
-      {!href && (
+      {!href && !collapsed && (
         <span className="ms-auto rounded-full border border-border/60 px-1.5 py-px font-bold text-[9px] text-foreground/30 uppercase tracking-wider">
           Soon
         </span>
@@ -94,10 +104,19 @@ export function SidebarLink({
     </>
   );
 
-  if (!href) return <div className={className}>{content}</div>;
+  if (!href)
+    return (
+      <div className={className} title={collapsed ? label : undefined}>
+        {content}
+      </div>
+    );
 
   return (
-    <Link className={className} href={href}>
+    <Link
+      className={className}
+      href={href}
+      title={collapsed ? label : undefined}
+    >
       {content}
     </Link>
   );

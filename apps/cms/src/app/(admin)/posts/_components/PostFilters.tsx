@@ -116,11 +116,13 @@ export function PostFilters({
         isPending && "opacity-60",
       )}
     >
+      {/* Below lg the five controls cannot sit on one row. They grow to fill whatever row they
+          wrap onto rather than leaving dead space beside a half-width select. */}
       <div className="flex flex-wrap items-center gap-2.5">
         {/* A form, so Enter submits the way the browser already promises it will, and the icon
             is a real submit button rather than decoration next to a keyboard-only action. */}
         <form
-          className="relative flex min-w-60 flex-1 items-center"
+          className="relative flex min-w-0 flex-1 basis-60 items-center"
           onSubmit={(event) => {
             event.preventDefault();
             const field = event.currentTarget.elements.namedItem(
@@ -135,7 +137,7 @@ export function PostFilters({
             defaultValue={read("search")}
             key={read("search")}
             name="search"
-            placeholder="Search a title or slug, then press Enter"
+            placeholder="Search a title or slug"
           />
           <button
             aria-label="Search"
@@ -147,28 +149,28 @@ export function PostFilters({
         </form>
 
         <SelectField
-          className="w-auto min-w-36"
+          wrapperClassName="min-w-36 flex-1 lg:w-auto lg:flex-none"
           label="Filter by author"
           onChange={(authorId) => apply({ authorId })}
           options={authorOptions}
           value={read("authorId") || ALL}
         />
         <SelectField
-          className="w-auto min-w-36"
+          wrapperClassName="min-w-36 flex-1 lg:w-auto lg:flex-none"
           label="Filter by category"
           onChange={(categoryId) => apply({ categoryId })}
           options={categoryOptions}
           value={read("categoryId") || ALL}
         />
         <SelectField
-          className="w-auto min-w-28"
+          wrapperClassName="min-w-28 flex-1 lg:w-auto lg:flex-none"
           label="Filter by locale"
           onChange={(locale) => apply({ locale })}
           options={localeOptions}
           value={read("locale") || ALL}
         />
         <SelectField
-          className="w-auto min-w-32"
+          wrapperClassName="min-w-32 flex-1 lg:w-auto lg:flex-none"
           label="Filter by status"
           onChange={(status) => apply({ status })}
           options={STATUS_OPTIONS}

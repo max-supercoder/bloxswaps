@@ -25,3 +25,26 @@ export const CmsImage = Image.extend({
     return ReactNodeViewRenderer(ImageNodeView);
   },
 });
+
+/// A Tiptap JSON node, as far as the walk below cares.
+export interface EditorNode {
+  type?: string;
+  attrs?: { alt?: unknown; caption?: unknown };
+  content?: EditorNode[];
+}
+
+/**
+ * Fills every image's caption from its alt text as the document loads. A post migrated from
+ * Contentful arrives with alt written and no caption at all, so without this an image that has a
+ * caption looks exactly like one that does not until it is clicked. Mutates — hand it a clone.
+ * Only `null` is filled: `""` is a caption somebody emptied on purpose.
+ */
+export function fillCaptionsFromAlt(node: EditorNode): EditorNode {
+  const attrs = node.attrs;
+  if (node.type === "image" && attrs && attrs.caption == null && attrs.alt) {
+    attrs.caption = attrs.alt;
+  }
+  node.content?.forEach(fillCaptionsFromAlt);
+
+  return node;
+}
