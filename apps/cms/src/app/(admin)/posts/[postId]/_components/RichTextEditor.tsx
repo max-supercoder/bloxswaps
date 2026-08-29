@@ -1,7 +1,11 @@
 "use client";
 
 import { SelectField } from "@cms/app/(admin)/_components/fields";
-import { CmsImage } from "@cms/app/(admin)/posts/[postId]/_components/editor/cms-image";
+import {
+  CmsImage,
+  type EditorNode,
+  fillCaptionsFromAlt,
+} from "@cms/app/(admin)/posts/[postId]/_components/editor/cms-image";
 import { ImageControls } from "@cms/app/(admin)/posts/[postId]/_components/editor/ImageControls";
 import { uploadImageAction } from "@cms/app/(admin)/posts/[postId]/media-actions";
 import {
@@ -98,7 +102,10 @@ export function RichTextEditor({
       // The editor never navigates on click — an editor clicking a link means to edit it.
       Link.configure({ openOnClick: false }),
     ],
-    content: (body as object) ?? undefined,
+    // Cloned first: the fill mutates, and `body` is a prop.
+    content: body
+      ? fillCaptionsFromAlt(structuredClone(body) as EditorNode)
+      : undefined,
     // Rendering the editor on the server produces markup React then rejects on hydration.
     immediatelyRender: false,
     editorProps: {

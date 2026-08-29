@@ -1,8 +1,8 @@
 "use client";
 
 import type { CmsSession } from "@cms/lib/auth/session";
-import { Button, cn, Popover } from "@heroui/react";
-import { CaretUpDownIcon, SignOutIcon } from "@phosphor-icons/react";
+import { cn, Popover } from "@heroui/react";
+import { CaretUpDownIcon } from "@phosphor-icons/react";
 
 const ROLE_STYLES = {
   ADMIN: "border-accent/30 bg-accent/10 text-accent",
@@ -17,42 +17,48 @@ const initials = (name: CmsSession["name"]) =>
     .join("");
 
 /**
- * Who the CMS thinks you are, and the one action attached to that. Access owns the session, so
- * there is nothing to sign into here — signing *out* is a real thing though, and it belongs on the
- * identity rather than floating somewhere in the chrome.
+ * Who the CMS thinks you are. The load balancer owns the session and expires it on its own, so
+ * there is nothing to sign into or out of here — this reports the identity it hands over.
  */
 export function AccountMenu({
+  collapsed,
   session,
-  signOutUrl,
 }: {
+  /// Avatar only — the name and email have nowhere to go in a 64px rail.
+  collapsed: boolean;
   session: CmsSession;
-  /// Null where no logout endpoint is configured, which is the default: the load balancer session
-  /// expires on its own, and a button that does nothing is worse than no button.
-  signOutUrl: string | null;
 }) {
   return (
     <Popover>
       <Popover.Trigger>
         <button
-          className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-surface/60"
+          className={cn(
+            "flex w-full items-center rounded-lg py-2 transition-colors hover:bg-surface/60",
+            collapsed ? "justify-center px-0" : "gap-2.5 px-2 text-left",
+          )}
+          title={collapsed ? session.name : undefined}
           type="button"
         >
           <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-tertiary font-bold text-[11px] text-foreground/80">
             {initials(session.name)}
           </span>
-          <span className="flex min-w-0 flex-1 flex-col leading-tight">
-            <span className="truncate font-semibold text-foreground text-xs">
-              {session.name}
+          {!collapsed && (
+            <span className="flex min-w-0 flex-1 flex-col leading-tight">
+              <span className="truncate font-semibold text-foreground text-xs">
+                {session.name}
+              </span>
+              <span className="truncate text-[11px] text-foreground/40">
+                {session.email}
+              </span>
             </span>
-            <span className="truncate text-[11px] text-foreground/40">
-              {session.email}
-            </span>
-          </span>
-          <CaretUpDownIcon
-            className="shrink-0 text-foreground/30"
-            size={13}
-            weight="bold"
-          />
+          )}
+          {!collapsed && (
+            <CaretUpDownIcon
+              className="shrink-0 text-foreground/30"
+              size={13}
+              weight="bold"
+            />
+          )}
         </button>
       </Popover.Trigger>
 
@@ -84,27 +90,6 @@ export function AccountMenu({
             >
               {session.role}
             </span>
-          </div>
-
-          <div className="border-border/50 border-t px-4 py-3">
-            {signOutUrl ? (
-              <Button
-                className="w-full"
-                onPress={() => {
-                  window.location.href = signOutUrl;
-                }}
-                size="sm"
-                variant="outline"
-              >
-                <SignOutIcon size={13} />
-                Sign out
-              </Button>
-            ) : (
-              <p className="text-[11px] text-foreground/35 leading-relaxed">
-                Identity comes from the load balancer, and its session expires
-                on its own. There is nothing to end from here.
-              </p>
-            )}
           </div>
         </Popover.Dialog>
       </Popover.Content>

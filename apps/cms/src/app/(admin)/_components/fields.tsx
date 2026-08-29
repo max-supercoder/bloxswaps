@@ -109,6 +109,7 @@ export function SelectField({
   onChange,
   options,
   value,
+  wrapperClassName,
 }: {
   className?: string;
   /// Shown above the options. For a control whose scope is not obvious from the options alone.
@@ -117,10 +118,14 @@ export function SelectField({
   onChange: (value: SelectOption["id"]) => void;
   options: SelectOption[];
   value: SelectOption["id"];
+  /// Sizes the control itself. `className` reaches the trigger, which sits inside the control and
+  /// so cannot size the flex or grid item the whole select occupies.
+  wrapperClassName?: string;
 }) {
   return (
     <Select
       aria-label={label}
+      className={wrapperClassName}
       onSelectionChange={(key) => onChange(String(key))}
       selectedKey={value}
     >
