@@ -23,36 +23,47 @@ const initials = (name: CmsSession["name"]) =>
  */
 export function AccountMenu({
   canSignOut,
+  collapsed,
   session,
 }: {
   /// Only true where Cloudflare Access is actually in front of the app. A local dev server has no
   /// session to end, and an button that does nothing is worse than no button.
   canSignOut: boolean;
+  /// Avatar only — the name and email have nowhere to go in a 64px rail.
+  collapsed: boolean;
   session: CmsSession;
 }) {
   return (
     <Popover>
       <Popover.Trigger>
         <button
-          className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-surface/60"
+          className={cn(
+            "flex w-full items-center rounded-lg py-2 transition-colors hover:bg-surface/60",
+            collapsed ? "justify-center px-0" : "gap-2.5 px-2 text-left",
+          )}
+          title={collapsed ? session.name : undefined}
           type="button"
         >
           <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-tertiary font-bold text-[11px] text-foreground/80">
             {initials(session.name)}
           </span>
-          <span className="flex min-w-0 flex-1 flex-col leading-tight">
-            <span className="truncate font-semibold text-foreground text-xs">
-              {session.name}
+          {!collapsed && (
+            <span className="flex min-w-0 flex-1 flex-col leading-tight">
+              <span className="truncate font-semibold text-foreground text-xs">
+                {session.name}
+              </span>
+              <span className="truncate text-[11px] text-foreground/40">
+                {session.email}
+              </span>
             </span>
-            <span className="truncate text-[11px] text-foreground/40">
-              {session.email}
-            </span>
-          </span>
-          <CaretUpDownIcon
-            className="shrink-0 text-foreground/30"
-            size={13}
-            weight="bold"
-          />
+          )}
+          {!collapsed && (
+            <CaretUpDownIcon
+              className="shrink-0 text-foreground/30"
+              size={13}
+              weight="bold"
+            />
+          )}
         </button>
       </Popover.Trigger>
 
