@@ -47,14 +47,14 @@ export default async function AdminLayout({
     <div className="min-h-dvh">
       <aside className="fixed inset-y-0 left-0 flex w-60 flex-col border-border/60 border-r bg-overlay px-3 py-4">
         <div className="mb-4 flex items-center gap-2.5 border-border/50 border-b px-2 pb-4">
-          <Link className="flex min-w-0 items-center gap-2.5" href="/posts">
+          <Link className="flex min-w-0 items-center gap-2.5" href="/">
             <BrandMark className="size-7 shrink-0 text-accent" />
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="truncate font-bold text-[15px] text-foreground">
                 BloxSwaps
               </span>
               <span className="font-bold text-[9px] text-foreground/35 uppercase tracking-[0.14em]">
-                Content
+                CMS
               </span>
             </span>
           </Link>
@@ -98,11 +98,7 @@ export default async function AdminLayout({
         </div>
       </aside>
 
-      {/* Capped, because a table stretched across an ultrawide is a row an editor has to track
-          with their eyes from one side of the desk to the other. */}
-      <main className="ml-60 px-8 py-7">
-        <div className="mx-auto max-w-400">{children}</div>
-      </main>
+      <main className="ml-60 px-8 py-7">{children}</main>
     </div>
   );
 }
