@@ -6,9 +6,12 @@ import { useState } from "react";
 import { AuthorEditor } from "./AuthorEditor";
 import { DeleteAuthorButton } from "./DeleteAuthorButton";
 
-/// Same column vocabulary as the post list, because two lists in one tool that disagree about how
-/// a list looks is a defect, not a style.
-const GRID = "grid grid-cols-[1.8fr_1.1fr_1.3fr_0.5fr_auto] items-center gap-3";
+// Same column vocabulary as the post list, because two lists in one tool that disagree about how
+// a list looks is a defect, not a style — including the minmax(0,…): a bare `fr` is really
+// minmax(auto,…), which refuses to shrink past its content, so a narrow window made the row overlap
+// itself instead of truncating. The floor keeps the columns readable and the Card scrolls to them.
+const GRID =
+  "grid min-w-[40rem] grid-cols-[minmax(0,1.8fr)_minmax(0,1.1fr)_minmax(0,1.3fr)_minmax(0,0.5fr)_auto] items-center gap-3";
 
 const initials = (name: string) =>
   name
@@ -29,7 +32,7 @@ export function AuthorsTable({
   const [openId, setOpenId] = useState<string | null>(null);
 
   return (
-    <Card className="overflow-hidden border border-border/30 bg-overlay">
+    <Card className="overflow-x-auto border border-border/30 bg-overlay">
       <div
         className={cn(
           GRID,
