@@ -9,7 +9,6 @@ import {
 import { cn } from "@heroui/react";
 import type { ReactNodeViewProps } from "@tiptap/react";
 import { NodeViewWrapper } from "@tiptap/react";
-import { useEffect, useRef } from "react";
 
 /**
  * An image as it will publish: the picture at the width and alignment chosen for it, with its
@@ -31,20 +30,6 @@ export function ImageNodeView({
   // the next reload.
   const storedCaption = node.attrs.caption as string | null | undefined;
   const caption = storedCaption ?? "";
-  const hasFilledFromAlt = useRef(false);
-
-  /**
-   * A migrated image arrives with alt written and no caption at all. Opening it fills the caption
-   * from the alt once, so the two do not have to be typed twice — the editor's unsaved-changes
-   * marker shows it happened, and clearing it afterwards sticks.
-   */
-  useEffect(() => {
-    if (!selected || hasFilledFromAlt.current) return;
-    if (storedCaption != null || !alt) return;
-
-    hasFilledFromAlt.current = true;
-    updateAttributes({ caption: alt });
-  }, [alt, selected, storedCaption, updateAttributes]);
   const size = (node.attrs.size ?? "full") as ImageSize;
   const align = (node.attrs.align ?? "center") as ImageAlignment;
 
