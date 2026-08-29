@@ -1,8 +1,8 @@
 "use client";
 
 import type { CmsSession } from "@cms/lib/auth/session";
-import { Button, cn, Popover } from "@heroui/react";
-import { CaretUpDownIcon, SignOutIcon } from "@phosphor-icons/react";
+import { cn, Popover } from "@heroui/react";
+import { CaretUpDownIcon } from "@phosphor-icons/react";
 
 const ROLE_STYLES = {
   ADMIN: "border-accent/30 bg-accent/10 text-accent",
@@ -17,18 +17,13 @@ const initials = (name: CmsSession["name"]) =>
     .join("");
 
 /**
- * Who the CMS thinks you are, and the one action attached to that. Access owns the session, so
- * there is nothing to sign into here — signing *out* is a real thing though, and it belongs on the
- * identity rather than floating somewhere in the chrome.
+ * Who the CMS thinks you are. The load balancer owns the session and expires it on its own, so
+ * there is nothing to sign into or out of here — this reports the identity it hands over.
  */
 export function AccountMenu({
-  canSignOut,
   collapsed,
   session,
 }: {
-  /// Only true where Cloudflare Access is actually in front of the app. A local dev server has no
-  /// session to end, and an button that does nothing is worse than no button.
-  canSignOut: boolean;
   /// Avatar only — the name and email have nowhere to go in a 64px rail.
   collapsed: boolean;
   session: CmsSession;
@@ -95,27 +90,6 @@ export function AccountMenu({
             >
               {session.role}
             </span>
-          </div>
-
-          <div className="border-border/50 border-t px-4 py-3">
-            {canSignOut ? (
-              <Button
-                className="w-full"
-                onPress={() => {
-                  window.location.href = "/cdn-cgi/access/logout";
-                }}
-                size="sm"
-                variant="outline"
-              >
-                <SignOutIcon size={13} />
-                Sign out
-              </Button>
-            ) : (
-              <p className="text-[11px] text-foreground/35 leading-relaxed">
-                Identity comes from Cloudflare Access. This server has none in
-                front of it, so there is no session to end.
-              </p>
-            )}
           </div>
         </Popover.Dialog>
       </Popover.Content>
