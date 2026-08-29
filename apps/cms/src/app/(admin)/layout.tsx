@@ -1,4 +1,3 @@
-import { env } from "@cms/env";
 import { getSession } from "@cms/lib/auth/session";
 import type { ReactNode } from "react";
 import { AdminShell, type Section } from "./_components/AdminShell";
@@ -30,7 +29,6 @@ export default async function AdminLayout({
 
   return (
     <AdminShell
-      canSignOut={Boolean(isProduction && env.AUTH_JWKS_URL)}
       isProduction={isProduction}
       sections={SECTIONS}
       session={session}
