@@ -327,16 +327,21 @@ module "ecs" {
       }
 
       # No NODE_ENV: the image bakes in production, and Next has no meaning for an environment name
-      environment = [
-        { name = "PORT", value = tostring(var.port) },
-        { name = "AWS_REGION", value = var.region },
-        # Which load balancer to trust. Every ALB in a region signs with keys served from the same
-        # endpoint, so without this any of them could mint an assertion the app would accept.
-        { name = "AUTH_ALB_ARN", value = module.alb.arn },
-        { name = "WEB_APP_URL", value = var.web_app_url },
-        { name = "S3_BUCKET", value = var.s3_bucket },
-        { name = "S3_PUBLIC_URL", value = var.s3_public_url }
-      ]
+      # WEB_APP_URL is appended only when set: the app validates it as a URL, and an empty string is
+      # present-but-invalid rather than absent, which fails env validation at module load and 500s
+      # every page that imports it.
+      environment = concat(
+        [
+          { name = "PORT", value = tostring(var.port) },
+          { name = "AWS_REGION", value = var.region },
+          # Which load balancer to trust. Every ALB in a region signs with keys served from the same
+          # endpoint, so without this any of them could mint an assertion the app would accept.
+          { name = "AUTH_ALB_ARN", value = module.alb.arn },
+          { name = "S3_BUCKET", value = var.s3_bucket },
+          { name = "S3_PUBLIC_URL", value = var.s3_public_url }
+        ],
+        var.web_app_url == "" ? [] : [{ name = "WEB_APP_URL", value = var.web_app_url }]
+      )
 
       secrets = [
         {
