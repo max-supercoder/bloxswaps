@@ -1,7 +1,10 @@
 import { defaultLocale, locales } from "@bloxswaps/common";
 import { PANEL_CLASS } from "@cms/constants/admin";
 import { env } from "@cms/env";
-import { listContentSettings } from "@cms/lib/admin/settings";
+import {
+  countPublishedPostsMissingMeta,
+  listContentSettings,
+} from "@cms/lib/admin/settings";
 import { cn } from "@heroui/react";
 import { PublishingSettings } from "./_components/PublishingSettings";
 
@@ -19,7 +22,10 @@ interface Fact {
 }
 
 export default async function SettingsPage() {
-  const values = await listContentSettings();
+  const [values, missingMeta] = await Promise.all([
+    listContentSettings(),
+    countPublishedPostsMissingMeta(),
+  ]);
 
   const canPurge = Boolean(env.WEB_APP_URL && env.REVALIDATE_SECRET);
   // The same three `uploadImage` demands. Credentials are deliberately absent from the list —
@@ -72,7 +78,7 @@ export default async function SettingsPage() {
         </p>
       </div>
 
-      <PublishingSettings values={values} />
+      <PublishingSettings missingMeta={missingMeta} values={values} />
 
       {/* Read-only on purpose. These are set in the environment the app boots with, and a field
           that accepts an edit it cannot apply is a worse answer than showing where they live. */}

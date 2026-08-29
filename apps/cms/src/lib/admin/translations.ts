@@ -1,6 +1,7 @@
 import { blogPath } from "@bloxswaps/common";
 import type { Post, PostTranslation, Prisma } from "@cms/generated/client";
 import { ContentStatus, TranslationStatus } from "@cms/generated/client";
+import { assertMetaDescriptions } from "@cms/lib/admin/status";
 import type { CmsSession } from "@cms/lib/auth/session";
 import { BYLINE_INCLUDE } from "@cms/lib/content/posts";
 import { revalidatePosts } from "@cms/lib/content/revalidate";
@@ -53,6 +54,17 @@ export async function saveTranslation(
 
   const existing = post.translations[0];
   const isLive = post.status === ContentStatus.PUBLISHED;
+
+  // Saving a translation of a live post publishes it there and then, so the rule that guards a
+  // publish has to guard this too — otherwise the check only ever held at the moment of publishing.
+  if (isLive)
+    await assertMetaDescriptions([
+      {
+        locale,
+        metaDescription: input.metaDescription ?? null,
+        status: TranslationStatus.APPROVED,
+      },
+    ]);
 
   const translation = await prisma.$transaction(async (tx) => {
     if (existing) {

@@ -1,6 +1,6 @@
 import { defaultLocale } from "@bloxswaps/common";
 import { ALLOWED_STATUS_TRANSITIONS } from "@cms/constants/content";
-import type { Post } from "@cms/generated/client";
+import type { Post, PostTranslation } from "@cms/generated/client";
 import { ContentStatus, TranslationStatus } from "@cms/generated/client";
 import { revalidatePosts } from "@cms/lib/content/revalidate";
 import { getContentSetting } from "@cms/lib/content/settings";
@@ -37,24 +37,8 @@ export async function updateStatus(
   if (!hasSource && status !== ContentStatus.DRAFT)
     throw new Error(`This post has no ${defaultLocale} translation to publish`);
 
-  if (status === ContentStatus.PUBLISHED) {
-    // Gated by a setting, so a team that does not want the check can turn it off rather than
-    // work around it.
-    if (await getContentSetting("content.requireMetaDescription")) {
-      const missing = post.translations
-        .filter(
-          (translation) =>
-            translation.status === TranslationStatus.APPROVED &&
-            !translation.metaDescription?.trim(),
-        )
-        .map((translation) => translation.locale);
-
-      if (missing.length)
-        throw new Error(
-          `Add a meta description before publishing — missing for ${missing.join(", ")}`,
-        );
-    }
-  }
+  if (status === ContentStatus.PUBLISHED)
+    await assertMetaDescriptions(post.translations);
 
   const updated = await prisma.post.update({
     where: { id: postId },
@@ -87,4 +71,33 @@ export async function updateStatus(
     );
 
   return updated;
+}
+
+/// What the rule needs to judge a translation, so a row about to be written can be checked before
+/// it exists.
+type MetaCheckable = Pick<
+  PostTranslation,
+  "locale" | "metaDescription" | "status"
+>;
+
+/**
+ * The rule holds for anything a reader can reach, not only at the moment a post is published —
+ * saving a translation of a live post ships it there and then, so that path calls this too. Gated
+ * by a setting, so a team that does not want the check can turn it off rather than work around it.
+ */
+export async function assertMetaDescriptions(translations: MetaCheckable[]) {
+  if (!(await getContentSetting("content.requireMetaDescription"))) return;
+
+  const missing = translations
+    .filter(
+      (translation) =>
+        translation.status === TranslationStatus.APPROVED &&
+        !translation.metaDescription?.trim(),
+    )
+    .map((translation) => translation.locale);
+
+  if (missing.length)
+    throw new Error(
+      `A published post needs a meta description — missing for ${missing.join(", ")}`,
+    );
 }
