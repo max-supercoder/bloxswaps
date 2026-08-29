@@ -21,6 +21,8 @@ module "database" {
   vpn_sg_id       = module.vpn.vpn_sg_id
   api_sg_id       = module.api.api_sg_id
   bot_api_sg_id   = module.bot_api.bot_api_sg_id
+  cms_sg_id       = module.cms.cms_sg_id
+  enable_cms      = true
   # No grafana in staging 
 }
 

@@ -17,6 +17,8 @@ module "database" {
   api_sg_id       = module.api.api_sg_id
   grafana_sg_id   = module.grafana.grafana_sg_id
   bot_api_sg_id   = module.bot_api.bot_api_sg_id
+  cms_sg_id       = module.cms.cms_sg_id
+  enable_cms      = true
   botops_sg_id    = module.botops.botops_sg_id
   enable_botops   = true
   instance_class  = "db.r7g.large"
