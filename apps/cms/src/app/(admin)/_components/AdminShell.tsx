@@ -28,14 +28,11 @@ const STORAGE_KEY = "cms.sidebar.collapsed";
  * `children` arrives already rendered from the server layout rather than being imported here.
  */
 export function AdminShell({
-  canSignOut,
   children,
   isProduction,
   sections,
   session,
 }: {
-  /// Only true where an access proxy is actually in front of the app.
-  canSignOut: boolean;
   children: ReactNode;
   /// Decides whether the shell says "Local". Read on the server, where NODE_ENV means something.
   isProduction: boolean;
@@ -136,11 +133,7 @@ export function AdminShell({
         </nav>
 
         <div className="mt-auto border-border/50 border-t pt-2">
-          <AccountMenu
-            canSignOut={canSignOut}
-            collapsed={collapsed}
-            session={session}
-          />
+          <AccountMenu collapsed={collapsed} session={session} />
         </div>
 
         {/* Sits on the border rather than inside the rail: at 64px wide there is no room for a
