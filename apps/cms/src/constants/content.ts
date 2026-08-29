@@ -18,6 +18,10 @@ export const ADMIN_PAGE_SIZE = 25;
 // is the fallback if it times out.
 export const REVALIDATE_TIMEOUT_MS = 10_000;
 
+/// How often the CMS looks for posts whose scheduled time has passed. A minute is finer than
+/// anyone schedules to, and the check is one indexed query when nothing is due.
+export const SCHEDULE_TICK_MS = 60_000;
+
 /**
  * Which status a post may move to from its current one. PUBLISHED only goes back to DRAFT —
  * unpublishing is deliberate, and re-review isn't a thing once something has been live.

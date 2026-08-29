@@ -16,8 +16,12 @@ import { prisma } from "@cms/lib/db";
  * A failed write must never fail the edit it describes. The content is already committed, and a
  * missing line in the feed is a far smaller loss than a save that appears to have failed.
  */
+/// How the feed names the CMS acting on its own, so a sentence still has a subject.
+const AUTOMATED_ACTOR = "The schedule";
+
 export async function recordActivity(
-  session: CmsSession,
+  /// Null where the CMS acted on its own — the schedule publishing a post nobody was watching.
+  session: CmsSession | null,
   entry: {
     action: ActivityLog["action"];
     subject: ActivityLog["subject"];
@@ -31,8 +35,8 @@ export async function recordActivity(
   try {
     await prisma.activityLog.create({
       data: {
-        actorId: session.userId,
-        actorName: session.name,
+        actorId: session?.userId ?? null,
+        actorName: session?.name ?? AUTOMATED_ACTOR,
         action: entry.action,
         subject: entry.subject,
         subjectId: entry.subjectId ?? null,

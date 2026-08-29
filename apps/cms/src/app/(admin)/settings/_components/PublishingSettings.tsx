@@ -34,9 +34,7 @@ const TOGGLES: Toggle[] = [
   {
     key: "content.autoPublishScheduled",
     description:
-      "Posts given a publish date go live on their own, without anyone opening the editor.",
-    unavailable:
-      "Nothing runs the schedule yet, so a scheduled post sits at its date until someone publishes it by hand. Shown rather than hidden because that is worth knowing before you schedule one.",
+      "Posts given a publish date go live on their own, without anyone opening the editor. Off means a scheduled post waits at its date until someone publishes it by hand.",
   },
 ];
 
