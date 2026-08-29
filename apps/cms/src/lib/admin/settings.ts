@@ -42,17 +42,21 @@ export async function setContentSetting(
 }
 
 /**
- * Published posts a reader can already reach that the meta-description check would reject.
- * Turning the setting on does not unpublish them, so the screen has to say they exist.
+ * The two ways a post can fall foul of the meta-description rule, counted together because the
+ * screen reports them in one breath: those already live, which turning the setting on does not
+ * unpublish, and those scheduled, which it would stop from publishing at their date.
  *
  * Counted in memory rather than with `count`: the guard treats a whitespace-only description as
  * missing and SQL has no trim here, so a database count would quietly disagree with the rule it is
  * reporting on.
  */
-export async function countPublishedPostsMissingMeta() {
+export async function countPostsMissingMeta() {
   const posts = await prisma.post.findMany({
-    where: { status: ContentStatus.PUBLISHED },
+    where: {
+      status: { in: [ContentStatus.PUBLISHED, ContentStatus.SCHEDULED] },
+    },
     select: {
+      status: true,
       translations: {
         where: { status: TranslationStatus.APPROVED },
         select: { metaDescription: true },
@@ -60,7 +64,14 @@ export async function countPublishedPostsMissingMeta() {
     },
   });
 
-  return posts.filter((post) =>
+  const missing = posts.filter((post) =>
     post.translations.some(({ metaDescription }) => !metaDescription?.trim()),
-  ).length;
+  );
+
+  return {
+    published: missing.filter((post) => post.status === ContentStatus.PUBLISHED)
+      .length,
+    scheduled: missing.filter((post) => post.status === ContentStatus.SCHEDULED)
+      .length,
+  };
 }

@@ -2,7 +2,7 @@ import { defaultLocale, locales } from "@bloxswaps/common";
 import { PANEL_CLASS } from "@cms/constants/admin";
 import { env } from "@cms/env";
 import {
-  countPublishedPostsMissingMeta,
+  countPostsMissingMeta,
   listContentSettings,
 } from "@cms/lib/admin/settings";
 import { cn } from "@heroui/react";
@@ -24,7 +24,7 @@ interface Fact {
 export default async function SettingsPage() {
   const [values, missingMeta] = await Promise.all([
     listContentSettings(),
-    countPublishedPostsMissingMeta(),
+    countPostsMissingMeta(),
   ]);
 
   const canPurge = Boolean(env.WEB_APP_URL && env.REVALIDATE_SECRET);
