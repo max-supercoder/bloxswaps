@@ -1,25 +1,14 @@
 """Where the trade window actually is, measured from the frame.
 
-Every box in `trade_window` and `inventory_grid` was measured at one screen:
-800x450 at device density 120. `Box.scaled()` then divides by resolution alone,
-which is only half the story - Roblox sizes its UI against the LOGICAL screen,
-pixels divided by density, so a density change resizes the whole window without
-changing the resolution at all. Two emulators can report the same `wm size` and
-the same `wm density` over adb and still draw the trade window at different
-sizes, because the density that matters is the one MuMu boots the instance with
-(`resolution_dpi.custom`, not the read-only `resolution_dpi`).
+The boxes in `trade_window` and `inventory_grid` were measured at 800x450,
+density 120, and `Box.scaled()` divides by resolution alone. Roblox sizes its UI
+against the LOGICAL screen (pixels / density), so two instances at the same
+resolution draw the window at different sizes (measured: name plates at pitch 82
+on one, pitch 65 on the other) and every fixed box walks off its target.
 
-Measured on real captures, both at 800x450: offer name plates at pitch 82 width
-78 on one instance, pitch 65 width 61 on another. A 1.26x resize, matching the
-1.258x already recorded for a 95 -> 120 density change. At the smaller scale
-`label_box` walks off the plates and slot 1 reads the tail of one name plus the
-head of the next - "Frostflame" and "Nova" come back as "stflame" and "No".
-
-So the scale is measured per frame instead of assumed. The anchor is the DECLINE
-button: it is present for the whole life of a trade window, it is the only large
-saturated red rectangle on the screen, and its width tracks the UI scale. Across
-every saved capture at both scales, predicting the name plates from it lands
-within 2px on pitch and on width.
+So the scale is measured per frame, anchored on the DECLINE button: present for
+the whole life of a trade window, the only large saturated red rectangle on
+screen, and its width tracks the UI scale.
 """
 
 from __future__ import annotations
@@ -31,19 +20,15 @@ import numpy as np
 
 from screen_trader.trade_window import Box
 
-# The DECLINE button as measured on the reference screen, and the reference
-# scale is defined as its width. Everything else is an offset from its top-left,
-# in reference pixels, so a frame only has to answer "where is DECLINE, and how
-# wide".
+# The DECLINE button on the reference screen; its width defines the reference
+# scale and every other box is an offset from its top-left in reference pixels.
 REFERENCE_DECLINE = Box(472, 391, 210, 44)
 
-# A red rectangle smaller than this is not the button - the rarity plates and
-# the trade timer both go red. Below this width the button is off-screen or the
-# window is not a trade window.
+# A red rectangle smaller than this is a rarity plate or the trade timer, both
+# of which also go red, not the button.
 MIN_DECLINE_W = 40
 MIN_DECLINE_H = 12
-# The button is a filled rectangle. Anything with a lower fill ratio is text,
-# an icon or an artwork highlight that happens to be red.
+# The button is a filled rectangle; a lower fill ratio is red text or artwork.
 MIN_FILL = 0.75
 
 # Hue is circular and red straddles the wrap, so it is two ranges, not one.
@@ -95,17 +80,10 @@ def find_decline(frame: np.ndarray) -> Box:
     return best
 
 
-# One frame's layout, keyed by what the frame CONTAINS. A single scan of eight
-# grid cells asked for this THIRTY-TWO times on the same array, at 17.29ms each:
-# 553ms of the ~1080ms that passes between choosing a card and tapping it, which
-# is the window the grid can reflow in.
-#
-# Keyed on content, not on `id()`. numpy recycles the id of a freed array, so an
-# id-based key returned a stale layout for a DIFFERENT frame that happened to
-# land on the same address - caught by the test that asserts a blank frame
-# raises, which instead got the previous frame's answer. Sampling every 37th row
-# and 53rd column is a few hundred bytes to hash and costs microseconds against
-# the 17ms it saves.
+# One frame's layout, cached by what the frame CONTAINS: a single scan of eight
+# grid cells asked for this 32 times on the same array at 17.29ms each.
+# Keyed on content, not on `id()`: numpy recycles the id of a freed array, so an
+# id key returned a stale layout for a DIFFERENT frame at the same address.
 _LAST: tuple[object, Layout] | None = None
 _ROW_STRIDE = 37
 _COL_STRIDE = 53

@@ -1,8 +1,5 @@
 """Pinned UI tap coordinates, stored against a 1600x900 reference frame.
 
-Seeded from button-crop centers on ``emu frames`` full frames, then pinned.
-Scene detection stays template-based; taps should use ``point(action_id)``.
-
 MM2 scales its UI with the render size, so a target resolves to any resolution
 by ratio. Verified live at 800x450: ``tap_tablet`` (410,450) halved to (205,225)
 landed inside the Tablet button, 2x6 px off its measured centre.
@@ -125,9 +122,8 @@ HIT_TARGETS: tuple[HitTarget, ...] = (
         after_template_id="lobby_after_trade",
         button_crop_id="trade_window_are_you_sure",
     ),
-    # Idle keepalive. MM2 drops a player after 20 minutes idle (error 278), so an
-    # otherwise-inactive bot respawns periodically. Measured at 800x450 and stored
-    # doubled, like every other target here.
+    # Idle keepalive: MM2 drops a player after 20 minutes idle (error 278), so
+    # an otherwise-inactive bot respawns periodically.
     HitTarget(
         action_id="open_roblox_menu",
         case_group="roblox_menu",
@@ -188,9 +184,8 @@ def point(
 ) -> tuple[int, int]:
     """Tap coordinate for ``action_id``, scaled to ``screen`` (width, height).
 
-    ``screen`` defaults to the reference frame, so existing callers are
-    unchanged. Pass the live frame size when the emulator renders at anything
-    other than 1600x900.
+    ``screen`` defaults to the reference frame; pass the live frame size when
+    the emulator renders at anything other than 1600x900.
     """
     target = get_target(action_id)
     if screen is None:
@@ -208,10 +203,9 @@ def point(
 def point_for(action_id: str, frame: np.ndarray) -> tuple[int, int]:
     """Tap coordinate for ``action_id``, scaled to the frame it was decided from.
 
-    Flow handlers already hold the frame they classified, so this keeps the tap
-    in the same coordinate space as the observation. Calling ``point`` without a
-    screen emits reference coordinates, which land in the wrong place on any
-    render other than 1600x900.
+    Keeps the tap in the same coordinate space as the observation: ``point``
+    without a screen emits reference coordinates, which land in the wrong place
+    on any render other than 1600x900.
     """
     return point(action_id, screen=(frame.shape[1], frame.shape[0]))
 

@@ -1,13 +1,11 @@
 """Trade-window geometry, measured off a live 800x450 frame at dpi 120.
 
-A density change resizes the UI about the screen centre without changing the
-render resolution, so nothing here scales — if density moves, re-measure.
-
-Boxes are (x, y, w, h) and scale by ratio, as ``hit_targets`` does.
+Boxes are (x, y, w, h). A density change resizes the UI about the screen centre
+without changing the render resolution, so nothing here scales — if density
+moves, re-measure.
 
 The status line has no fixed position: it follows whoever accepted and overlays
-that side's artwork. So state is read from the BUTTON, and items at commit time
-from name, rarity and quantity rather than icons.
+that side's artwork, so state is read from the BUTTON instead.
 """
 
 from __future__ import annotations
@@ -32,15 +30,10 @@ ROW_Y = {"bot": 82, "partner": 215}
 BADGE_W = 38
 BADGE_H = 25
 
-# The moment a side accepts, MM2 paints "OTHER PLAYER HAS ACCEPTED." in green on
-# a dark band straight across THAT SIDE's offer row - over the items themselves.
-# As fractions of a slot's height, because the band moves with the slot at any
-# resolution. Measured on a live 800x450 frame: the band covered rows 34 to 53
-# of a 78px slot, and these are padded either side of that.
-#
-# It lands at the worst possible moment: the offer is only judged once the other
-# side has accepted, because that is what freezes it - so every deposit was
-# reading its artwork through this banner and refusing on a poor fit.
+# Green "OTHER PLAYER HAS ACCEPTED." band, painted across the accepting side's
+# own offer row, over the items themselves. As fractions of a slot's height so
+# it moves with the slot: measured covering rows 34 to 53 of a 78px slot, padded
+# either side.
 ACCEPTED_BANNER = (0.40, 0.72)
 # Name strip under the slot, also the rarity colour. Padded past the 13px text
 # for the same reason — a tight box makes OCR fragment the word.
@@ -50,8 +43,7 @@ LABEL_H = 23
 # The rainbow Chroma chip above the name plate is the only place a card says it
 # is chroma — the label reads the base name and carries the base rarity. It is
 # identified by hue SPREAD, not colour: chroma spans 8-9 of 12 bands, every
-# other card at most 3. Offsets are from the plate, which both grids place
-# directly under the artwork.
+# other card at most 3. Offsets are from the plate, under the artwork.
 CHROMA_CHIP_DX = 8
 CHROMA_CHIP_DY = -20
 CHROMA_CHIP_W = 32
@@ -63,8 +55,8 @@ CHROMA_BAND_MIN_SHARE = 0.04
 CHROMA_MIN_HUE_BANDS = 6
 
 # ACCEPT's three states share a word and a box, and grey scored 0.974 against
-# green in grayscale — enough to accept an empty window. Green fraction
-# separates them: empty 0.000, cooldown 0.137, ready 0.923.
+# green in grayscale. Green fraction separates them: empty 0.000, cooldown
+# 0.137, ready 0.923.
 ACCEPT_BOX = (492, 337, 169, 31)
 ACCEPT_GREEN_HSV_LO = (40, 110, 110)
 ACCEPT_GREEN_HSV_HI = (80, 255, 255)
@@ -200,14 +192,12 @@ def quantity_from_badge(text: str) -> int:
     return int(digits)
 
 
-# "OTHER PLAYER HAS ACCEPTED." is drawn in green across the accepting side's
-# own slot row, over whatever artwork is there. Offset down from the row's top;
-# measured at y 254..264 for the partner row, whose top is 215.
+# The accepted notice is drawn across the accepting side's own slot row. Offset
+# down from the row's top; measured at y 254..264 for the partner row, top 215.
 STATUS_LINE_DY = 34
 STATUS_LINE_H = 22
-# The notice spans most of the row. An item icon can put green in the same
-# band, so width is what separates a notice from a green weapon: measured
-# x 469..684, i.e. 215px, against a 78px slot.
+# An item icon can put green in the same band, so width separates a notice from
+# a green weapon: the notice measured x 469..684 (215px) against a 78px slot.
 STATUS_LINE_MIN_WIDTH = 140
 STATUS_LINE_MIN_PIXELS = 300
 
@@ -223,16 +213,11 @@ def status_line_box(side: str) -> Box:
 def side_has_accepted(frame: np.ndarray, side: str) -> bool:
     """Whether ``side`` has accepted, read off its own on-screen notice.
 
-    This is the ONLY signal for it. The buttons say nothing: a partner who has
-    accepted leaves this bot's window reading exactly ``filled_ready``, which is
-    why an accept gate cannot be built on the window state.
-
-    Judged on the green text's WIDTH as well as its area, because the notice
-    overlays that side's items and a green icon would otherwise read as one.
-    Measured across one accept: 0 green pixels before, 1220 spanning 215px after.
+    The ONLY signal for it: a partner who has accepted leaves this bot's window
+    reading exactly ``filled_ready``, so an accept gate cannot be built on the
+    window state. Judged on the green text's WIDTH as well as its area, because
+    the notice overlays that side's items and a green icon would read as one.
     """
-    # Scaled to the frame like every other read: a box written against the
-    # reference 800x450 only lands on the right pixels at that exact size.
     screen = (frame.shape[1], frame.shape[0])
     region = status_line_box(side).scaled(screen).crop(frame)
     if region is None or region.size == 0:
@@ -252,12 +237,8 @@ def side_has_accepted(frame: np.ndarray, side: str) -> bool:
 def partner_on_screen(frame: np.ndarray, reader) -> str:
     """The username in "THEIR OFFER (name)", or "" when it cannot be read.
 
-    One small strip, read on its own rather than as part of a whole-window pass:
-    the crop is 359x18, so this is a recognition-only call and costs about a
-    tenth of what reading the offers costs.
-
-    Empty means UNKNOWN, never "nobody". A caller deciding whether the window in
-    front of it belongs to the player it thinks must treat that as no evidence.
+    Empty means UNKNOWN, never "nobody" — a caller deciding whether the window
+    belongs to the player it thinks must treat it as no evidence.
     """
     screen = (frame.shape[1], frame.shape[0])
     region = Box(*PARTNER_HEADER_BOX).scaled(screen).crop(frame)
@@ -271,27 +252,22 @@ def partner_on_screen(frame: np.ndarray, reader) -> str:
 def same_player(seen: str, expected: str) -> bool:
     """Whether an on-screen name is the player we mean.
 
-    Deliberately tolerant. Roblox names run to twenty characters and carry
-    digits and underscores, the header can clip a long one, and OCR turns l into
-    1 and O into 0 often enough that an exact comparison would call a correct
-    window a stranger's. What it must NOT do is match two different people, so
-    a short reading only counts when it is a genuine prefix of the real name.
+    Deliberately tolerant: the header clips long names and OCR turns l into 1
+    and O into 0, so an exact comparison would call a correct window a
+    stranger's. What it must NOT do is match two different people.
     """
     if not seen or not expected:
         return False
     a, b = seen.strip().lower(), expected.strip().lower()
     if a == b:
         return True
-    # A clipped header: what was read has to run from the start of the name and
-    # be long enough that it could not belong to somebody else.
+    # A clipped header only counts as a prefix long enough to be somebody's own.
     if len(a) >= 4 and b.startswith(a):
         return True
 
-    # A misread swaps or mangles characters, so it keeps the length. A name
-    # that is SHORTER by more than a character is a different shape entirely,
-    # and letting the fuzzy ratio decide those matched "bloxbm" to "opbloxbm"
-    # on a shared suffix - two different players can end the same way, and this
-    # is the check standing between the bot and declining a stranger's trade.
+    # A misread keeps the length; a name shorter by more than one character is a
+    # different shape. Letting the fuzzy ratio judge those matched "bloxbm" to
+    # "opbloxbm" on a shared suffix.
     if abs(len(a) - len(b)) > 1:
         return False
 
@@ -303,11 +279,10 @@ def same_player(seen: str, expected: str) -> bool:
 def green_fraction(region: np.ndarray) -> float:
     """How much of ``region`` is Roblox's action green.
 
-    This is the discriminator between "nothing to accept" and "accept now",
-    because a template cannot tell them apart: the grey and green buttons carry
-    the same word in the same box, and the green crop scored 0.974 against the
-    grey button in grayscale. Measured over the three live states — grey 0.000,
-    cooldown 0.137 (the progress bar), green 0.923.
+    The discriminator between "nothing to accept" and "accept now": a template
+    cannot tell them apart, since both buttons carry the same word in the same
+    box and score 0.974 against each other in grayscale. Measured over the three
+    live states — grey 0.000, cooldown 0.137 (the progress bar), green 0.923.
     """
     if region is None or region.size == 0:
         return 0.0
@@ -321,10 +296,10 @@ def green_fraction(region: np.ndarray) -> float:
 def accept_button_green_fraction(frame: np.ndarray) -> float:
     """Green fraction of the ACCEPT button at its fixed 800x450 position.
 
-    Only valid on an 800x450 render: ``Box.scaled`` scales by the frame ratio,
-    and Roblox does not scale its UI that way, so at another resolution this box
-    drifts off the button. Callers that must work anywhere should locate the
-    button by template first and measure the matched region instead.
+    Only valid on an 800x450 render: ``Box.scaled`` scales by the frame ratio
+    and Roblox does not scale its UI that way, so elsewhere this box drifts off
+    the button. Callers that must work anywhere should locate the button by
+    template first and measure the matched region instead.
     """
     screen = (frame.shape[1], frame.shape[0])
     return green_fraction(Box(*ACCEPT_BOX).scaled(screen).crop(frame))
@@ -358,14 +333,10 @@ def offer_count(frame: np.ndarray, side: str) -> int:
 def offer_units(frame: np.ndarray, reader, side: str) -> int:
     """How many ITEMS a side is offering, counting stacks.
 
-    Slots are not units. A second copy of an item already in the offer lands
+    Slots are not units: a second copy of an item already in the offer lands
     inside the slot it is in and leaves the slot count alone, so a caller
-    watching slots cannot see it arrive - which is why adding the second of
-    anything used to be reported as landed without anything having looked.
-
-    Only the badges are read, not the labels: this answers "how much is in
-    there", and the label costs an OCR pass per slot to answer a question
-    nobody asked here.
+    watching slots cannot see it arrive. Only the badges are read — a label
+    costs an OCR pass per slot to answer a question nobody asked here.
     """
     screen = (frame.shape[1], frame.shape[0])
     total = 0
@@ -380,10 +351,9 @@ def offer_units(frame: np.ndarray, reader, side: str) -> int:
 def badges_readable(frame: np.ndarray, reader, side: str) -> bool:
     """Whether every occupied slot's quantity badge actually read as a number.
 
-    `quantity_from_badge` answers ONE for an unreadable badge, which is the
-    right answer for a slot holding a single item and an invisible lie for a
-    stack. A caller watching for the offer to GROW needs to know the difference
-    between "it did not change" and "I could not tell".
+    `quantity_from_badge` answers ONE for an unreadable badge — right for a
+    single item, an invisible lie for a stack. A caller watching for the offer
+    to GROW needs "it did not change" separated from "I could not tell".
     """
     screen = (frame.shape[1], frame.shape[0])
     for index in range(SLOTS_PER_SIDE):
@@ -393,8 +363,7 @@ def badges_readable(frame: np.ndarray, reader, side: str) -> bool:
         if crop is None:
             return False
         text = reader.read(crop).strip()
-        # A single item draws no badge at all, so empty is readable. Anything
-        # that is there but holds no digit is not.
+        # A single item draws no badge at all, so empty is readable.
         if text and not any(c.isdigit() for c in text):
             return False
     return True
@@ -408,9 +377,8 @@ def read_offer(frame: np.ndarray, reader, side: str) -> list[tuple[str, int]]:
         if not slot_occupied(frame, side, index):
             continue
         # The box is a hint, not the crop: the plate is found inside it by its
-        # own pixels. Measured over 244 real plates, a box 20% too big reads
-        # 93% against 99.6% for the found plate, and the found plate holds that
-        # 99.6% with the box 8px wrong on every side.
+        # own pixels. Over 244 real plates, a box 20% too big read 93% against
+        # 99.6% for the found plate.
         from screen_trader.plate import crop_for_ocr
 
         label = reader.read(
@@ -422,9 +390,8 @@ def read_offer(frame: np.ndarray, reader, side: str) -> list[tuple[str, int]]:
 
 
 # Plate hue (OpenCV 0-179), measured against rarities known from ItemDetails.
-# 575 of 1080 items share a display name, so the label alone identifies half the
-# catalogue at best. Value is unusable: the plate has a gradient and status text
-# overlays it. No hue at all is the COMMON signal.
+# Needed because 575 of 1080 items share a display name. Value is unusable: the
+# plate has a gradient and status text overlays it. No hue at all means COMMON.
 RARITY_PLATE_HUE = {
     "LEGENDARY": 179,
     "UNIQUE": 18,
@@ -436,29 +403,22 @@ RARITY_PLATE_HUE = {
 RARITY_HUE_TOLERANCE = 12
 # Below this saturation a plate has no colour, which is what COMMON looks like.
 RARITY_GREY_MAX_SATURATION = 40
-# Rarities with no measured plate yet. Reading one of these returns None rather
-# than the nearest guess: LEGENDARY sits near GODLY in the wheel, and guessing
-# between them picks the wrong item.
+# Rarities with no measured plate yet. Reading one returns None rather than the
+# nearest guess: LEGENDARY sits near GODLY in the wheel.
 RARITY_UNMEASURED = ("VINTAGE", "HALLOWEEN", "CHRISTMAS")
 
 
 # How much of the label crop is trimmed away before the plate is measured, as a
-# FRACTION of the crop - the plate does not fill its box, and the dead rows
-# beneath it are dark enough to drag the median to grey. Written as a fraction
-# because the box is scaled to the frame: a fixed 4-row trim removed 35% of the
-# rows at 800x450 and only 17% at 1600x900, so above the reference size the dead
-# rows survived, the median went grey, and every coloured plate read COMMON.
-# Measured across six real 1600x900 captures, 13 of 48 plate reads disagreed
-# with the same frame at 800x450 - and since rarity is a hard gate, the card was
-# then named as whichever same-labelled leg item wore the rarity it misread.
+# FRACTION of the crop - the dead rows beneath the plate drag the median grey.
+# A fraction because the box is scaled to the frame: a fixed 4-row trim covered
+# 35% of the rows at 800x450 but only 17% at 1600x900, where 13 of 48 plate
+# reads then disagreed with the same frame at 800x450.
 PLATE_TRIM_Y = 4 / LABEL_H
 PLATE_TRIM_X = 3 / SLOT_W
 # White label glyphs must not count toward the plate's colour. Judged on
-# SATURATION, not brightness: text is white (saturation ~0) while the plates it
-# sits on are vivid, and the old brightness test threw away the plate instead -
-# UNIQUE, ANCIENT and GODLY all peak at 240-255, so their interiors were
-# discarded and only the dead background survived to be measured. RARE peaks at
-# 200, which is the only reason it never misread.
+# SATURATION, not brightness: text is white (saturation ~0) while its plate is
+# vivid, and a brightness test discarded the UNIQUE, ANCIENT and GODLY interiors
+# (all peak at 240-255) and measured the dead background instead.
 PLATE_GLYPH_MAX_SATURATION = 60
 
 
@@ -492,8 +452,7 @@ def plate_colour(frame: np.ndarray, box: Box) -> tuple[int, int] | None:
 def rarity_from_plate(frame: np.ndarray, box: Box) -> str | None:
     """Rarity of the item whose plate is at ``box``, or None if unreadable.
 
-    None means "do not know", never "probably X" — the caller must treat it as
-    a refusal to identify rather than a default.
+    None means "do not know", never "probably X".
     """
     colour = plate_colour(frame, box)
     if colour is None:

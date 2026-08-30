@@ -1,28 +1,13 @@
 """The judge. Its job is to reject work, not to bless it.
 
-Everything here answers one question: is this claim backed by something other
-than the claim itself? So a check that cannot run returns UNPROVEN and UNPROVEN
-fails the report - a judge that says "fine" about a thing it never looked at is
-worse than no judge, because it launders an assertion into a verdict.
+A check that cannot run returns UNPROVEN, and UNPROVEN fails the report: saying
+"fine" about a thing never looked at launders an assertion into a verdict.
 
-Three things it refuses to take on trust.
-
-A per-item special case (§6). Detected from the catalogue, not from a list of
-banned words: a string literal in the agent's own source that IS a known item
-name, sitting where it can steer control flow. Legitimate conditional logic
-branches on measurable properties - a rarity tier, a hue spread, a score - and
-those literals are not item names, so they never trip this. The catalogue is
-supplied by the caller; without it the check is UNPROVEN rather than passed.
-
-An unmeasured claim. Every claim must cite files that exist and are non-empty,
-and an accuracy claim must name a ground truth that is not the agent itself.
-Rates are recomputed here from the counts; a rate that disagrees with its own
-counts is a fabrication, not a rounding error.
-
-A quietly moved number. The baseline records every module-level constant in the
-agent - this file's latency budgets included, so relaxing a budget is caught by
-the same mechanism as relaxing a match threshold - and a changed constant fails
-unless a claim in the same results directory re-measures it by name.
+Three things it refuses to take on trust: a per-item special case (§6), found by
+matching source literals against a caller-supplied catalogue rather than a list
+of banned words; an unmeasured claim, whose rates are recomputed here from its
+own counts; and a module-level constant that moved without a claim in the same
+results directory re-measuring it by name.
 """
 
 from __future__ import annotations
@@ -47,8 +32,7 @@ UNGUARDED_BUDGET_MS = 50
 GUARDED_BUDGET_MS = 500
 # Percentiles below p99 hide the tail that actually strands a trade.
 REPORTED_PERCENTILES = (50, 95, 99)
-# The percentile judged against the budget. p50 hides the tail, p99 is one
-# sample in a hundred; p95 is what a trade feels.
+# p50 hides the tail, p99 is one sample in a hundred; p95 is what a trade feels.
 BUDGET_PERCENTILE = 95
 # A p99 off a handful of samples is noise wearing a measurement's clothes.
 MIN_LATENCY_SAMPLES = 20
@@ -58,13 +42,12 @@ MIN_ACCURACY_SAMPLES = 30
 LATENCY_REGRESSION_TOLERANCE = 1.2
 # Results untouched for longer than this are a stalled track, not a done one.
 STALL_HOURS = 6
-# Shorter than this, a catalogue name ("Bat", "Key", "Log") is likelier an
-# ordinary word in the code than a reference to that item.
+# Shorter than this, a catalogue name ("Bat", "Key") is likelier an ordinary word.
 MIN_NAME_LENGTH = 3
 # Two names enumerated together is a bucket. One is a comparison, caught below.
 MIN_BUCKET_NAMES = 2
-# How the agent's own code names an item's identity. This is the code's
-# vocabulary rather than a list of items, so it holds for unseen items too.
+# The code's own vocabulary for an item's identity, not a list of items, so it
+# holds for unseen items too.
 IDENTITY_WORDS = frozenset(
     {
         "name",
@@ -156,10 +139,8 @@ def percentile(samples: Iterable[float], pct: int) -> float:
 def _is_name_shaped(text: str) -> bool:
     """Whether a literal could be an item name at all.
 
-    Item names carry letters and nothing but letters, digits, spaces and the
-    punctuation names use. This is what stops normalize() manufacturing a match
-    out of a message fragment: "): missing" folds to "missing", which is a real
-    item, and the shape test rejects it before the roster is ever consulted.
+    Rejects message fragments before the roster is consulted, so normalize()
+    cannot manufacture a match: "): missing" folds to "missing", a real item.
     """
     stripped = text.strip()
     if not any(c.isalpha() for c in stripped):
@@ -179,7 +160,7 @@ def _container_names(node: ast.expr, roster: set[str]) -> list[str]:
     """Catalogue names among a container literal's elements, if it is a bucket.
 
     A container is a bucket when the names outnumber everything else in it: a
-    tuple of two item names is a bucket, a dict keyed by glyph is not.
+    tuple of two item names is, a dict keyed by glyph is not.
     """
     if isinstance(node, ast.Dict):
         elements = [k for k in node.keys if k is not None]
@@ -222,11 +203,9 @@ def _source_files(source_root: Path) -> list[Path]:
 def check_item_special_cases(source_root: Path, roster: set[str]) -> Verdict:
     """§6: no per-item special cases, no hardcoded item buckets.
 
-    Reported by confidence, because the two shapes are not equally certain. A
-    bucket, or a comparison whose other side is named for an item's identity,
-    is decided here. A lone item name compared against something else is only
-    suspect, and a suspect finding leaves the check UNPROVEN for a human to
-    settle rather than passing it quietly.
+    A bucket, or a comparison whose other side is named for an item's identity,
+    is decided. A lone item name compared against something else is only
+    suspect, and any suspect finding leaves the check UNPROVEN for a human.
     """
     decided: list[tuple[str, int, str]] = []
     suspect: list[tuple[str, int, str]] = []
@@ -326,9 +305,9 @@ def check_item_special_cases(source_root: Path, roster: set[str]) -> Verdict:
 def check_abandoned_work(source_root: Path) -> Verdict:
     """Unfinished work that shipped anyway.
 
-    Comments, docstrings and unimplemented raises only. A marker inside an
-    ordinary string is data - this module's own marker tuple is the proof of
-    that, and a scanner that flagged it would be reporting itself.
+    Comments, docstrings and unimplemented raises only: a marker inside an
+    ordinary string is data, or this module's own marker tuple would report
+    itself.
     """
     found: list[str] = []
     for path in _source_files(source_root):
@@ -359,8 +338,8 @@ def check_abandoned_work(source_root: Path) -> Verdict:
 def module_constants(source_root: Path) -> dict[str, float]:
     """Every module-level numeric constant, keyed file:NAME.
 
-    This file's own budgets are in here too - relaxing a budget is the same act
-    as relaxing a match threshold and is caught the same way.
+    This file's own budgets included, so relaxing one is caught like relaxing a
+    match threshold.
     """
     constants: dict[str, float] = {}
     for path in _source_files(source_root):
@@ -396,8 +375,7 @@ def _claims(results: Path) -> list[dict]:
 
 
 def _evidence_gap(claim: dict, results: Path) -> Verdict | None:
-    """The verdict on this claim's citations, or None when there is nothing wrong
-    with them."""
+    """The verdict on this claim's citations, or None when they hold up."""
     cited = claim.get("evidence") or []
     if not cited:
         return Verdict(

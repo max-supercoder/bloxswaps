@@ -1,42 +1,20 @@
 """Find an item's name plate from pixels alone, and crop it for the reader.
 
-The crop decides the read. Measured over 244 hand-transcribed name plates cut
-from real captures at three plate sizes, handing RapidOCR a box that overshoots
-the plate costs almost everything:
+The crop decides the read: finding the plate first and cropping tight to its
+glyphs reads 99.6%, and holds that with the box eight pixels wrong on all four
+sides, where a fixed box falls to 76.2%. That invariance makes the reader
+independent of the UI density, which `Box.scaled()` cannot see (see
+screen_trader/window_geometry.py).
 
-    whole label area      35.2%      box 20% too big      93.0%
-    box 40% too big       79.1%      the plate itself     98.4-99.2%
-
-and finding the plate first, then cropping tight to its glyphs, reads 99.6% -
-and holds that same 99.6% with the box eight pixels wrong on all four sides,
-where a fixed box falls to 76.2%. That invariance is the point: it makes the
-reader independent of the UI density instead of tuned to one, which matters
-because Roblox resizes its whole UI when the emulator's density changes and
-`Box.scaled()` cannot see that (see screen_trader/window_geometry.py).
-
-Sizing belongs to the reader, not here. `ocr.read` already grows anything
-shorter than MIN_OCR_HEIGHT, so resizing first meant the crop was resampled
-twice, and the second pass is what merged adjacent strokes. Measured on the four
-live Eternal cards at 1200x675, where the crop decides which item the bot sends:
-
-    card           plate as found   4x + quiet zone
-    Eternal II     'Eternal Il'     'Eterna I'      <- reads as Eternal
-    Eternal III    'Eternal Ii'     'Eternal I'     <- reads as Eternal II
-    Icebreaker     'Icebreaker'     'cebreaker'
-
-`normalize` folds l and I to i, so 'Eterna I' and 'Eternal' are the same string:
-the pre-upscale did not make the name unreadable, it made it read as a DIFFERENT
-ITEM the bot owns, and the two could then only be told apart by artwork that
-cannot tell them apart. Handing over the plate as found reads all four.
-
-Everything harsher hurt. Otsu binarisation read 88%, a hard glyph mask 79%,
-CLAHE 98% and slower, unsharp 98%, LANCZOS4 95%. The plate is flat colour behind
-clean white text: there is no noise to remove, and each of those throws away
-antialiasing the recogniser was using.
+Sizing belongs to the reader, not here: `ocr.read` already grows anything
+shorter than MIN_OCR_HEIGHT, and resizing here too resampled the crop twice,
+which merged adjacent strokes and made Eternal II and III read as each other.
+Otsu (88%), a hard glyph mask (79%), CLAHE, unsharp and LANCZOS4 all read no
+better or worse - the plate is flat colour behind clean white text, so there is
+no noise to remove and each throws away antialiasing the recogniser was using.
 
 Every threshold here is a colour distance, a share or an aspect ratio. There are
-no pixel offsets, which is why one detector covers 800x450 and 1600x900 and
-every density in between.
+no pixel offsets, which is why one detector covers every density.
 """
 
 from __future__ import annotations

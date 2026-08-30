@@ -1,13 +1,8 @@
 """Per-region change detection, so expensive reads only run when they must.
 
-A trade tick does not need to re-read the screen; it needs to know what CHANGED.
-The two are very different prices. Reading all eight offer slots costs eight OCR
-passes (~160ms), while fingerprinting those same eight regions costs well under
-a millisecond. The state that actually drives the trade — which button is on
-offer — is a colour read of one fixed box and needs no OCR at all.
-
-So each region carries a cheap fingerprint, a tick compares fingerprints, and
-only the regions that moved are read properly.
+Each region carries a cheap fingerprint and a tick only re-reads the regions
+that moved: re-reading eight offer slots is eight OCR passes (~160ms),
+fingerprinting those same eight regions is well under a millisecond.
 
 The one rule that is not an optimisation: anything about to commit real items
 must re-read rather than trust a cached value. ``TradeWatcher.force`` drops the
@@ -32,9 +27,9 @@ from screen_trader.trade_window import (
 )
 from screen_trader.window_reader import SIDES
 
-# Fingerprint resolution. 8x8 is enough to notice an item appearing or a button
-# changing colour, and small enough that hashing a region is free next to the
-# 3-20ms the screenshot itself costs.
+# Fingerprint resolution: enough to notice an item appearing or a button
+# changing colour, small enough that hashing a region is free next to the
+# 3-20ms screenshot.
 FINGERPRINT_EDGE = 8
 # Quantisation step. Without it, dither and compression noise register as change
 # on a screen that is visually identical.
@@ -61,9 +56,8 @@ def trade_regions() -> dict[str, Box]:
         for index in range(SLOTS_PER_SIDE):
             slot = slot_box(side, index)
             label = label_box(side, index)
-            # One region covering the icon and its plate: an item changing is a
-            # change to either, and watching them apart doubles the work to say
-            # the same thing.
+            # Icon and plate as one region: an item changing is a change to
+            # either, so watching them apart doubles the work.
             regions[f"{side}_{index}"] = Box(
                 slot.x, slot.y, slot.w, label.y + label.h - slot.y
             )
@@ -80,8 +74,8 @@ class TradeWatcher:
     def poll(self, frame: np.ndarray) -> set[str]:
         """Region names whose contents changed since the previous poll.
 
-        The first poll reports every region as changed, because nothing has been
-        read yet and treating that as "no change" would skip the initial read.
+        The first poll reports every region as changed; treating an unread
+        region as "no change" would skip the initial read.
         """
         changed: set[str] = set()
         for name, box in self.regions.items():
@@ -94,8 +88,7 @@ class TradeWatcher:
     def force(self, *names: str) -> None:
         """Drop cached fingerprints so the next poll reports them as changed.
 
-        Call before acting on a region whose staleness would be costly — the
-        offers, immediately before accepting.
+        Call before acting on a region whose staleness would be costly.
         """
         targets = names or tuple(self.regions)
         for name in targets:

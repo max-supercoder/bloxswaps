@@ -105,11 +105,10 @@ def build(vocab: Vocabulary, spec: RenderSpec) -> ResolverIndex:
 def ensure(index: ResolverIndex, names) -> list[str]:
     """Render any of ``names`` the index has never seen, and return what was added.
 
-    The catalogue grows without this process restarting. Every leg the API sends
-    carries the display name of each item on it, so a name the index does not
-    hold is a new catalogue item, and it has to be matchable on the NEXT frame
-    rather than after an offline rebuild. Rendering one string costs about 5ms,
-    which is affordable inside a tick; rebuilding all 710 is not.
+    The catalogue grows without this process restarting, so a name the index
+    does not hold is a new item that must be matchable on the NEXT frame.
+    Rendering one string costs about 5ms, which fits inside a tick; rebuilding
+    all 710 does not.
     """
     known = set(index.strings)
     added: list[str] = []

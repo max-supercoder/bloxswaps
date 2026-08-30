@@ -1,15 +1,11 @@
 """Timestamped frames, and the one place a tap is allowed to happen.
 
-Adapted from scrcpy's control model:
+Three rules, after scrcpy's control model:
 
-- it decodes only the newest frame and drops stale ones. For a mirror that is
-  smoothness; for us it is safety, because a tap decided from an old frame can
-  land on a button that has since moved. So a frame carries its capture time and
-  ``tap`` refuses to act on a stale one.
-- its control channel is independent of video, so input is never queued behind a
-  slow read. Capture and act are separate calls here for the same reason.
-- it re-negotiates on rotation/resize instead of assuming a fixed geometry. Each
-  frame reports its own size and taps scale to it, so changing the emulator
+- a frame carries its capture time and ``tap`` refuses a stale one, because a
+  tap decided from an old frame can land on a button that has since moved.
+- capture and act are separate calls, so input is never queued behind a slow read.
+- each frame reports its own size and taps scale to it, so changing the emulator
   resolution does not silently move every tap target.
 """
 
@@ -23,9 +19,8 @@ import numpy as np
 from screen_trader.clock import Clock, SystemClock
 from screen_trader.hit_targets import point
 
-# A tap is refused if the frame it was decided from is older than this. At a
-# 3-5 ms capture and ~5 ms classify, a healthy tick is far inside it; exceeding
-# it means the loop stalled and the screen may have moved on.
+# A tap is refused if its frame is older than this. A healthy tick (3-5 ms
+# capture, ~5 ms classify) is far inside it; exceeding it means the loop stalled.
 MAX_ACTION_AGE_S = 0.5
 
 

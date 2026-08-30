@@ -1,4 +1,4 @@
-"""Scene template registry — MuMu shared-folder captures (§24)."""
+"""Scene template registry over MuMu shared-folder captures (§24)."""
 
 from __future__ import annotations
 
@@ -28,13 +28,11 @@ class TemplateSpec:
     transient: bool = False
     accept_ready: bool | None = None
     meta: dict[str, Any] | None = None
-    # Resolution this template was captured at. Matching resizes from here, so a
-    # template captured at the resolution the bot actually renders needs no
-    # resize at all — no fidelity lost, no scale searched.
+    # Resolution this template was captured at; matching resizes from here, so
+    # one captured at the render resolution needs no resize at all.
     reference: tuple[int, int] = (1600, 900)
     # Where this crop was taken from, in reference coordinates. UI elements do
-    # not wander, so a match only has to be looked for near here; scanning the
-    # whole frame for something whose position is known is most of a tick.
+    # not wander, so a match is only looked for near here.
     origin: tuple[int, int] | None = None
 
 
@@ -92,9 +90,8 @@ def load_manifest(root: Path | None = None) -> dict[str, Any]:
     return data
 
 
-# Parsed manifests, keyed by root and mtime. Every detector calls this through
-# its own _specs() helper, so a single lobby tick re-read and re-parsed the
-# manifest and rebuilt 75 TemplateSpec objects 8-10 times.
+# Parsed manifests, keyed by root and mtime: every detector calls this through
+# its own _specs() helper, so one lobby tick re-parsed the manifest 8-10 times.
 _parsed: dict[tuple[str, int], dict[str, TemplateSpec]] = {}
 
 

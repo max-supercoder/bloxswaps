@@ -1,9 +1,8 @@
 """Per-trade state that survives across ticks (spec §15).
 
-The existing ``trade_flow.handle_trade_window`` runs its own loop for up to 60s,
-so a whole trade happens inside one tick and the kill switch is unreachable.
-This module holds that loop's state instead, so ``step`` observes one frame and
-takes at most one action.
+Holding the state here is what lets ``step`` observe one frame and take at most
+one action: a handler that looped until the trade finished ran a whole trade
+inside one tick, which put the kill switch out of reach.
 
 Mirrors the DB: one BotTrade leg == one trade window, with at most 4 distinct
 items per side. ``TradeRole.APP`` items are the ones the bot offers.
@@ -51,38 +50,29 @@ LEG_BIND_TIMEOUT_S = 5.0
 COMMIT_RETRY_S = 2.5
 MAX_COMMIT_TAPS = 3
 
-# A leg that owes NOTHING never sends an add_items_to_trade at all, so there is
-# nothing in flight to wait for: the API states the count up front and this path
-# only runs when it said zero. Measured, the old 8s grace bound every single
-# time - the floor for a deposit leg was exactly 8.0s of doing nothing. Kept
-# non-zero only so a leg still binding gets a beat before the first report.
+# A leg that owes NOTHING sends no add_items_to_trade, so there is nothing in
+# flight to wait for. The old 8s grace bound every time, making the floor for a
+# deposit leg 8.0s of doing nothing; kept non-zero only so a leg still binding
+# gets a beat before the first report.
 LEG_EMPTY_GRACE_S = 1.0
 # A leg that owes items waits far longer: add_items_to_trade was measured
-# arriving 12s after the window opened, behind a trade_started handler that
-# alone took 1195ms.
+# arriving 12s after the window opened.
 LEG_ITEMS_GRACE_S = 45.0
 PARTNER_TIMEOUT_S = 30.0
 # How long the screen must keep disagreeing with the state machine before the
-# state machine gives way and goes BACKWARDS.
-#
-# Forwards is immediate: the screen moving on is the whole reason to move on.
-# Backwards is held briefly because the button animates - our own ACCEPT tap
-# leaves a plain offer on screen for a frame or two before ARE YOU SURE paints,
-# and reacting to that instantly would bounce out of ACCEPTED and tap ACCEPT a
-# second time.
+# state machine gives way and goes BACKWARDS. Forwards is immediate; backwards
+# is held because our own ACCEPT tap leaves a plain offer on screen for a frame
+# or two before ARE YOU SURE paints, and reacting to that would bounce out of
+# ACCEPTED and tap ACCEPT a second time.
 STATE_DISAGREE_S = 1.5
-# A hard cap on one open window, measured from when it opened and NOT reset by
-# anything that happens inside it. Every other deadline restarts on a state
-# change, so a partner who accepts and un-accepts on a loop bounces the bot
-# between READY and ACCEPTED and rolls the clock back each time - holding the
-# bot in a window for as long as they care to. Set above the backend's own trade
-# timeout so its cancellation normally arrives first; this is the backstop for
-# when it does not.
+# A hard cap on one open window, NOT reset by anything inside it: every other
+# deadline restarts on a state change, so a partner accepting and un-accepting
+# on a loop could hold the bot for as long as they cared to. Set above the
+# backend's own trade timeout, so this is only the backstop.
 WINDOW_TOTAL_S = 150.0
 USER_ITEMS_TIMEOUT_S = 120.0
-# Once this bot has committed, its items are locked in and the only outcomes are
-# completion or the game closing the window. The partner may still be adding, so
-# this is deliberately generous: aborting early does not un-commit anything.
+# Once committed, the only outcomes are completion or the game closing the
+# window, and aborting early un-commits nothing - so this is generous.
 CONFIRM_TIMEOUT_S = 180.0
 
 
@@ -91,7 +81,7 @@ class ExpectedItem:
     """One TradeItem row, plus the ItemDetails columns a screen can see.
 
     A card shows a display name, a plate colour and a chip, never an in-game
-    name. These are what turn one into the other, and they come from the API.
+    name; these are what turn one into the other, and they come from the API.
     """
 
     in_game_name: str
@@ -100,8 +90,7 @@ class ExpectedItem:
     rarity: str | None = None
     chroma: bool = False
     # 388 items share display name AND rarity AND chroma, differing only in
-    # artwork, so none of those three can say which item a leg means. Carried
-    # for the checks that can use an identity rather than a description.
+    # artwork, so none of those three can say which item a leg means.
     item_details_id: str | None = None
     # Catalogue render, for telling apart items the card cannot.
     image: str | None = None
@@ -128,19 +117,17 @@ class TradeSession:
     target_username: str
     app_items: tuple[ExpectedItem, ...]
     user_items: tuple[ExpectedItem, ...]
-    # The API's own identifiers, from the send_trade_request action. The agent
-    # cannot read either off a screen, and the gateway rejects the events that
-    # carry them if they are absent.
+    # From the send_trade_request action. Cannot be read off a screen, and the
+    # gateway rejects the events that carry it if it is absent.
     roblox_user_id: str = ""
 
     state: TradeState = TradeState.IDLE
     bot_trade_id: int | None = None
     state_entered_at: float = 0.0
     offered: list[str] = field(default_factory=list)
-    # What this bot PUT IN, in the shape the offer is reported in. The bot
-    # chose these cards out of its own grid and proved each one against its
-    # lookalikes before tapping, so this side of the window is known rather
-    # than deduced - and it is the only side of it that ever can be.
+    # What this bot PUT IN, in the shape the offer is reported in. Each card was
+    # proved against its lookalikes before tapping, so this side of the window
+    # is known rather than deduced - and it is the only side that ever can be.
     deposited: list[dict] = field(default_factory=list)
     taps: list[tuple[int, int]] = field(default_factory=list)
     cancel_reason: CancelReason | None = None
@@ -148,23 +135,17 @@ class TradeSession:
     # belongs to that screen: if the offers move afterwards it is void.
     reported_offers: dict | None = None
     # Tracked apart from the offers so a partner accepting an unchanged offer
-    # still makes the last report stale. Folding it into reported_offers would
-    # also break the confirm-time check that the offers have not moved.
+    # still makes the last report stale.
     reported_partner_accepted: bool | None = None
-    # What the API says this bot owes. None means it never SAID - which is not
-    # the same as saying zero, and the two want opposite waits: a leg that owes
-    # nothing should proceed at once, a leg whose count never arrived has to
-    # wait for the items it may still be about to be told about. Defaulting to
-    # 0 made "no answer" mean "nothing to offer", and one caller
-    # (bot-socketio's operator path) sends no count at all.
+    # What the API says this bot owes. None means it never SAID, which is not
+    # zero: a leg owing nothing proceeds at once, a leg whose count never
+    # arrived must wait. One caller (bot-socketio's operator path) sends none.
     expected_app_count: int | None = None
     accept_approved: bool = False
-    # WHICH leg the API approved. An approval is permission to make an
-    # irreversible tap, and it is granted for one leg's offer - so it has to
-    # carry that leg's id or it can be inherited by the next one. Measured: with
-    # a bare flag the agent tapped ACCEPT and then COMMIT for a leg the API had
-    # never seen, and shipped the previous leg's window as this one's proof of
-    # settlement.
+    # WHICH leg the API approved. An approval permits one irreversible tap for
+    # one leg's offer, so it must carry that leg's id or the next leg inherits
+    # it: with a bare flag the agent tapped ACCEPT and COMMIT for a leg the API
+    # had never seen.
     approved_for_leg: int | None = None
     # The API told us to stop. Acted on at a tick boundary, never mid-tap.
     declined: bool = False
@@ -175,18 +156,16 @@ class TradeSession:
     # agree again. Only a disagreement that PERSISTS moves the state backwards.
     disagreed_since: float | None = None
     # Whether the COMMIT tap has landed. Not derivable from ``state``: abort()
-    # replaces the state with ABORTING and the fact is gone with it, and it is
-    # the one fact that decides whether a window may be tapped on the way out.
+    # replaces the state with ABORTING, and this is what decides whether a
+    # window may be tapped on the way out.
     has_committed: bool = False
     # Whether the ACCEPT tap has landed. Its own fact for the same reason
     # has_committed is: the screen can show a state this session never caused,
-    # and the only thing that separates "our tap landed and we missed it" from
-    # "somebody else's window" is whether we ever tapped.
+    # and only this separates "our tap landed" from "somebody else's window".
     has_accepted: bool = False
     # A cancel that arrived for a leg this session had not yet been told it
-    # holds. Remembered rather than obeyed or dropped: obeying it blind would
-    # close a DIFFERENT user's window, and dropping it holds this one open for
-    # the whole window cap after the API has already given up on it.
+    # holds. Obeying it blind would close a DIFFERENT user's window; dropping it
+    # holds this one open for the whole window cap after the API gave up on it.
     cancel_named_leg: int | None = None
     started_reported: bool = False
 
@@ -243,8 +222,7 @@ def timeout_reason(state: TradeState) -> CancelReason:
         TradeState.AWAITING_PARTNER: CancelReason.PLAYER_LEFT,
         TradeState.AWAITING_USER: CancelReason.USER_MISSING_ITEMS,
         TradeState.READY: CancelReason.USER_MISSING_ITEMS,
-        # Our ACCEPT is offered and the partner has not answered it. Nothing has
-        # moved: the commit prompt only appears once they accept too.
+        # Nothing has moved: the commit prompt only appears once they accept.
         TradeState.ACCEPTED: CancelReason.USER_MISSING_ITEMS,
         TradeState.CONFIRMING: CancelReason.BOT_TIMEOUT,
     }[state]

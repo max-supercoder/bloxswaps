@@ -1,14 +1,12 @@
 """Routing for ``bot_action`` frames from the API.
 
-The API sends ``{messageId, type: "bot_action", botId, action, data}`` and waits
-for a ``bot_action_response`` echoing that messageId. It treats a successful
-response as proof the bot did the thing.
+The API sends ``{messageId, type: "bot_action", botId, action, data}`` and treats
+a successful ``bot_action_response`` echoing that messageId as proof the bot did
+the thing. So an action this agent cannot carry out must answer
+``success: false``: reporting success for work that did not happen makes the
+backend settle a leg against nothing.
 
-So the one rule here: an action this agent cannot carry out answers
-``success: false``. Never report success for work that did not happen — the
-backend would then believe items moved and settle a leg against nothing.
-
-This module only routes and validates. The screen work is injected, so an
+This module only routes and validates; the screen work is injected, so an
 unimplemented action fails loudly instead of quietly doing nothing.
 """
 
@@ -20,9 +18,8 @@ from typing import Any, Callable
 
 logger = logging.getLogger(__name__)
 
-# Actions the executor protocol defines for a trading bot. Anything outside this
-# set is either a lobby action (the lobby bot's job) or unknown, and both are
-# refused rather than guessed at.
+# Actions the executor protocol defines for a trading bot. Anything else is a
+# lobby action or unknown, and both are refused rather than guessed at.
 TRADE_ACTIONS = frozenset(
     {
         "send_trade_request",
@@ -33,10 +30,9 @@ TRADE_ACTIONS = frozenset(
         "delete_settlement",
     }
 )
-# get_user_inventory is deliberately absent. A screen-reading bot cannot answer
-# it: the panel shows an item's display name but never its type, and the API
-# resolves inventory by (inGameName, type). Its lobby owner reads it instead,
-# through updateBotInventory(bot, readerBotId).
+# get_user_inventory is absent: the panel shows an item's display name but never
+# its type, and the API resolves inventory by (inGameName, type). The lobby owner
+# reads it instead, via updateBotInventory(bot, readerBotId).
 
 # Handler returns the payload for a successful response, or raises.
 ActionHandler = Callable[["ActionRequest"], dict[str, Any] | None]
@@ -68,9 +64,8 @@ def parse_action(frame: dict[str, Any]) -> ActionRequest | None:
     if not action:
         logger.warning("bot_action_malformed action=%r", action)
         return None
-    # send_trade_request and accept_trade are sent with no messageId, so the API
-    # is not waiting on an answer. Refusing them for lacking one would drop the
-    # two actions that start and approve every trade.
+    # send_trade_request and accept_trade arrive with no messageId; refusing them
+    # for lacking one would drop the two actions that start and approve a trade.
     message_id = frame.get("messageId") or ""
     data = frame.get("data")
     return ActionRequest(

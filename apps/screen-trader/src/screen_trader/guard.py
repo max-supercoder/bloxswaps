@@ -34,8 +34,8 @@ def run_boot_check(
     settings_ok: bool | None = None,
     sidebar_header_matched: bool | None = None,
 ) -> BootCheckResult:
-    """Enumerate §21 checks. Template match + MuMu read-back injected by caller
-    until vision/provision live wiring exists."""
+    """Enumerate §21 checks. The template match and MuMu read-back are injected
+    by the caller."""
     failures: list[str] = []
     size = driver.screen_size()
     if size != (SCREEN_WIDTH, SCREEN_HEIGHT):

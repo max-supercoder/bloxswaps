@@ -1,8 +1,8 @@
 """Frames kept from a completed trade, for manual review.
 
-Only two are worth keeping: the COMMIT frame, which shows both offers whole at
-the last instant either side could change them, and each CLAIM frame, which is
-the only record of what came back once the window has closed.
+Only two are worth keeping: the COMMIT frame, both offers whole at the last
+instant either side could change them, and each CLAIM frame, the only record of
+what came back once the window has closed.
 """
 
 from __future__ import annotations

@@ -1,13 +1,11 @@
 """RapidOCR text reader for fixed crops.
 
-The agent never OCRs a whole frame: a full-frame pass measured 2123 ms, against
-~10 ms for a recognition-only pass over a crop whose bounds are already known
-from geometry. Every caller here passes a box it measured, so detection has
-nothing to find and only recognition runs.
+Callers pass a box they already measured, so detection is off and only
+recognition runs: ~10 ms against 2123 ms for a full-frame pass.
 
-Fragmentation is expected rather than avoided — "Bat" comes back as 'B' + 'at'
-— so pieces are joined by ``item_match.join_fragments`` and resolved against the
-known candidate set, never compared to an item name directly.
+Recognition fragments ("Bat" comes back as 'B' + 'at'), so pieces are joined by
+``item_match.join_fragments`` and resolved against the known candidate set,
+never compared to an item name directly.
 """
 
 from __future__ import annotations
@@ -21,9 +19,8 @@ from screen_trader.item_match import join_fragments
 
 logger = logging.getLogger(__name__)
 
-# Upscale small crops before recognition. With detection disabled the model gets
-# the crop exactly as given, so it has to be big enough on its own: a 25px label
-# upscaled to 32 read as 'X', the same crop at 3x (75px) read "Frostflame".
+# With detection off the model gets the crop as given, so it has to be legible on
+# its own: a 25px label at 32px read as 'X', the same crop at 75px read "Frostflame".
 MIN_OCR_HEIGHT = 72
 
 
@@ -50,8 +47,7 @@ def _engine() -> Any:
 def _row_text(row: Any) -> str:
     """Text out of a RapidOCR row, whichever shape this call produced.
 
-    With detection on a row is ``[box, text, score]``; with ``use_det=False``
-    there is no box and it is ``(text, score)``.
+    Detection on: ``[box, text, score]``. With ``use_det=False``: ``(text, score)``.
     """
     if isinstance(row, (list, tuple)):
         if len(row) >= 3:
@@ -81,10 +77,8 @@ class RapidOcrReader:
                 interpolation=cv2.INTER_CUBIC,
             )
         try:
-            # Detection is the expensive stage and there is nothing for it to
-            # find: the caller already knows where the text is. Measured on one
-            # label crop, det+rec was 585ms — eight of those is the 7.6s an item
-            # add was taking. Recognition alone reads the crop as given.
+            # Detection is the expensive stage (585ms on one label crop) and the
+            # caller already knows where the text is.
             result, _elapsed = self._ocr(
                 crop, use_det=False, use_cls=False, use_rec=True
             )

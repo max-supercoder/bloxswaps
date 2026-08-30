@@ -68,12 +68,9 @@ def _hit(
 def detect_device_select(frame: np.ndarray, *, root: Path | None = None) -> TemplateMatch | None:
     """True when Choose-Your-Device / tablet-choice UI is visible."""
     specs = _specs(root)
-    # The Tablet card crop needs the standard threshold, not a loose one: at 0.75
-    # it also fires on the respawn-confirmation dialog (0.764), which would have
-    # the agent tap the Tablet card on a modal. Measured live at 800x450 —
-    # true positive 0.943, respawn dialog 0.764, Roblox menu 0.611.
-    # The full-frame fallback stays loose; it is 0.772 true and negative on all
-    # three of those, so it separates with far more room.
+    # The Tablet card crop needs the standard 0.85: at 0.75 it also fires on the
+    # respawn-confirmation dialog (0.764). The full-frame fallback stays loose -
+    # 0.772 true, and negative on that dialog and on the Roblox menu.
     return _hit(frame, specs, "tablet_button") or _hit(
         frame, specs, "device_select", threshold=0.75
     )
@@ -84,7 +81,7 @@ def detect_join_prompt(frame: np.ndarray, *, root: Path | None = None) -> Templa
 
     Anchored on the heading rather than the Play button: the button is a plain
     blue rounded rect that Roblox reuses, while the heading is unique to this
-    prompt. Captured natively at 800x450, so it matches at 1.000.
+    prompt.
     """
     specs = _specs(root)
     return _hit(frame, specs, "join_prompt_title")
@@ -104,9 +101,7 @@ def dismiss_join_prompt(
         return FlowStepResult(ok=True, action="join_prompt", detail="not_shown")
 
     # Play, not the Join beside a friend's name: the bot reaches its own server
-    # through its deeplink, and joining whoever happens to be listed would put
-    # it in the wrong game. The heading above already identified the scene, so
-    # this is a pinned tap like every other button, not a second detection.
+    # through its deeplink, so joining whoever is listed lands in the wrong game.
     x, y = point_for("join_prompt_play", frame)
     driver.tap(x, y)
     clock.sleep(settle_s)
@@ -118,8 +113,8 @@ def detect_lobby(frame: np.ndarray, *, root: Path | None = None) -> bool:
 
     Detected on the INVENTORY/SHOP/SPECTATE rail, which is fixed chrome. The
     full-frame ``lobby`` capture cannot do this: the camera and other players
-    move, so live lobby frames score 0.30-0.91 against each other and 0.41
-    against the template. The rail holds 0.953-0.966 across the same frames.
+    move, so it scores 0.41 against the template, while the rail holds
+    0.953-0.966 across the same frames.
     """
     specs = _specs(root)
     # Native dpi-120 capture first; the 1600x900 rail is kept as a fallback for
@@ -199,15 +194,7 @@ def ensure_lobby_mode(
     root: Path | None = None,
     timeout_s: float = 20.0,
 ) -> FlowStepResult:
-    """On lobby detection, open Server Settings and select Lobby mode immediately.
-
-    Steps:
-    1. Confirm lobby chrome (``server_setting_icon`` / lobby frame).
-    2. If Lobby button already blue → close settings if open → done.
-    3. Tap Server gear → wait for settings.
-    4. Tap gray ``lobby_button_before_toggle`` → wait for blue ``after``.
-    5. Tap close (X).
-    """
+    """On lobby detection, open Server Settings and select Lobby mode immediately."""
     clock = clock or SystemClock()
     specs = _specs(root)
     taps: list[tuple[int, int]] = []
@@ -220,7 +207,6 @@ def ensure_lobby_mode(
     def _still_time() -> bool:
         return clock.now() < deadline
 
-    # Already in lobby mode with settings open?
     state = detect_lobby_mode_active(frame, root=root)
     if state is True:
         close = _hit(frame, specs, "server_setting_close", threshold=0.75)
@@ -256,7 +242,6 @@ def ensure_lobby_mode(
     if state is True:
         detail = "already_active_in_settings"
     elif state is False:
-        # Confirm gray Lobby control is visible, then tap pinned coords.
         btn = _hit(
             frame,
             specs,
@@ -318,7 +303,6 @@ def run_join_entry(
     deadline = clock.now() + lobby_timeout_s
     while clock.now() < deadline:
         frame = driver.screenshot()
-        # Re-offer tablet if it reappears.
         if detect_device_select(frame, root=root):
             tablet = tap_tablet_choice(driver, clock=clock, root=root)
             logger.info(
@@ -363,32 +347,15 @@ CLAIM_BADGE_BOX = (430, 128, 68, 40)
 def detect_claim(frame: np.ndarray, *, root: Path | None = None) -> TemplateMatch | None:
     """The post-trade claim modal is up.
 
-    The items are ALREADY in the inventory. This modal is a notification that
-    they arrived, and claiming only dismisses it - nothing is stranded by
-    leaving it up, and the trade is settled whether it is tapped or not.
-
-    It is still worth clearing, for two reasons that have nothing to do with the
-    payout. It covers the screen, including the leaderboard every later trade
-    request is sent from, so a bot that cannot see it is blind until it goes.
-    And it names what arrived, which is the bot's own first-hand record of the
-    receiving half of a trade - evidence, not custody.
+    The items are ALREADY in the inventory; claiming only dismisses the modal.
+    Worth clearing anyway: it covers the leaderboard every later trade request is
+    sent from, and it names what arrived.
     """
     # Two labels, one meaning: "Claim (n/N)" for a multi-item receipt and a plain
-    # "Claim" when only one item came back. They do not match each other, and
-    # matching only the first left every single-item payout unclaimed.
-    #
-    # The multi-item label carries a COUNT that changes as the modals are worked
-    # through, so its template can never match exactly - the digits are part of
-    # the crop. Measured over 32 frames:
-    #
-    #   "Claim (1/4)" live      0.713   <- its ceiling, not a poor reading
-    #   a single-item modal     0.566
-    #   no modal at all (30)    0.397 and below
-    #
-    # At 0.80 the count-bearing button was unmatchable, so a four-item
-    # notification sat on screen covering the leaderboard and the bot recorded no
-    # evidence of what it received. The plain label has fixed text, matches
-    # 1.000, and keeps the strict bar.
+    # "Claim" when only one item came back; they do not match each other. The
+    # count is part of the crop, so the multi-item template tops out at 0.713
+    # (single-item modal 0.566, no modal 0.397 and below) - hence 0.60 there,
+    # against the strict 0.80 the fixed-text single label matches at 1.000.
     specs = _specs(root)
     return _hit(frame, specs, "claim_button", threshold=0.60) or _hit(
         frame, specs, "claim_button_single", threshold=0.80
@@ -418,20 +385,16 @@ def claim_all(
 ) -> list[tuple[str, int]]:
     """Claim every pending item, returning what was claimed.
 
-    What it returns is the bot's own evidence of what a completed trade actually
-    paid out, which is the only first-hand record of the receiving side.
-    ``on_frame`` is handed each modal before it is dismissed, for callers that
-    want to keep the pixels as well as the reading.
+    What it returns is the bot's own evidence of what a completed trade paid out.
+    ``on_frame`` is handed each modal before it is dismissed.
     """
     clock = clock or SystemClock()
     claimed: list[tuple[str, int]] = []
 
     # The window closing and the notification appearing are a race, and a single
-    # look lost it: the same deposit claimed cleanly once and reported
-    # "closed_without_receipt" the next time, which withholds the only proof the
-    # receiving half of the trade happened. The items are not at stake either
-    # way - the evidence is. Waited for ONCE: a give-only leg has no modal at
-    # all, and must not pay this on every trade.
+    # look lost it: the same deposit reported "closed_without_receipt" the next
+    # time, losing the only proof the receiving half happened. Waited for ONCE -
+    # a give-only leg has no modal at all, and must not pay this every trade.
     deadline = clock.now() + first_wait_s
     frame = driver.screenshot()
     while detect_claim(frame, root=root) is None and clock.now() < deadline:
@@ -459,10 +422,9 @@ def detect_request_pending(frame: np.ndarray, *, root: Path | None = None) -> Te
     appears when the request is sent and vanishes when the other side declines,
     accepts, or it expires — so its disappearance alone does not say which.
 
-    Either signal is enough. The header sits under the leaderboard, so what is
-    above it moves with the player count and drags its score to 0.743 — under
-    the 0.80 it needs, which left a sent request looking unsent. The Cancel
-    button is clear of that: 0.990, against 0.253 with nothing pending.
+    Either signal is enough. The header scores only 0.743, under the 0.80 it
+    needs, because the leaderboard above it moves with the player count; Cancel
+    reads 0.990, against 0.253 with nothing pending.
     """
     specs = _specs(root)
     return _hit(frame, specs, "tr_pending_header", threshold=0.80) or _hit(
@@ -499,11 +461,9 @@ def cancel_request(
     )
 
 
-# The leaderboard panel, measured at 800x450 dpi 120. Names occupy the left of
-# it; the score column on the right is excluded so a two-digit score cannot be
-# read as part of a username. Reference units, like every other box here — they
-# are scaled to the frame before use, because a host rendering wider draws the
-# panel somewhere else entirely and sliced raw they cut empty background.
+# The leaderboard panel, measured at 800x450 dpi 120. Names only: the score
+# column on the right is excluded so a two-digit score cannot be read as part of
+# a username. Reference units, scaled to the frame before use.
 LEADERBOARD_BOX = Box(628, 8, 132, 104)
 LEADERBOARD_ROW_MIN_H = 6
 LEADERBOARD_ROW_MAX_H = 16
@@ -658,10 +618,8 @@ def send_trade_request(
         driver.tap(*row)
         taps.append(row)
 
-    # Polled, not slept: the panel opens in anything from well under a second to
-    # over two, and a fixed wait either wastes the fast case or fails the slow
-    # one. A single 1.5s sleep here was measured failing against a panel that
-    # was up by 2.5s.
+    # Polled, not slept: the panel can take over two seconds to open, and a fixed
+    # 1.5s sleep was measured failing against one that was up by 2.5s.
     button = _await(
         lambda: _hit(driver.screenshot(), specs, "player_panel_trade", threshold=0.80),
         clock,
@@ -742,9 +700,8 @@ def ensure_clean_lobby(
     return FlowStepResult(ok=True, action="clean_lobby", detail="clear", taps=taps)
 
 
-# Roblox kicks an idle client after 20 minutes; the bot sat through exactly that
-# once and lost its session ("You were disconnected for being idle 20 minutes").
-# Respawning resets the timer, and is safe to do only when nothing is in flight.
+# Roblox kicks an idle client after 20 minutes. Respawning resets the timer, and
+# is safe to do only when nothing is in flight.
 IDLE_RESPAWN_INTERVAL_S = 30.0
 ROBLOX_MENU_ICON = (28, 22)
 
@@ -752,14 +709,9 @@ ROBLOX_MENU_ICON = (28, 22)
 def detect_roblox_menu(frame: np.ndarray, *, root: Path | None = None) -> TemplateMatch | None:
     """The Roblox in-game menu is open.
 
-    Measured across 28 frames, the tab row separates the two states cleanly:
-
-        menu open     0.677  0.677
-        menu closed   0.332 and below (n=26)
-
-    0.80 sat above BOTH open readings, so an open menu read as closed - and the
-    menu covers the leaderboard, so the bot then reported every player missing
-    from a lobby it simply could not see.
+    0.50, not 0.80: across 28 frames the tab row reads 0.677 open against 0.332
+    and below closed, so 0.80 sat above both open readings. An unseen open menu
+    covers the leaderboard, and every player then reads as missing.
     """
     return _hit(frame, _specs(root), "menu_tabs", threshold=0.50)
 
@@ -767,9 +719,8 @@ def detect_roblox_menu(frame: np.ndarray, *, root: Path | None = None) -> Templa
 def close_roblox_menu(driver: FlowDriver) -> None:
     """Shut the menu with the key Roblox binds to it.
 
-    The menu labels its own shortcuts - ESC Resume - so this needs no template
-    and no coordinate, which matters because the menu is Roblox's own UI and
-    scales with the device density rather than the render size.
+    No template and no coordinate: the menu is Roblox's own UI and scales with
+    the device density rather than the render size.
     """
     from screen_trader.inventory_grid import _shell
 
@@ -808,19 +759,17 @@ def respawn(
     frame = driver.screenshot()
     button = _hit(frame, specs, "menu_respawn_native", threshold=0.80)
     if button is None:
-        # Backing out through the key rather than the button: the Resume crop
-        # overlaps its own negatives (0.662 closed against 0.726 open), so a
-        # threshold that finds it reliably would also fire without it.
+        # Backing out through the key, not the Resume button: its crop overlaps
+        # its own negatives (0.662 closed against 0.726 open).
         close_roblox_menu(driver)
         return FlowStepResult(ok=False, action="respawn", detail="no_respawn_button", taps=taps)
 
     driver.tap(*button.center)
     taps.append(button.center)
 
-    # The confirmation is not optional: Respawn always raises "Are you sure you
-    # want to respawn your character?", and the menu tabs are GONE behind it. So
-    # "the menu closed" is satisfied by the dialog itself, and a respawn that
-    # was never confirmed used to report success — the modal just sat there.
+    # The confirmation is not optional: Respawn always raises a confirm dialog,
+    # and the menu tabs are GONE behind it - so "the menu closed" is satisfied by
+    # the dialog itself, and an unconfirmed respawn used to report success.
     confirm = _await(
         lambda: _hit(driver.screenshot(), specs, "respawn_confirm_native", threshold=0.80),
         clock,

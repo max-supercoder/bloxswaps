@@ -9,10 +9,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-# Spec §23.2 — frozen settings applied via MuMuManager.
-# Do NOT set resolution_mode / resolution_* here: on MuMu v5 (this host),
-# custom 1920x1080 landed as Android 1080x1920 portrait and crushed the
-# player window into a thin vertical strip. Leave display preset to MuMu UI.
+# Spec §23.2 frozen settings. Do NOT add resolution_mode / resolution_*: on MuMu v5
+# custom 1920x1080 landed as 1080x1920 portrait and crushed the player window.
 FROZEN_SETTINGS: dict[str, str] = {
     "performance_cpu.custom": "4",
     "performance_mem.custom": "4",

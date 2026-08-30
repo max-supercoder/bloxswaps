@@ -35,17 +35,11 @@ class ItemMatchError(Exception):
 def normalize(text: str) -> str:
     """Casefold, fold confusable glyphs, drop everything non-alphanumeric.
 
-    Lowercase FIRST. Folding first made the result depend on the case it
-    arrived in: the table carries lowercase `l` but not capital `L`, so a
-    capital L survived the fold and only then became a real `l`, while a
-    lowercase l had already become `i`. `Lantern` normalized to `lantern` and a
-    read of `lantern` to `iantern`, and the two never matched - across 40
-    catalogue items, every one holding a capital L: Lantern, Laser, Lava,
-    Leaves, Lights, Log, Luger, Logchopper, Latte, Lil' Alien.
-
-    Measured over the catalogue, lowercasing first takes those 40 to 0 and
-    creates no new collisions. Folding collapses exactly one distinct pair in
-    1080 items - `Candies` and `Candles` - and those genuinely do look alike.
+    Lowercase FIRST: the table carries lowercase `l` but not capital `L`, so
+    folding first left `Lantern` as `lantern` while a read of `lantern` became
+    `iantern` and the two never matched - 40 catalogue items, all with a capital
+    L. Lowercasing first takes those 40 to 0 and collapses exactly one distinct
+    pair in 1080 items, `Candies`/`Candles`, which genuinely do look alike.
     """
     folded = text.strip().lower().translate(_CONFUSABLES)
     return "".join(c for c in folded if c.isalnum())
@@ -54,9 +48,9 @@ def normalize(text: str) -> str:
 def join_fragments(fragments: list[str]) -> str:
     """Concatenate the text pieces OCR returns for one slot label.
 
-    Measured live: the label "Bat" comes back as two detections, 'B' and 'at'.
-    A slot holds exactly one item name, so every fragment inside that crop
-    belongs to the same word and is joined left to right by the caller's order.
+    A slot holds exactly one item name - "Bat" comes back as 'B' and 'at' - so
+    every fragment in that crop belongs to the same word and is joined in the
+    caller's order.
     """
     return "".join(f.strip() for f in fragments)
 
@@ -87,14 +81,10 @@ def match_item_name(ocr_text: str, candidates: list[str]) -> str:
             f"no candidate matches {ocr_text!r} (best {best!r} at {best_score:.2f})"
         )
 
-    # An exact reading is not ambiguous. Measured over 244 real name plates,
-    # every resolution failure that survived a perfect read was this rule
-    # throwing one away: `Carrots` read at 1.00 refused because `Carrot` scores
-    # 0.92 against it, `Pumpkin` refused because of `Pumpking`. The margin
-    # exists to catch a close GUESS, and an exact hit is not one.
-    #
-    # Two candidates that normalize identically are genuinely ambiguous - the
-    # reading cannot separate them - so those still refuse.
+    # An exact reading is not ambiguous: the margin exists to catch a close
+    # GUESS, and it was throwing away perfect reads (`Carrots` at 1.00 refused
+    # because `Carrot` scores 0.92 against it). Two candidates that normalize
+    # identically still refuse - the reading cannot separate them.
     exact = [name for hit, name in ranked if hit == 1.0]
     if len(exact) > 1:
         raise ItemMatchError(
@@ -115,10 +105,9 @@ def match_item_name(ocr_text: str, candidates: list[str]) -> str:
 def looks_like_item_name(text: str) -> bool:
     """Whether OCR text can be an item name at all.
 
-    A grid row whose position is slightly off reads the quantity badge on the
-    card instead of the name plate, which comes back as "x2", "4" or "Cx2".
-    No MM2 item is called that. Requiring letters rejects those without needing
-    the row geometry to be perfect, which on a scrolling grid it never quite is.
+    A slightly-off grid row reads the card's quantity badge instead of the name
+    plate ("x2", "4", "Cx2"). Requiring letters rejects those without needing
+    the row geometry to be perfect, which on a scrolling grid it never is.
     """
     stripped = text.strip()
     if not stripped:
@@ -126,9 +115,8 @@ def looks_like_item_name(text: str) -> bool:
     letters = [c for c in stripped if c.isalpha()]
     if len(letters) < 2:
         return False
-    # A badge that OCR garnished with a stray letter ("Cx2") still passes a bare
-    # letter count. A real name that contains a digit ("Glitch2") always carries
-    # a real word with it, so require one.
+    # A badge with a stray letter ("Cx2") passes a bare letter count; a real
+    # name containing a digit ("Glitch2") always carries a word, so require one.
     if any(c.isdigit() for c in stripped) and len(letters) < 4:
         return False
     digits = sum(c.isdigit() for c in stripped)

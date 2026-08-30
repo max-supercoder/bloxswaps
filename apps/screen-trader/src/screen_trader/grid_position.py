@@ -3,10 +3,9 @@
 The grid is ordered: the two default weapons first, then by rarity tier, then
 alphabetically by display name inside a tier. Confirmed against a live grid.
 
-The position is a HINT, never an instruction. Redis holds a snapshot the lobby
-owner takes on its check loop, so it lags: a live grid held four items it did
-not know about, and one unknown item in an early tier shifts every index after
-it. Read the card it landed on before tapping.
+The position is a HINT, never an instruction: the Redis snapshot lags the live
+grid, and one unknown item in an early tier shifts every index after it. Read
+the card it landed on before tapping.
 """
 
 from __future__ import annotations
@@ -16,8 +15,7 @@ from dataclasses import dataclass
 from screen_trader.inventory_grid import COLUMNS_X, VISIBLE_ROWS
 
 # Grid tier order, most valuable first. Positions 1-4 were read off a live grid;
-# the rest follow the game's own rarity ladder and are NOT yet confirmed on
-# screen, so an item in those tiers must be found by scanning until it is.
+# the rest follow the game's rarity ladder unconfirmed, so scan for those items.
 RARITY_ORDER = (
     "UNIQUE",
     "ANCIENT",

@@ -16,20 +16,17 @@ DEFAULT_TEMPLATE_THRESHOLD = 0.85
 REFERENCE_WIDTH = 1600
 REFERENCE_HEIGHT = 900
 
-# Roblox does not scale its UI proportionally to the render resolution. Measured
-# live: an 800x450 render draws the Reconnect button at 0.40x its 1600x900 size,
-# where proportional scaling predicts 0.50x. A template resized by the
-# proportional guess scored 0.319 and landed 330px from the button; at 0.40x it
-# scored 0.839 on the button itself. So the factor is searched, not assumed —
-# the band is relative to the proportional guess.
-# The upper bound covers the largest deviation measured: 1.34x proportional,
-# for the join prompt on an 800x450 emulator against an 800x450 corpus.
+# Roblox does not scale its UI proportionally to the render resolution: an
+# 800x450 render draws the Reconnect button at 0.40x its 1600x900 size where
+# proportional predicts 0.50x, and the proportional guess scored 0.319 against
+# 0.839 for 0.40x. So the factor is searched, in a band relative to that guess;
+# the upper bound covers the largest deviation measured, 1.34x proportional.
 UI_SCALE_SEARCH_BAND = (0.70, 1.40)
 UI_SCALE_SEARCH_STEP = 0.02
 
-# Resampling a template across resolutions costs fidelity, so a scaled match
-# peaks lower than the ~0.99 of a native-resolution one. Learn the factor from a
-# hit that is clearly the real element, and stop searching once one is that good.
+# A resampled template peaks lower than the ~0.99 of a native-resolution one, so
+# only learn the factor from a hit clearly good enough to be the real element,
+# and stop searching once one is that good.
 SCALE_LEARN_MIN_SCORE = 0.75
 SCALE_CONFIDENT_SCORE = 0.95
 
@@ -43,11 +40,9 @@ MIN_TEMPLATE_EDGE = 8
 ORIGIN_SEARCH_MARGIN = 44
 
 # Factors already measured live, keyed (frame_w, frame_h, reference_w, reference_h).
-# Without a seed the band is only escaped once something matches, and on a frame
-# where nothing does — the launch prompt, an unrecognised screen — every tick pays
-# the full sweep forever. 800x450 from 1600x900 is 0.39: the Reconnect button
-# measures 262x54 in the corpus and ~103x21 live, and 0.39 placed its centre
-# within 1px of where it actually was.
+# Without a seed the band is only escaped once something matches, so a frame where
+# nothing does — the launch prompt, an unrecognised screen — pays the full sweep
+# every tick forever.
 KNOWN_UI_SCALE: dict[tuple[int, int, int, int], float] = {
     (800, 450, 1600, 900): 0.49,
 }
@@ -78,11 +73,9 @@ def _as_bgr_u8(frame: np.ndarray) -> np.ndarray:
     return arr
 
 
-# Decoded templates, keyed by path and mtime. A template is read on every single
-# match_named call and there are 14 of those per lobby tick, so this is 14 file
-# reads and 14 PNG decodes a tick for bytes that only change when someone edits
-# the corpus. Keyed on mtime rather than path alone so an edited asset is still
-# picked up without a restart.
+# Decoded templates, keyed by path and mtime. match_named is called 14 times per
+# lobby tick and would otherwise re-read and re-decode each PNG every time. The
+# mtime is in the key so an edited asset is picked up without a restart.
 _decoded: dict[tuple[str, int], np.ndarray] = {}
 
 
@@ -163,11 +156,11 @@ def _scale_key(
 ) -> tuple[str, int, int, int, int]:
     """What a learned factor belongs to: this template at this frame size.
 
-    Keyed per template, not per resolution. Roblox scales a button's box with
-    the layout and the text inside it with the device density, so two elements
-    of one screen need different factors — measured on the join prompt, whose
-    heading needs 1.34 where its Play button needs 1.00. Sharing one number
-    let whichever element matched first lock every other one to its factor.
+    Keyed per template, not per resolution: Roblox scales a button's box with the
+    layout and its text with the device density, so two elements of one screen
+    need different factors (the join prompt's heading needs 1.34 where its Play
+    button needs 1.00). One shared number let whichever matched first lock the
+    rest to its factor.
     """
     frame_h, frame_w = frame.shape[:2]
     return (template_id, frame_w, frame_h, *reference)
@@ -189,34 +182,30 @@ def _search_factors(
     frame_h, frame_w = frame.shape[:2]
     ref_w, ref_h = reference
 
-    # Matching the capture resolution does NOT imply matching its UI scale.
-    # Measured: the join prompt heading is 170px in the corpus and 228px on an
-    # emulator rendering the same 800x450, because the two devices differ in
-    # density. Assuming 1.0 there made the template unmatchable at any threshold.
+    # Matching the capture resolution does NOT imply matching its UI scale: the
+    # join prompt heading is 170px in the corpus and 228px on an emulator
+    # rendering the same 800x450, because the two devices differ in density.
     proportional = frame_w / ref_w
 
-    # A whole-screen capture scales with the SCREEN; a crop of a UI element
-    # scales with the UI, and Roblox scales those differently (0.50 vs 0.39 at
-    # 800x450). Feeding a full frame the UI factor shrinks it below the render
-    # it should cover: an 800x450 downscale of a full-frame template resized by
-    # 0.39 scores 0.213 against itself. Note this only makes a full-frame
-    # template the right SIZE — its interior UI is still drawn at a different
-    # scale, which is why full-frame templates are being replaced by crops.
+    # A whole-screen capture scales with the SCREEN; a crop of a UI element scales
+    # with the UI, and Roblox scales those differently (0.50 vs 0.39 at 800x450) —
+    # a full frame sized by the UI factor scores 0.213 against itself. This only
+    # gets a full-frame template the right SIZE; its interior UI is still drawn at
+    # another scale, which is why they are being replaced by crops.
     if full_frame:
         return [proportional]
 
-    # Once this template's factor is measured there is nothing left to search.
-    # This is not just a saving: a detector that does NOT match sweeps every
-    # candidate before giving up, and the lobby frame runs three such detectors
-    # per tick — 1.3s, against a 15-20ms capture.
+    # Once this template's factor is measured there is nothing left to search. Not
+    # just a saving: a detector that does NOT match sweeps every candidate before
+    # giving up, and the lobby frame runs three of those per tick — 1.3s, against
+    # a 15-20ms capture.
     learned = _learned_ui_scale.get(_scale_key(template_id, frame, reference))
     if learned is not None:
         return [learned]
 
     factors: list[float] = []
-    # A resolution that has been measured before is the best first guess, but
-    # only a guess: the band still follows it, so a template this factor does
-    # not suit is found rather than missed.
+    # A resolution measured before is the best first guess but only a guess: the
+    # band still follows it, so a template it does not suit is found, not missed.
     seed = KNOWN_UI_SCALE.get((frame_w, frame_h, ref_w, ref_h))
     if seed is not None:
         factors.append(seed)
@@ -263,13 +252,11 @@ def match_named(
     frame_h, frame_w = frame.shape[:2]
     full_frame = spec.kind == "full_frame"
     if full_frame and (frame_w, frame_h) != spec.reference:
-        # A whole-screen capture can only match the resolution it was taken at.
-        # Its interior UI is drawn at a different scale on any other render, so
-        # resizing the frame's worth of pixels cannot bring it into agreement —
-        # measured ~0.2 for every one of them at 800x450. Skipping is not an
-        # optimisation of a working path, it is declining to do arithmetic whose
-        # answer is already known: these were 50-77ms EACH, ~250ms per lobby
-        # tick, and the lobby is where the bot spends most of its life.
+        # A whole-screen capture can only match the resolution it was taken at:
+        # its interior UI is drawn at a different scale on any other render, so no
+        # resize brings it into agreement (~0.2 for every one at 800x450). Not an
+        # optimisation of a working path — these cost 50-77ms EACH, ~250ms per
+        # lobby tick, to reach an answer already known.
         return None
 
     raw = _load_bgr(spec.path)
@@ -307,11 +294,11 @@ def match_named(
         _search_factors(spec.id, frame, spec.reference, full_frame=full_frame)
     )
 
-    # A remembered factor is an optimisation, never a verdict. It can be learned
-    # from a weak peak on a frame the element was not even on, and once it is,
-    # trying only that factor makes the element permanently unmatchable.
-    # MEASURED: a trade request scored 0.760 against a 0.80 bar on every frame
-    # for 30s, where sweeping the band scored 0.810 and accepted it.
+    # A remembered factor is an optimisation, never a verdict: it can be learned
+    # from a weak peak on a frame the element was not even on, and then trying only
+    # that factor makes the element permanently unmatchable. Measured, a trade
+    # request stuck at 0.760 against a 0.80 bar for 30s where sweeping the band
+    # scored 0.810.
     if learned is not None and (best is None or best.score < threshold):
         _learned_ui_scale.pop(key, None)
         best, best_factor = sweep(
@@ -355,16 +342,12 @@ def match_all(
 
 
 def detect_accept_ready(frame: np.ndarray, *, root: Path | None = None) -> bool:
-    """True if Accept is genuinely offered, False if not, None if undecidable.
+    """True only when the green ACCEPT button is genuinely on screen.
 
     This is the guard that must hold before the bot ever taps Accept, so it
-    measures the button itself: the green ACCEPT is on screen, or it is not.
-
-    It used to vote between the two full-frame captures. Those are 1600x900 and
-    score ~0.2 against an 800x450 render, so the vote returned None on every
-    real frame — and the caller requires ``is True`` before tapping, which meant
-    the bot could reach filled_ready and still never accept. A vote no frame can
-    win is not a safety check.
+    measures the button itself rather than voting between the two full-frame
+    captures: those are 1600x900 and score ~0.2 against an 800x450 render, so that
+    vote could never pass on a real frame and the bot never accepted.
     """
     from screen_trader.trade_window import ACCEPT_READY_GREEN_FRACTION, green_fraction
 
@@ -373,11 +356,11 @@ def detect_accept_ready(frame: np.ndarray, *, root: Path | None = None) -> bool:
     if spec is None or not spec.path.is_file():
         return False
 
-    # Locate the button by shape, then judge it by colour. Grayscale finds the
-    # button whichever state it is in (the grey and green ones differ by 0.026
-    # there); colour is what separates "offered" from "nothing to accept". Doing
-    # it in this order keeps the check working at any render resolution, which a
-    # fixed box does not — the UI does not scale with the frame.
+    # Locate the button by shape, then judge it by colour: grayscale finds it in
+    # either state (grey and green differ by 0.026 there), colour is what separates
+    # "offered" from "nothing to accept". This order works at any render
+    # resolution; a fixed box does not, because the UI does not scale with the
+    # frame.
     hit = match_named(frame, spec, threshold=0.70)
     if hit is None:
         return False

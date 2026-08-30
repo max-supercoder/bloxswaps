@@ -1,18 +1,14 @@
 """Inventory grid: card geometry, scroll position, and the scan order.
 
 Measured off a live 800x450 trade window. The grid is the only way to add an
-item: the in-trade search cannot add multiple quantities, so an item is found by
-scrolling and reading cards.
+item - the in-trade search cannot add multiple quantities - and it is sorted by
+rarity then name, so ``add_plan`` walks it once in that order and meets every
+wanted item without ever scrolling back.
 
-The grid is sorted by rarity then name, so ``add_plan`` walks it once in that
-order and meets every wanted item without ever scrolling back.
-
-End of list is judged on the grid's own pixels, not on the scrollbar. The thumb
+End of list is judged on the grid's own pixels, not on the scrollbar: the thumb
 is reliable enough to GRAB, which is how the rewind works, but not to derive a
-position from: the reader that tried scored 0.19 then 0.99 across a gesture in
-which no pixel changed.
-
-The top row is clipped by the viewport, so only fully visible rows are read.
+position from (0.19 then 0.99 across a gesture in which no pixel changed). The
+top row is clipped by the viewport, so only fully visible rows are read.
 """
 
 from __future__ import annotations
@@ -48,20 +44,19 @@ LABEL_H = 25
 BADGE_W = 30
 BADGE_H = 18
 
-# The scrollbar at x 390..400 is decorative. A drag was tried at every x from
-# 391 to 403 with the thumb parked at the bottom of its track: it never moved,
-# and neither did the list. Scrolling is only ever done by dragging the grid.
+# The scrollbar at x 390..400 is decorative: dragged at every x from 391 to 403,
+# it never moved and neither did the list. Scrolling is only ever done by
+# dragging the grid.
 
-# Every gesture stays inside the grid viewport. The old ones started at y=263
-# and so anything longer than 187px ran off the bottom of an 800x450 screen and
-# was silently clamped: 230px and 300px drags moved the list the same distance.
+# Every gesture stays inside the grid viewport. Starting at y=263 meant anything
+# longer than 187px ran off the bottom of an 800x450 screen and was silently
+# clamped: 230px and 300px drags moved the list the same distance.
 SCROLL_X = 223
 SCROLL_TOP_Y = 200
 
 # Measured on a live grid: the list moves 0.262 of a track unit per pixel of
-# finger, exactly linear from 107px to 160px, and one row of items is 28 track
-# units. So a drag of ROW_PITCH advances one row, which is what the old 107px
-# gesture did.
+# finger and one row of items is 28 track units, so a drag of ROW_PITCH advances
+# one row.
 #
 # Deliberately under two rows even though two are on screen and both are read:
 # under-travel merely re-reads a row, over-travel walks past one and reports an
@@ -72,16 +67,14 @@ SCROLL_DURATION_MS = 600
 
 # Nothing to read on the way past, so the rewind takes the longest drag the
 # viewport allows, fires several back to back without looking, and only then
-# checks. One drag moves ~63 track units of a 199-unit range, so three cover
-# the list from anywhere; checking between them costs a screenshot and a settle
-# each and was most of the 5.5s a full rewind measured.
+# checks. One drag moves ~63 track units of a 199-unit range, so three cover the
+# list from anywhere; checking between them was most of a 5.5s full rewind.
 REWIND_PX = 240
 REWIND_BATCH = 3
 REWIND_DURATION_MS = 400
-# Longer than a mid-list settle on purpose. A batch that reaches the top drives
-# the remainder of its travel into the elastic boundary, and the spring-back was
-# measured still moving at 0.3s: the first scan then read nothing and the walk
-# reported an item the bot owns as missing.
+# Longer than a mid-list settle on purpose: a batch that reaches the top drives
+# the rest of its travel into the elastic boundary, and the spring-back was
+# measured still moving at 0.3s.
 REWIND_SETTLE_S = 0.6
 
 # Measured settled within 0.15s of the gesture ending, at every duration from
@@ -91,9 +84,8 @@ SCROLL_SETTLE_S = 0.3
 logger = logging.getLogger(__name__)
 
 # How closely an offer slot's label has to read like the item that was tapped.
-# The same 0.72 the rest of the agent uses for OCR'd names. This compares one
-# OCR read against another, not a card against the catalogue, so it is checking
-# that the tap landed - not deciding what the item is.
+# This compares one OCR read against another, not a card against the catalogue,
+# so it is checking that the tap landed - not deciding what the item is.
 OFFER_LABEL_MATCH = 0.72
 
 
@@ -136,9 +128,9 @@ def grid_signature(frame: np.ndarray) -> bytes:
     """A cheap fingerprint of the grid area, for telling movement from stillness.
 
     Compares equal only when no NEW frame has been rendered, which is not the
-    same as the grid having stopped. Safe here because the samples either side
-    are a whole gesture apart; anything sampling faster than the emulator's
-    30fps would read a dropped frame as stillness.
+    same as the grid having stopped: anything sampling faster than the emulator's
+    30fps would read a dropped frame as stillness. Safe here because the samples
+    either side are a whole gesture apart.
     """
     import cv2
 
@@ -156,9 +148,8 @@ def grid_signature(frame: np.ndarray) -> bytes:
 def scroll_to_top(driver, *, clock=None, max_scrolls: int = 20) -> None:
     """Rewind the grid so a scan starts where the list does.
 
-    Stops when the grid stops moving. The previous version waited for the
-    scrollbar to report at_top, which it never did, so every call burned all 40
-    swipes — 52 seconds of a 58 second add.
+    Stops when the grid stops moving. Waiting for the scrollbar to report at_top
+    instead never terminated early - 52 seconds of a 58 second add.
     """
     from screen_trader.clock import SystemClock
 
@@ -174,9 +165,9 @@ def scroll_to_top(driver, *, clock=None, max_scrolls: int = 20) -> None:
             swipe(x0, y0, x1, y1, REWIND_DURATION_MS)
         clock.sleep(REWIND_SETTLE_S)
         current = grid_signature(driver.screenshot())
-        # Unchanged across a whole batch means the list could not move: it is
-        # at the top. Safe to read as stillness because the samples are a batch
-        # apart, far longer than a dropped frame.
+        # Unchanged across a whole batch means the list could not move: it is at
+        # the top. The samples are a batch apart, far longer than a dropped
+        # frame.
         if current == last:
             return
         last = current
@@ -194,8 +185,8 @@ def scroll_gesture(screen: tuple[int, int]) -> tuple[int, int, int, int, int]:
 # selected tab is harmless, and active and inactive differ by only 0.03.
 TAB_POSITIONS = {"weapons": (88, 182), "pets": (155, 182)}
 # Which tab an item's catalogue type is filed under. Guns, Knives and Misc share
-# the weapons tab; Pets have their own, and a leg holding one has to switch to
-# it or the walk meets every card on the wrong tab and reports the item missing.
+# the weapons tab; a leg holding a Pet has to switch tabs or the walk meets every
+# card on the wrong one and reports the item missing.
 TAB_FOR_CATEGORY = {"pet": "pets"}
 
 
@@ -223,16 +214,14 @@ FIRST_TRADEABLE_COLUMN = 2
 def row_placement(frame: np.ndarray) -> tuple[float, int, int]:
     """Scale and origin the grid is drawn at in THIS frame.
 
-    ``row_y`` values come from ``detect_row_ys`` scanning the frame, so they are
-    already in its coordinates, but ``COLUMNS_X`` and ``CARD_W`` are reference
-    constants. Using them raw means the row is measured and the column assumed;
-    scaling the whole box instead moves ``row_y`` a second time. Both are wrong
-    off the reference size and identical on it, which is why neither showed up
-    until the emulator moved to another density.
+    ``row_y`` values come from ``detect_row_ys`` and are already in the frame's
+    coordinates, but ``COLUMNS_X`` and ``CARD_W`` are reference constants: the
+    column has to be scaled and ``row_y`` must not be. Both mistakes are
+    identical on the reference size, which is why neither showed up until the
+    emulator moved to another density.
 
-    Taken from the window itself, so it carries the window offset too. Falls
-    back to the reference scale when no window can be located: a grid with no
-    trade window around it is not a case this can improve.
+    Taken from the window itself, so it carries the window offset too. Falls back
+    to the reference scale when no window can be located.
     """
     from screen_trader.window_geometry import WindowNotFound, detect
 
@@ -246,10 +235,9 @@ def row_placement(frame: np.ndarray) -> tuple[float, int, int]:
 def window_point(frame: np.ndarray, x: int, y: int) -> tuple[int, int]:
     """A reference-space tap point placed where this frame draws it.
 
-    Tabs and the search field were tapped at their reference coordinates, which
-    is only right when the window happens to be drawn at reference size. At any
-    other density the tap lands outside the field and the filter never applies -
-    seen live as a search that typed into nothing and left the grid unchanged.
+    At any density but the reference one, a tap at raw reference coordinates
+    lands outside the field and the filter never applies - seen live as a search
+    that typed into nothing and left the grid unchanged.
     """
     scale, dx, dy = row_placement(frame)
     return (round(x * scale + dx), round(y * scale + dy))
@@ -271,22 +259,12 @@ def _row_box(
 def card_for_artwork(crop: np.ndarray) -> np.ndarray:
     """A card crop at the size the artwork gates were measured against.
 
-    MIN_FIT and MIN_MARGIN were read off 78x74 grid cards. A host drawing the
-    grid larger hands over a bigger crop, and the same card then fits its own
-    render several points lower - the reference is resampled to a different size
-    and the fine detail aliases differently. Measured on the four Eternals at
-    1200x675, every card against its OWN render:
-
-        card          as captured (116x110)   at 78x74
-        Eternal       0.656  under the floor  0.780
-        Eternal II    0.677  under the floor  0.822
-        Eternal III   0.710                   0.824
-        Eternal IV    0.797                   0.870
-
-    The ranking was right in both columns - each card's best match was itself -
-    so nothing was misread. Two of the four simply could not clear a floor that
-    was never measured at their size, and the bot refused items it had
-    correctly identified.
+    MIN_FIT and MIN_MARGIN were read off 78x74 grid cards. A bigger crop fits its
+    own render several points lower, because the reference is resampled to a
+    different size and the fine detail aliases differently: measured at 1200x675,
+    two of the four Eternals fell under the floor as captured (0.656, 0.677) and
+    cleared it at 78x74 (0.780, 0.822). The ranking was right either way, so the
+    bot was refusing items it had correctly identified.
     """
     height, width = crop.shape[:2]
     if (width, height) == (CARD_W, CARD_H) or crop.size == 0:
@@ -300,10 +278,9 @@ def card_for_artwork(crop: np.ndarray) -> np.ndarray:
 def card_box_on(frame: np.ndarray, row_y: int, column: int) -> Box:
     """The card above a detected plate, at the scale this frame draws the UI.
 
-    Measured live before this existed: `tap_did_not_land` three times on an item
-    the artwork search had already found at margin 0.316, because at the smaller
-    layout the grid starts at x=128 rather than 57 and the tap fell in the gap
-    between two cards.
+    Without it the tap used reference coordinates: measured live as
+    `tap_did_not_land` three times on an item the artwork had already found,
+    because at the smaller layout the grid starts at x=128 rather than 57.
     """
     return row_card_box(frame, row_y, column)
 
@@ -321,12 +298,11 @@ def read_row_label(frame: np.ndarray, reader, row_y: int, column: int) -> str:
     label = row_label_box(frame, row_y, column)
     resolve = getattr(reader, "resolve_label", None)
     if resolve is not None:
-        # The WHOLE plate, not `crop_for_ocr`'s tight crop. The reader wants the
-        # glyphs isolated; the templates were calibrated on the plate as the
-        # screen draws it, and they need the backdrop to find the ink and the
-        # full width to tell a long name from a short one. Measured on the four
-        # real Eternals: whole plate 0.869-0.889 and 4/4, the tight crop
-        # 0.387-0.484 and every one of them read as `Eternal`.
+        # The WHOLE plate, not `crop_for_ocr`'s tight crop: the templates were
+        # calibrated on the plate as the screen draws it and need the backdrop to
+        # find the ink and the full width to tell a long name from a short one.
+        # Measured on the four real Eternals: whole plate 0.869-0.889 and 4/4,
+        # tight crop 0.387-0.484 and every one read as `Eternal`.
         card = row_card_box(frame, row_y, column)
         text = resolve(
             frame[label.y : label.y + label.h, label.x : label.x + label.w],
@@ -343,15 +319,13 @@ SEARCH_XY = (SEARCH_BOX[0] + SEARCH_BOX[2] // 2, SEARCH_BOX[1] + SEARCH_BOX[3] /
 # The field KEEPS its text between operations: typing into a dirty field made
 # "RainbowRainbow" and returned nothing. Longest display name is well under this.
 SEARCH_CLEAR_PRESSES = 28
-# How many times a search is retyped when the window wipes it out from under
-# us. The partner changing their offer re-renders the grid and clears the
-# field, and giving up on the first empty result sent the bot scrolling the
-# whole inventory for a card the filter would have shown immediately.
+# How many times a search is retyped when the window wipes it out from under us.
+# The partner changing their offer re-renders the grid and clears the field, and
+# giving up on the first empty result sent the bot scrolling the whole inventory.
 SEARCH_ATTEMPTS = 3
-# How many times the whole locate-and-tap is repeated when the tap misses.
-# Measured live: a partner adding an item mid-search reflowed the grid, three
-# taps hit the wrong row, and the leg then walked the entire inventory to reach
-# the same card - 17 seconds to do what a second search does in about one.
+# How many times the whole locate-and-tap is repeated when the tap misses. A
+# partner adding an item mid-search reflows the grid, and without this the leg
+# walked the entire inventory - 17s to do what a second search does in one.
 LOCATE_ATTEMPTS = 3
 
 class Search(Enum):
@@ -359,15 +333,13 @@ class Search(Enum):
 
     An enum rather than a string or a bool on purpose: every one of these is
     truthy, so `if not add_one_by_search(...)` would read NOT_FOUND as success
-    and quietly count an item that was never added. Callers have to say which
-    outcome they mean.
+    and quietly count an item that was never added.
     """
 
     ADDED = "added"
     #: The card was located and the tap did not land, so the grid moved under
     #: it. Internal to add_one_by_search, which searches again rather than
-    #: retrying a coordinate that now points at a different card; it is never
-    #: returned to a caller.
+    #: retrying a coordinate that now points at a different card.
     MISSED = "missed"
     #: The filter could not reach the item. Walking the grid is worth its cost.
     NOT_FOUND = "not_found"
@@ -376,10 +348,9 @@ class Search(Enum):
     AMBIGUOUS = "ambiguous"
 SEARCH_SETTLE_S = 0.35
 # How long a typed filter has to change the grid before the search is treated as
-# not having been applied at all: 26 looks at 0.06s, about 1.6s. Counted rather
-# than clocked, so it terminates whatever the clock does. Generous, because it
-# costs nothing when the grid answers at once - which it usually does in about
-# 200ms.
+# never having been applied: 26 looks at 0.06s, about 1.6s. Counted rather than
+# clocked, so it terminates whatever the clock does. Generous, because it costs
+# nothing when the grid answers at once - usually in about 200ms.
 SEARCH_APPLY_TRIES = 26
 SEARCH_POLL_S = 0.06
 # Results land in the first rows; anything past them is not a filtered result.
@@ -411,15 +382,12 @@ def type_search(driver, text: str, *, clock) -> bool:
     Returns whether the grid actually changed, which is the only honest reading
     of "the filter is in effect". Reading the FIELD back to confirm is
     deliberately not done: at this size OCR renders "Harvester" as "Hanvestel"
-    and "Default" as "Defaut", identically at every typing speed, so a read-back
-    would reject correct input.
+    at every typing speed, so a read-back would reject correct input.
 
-    Waited out rather than slept through. MEASURED on the tape: a search typed
-    the instant a trade window opened was read four times in a row against a
-    grid that had not painted yet, came back empty each time, and the leg fell
-    through to a full-inventory walk - while the very next frames showed the
-    three cards it had been looking for. A fixed settle is a guess about how
-    busy the emulator is; the grid changing is the event itself.
+    Waited out rather than slept through, because a fixed settle is a guess about
+    how busy the emulator is: a search typed the instant a trade window opened
+    was read four times against a grid that had not painted yet and fell through
+    to a full-inventory walk.
     """
     driver.tap(*window_point(driver.screenshot(), *SEARCH_XY))
     clock.sleep(0.25)
@@ -427,17 +395,15 @@ def type_search(driver, text: str, *, clock) -> bool:
     _shell(driver, "input", "keyevent", *(["KEYCODE_DEL"] * SEARCH_CLEAR_PRESSES))
     clock.sleep(0.15)
     # AFTER the wipe, not before it. Clearing a previous search repaints the
-    # grid back to the whole inventory, and that repaint satisfies "the grid
-    # changed" all by itself - so the wait below could return "the filter is in
-    # effect" while the grid shows everything and the typed text has not landed.
+    # grid back to the whole inventory, and that repaint alone satisfies "the
+    # grid changed" - so the wait below would pass with everything on screen and
+    # the typed text not yet landed.
     before = grid_signature(driver.screenshot())
     _shell(driver, "input", "text", text.replace(" ", "%s"))
 
-    # Changed is not the same as finished. The grid repaints over several
-    # frames, and reading it on the first frame that differs catches it
-    # mid-flight - measured, that returned the PREVIOUS result set and a card
-    # that had already been taken into the offer was tapped again. So it waits
-    # for the grid to move and then to hold still.
+    # Changed is not the same as finished. The grid repaints over several frames,
+    # and reading it on the first frame that differs returned the PREVIOUS result
+    # set and re-tapped a card already in the offer. So: move, then hold still.
     changed = False
     last = None
     for _ in range(SEARCH_APPLY_TRIES):
@@ -499,16 +465,16 @@ def search_candidates(driver, reader, want) -> list[tuple[int, int]]:
             ):
                 read.append((row_y, column, label))
 
-    # `matches` scores similarity, which is symmetric and therefore cannot tell
-    # a card apart from a LONGER name containing it. Searching "Eternal"
-    # returned all four Eternals as candidates for plain `Eternal`, because
-    # "Eternal II" scores 0.875 against it and "Eternal m" scores 0.933 - four
-    # survivors is an ambiguity, so the leg refused an item that was on screen.
+    # `matches` scores similarity, which is symmetric and therefore cannot tell a
+    # card apart from a LONGER name containing it: searching "Eternal" returned
+    # all four Eternals as candidates for plain `Eternal` ("Eternal II" scores
+    # 0.875 against it), and four survivors is an ambiguity that refused an item
+    # on screen.
     #
     # Asking instead whether `want` could have PRODUCED each reading is
-    # directional and settles it: `Eternal` cannot produce "Eternal II".
-    # Applied only when it actually narrows, so a card whose read is damaged in
-    # a way screen_trader/reading.py does not model still reaches the artwork rather
+    # directional and settles it: `Eternal` cannot produce "Eternal II". Applied
+    # only when it actually narrows, so a card whose read is damaged in a way
+    # screen_trader/reading.py does not model still reaches the artwork rather
     # than vanishing from the grid.
     explained = [
         (row_y, column)
@@ -517,13 +483,11 @@ def search_candidates(driver, reader, want) -> list[tuple[int, int]]:
     ]
     hits = explained if explained else [(row_y, column) for row_y, column, _ in read]
 
-    # Every hit is ranked, not just contested ones. Skipping the picture when the
-    # text matched exactly ONE card is the same mistake in a smaller costume:
-    # measured, a grid holding a single `Summer_Stickers_K_2023` was tapped
-    # straight into the offer for a `Stickers_G_2024` line, because both cards
-    # print "Stickers" on a grey COMMON plate and nothing else was consulted.
-    # The tap also emptied that plan line, so the walk that would have found the
-    # right card never ran and the leg died holding a Knife it was never owed.
+    # Every hit is ranked, not just contested ones. Measured: a grid holding a
+    # single `Summer_Stickers_K_2023` was tapped straight into the offer for a
+    # `Stickers_G_2024` line - both print "Stickers" on a grey COMMON plate - and
+    # the tap emptied that plan line, so the walk that would have found the right
+    # card never ran.
     if not hits:
         return hits
     return _artwork_filter(frame, hits, want)
@@ -532,17 +496,15 @@ def search_candidates(driver, reader, want) -> list[tuple[int, int]]:
 def _looks_like_itself_filter(frame, hits: list, want) -> list:
     """Of ``hits``, the cards whose picture is at least plausibly ``want``.
 
-    Used where the item has no rivals to be ranked against, so there is no
-    forced choice to make - just a floor the card has to clear on its own
-    render. A card that cannot clear it was named by its text alone and the
-    text has already been shown to be the weakest evidence on the screen.
+    Used where the item has no rivals to be ranked against, so there is no forced
+    choice to make - just a floor the card has to clear on its own render.
     """
     from screen_trader.artwork import MIN_FIT, reference, similarity
 
     render = reference(want.image)
     if render is None:
         # No render fetched. Refusing here would strand the item over a network
-        # failure, which is not the same as evidence against the card.
+        # failure, which is not evidence against the card.
         return hits
 
     kept = []
@@ -569,12 +531,9 @@ def _artwork_filter(frame, hits: list, want) -> list:
 
     The written gates cannot separate a bot holding Stickers_G_2024,
     Stickers_G_2025 and Summer_Stickers_K_2023: same name, same COMMON plate, no
-    chroma chip. Refusing there was safe but sent every one of them down a grid
-    walk that then ate the trade's whole timeout.
-
-    Each card is ranked against the wanted item AND its lookalikes, and kept
-    only if the wanted item wins outright. Ranking is inside that supplied set,
-    never open-set.
+    chroma chip. Each card is ranked against the wanted item AND its lookalikes,
+    and kept only if the wanted item wins outright. Ranking is inside that
+    supplied set, never open-set.
     """
     from screen_trader.artwork import forced_choice
 
@@ -589,24 +548,19 @@ def _artwork_filter(frame, hits: list, want) -> list:
         if row.get("image")
     ]
     if not rivals:
-        # Nothing in the catalogue is KNOWN to read like this item. That is not
+        # Nothing in the catalogue is KNOWN to read like this item, which is not
         # the same as nothing being able to: the rival table is a model of how
-        # names misread, and a model is never complete. Treating "no listed
-        # lookalike" as "definitely safe" is how a card nobody looked at reached
-        # the offer - the leg that owed an `Eyeball`, which has no rival entry,
-        # tapped a `Fire Bear` and no picture was ever consulted.
-        #
-        # So the card still has to look like the thing it claims to be. This is
-        # a floor, not a ranking: there is nothing to rank against, and the item
-        # only has to clear MIN_FIT on its own render.
+        # names misread, and a model is never complete. A leg owing an `Eyeball`,
+        # which has no rival entry, tapped a `Fire Bear` with no picture ever
+        # consulted. So the card still has to clear MIN_FIT on its own render -
+        # a floor, not a ranking, since there is nothing to rank against.
         if not want.image:
             return hits
         return _looks_like_itself_filter(frame, hits, want)
     if not want.image:
-        # There ARE items that read identically and no picture to separate them.
-        # Handing the hits back unfiltered here said "all of these are fine",
-        # which is the opposite of what is known: none of them can be shown to
-        # be the right one. Refuse and let the walk try.
+        # Items that read identically and no picture to separate them. Handing
+        # the hits back unfiltered said "all of these are fine" when none of them
+        # can be shown to be the right one. Refuse and let the walk try.
         logger.info(
             "search_no_artwork item=%s rivals=%d candidates=%d",
             want.display_name,
@@ -646,11 +600,10 @@ def add_one_by_search(
 ) -> Search:
     """Add one of ``want`` via the search field, and say what happened.
 
-    Refuses on more than one surviving candidate rather than choosing. 391 items
+    Refuses on more than one surviving candidate rather than choosing: 391 items
     share a display name AND rarity AND chroma and differ only in artwork, so a
-    second survivor means the screen genuinely cannot tell them apart, and
-    tapping either would be guessing with someone's item. Which of the cards
-    survive is decided in search_candidates, by the picture.
+    second survivor means the screen genuinely cannot tell them apart. Which of
+    the cards survive is decided in search_candidates, by the picture.
     """
     for locate in range(LOCATE_ATTEMPTS):
         found = _locate_and_tap(driver, reader, want, clock, expect_new_slot)
@@ -658,16 +611,13 @@ def add_one_by_search(
             return found
         if locate == LOCATE_ATTEMPTS - 1:
             return Search.NOT_FOUND
-        # The card was found and the tap did not land. That means the grid moved
-        # between locating it and touching it, which is a thing the window does
-        # on its own: the partner adding an item re-renders it and drops the
-        # filter while LEAVING THE TYPED TEXT in the box, so the row that held
-        # the card now holds something else. Retrying the same coordinate cannot
-        # work; searching again can.
+        # The card was found and the tap did not land, so the grid moved between
+        # locating it and touching it: the partner adding an item re-renders it
+        # and drops the filter while LEAVING THE TYPED TEXT in the box. Retrying
+        # the same coordinate cannot work; searching again can.
         #
         # Safe to repeat because `_tap_until_it_lands` only returns False after
-        # measuring that the offer did NOT grow. Every path where a tap might
-        # have landed unseen returns True instead, so this cannot double-add.
+        # measuring that the offer did NOT grow, so this cannot double-add.
         logger.info(
             "search_grid_moved item=%s, searching again (%d)",
             want.display_name,
@@ -680,17 +630,15 @@ def _locate_and_tap(driver, reader, want, clock, expect_new_slot: bool) -> Searc
     """One pass: filter to ``want``, and tap the single card that survives."""
     hits: list[tuple[int, int]] = []
     for attempt in range(SEARCH_ATTEMPTS):
-        # Nothing coming back is two different things, and only one of them
-        # means the item is absent. The partner adding an item re-renders the
-        # window and drops the filter while LEAVING THE TYPED TEXT in the box,
-        # so the field looks untouched while the grid quietly goes back to
-        # showing everything - watching the box therefore sees nothing, which is
-        # how this was missed the first time. And a grid that has not painted
-        # yet looks exactly like a grid with no matches.
+        # Nothing coming back is two different things, and only one of them means
+        # the item is absent. The partner adding an item drops the filter while
+        # LEAVING THE TYPED TEXT in the box, so watching the box sees nothing -
+        # and a grid that has not painted yet looks exactly like a grid with no
+        # matches.
         #
         # Both are answered by the same question: did the grid change when the
-        # filter was typed. If it did and nothing matched, the item is not
-        # there. If it did not, nothing has been searched yet.
+        # filter was typed. If it did and nothing matched, the item is not there.
+        # If it did not, nothing has been searched yet.
         applied = type_search(driver, want.display_name, clock=clock)
         hits = search_candidates(driver, reader, want)
         if hits or applied:
@@ -707,37 +655,25 @@ def _locate_and_tap(driver, reader, want, clock, expect_new_slot: bool) -> Searc
         )
         # WHY it failed decides what to do next, and the two answers are
         # opposites. Nothing found means the filter could not reach the item and
-        # the walk is worth its cost. SEVERAL found means the search worked
-        # perfectly and the ARTWORK could not choose between the cards it
-        # returned - and the walk meets those same cards and faces that same
-        # choice. Measured live: a leg for `Eternal` searched cleanly, got four
-        # Eternals back, could not separate them, and then swiped through the
-        # whole inventory to arrive at the identical question, burning the
-        # trade's clock on the way.
+        # the walk is worth its cost. SEVERAL found means the ARTWORK could not
+        # choose between the cards - and the walk meets those same cards and
+        # faces that same choice, burning the trade's clock to get there.
         return Search.AMBIGUOUS if hits else Search.NOT_FOUND
 
     row_y, column = hits[0]
-    # Prove the cell AGAIN, on the frame the tap will be aimed at.
+    # Prove the cell AGAIN, on the frame the tap will be aimed at. Identity was
+    # settled about a second ago and the grid does not hold still for that: when
+    # the partner re-renders it the survivors stop being compacted to column 0
+    # and the whole inventory slides back underneath the coordinate.
     #
-    # Identity was settled on a frame captured at the top of this function, and
-    # everything since - reading eight labels, eight plates, eight chips - costs
-    # about a second. The grid does not hold still for it: the partner adding an
-    # item re-renders it and DROPS THE FILTER while leaving the typed text in
-    # the box, which is already documented at type_search. When that happens the
-    # survivors stop being compacted to column 0 and the whole inventory slides
-    # back underneath the coordinate.
-    #
-    # Measured live: a leg owing an `Eyeball` searched "Eyeball", got exactly
-    # one hit so the tap went to column 0, and a `Fire Bear` landed in the offer
-    # - the pets tab unfiltered has Fire Bear in column 0. It was never
-    # identified as anything; it was tapped unread. Re-reading one cell costs
-    # about 80ms against a one-second exposure, and a disagreement returns
-    # MISSED, which add_one_by_search already handles by searching again.
+    # Measured live: a leg owing an `Eyeball` got exactly one hit so the tap went
+    # to column 0, and a `Fire Bear` - column 0 of the unfiltered pets tab -
+    # landed in the offer, tapped unread. Re-reading one cell costs about 80ms
+    # and a disagreement returns MISSED, which add_one_by_search handles by
+    # searching again.
     frame = driver.screenshot()
     # With no reader there is nothing to re-read the cell with, which is the
-    # blind-tap case the tap helper already announces and _finish already
-    # backstops. Verifying is an improvement where it is possible, not a new
-    # requirement that removes a path.
+    # blind-tap case the tap helper already announces and _finish backstops.
     if reader is not None and not _cell_still_holds(frame, reader, row_y, column, want):
         logger.info(
             "grid_reflowed the cell at row=%d col=%d is no longer %s",
@@ -761,12 +697,9 @@ def _locate_and_tap(driver, reader, want, clock, expect_new_slot: bool) -> Searc
 # A tap can be swallowed: the grid reflows as items land, and the card that was
 # under the finger a moment ago has moved. Watched rather than waited out -
 # offer_count is 0.02ms against a capture at ~13ms, so confirming costs a
-# fraction of the blind sleep it replaces and usually returns sooner.
-#
-# MEASURED: a leg filling three slots identified two of them at artwork margins
-# of 0.863 and 0.965, tapped the third, slept, and reported success. The miss
-# only surfaced at the end as "tapped but not in the offer", by which point the
-# whole leg was lost to BOT_MISSING_ITEMS.
+# fraction of the blind sleep it replaces. Measured: a leg tapped its third slot,
+# slept, and reported success; the miss only surfaced at the end as "tapped but
+# not in the offer", by which point the leg was lost to BOT_MISSING_ITEMS.
 TAP_CONFIRM_S = 0.08
 TAP_CONFIRM_TRIES = 8
 TAP_ATTEMPTS = 3
@@ -778,25 +711,23 @@ def _tap_until_it_lands(
     """Tap, and confirm the offer actually grew. False when it never does.
 
     What "grew" means depends on which unit this is. A FIRST unit opens a slot,
-    and slots are counted from pixels alone (0.02ms). A SECOND unit of an item
-    already in the offer lands inside the slot it is in and leaves the slot
-    count alone - so there the quantity badges are read instead, which costs an
-    OCR pass but is the only thing that actually changes.
+    and slots are counted from pixels alone. A SECOND unit of an item already in
+    the offer lands inside the slot it is in and leaves the slot count alone, so
+    there the quantity badges are read instead.
 
-    Watching the wrong one of those two is not a small error in either
-    direction: demanding a new slot for a second unit calls a good tap a miss
-    and abandons the rest of the quantity, and NOT checking at all reports every
-    such tap as landed without anything having looked.
+    Watching the wrong one of those two is not a small error in either direction:
+    demanding a new slot for a second unit calls a good tap a miss and abandons
+    the rest of the quantity, and NOT checking at all reports every such tap as
+    landed without anything having looked.
     """
     from screen_trader.trade_window import badges_readable, offer_count, offer_units
 
     def measure() -> int | None:
         """How much is in the offer, or None when the badges cannot say.
 
-        `quantity_from_badge` reads an unreadable badge as ONE, which is right
-        for a slot holding a single item and wrong here: a stack whose badge did
-        not read looks like it never grew, so every retry taps again - and each
-        of those taps really does deposit another item. Not knowing has to be
+        `quantity_from_badge` reads an unreadable badge as ONE, so a stack whose
+        badge did not read looks like it never grew and every retry taps again -
+        each of those taps really depositing another item. Not knowing has to be
         distinguishable from not having changed.
         """
         frame = driver.screenshot()
@@ -824,14 +755,14 @@ def _tap_until_it_lands(
     for attempt in range(TAP_ATTEMPTS):
         seen = measure()
         if seen is None:
-            # The badges stopped reading mid-flight. Tapping again on that is
+            # The badges stopped reading mid-flight; tapping again on that is
             # how one item becomes three.
             logger.info("tap_gave_up at=(%d,%d) the badges stopped reading", x, y)
             return True
         if attempt and seen > before:
             # The previous tap landed after its own budget ran out. Tapping
-            # again here would put a SECOND unit in - an over-offer, which
-            # _finish does not look for because it only counts shortfalls.
+            # again would put a SECOND unit in - an over-offer, which _finish
+            # does not look for because it only counts shortfalls.
             logger.info("tap_landed_late at=(%d,%d) attempt=%d", x, y, attempt)
             return True
         driver.tap(x, y)
@@ -860,20 +791,15 @@ def add_plan(
     returns, so a swallowed tap is caught rather than waited out.
 
     The grid is sorted by rarity then display name, so one top-to-bottom walk
-    meets every planned item exactly once. Adding item by item instead restarts
-    the search each time, and since it only scrolls forward it silently misses
-    anything above where the previous item was found.
+    meets every planned item exactly once. Adding item by item instead only
+    scrolls forward, so it silently misses anything above where the previous item
+    was found.
 
-    Returns {plan key: added_count}; raises if anything was never seen,
-    because a partially filled offer is worse than a refused one.
-
-    Keyed by the plan line's IDENTITY rather than by the name on the card. The
-    bot chooses its own cards and proves each one against the full lookalike
-    field before it taps, so at this point it KNOWS what went in - and a leg can
-    hold Stickers_G_2024, Stickers_G_2025 and Summer_Stickers_K_2023 at once,
-    all three printing "Stickers". Returning the printed name threw that
-    knowledge away and left the offer to be identified all over again from
-    pixels, which is the one reading that cannot tell those three apart.
+    Returns {plan key: added_count}; raises if anything was never seen, because a
+    partially filled offer is worse than a refused one. Keyed by the plan line's
+    IDENTITY rather than by the name on the card: a leg can hold
+    Stickers_G_2024, Stickers_G_2025 and Summer_Stickers_K_2023 at once, all
+    three printing "Stickers", and the pixels cannot tell those apart afterwards.
     """
     from screen_trader.clock import SystemClock
     from screen_trader.trade_plan import best_match, matches, plan_order
@@ -881,10 +807,9 @@ def add_plan(
 
     clock = clock or SystemClock()
     # What was already in the offer before this touched anything. The read-back
-    # at the end could only ever see a SHORTFALL, so a tap that landed twice -
-    # or a card that was not this plan's - passed the grid's own check and only
-    # the API stopped it. Counted from a baseline rather than assumed to be
-    # zero, because a leg can be filled in more than one pass.
+    # at the end could only ever see a SHORTFALL, so a tap that landed twice - or
+    # a card that was not this plan's - passed the grid's own check. A baseline
+    # rather than zero, because a leg can be filled in more than one pass.
     started_with = offer_units(driver.screenshot(), reader, "bot") if reader else None
 
     # A leg can hold weapons AND pets, which live on different tabs, so each tab
@@ -909,18 +834,16 @@ def add_plan(
     added: dict[str, int] = {}
     last_signature = None
 
-    # Search first. It reaches any item in about a second, needs no scrolling,
-    # and cannot walk past one. Whatever it cannot resolve falls through to the
-    # walk below, which is slower but meets every card on the way.
+    # Search first: it reaches any item in about a second and cannot walk past
+    # one. Whatever it cannot resolve falls through to the walk below, which is
+    # slower but meets every card on the way.
     unwalkable: set[str] = set()
     for item in plan:
         name = item.key
         while outstanding.get(name, 0) > 0:
             # Whether THIS item still has to open a slot of its own. Keyed by
             # identity: three plan lines can share one display name, and keying
-            # the question by the name answered it for the wrong line - two of
-            # the three taps then went unconfirmed and were reported as landed
-            # without anything having looked.
+            # the question by the name answered it for the wrong line.
             first = added.get(name, 0) == 0
             outcome = add_one_by_search(
                 driver, reader, item, clock=clock, expect_new_slot=first
@@ -930,20 +853,18 @@ def add_plan(
                     unwalkable.add(name)
                 break
             added[name] = added.get(name, 0) + 1
-            # Satisfied lines are REMOVED, not zeroed. _finish raises on a
-            # non-empty dict, and {"Rainbow": 0} is non-empty, so leaving the
-            # key behind makes a completely successful add report that it never
-            # found the item. The walk pops for the same reason.
+            # Satisfied lines are REMOVED, not zeroed: _finish raises on a
+            # non-empty dict, and {"Rainbow": 0} is non-empty, so leaving the key
+            # behind makes a successful add report it never found the item.
             if outstanding[name] - 1 == 0:
                 del outstanding[name]
             else:
                 outstanding[name] -= 1
 
     if unwalkable:
-        # The walk cannot answer what the search already could not. Refusing
-        # here costs the caller a cancelled leg instead of a cancelled leg
-        # PLUS a full scroll of the inventory, which is what pushed these into
-        # the backend's trade timeout.
+        # The walk cannot answer what the search already could not. Refusing here
+        # costs a cancelled leg instead of a cancelled leg PLUS a full scroll of
+        # the inventory, which is what pushed these into the backend's timeout.
         logger.info(
             "walk_skipped items=%s could not be told apart from their lookalikes",
             sorted(unwalkable),
@@ -984,10 +905,8 @@ def add_plan(
                     continue
                 # The written gates got it this far; the picture still has to
                 # agree. Without this the walk undid the refusal search had just
-                # made: search_candidates declined a `Summer_Stickers_K_2023`
-                # standing in for a `Stickers_G_2024`, add_plan fell through to
-                # here, and the walk tapped that very card - same label, same
-                # COMMON plate, no chroma chip, and nothing left looking at it.
+                # made and tapped the very card search_candidates declined - same
+                # label, same COMMON plate, no chroma chip.
                 if not _artwork_filter(frame, [(row_y, column)], candidate):
                     logger.info(
                         "walk_artwork_rejected item=%s row=%d col=%d",
@@ -1007,10 +926,9 @@ def add_plan(
 
                 for unit in range(wanted):
                     # Confirmed, the same way the search path confirms its own.
-                    # This loop used to tap and sleep and count it as added, and
-                    # the count is what the OFFER is now reported from - so a
-                    # swallowed tap here became a claim, in the report the API
-                    # judges, that an item is in the window when it is not.
+                    # The count is what the OFFER is reported from, so a
+                    # swallowed tap here becomes a claim to the API that an item
+                    # is in the window when it is not.
                     if not _tap_until_it_lands(
                         driver,
                         x,
@@ -1075,32 +993,18 @@ def _finish(
     if outstanding:
         raise GridReadError(f"never found in the grid: {outstanding}")
 
-    # "The card changed" is not "the item is in the offer" — seen live, this
+    # "The card changed" is not "the item is in the offer" - seen live, this
     # reported adding Sandy against an offer that did not hold it.
     #
-    # Matched the way every other label comparison in the agent is, because this
-    # one reads the SAME text twice through OCR and demanded the two agree
-    # exactly. Measured live: the bot found and tapped `Gifts` at margin 0.666,
-    # the offer slot then read "gifs", and a trade the bot had got right was
-    # cancelled as BOT_MISSING_ITEMS. Identity is not being decided here - that
-    # was settled by the artwork before the tap - so a near miss is an OCR slip,
-    # not a different item.
-    # The comparison is the NAME GATE, not a similarity score.
-    #
-    # A symmetric score cannot tell a slip from a different item, and the
-    # difference matters most exactly where the items are worth most. `Eternal
-    # III` scores 0.947 against `Eternal II`, `Sparkle10` 0.941 against
-    # `Sparkle1`, `CandyCorn` 1.000 against `Candy Corn` - 487 same-tab pairs
-    # clear the 0.72 floor, so for those this check waved a wrong item through
-    # and the unit count matched too. It caught the `Fire Bear` tapped for an
-    # `Eyeball` only because that pair happens to score 0.40.
-    #
-    # `matches` is directional: it asks whether the wanted item could have been
-    # READ as this label. That keeps the OCR-slip tolerance this check exists
-    # for - `Gifts` read back as "gifs" still passes - while refusing a longer
-    # name the item cannot produce. Rarity and chroma are passed as the plan's
-    # own, because the offer read gives no plate and this is re-checking the
-    # name, not re-deciding the item.
+    # The comparison is the NAME GATE, not a similarity score. A symmetric score
+    # cannot tell an OCR slip from a different item: `Eternal III` scores 0.947
+    # against `Eternal II` and `CandyCorn` 1.000 against `Candy Corn`, and 487
+    # same-tab pairs clear the 0.72 floor. `matches` is directional - it asks
+    # whether the wanted item could have been READ as this label - so the OCR
+    # slip this check exists for (`Gifts` read back as "gifs") still passes while
+    # a longer name the item cannot produce is refused. Rarity and chroma are the
+    # plan's own, because the offer read gives no plate and this re-checks the
+    # name, not the item.
     from screen_trader.trade_plan import matches, wants_chroma
     from screen_trader.trade_window import read_offer
 
@@ -1128,9 +1032,8 @@ def _finish(
         )
 
     # And nothing MORE than was meant to go in. A shortfall loses the bot a
-    # trade; an excess gives away an item nobody asked for, and this check used
-    # to be blind to it in both of the ways it can happen - a tap that landed
-    # twice, and a card that was not this plan's at all.
+    # trade; an excess gives away an item nobody asked for, in either of the two
+    # ways it happens - a tap that landed twice, or a card not this plan's.
     if started_with is not None:
         from screen_trader.trade_window import offer_units
 
@@ -1138,11 +1041,10 @@ def _finish(
         expected = started_with + sum(added.values())
         if now != expected:
             # Both directions, because the per-item check above cannot see
-            # either one when two plan lines share a display name: `Stickers`
-            # appears on three different items, so ONE slot holding one unit
-            # satisfies the "did each of them land" question for all three.
-            # MEASURED: a withdrawal of two different Stickers reported both
-            # added with one in the window.
+            # either one when two plan lines share a display name: ONE slot
+            # holding one unit satisfies "did each of them land" for all three
+            # `Stickers`. Measured: a withdrawal of two different Stickers
+            # reported both added with one in the window.
             raise GridReadError(
                 f"the offer holds {now} item(s), {expected} were meant to be in it"
                 f" (it started with {started_with} and {sum(added.values())} were added)"
@@ -1165,9 +1067,9 @@ PLATE_MAX_H = 26
 ROW_CLUSTER_TOLERANCE = 8
 
 
-# A plate is a bright band with a dark gutter above and below it, whatever its
+# A plate is a bright band with a dark gutter above and below it whatever its
 # rarity: measured 48 -> 117 -> 33 down a grey COMMON plate and 48 -> 205 -> 33
-# down a coloured one. Brightness therefore finds plates that saturation cannot.
+# down a coloured one, so brightness finds plates that saturation cannot.
 PLATE_BRIGHT_V = 70
 PLATE_GAP_V = 60
 PLATE_BAND_MIN_H = 9
@@ -1219,8 +1121,7 @@ def detect_row_ys(frame: np.ndarray) -> list[int]:
 
     The grid scrolls continuously, so rows do not sit at fixed offsets: the same
     inventory was seen with plates at y272/379 and later at y218/325/433. Any
-    constant row position is therefore only right at one scroll position, which
-    is how a scan came back with 'X' for a card that was plainly on screen.
+    constant row position is only right at one scroll position.
     """
     import cv2
 
@@ -1243,11 +1144,10 @@ def detect_row_ys(frame: np.ndarray) -> list[int]:
         if min_w <= w <= max_w and min_h <= h <= max_h and x < grid_right:
             ys.append(int(y))
     # Both readings, always. The saturation mask cannot see a grey COMMON plate
-    # at all, and brightness alone is noisier off-grid, so neither is complete:
-    # a live two-Stickers search had the mask return a single spurious row at
-    # y321 while the real plates sat at y277, and falling back only when the
-    # mask found NOTHING meant that frame was never re-read. A row missed here
-    # is an item the bot reports as one it does not own.
+    # at all and brightness alone is noisier off-grid, so neither is complete: a
+    # live search had the mask return a single spurious row at y321 while the
+    # real plates sat at y277. A row missed here is an item the bot reports as
+    # one it does not own.
     ys.extend(_rows_by_brightness(frame))
     if not ys:
         return []

@@ -1,8 +1,7 @@
 """The whole resolver: a label crop and an icon crop in, an item id or a refusal out.
 
-Sits behind the same call site the RapidOCR reader is used from, so the reader
-stays available as a fallback rather than being deleted on the strength of a
-matcher that has not yet earned it.
+Sits behind the same call site as the RapidOCR reader, which stays available as
+a fallback.
 """
 
 from __future__ import annotations
@@ -19,20 +18,8 @@ from screen_trader.resolver.vocabulary import CatalogueItem, Vocabulary
 logger = logging.getLogger(__name__)
 
 # Below this the text stage has not identified a string and the reader is asked
-# instead.
-#
-# Measured on 265 grid cells from 24 real trade-window frames, and against the
-# whole catalogue rendered and then deliberately degraded:
-#
-#   floor  real coverage   clean   blur3+noise8   blur5+noise14
-#   0.82        23.0%      0 wrong    0 wrong        0 wrong
-#   0.70        35.1%      0 wrong    0 wrong        3 wrong
-#   0.60        51.7%      0 wrong    4 wrong       31 wrong
-#
-# 0.70 because every real capture is far cleaner than the blur5 condition that
-# produced those three, and each card the templates answer is a card kept away
-# from the reader that returns `Eternal Il` for `Eternal II`. Below 0.70 the
-# error count climbs fast, which is where this stops being a good trade.
+# instead. 0.70 answers 35.1% of real cells and is only wrong under blur far
+# heavier than any real capture; 0.60 answers 51.7% but is wrong 31 times there.
 MIN_TEXT_SCORE = 0.70
 # And below this gap to the runner-up, two strings are too close to separate.
 MIN_TEXT_MARGIN = 0.03
@@ -63,15 +50,12 @@ def resolve(
     card_rarity: str | None = None,
     card_is_chroma: bool | None = None,
 ) -> Resolution:
-    """``card_rarity`` and ``card_is_chroma`` are read off the plate itself.
+    """Resolve one card to a catalogue item, or refuse.
 
-    They are free and they are hard gates, so they run before the picture does.
-    The plate is the rarity colour and the chip above it says chroma, and the
-    existing window code already extracts both - so a leg holding twenty
-    `Stickers` is usually cut to a handful before any render is fetched. It
-    also covers the eleven Chroma items whose catalogue render cannot be
-    fetched at all: chroma is settled by the chip, never by a picture that does
-    not exist.
+    ``card_rarity`` and ``card_is_chroma`` are read off the plate itself - free,
+    and hard gates - so they run before the picture does. They also cover the
+    eleven Chroma items whose catalogue render cannot be fetched at all: chroma
+    is settled by the chip, never by a picture that does not exist.
     """
     picked = match.best(label_crop, index)
     text, score, margin, source = None, 0.0, 0.0, ""

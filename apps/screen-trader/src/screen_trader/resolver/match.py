@@ -1,8 +1,8 @@
 """Crop in, ranked plate strings out.
 
-Two passes on purpose. The hash pass is cheap and only has to keep the right
-answer somewhere in the shortlist; the correlation pass is the one that decides,
-and it runs over a few dozen candidates rather than all 710.
+Two passes on purpose: the cheap hash pass only has to keep the right answer
+somewhere in the shortlist, and the correlation pass that decides then runs over
+a few dozen candidates rather than all 710.
 """
 
 from __future__ import annotations
@@ -14,8 +14,7 @@ import numpy as np
 from screen_trader.resolver import canvas
 from screen_trader.resolver.index import ResolverIndex, phash_bits
 
-# How many the hash pass hands to the correlation pass. Measured against the
-# real corpus; see BUILD-LOG.
+# How many the hash pass hands to the correlation pass; see BUILD-LOG.
 SHORTLIST = 48
 
 
