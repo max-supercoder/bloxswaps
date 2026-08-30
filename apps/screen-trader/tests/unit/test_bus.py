@@ -6,6 +6,7 @@ import json
 
 import pytest
 
+from screen_trader.resolver.bootstrap import resolver_status
 from screen_trader.version import agent_version
 from screen_trader.bus import RECONNECT_MAX_DELAY_S, BotBus, BusError
 from screen_trader.clock import FakeClock
@@ -56,6 +57,7 @@ def test_connect_authenticates_the_way_the_lua_does() -> None:
             "authToken": "token",
             "jobId": "job-1",
             "agentVersion": agent_version(),
+            "resolver": resolver_status(),
             "type": "on_connect",
             "botId": "11547314364",
         }

@@ -489,7 +489,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
 
   async handle(message: OnConnectMessage, ws: BotWebSocket): Promise<void> {
     try {
-      const { id: botId, authToken, jobId, agentVersion } = message;
+      const { id: botId, authToken, jobId, agentVersion, resolver } = message;
 
       this.log("info", "Bot connection attempt", {
         botId,
@@ -525,6 +525,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
       // Same rule, same reason: a downgraded agent must not inherit the version the
       // previous process reported.
       this.ctx.botService.setReportedAgentVersion(botId, agentVersion ?? null);
+      this.ctx.botService.setReportedResolver(botId, resolver ?? null);
 
       // Register with WebSocket manager
       this.wsManager.addBot(botId, ws);

@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from screen_trader.clock import Clock, SystemClock
+from screen_trader.resolver.bootstrap import resolver_status
 from screen_trader.version import agent_version
 
 logger = logging.getLogger(__name__)
@@ -94,6 +95,7 @@ class BotBus:
                 "authToken": self.auth_token,
                 "jobId": job_id,
                 "agentVersion": agent_version(),
+                "resolver": resolver_status(),
             },
         )
         self._failures = 0

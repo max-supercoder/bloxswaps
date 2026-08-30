@@ -110,6 +110,12 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   // id: it is only true while that process holds the socket, so a column would outlive the fact.
   private readonly agentVersionByBot = new Map<Bot["id"], string>();
 
+  // Whether that agent's item-name resolver actually loaded. It degrades to plain OCR silently
+  // and keeps trading, so the only symptom on its own is cards being refused.
+  private readonly resolverByBot = new Map<Bot["id"], string>();
+  // Alerted once per bot per state, so a reconnect loop cannot spam the webhook.
+  private readonly resolverAlerted = new Map<Bot["id"], string>();
+
   // Each bot's last presence reading, which checkBotPresence otherwise only alerts on. Absent until
   // a check has actually run for that bot — the read model reports that as not measured, not false.
   private readonly inGameByBot = new Map<
@@ -237,6 +243,39 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       return;
     }
     this.agentVersionByBot.set(botId, version);
+  }
+
+  /** What the agent's resolver reported: ready:<n>:<icons>, stale:<n>, or degraded:<reason>. */
+  reportedResolver(botId: Bot["id"]): string | null {
+    return this.resolverByBot.get(botId) ?? null;
+  }
+
+  setReportedResolver(botId: Bot["id"], status: string | null): void {
+    if (status === null) {
+      this.resolverByBot.delete(botId);
+      return;
+    }
+    this.resolverByBot.set(botId, status);
+    if (status.startsWith("ready")) {
+      this.resolverAlerted.delete(botId);
+      return;
+    }
+    // A bot that keeps trading with a half-loaded resolver identifies items by OCR alone, which
+    // is what the resolver exists to replace. Said once per state, not per reconnect.
+    if (this.resolverAlerted.get(botId) === status) return;
+    this.resolverAlerted.set(botId, status);
+    this.prisma.bot
+      .findUnique({ where: { id: botId }, select: { name: true, image: true } })
+      .then((bot) => {
+        if (!bot) return;
+        this.notificationService.queueBotNotification(
+          bot,
+          `Item-name resolver is not fully loaded (\`${status}\`). The bot is still trading, but it is identifying cards by OCR alone - rebuild and redeploy the resolver index.`,
+          VIP_SERVER_WEBHOOK,
+          0xfee75c,
+        );
+      })
+      .catch(() => {});
   }
 
   /** Reconnect progress for the ops read model — null until this bot has had an attempt. */
