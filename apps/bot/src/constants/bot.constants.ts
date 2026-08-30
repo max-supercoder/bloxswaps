@@ -82,6 +82,14 @@ export const EMULATOR_SSH_TIMEOUT_MS = 120 * 1000;
 export const EMULATOR_RESTART_WRAPPER_PATH =
   "C:\\bloxswaps\\restart-emulator.ps1";
 
+// Restarts ONE bot's screen-trading agent, by ending and re-running that bot's own scheduled task.
+// Same fixed-path reasoning as the emulator wrapper above.
+export const AGENT_RESTART_WRAPPER_PATH = "C:\\bloxswaps\\restart-agent.ps1";
+
+// The build every agent bot should be running. Unset means the whole agent-restart path is off: a
+// bot is only ever restarted for being on a DIFFERENT version, never for an unknown one.
+export const AGENT_TARGET_VERSION_ENV = "AGENT_TARGET_VERSION";
+
 // The other two host-side scripts setup-host.ps1 installs, at the same fixed location.
 export const EMULATOR_INVENTORY_SCRIPT_PATH =
   "C:\\bloxswaps\\emulator-inventory.ps1";

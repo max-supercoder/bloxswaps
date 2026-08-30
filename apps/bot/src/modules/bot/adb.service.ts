@@ -8,6 +8,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import {
   ADB_COMMAND_TIMEOUT_MS,
+  AGENT_RESTART_WRAPPER_PATH,
   EMULATOR_RESTART_WRAPPER_PATH,
   EMULATOR_SSH_TIMEOUT_MS,
 } from "../../constants/bot.constants";
@@ -21,6 +22,14 @@ export class AdbRemoteDisabledError extends Error {}
 
 // The host's restart task is a singleton, so it refuses while another instance is mid power-cycle
 export class EmulatorRestartBusyError extends Error {}
+
+// The host has no agent task for this bot. Only a roster push fixes it, so retrying is pointless
+// and counting it a failed attempt would disable a bot for a mistake it did not make.
+export class AgentNotConfiguredError extends Error {}
+
+// The agent task never started - an interactive task cannot run with nobody logged on, and schtasks
+// reports success anyway. A host fault, not this bot's, so it must not be scored against it.
+export class AgentRestartUnavailableError extends Error {}
 
 /**
  * Service for handling ADB operations to reconnect bots
@@ -229,6 +238,41 @@ export class AdbService {
         `${ip} is already power-cycling another emulator, so ${adbPort} was not restarted`,
       );
     this.logger.warn(`Emulator power-cycle triggered for ${ip}:${adbPort}`);
+  }
+
+  /**
+   * Restart one bot's screen-trading agent on its host.
+   *
+   * Only the agent process: the emulator and the game are left alone, because the agent's own
+   * launcher injects the cookie and joins. Throws AgentNotConfiguredError when the host has no task
+   * for this bot, which no amount of retrying can fix.
+   */
+  async restartAgent(ip: Bot["ip"], botName: Bot["name"]): Promise<void> {
+    const output = await this.executeSshCommand(ip, [
+      "powershell",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      AGENT_RESTART_WRAPPER_PATH,
+      "-BotName",
+      botName,
+    ]);
+    if (output.includes("AGENT_NOT_CONFIGURED"))
+      throw new AgentNotConfiguredError(
+        `${ip} has no agent task for ${botName} - push a roster and run register-agents.ps1`,
+      );
+    // The task never reached Running. Most likely nobody is logged on to the host, which is a host
+    // fault rather than this bot's, so the caller must not charge it a failed attempt.
+    if (output.includes("TIMEOUT_WAITING_FOR_TASK"))
+      throw new AgentRestartUnavailableError(
+        `${ip} did not start the agent task for ${botName} - is anyone logged on?`,
+      );
+    if (!output.includes("OK"))
+      throw new Error(
+        `Agent restart for ${botName} on ${ip} failed: ${output}`,
+      );
+    this.logger.warn(`Agent restart triggered for ${botName} on ${ip}`);
   }
 
   /**

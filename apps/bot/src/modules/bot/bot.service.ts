@@ -28,6 +28,7 @@ import {
 import { WebSocket } from "ws";
 import type { BotWebSocket } from "../../common/types/connection.types";
 import {
+  AGENT_TARGET_VERSION_ENV,
   BOT_CONNECTION_TIMEOUT_DURATION,
   RECONNECT_STABLE_WINDOW_MS,
   RECONNECT_STUCK_TIMEOUT_MS,
@@ -40,6 +41,8 @@ import type { SettlementCorruptMessage } from "../websocket/schemas";
 import {
   AdbRemoteDisabledError,
   AdbService,
+  AgentNotConfiguredError,
+  AgentRestartUnavailableError,
   EmulatorRestartBusyError,
 } from "./adb.service";
 import { VipServerService } from "./vip-server.service";
@@ -100,6 +103,10 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
   // Reported by the lua on connect — the one identity of the bot's server that needs no cookie
   private readonly jobIdByBot = new Map<Bot["id"], string>();
+
+  // Reported by the agent on connect — the build its process is running. In memory like the job
+  // id: it is only true while that process holds the socket, so a column would outlive the fact.
+  private readonly agentVersionByBot = new Map<Bot["id"], string>();
 
   // Each bot's last presence reading, which checkBotPresence otherwise only alerts on. Absent until
   // a check has actually run for that bot — the read model reports that as not measured, not false.
@@ -206,6 +213,22 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       return;
     }
     this.jobIdByBot.set(botId, jobId);
+  }
+
+  /**
+   * The build the agent process reported on connect. Null for a lua bot, which never
+   * sends one, and for an agent that predates the field — absent means unknown, not stale.
+   */
+  reportedAgentVersion(botId: Bot["id"]): string | null {
+    return this.agentVersionByBot.get(botId) ?? null;
+  }
+
+  setReportedAgentVersion(botId: Bot["id"], version: string | null): void {
+    if (version === null) {
+      this.agentVersionByBot.delete(botId);
+      return;
+    }
+    this.agentVersionByBot.set(botId, version);
   }
 
   /** Reconnect progress for the ops read model — null until this bot has had an attempt. */
@@ -688,6 +711,11 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
         if (this.isReconnectSuperseded(botId, token)) return;
 
         await this.initializeBot(bot, cookie);
+        // An agent bot launched nothing — initializeBot returns before touching the device, because
+        // the supervisor on its host owns that. Holding a launch slot through the wait below would
+        // block real relaunches on the same host for the whole connection timeout while this
+        // attempt does nothing but wait. Idempotent, so the finally still runs harmlessly.
+        if (bot.driver === BotDriver.AGENT) this.releaseLease(token);
         // Stamped after the launch, not before: initializeBot force-stops the app, so only a socket
         // opened past this point belongs to the instance we just started.
         const launchedAt = Date.now();
@@ -719,6 +747,8 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       if (
         error instanceof EmulatorRestartDeferredError ||
         error instanceof EmulatorRestartBusyError ||
+        error instanceof AgentNotConfiguredError ||
+        error instanceof AgentRestartUnavailableError ||
         error instanceof AdbRemoteDisabledError ||
         error instanceof LaunchSlotAbandonedError
       )
@@ -871,13 +901,40 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
     const { ip, adbPort, placeId, linkCode } = validateBotConnection(bot);
 
-    // A screen-reading agent owns its emulator from the host it runs on, and it
-    // is the supervisor there that starts it, injects the cookie and joins the
-    // game. Every step below would fight that: relaunching Roblox tears down the
-    // client the agent may be mid-trade in, and pushing Lua puts a second driver
-    // inside it. There is nothing for the backend to do here but wait for the
-    // agent's own on_connect.
-    if (bot.driver === BotDriver.AGENT) return;
+    // A screen-reading agent owns its emulator from the host it runs on: its own
+    // launcher injects the cookie and joins the game. So the recovery is to
+    // restart the agent and wait for its on_connect - every step below would
+    // fight it, relaunching Roblox under a client it may be mid-trade in and
+    // pushing Lua to put a second driver inside it.
+    // Restarted ONLY for being on a different build than the one we ship. An agent whose version we
+    // have not heard is never restarted: the map is in memory and filled on connect, so on a fresh
+    // bot-API boot nothing is known and startAllBots restarts nobody. Without that rule every deploy
+    // of this service would force-kill a fleet of healthy agents, some of them mid-trade.
+    if (bot.driver === BotDriver.AGENT) {
+      const target = process.env[AGENT_TARGET_VERSION_ENV]?.trim();
+      const reported = this.reportedAgentVersion(bot.id);
+      if (!target || !reported || reported === target) return;
+
+      // A dropped socket does not mean a dead agent: the trade FSM keeps driving the screen with the
+      // bus down. Between the commit tap and the claim the journal entry is still `pending`, and a
+      // pending entry is never auto-credited - so killing the process there moves the user's items
+      // with nothing that will pay them. The leg outlives the socket, so the DB is what to ask.
+      const holding = await this.prisma.botTrade.count({
+        where: { botId: bot.id, status: BotTradeStatus.IN_PROGRESS },
+      });
+      if (holding > 0) {
+        this.logger.warn(
+          `[RECONNECT] Bot ${bot.name} is stale but still holds ${holding} leg(s) - not restarting its agent`,
+        );
+        return;
+      }
+
+      this.logger.warn(
+        `[RECONNECT] Bot ${bot.name} runs ${reported}, target ${target} - restarting its agent`,
+      );
+      await this.adbService.restartAgent(bot.ip, bot.name);
+      return;
+    }
 
     // From the 3rd attempt, power-cycle the guest regardless of adb — a crash-looping app keeps adb
     // reachable, so an app-only relaunch never clears it and a reachability check alone would skip it.

@@ -17,7 +17,7 @@ $ErrorActionPreference = 'Stop'
 
 $dir = 'C:\bloxswaps'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
-foreach ($script in 'mumu-common.ps1', 'restart-emulator.ps1', 'mumu-restart-task.ps1', 'remap-adb.ps1', 'host-metrics.ps1', 'make-emulators.ps1', 'emulator-inventory.ps1', 'provision-emulator.ps1', 'provision-task.ps1') {
+foreach ($script in 'mumu-common.ps1', 'restart-emulator.ps1', 'mumu-restart-task.ps1', 'remap-adb.ps1', 'host-metrics.ps1', 'make-emulators.ps1', 'emulator-inventory.ps1', 'provision-emulator.ps1', 'provision-task.ps1', 'agent-run.ps1', 'restart-agent.ps1', 'register-agents.ps1') {
   $source = Join-Path $PSScriptRoot $script
   $target = Join-Path $dir $script
   # Re-running this from the install directory is the normal way to re-register the tasks after the
@@ -97,7 +97,19 @@ if ($TemplateIndex -ge 0) {
 }
 $config | ConvertTo-Json -Depth 5 | Set-Content $configPath -Encoding utf8
 
+# The screen-trader agent tree. No task is registered here: agents are one task PER BOT, and which
+# bots live on this host comes from a roster the bot service pushes, so register-agents.ps1 does it
+# after each push. Created, never overwritten - a re-run to pick up a script change must not wipe a
+# roster or a bot's settlement journals, same rule as host-config.json below.
+$agentDir = Join-Path $dir 'agent'
+New-Item -ItemType Directory -Force -Path $agentDir, (Join-Path $agentDir 'logs'), (Join-Path $agentDir 'settlements') | Out-Null
+$rosterPath = Join-Path $agentDir 'roster.json'
+if (-not (Test-Path $rosterPath)) {
+  [pscustomobject]@{ bots = @() } | ConvertTo-Json -Depth 5 | Set-Content $rosterPath -Encoding utf8
+}
+
 & (Join-Path $dir 'remap-adb.ps1')
 
 Write-Host "Installed to $dir. Tasks: MuMuRestartInstance + MuMuProvisionInstance (interactive, $env:USERNAME), MuMuAdbRemap (SYSTEM, 1 min)."
+Write-Host "Agent: $agentDir ready. Push a roster, then run register-agents.ps1 to create one task per bot."
 Write-Host "Firewall: TCP $ADB_PORT_BASE-$ceiling inbound from $BotEgressIp (indexes 0-$MAX_INSTANCE_INDEX)."
