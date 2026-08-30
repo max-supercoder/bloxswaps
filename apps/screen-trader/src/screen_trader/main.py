@@ -1,7 +1,7 @@
 """Agent entrypoint: thin poll loop over the Scene FSM (spec §18 / §36).
 
-Fleet ADB serial comes from the Bot row (``--name`` / ``--bot-id``), never a
-hardcoded port. Nest↔Python socket bus is not wired yet.
+The ADB serial comes from the Bot row (``--name`` / ``--bot-id``), never a
+hardcoded port.
 
 Usage:
   python -m screen_trader.main --name opbloxbm
@@ -21,7 +21,7 @@ from screen_trader.clock import SystemClock
 from screen_trader.join import launch_mm2
 from screen_trader.state import StateMachine, tick
 
-_PROJECT_ROOT = Path(__file__).resolve().parents[1]
+_PROJECT_ROOT = Path(__file__).resolve().parents[2]
 _PHASE0 = _PROJECT_ROOT / "scripts" / "phase0"
 
 logger = logging.getLogger(__name__)
@@ -49,7 +49,6 @@ def _build_driver(serial: str):
     except Exception as exc:
         logger.warning("kotone_driver_unavailable reason=%s; using AdbShellDriver", exc)
 
-    # Minimal ADB fallback for hosts without kotonebot.
     import subprocess
 
     import cv2

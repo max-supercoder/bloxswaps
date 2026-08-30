@@ -74,17 +74,15 @@ def detect_trade_request(
     """An INCOMING trade request is on screen.
 
     Anchored on the "NEW TRADE REQUEST FROM:" header, captured natively. The
-    1600x900 captures are kept behind it only for frames from before the density
-    change; on a live dpi-120 frame they score ~0.3.
+    1600x900 captures behind it are for pre-density-change frames only; on a
+    live dpi-120 frame they score ~0.3.
     """
     specs = _specs(root)
     return (
-        # The Accept button first: it exists ONLY while a request is incoming,
-        # it is a fixed size, and it carries no text that changes. The header
-        # anchor below contains the REQUESTER'S NAME, so it only ever matched
-        # the player it was captured from - measured 0.603 against a live
-        # request from another account, under its own 0.80 gate, while this
-        # button scored 1.000 on the same frame.
+        # The Accept button first: it exists ONLY while a request is incoming
+        # and carries no text that changes. The header anchor below contains the
+        # REQUESTER'S NAME, so it only matches the player it was captured from -
+        # 0.603 against another account's live request, where this scored 1.000.
         _hit(frame, specs, "tr_incoming_accept", threshold=0.85, color=True)
         or _hit(frame, specs, "tr_incoming_header", threshold=0.80)
         or _hit(frame, specs, "trade_request", threshold=0.80)
@@ -96,10 +94,9 @@ def detect_trade_request(
 def detect_trade_window_open(frame: np.ndarray, *, root: Path | None = None) -> bool:
     """Whether a trade window is on screen at all.
 
-    Anchored on the "YOUR OFFER" heading, which is present in every state of the
-    window. The 1600x900 full-frame captures cannot do this at 800x450: a live
-    trade window scored 0.35 against them and classify_scene called it ``lobby``
-    while a real trade was open on screen.
+    Anchored on the "YOUR OFFER" heading, present in every state of the window.
+    The 1600x900 full-frame captures cannot do this at 800x450: a live trade
+    window scored 0.35 against them and was classified as ``lobby``.
     """
     return _hit(frame, _specs(root), "tw_your_offer", threshold=0.80) is not None
 
@@ -110,10 +107,7 @@ def detect_trade_window(
     """Classify trade-window UI.
 
     Presence is decided by the native "YOUR OFFER" anchor, and state by the
-    button, in that order. The three full-frame captures this used to try first
-    are 1600x900 and score ~0.2 against an 800x450 render, so they could only
-    ever fail — 80ms of guaranteed-miss template matching on every tick, against
-    the 4.6ms the anchor costs.
+    button, in that order.
 
     Returns ``"open"`` when the window is present but its state is not one this
     can name. Callers must treat that as "observe, do not act": naming a state
@@ -124,29 +118,23 @@ def detect_trade_window(
         return None
 
     # Commit prompt first: it replaces the button entirely, so it must be tested
-    # before anything that reads the button's colour.
-    # ARE YOU SURE? is green and sits in the ACCEPT button's exact box, so the
-    # colour test cannot separate them — mistaking one for the other taps a
-    # COMMIT while believing it is an accept. The native capture scores 1.000;
-    # the 1600x900 crop managed only 0.744 here, six thousandths under its own
-    # threshold, so it is kept as a fallback and not relied on.
+    # before anything that reads the button's colour. ARE YOU SURE? is green and
+    # sits in the ACCEPT button's exact box, so mistaking one for the other taps
+    # a COMMIT while believing it is an accept.
     if (
         _hit(frame, specs, "tw_are_you_sure", threshold=0.80) is not None
         or _hit(frame, specs, "trade_window_are_you_sure", threshold=0.75) is not None
     ):
         return "confirm"
-    # Cooldown two ways. The notice itself is definitive where a native capture
-    # exists (1.000 against 0.29-0.35 elsewhere). Absence of a button is the
-    # fallback that needs no template: while the countdown runs, "Please wait (N)
-    # before accepting." replaces the ACCEPT button outright, so there is nothing
-    # to locate. Measured green inside the located button — empty 0.000, ready
-    # 0.90-0.93 — separates the rest.
     # This bot has already accepted and is waiting on the partner. Worth its own
     # state rather than falling through to "open": the button here is CANCEL, in
     # the same box as ACCEPT, and an agent that restarted mid-trade would
     # otherwise have no way to know it must not accept again.
     if _hit(frame, specs, "tw_cancel", threshold=0.80, color=True) is not None:
         return "bot_accepted"
+    # Cooldown two ways: the notice where a native capture exists (1.000 against
+    # 0.29-0.35 elsewhere), and otherwise the absence of a button, since "Please
+    # wait (N) before accepting." replaces ACCEPT outright while it runs.
     if _hit(frame, specs, "tw_cooldown", threshold=0.80) is not None:
         return "filled_cooldown"
     button = _hit(frame, specs, "tw_accept_ready", threshold=0.60, color=True) or _hit(
@@ -158,13 +146,11 @@ def detect_trade_window(
     width, height = button.size_wh
     if green_fraction(frame[y : y + height, x : x + width]) >= ACCEPT_READY_GREEN_FRACTION:
         return "filled_ready"
-    # Nothing on either side is a state worth naming, and it is read from the
-    # slots rather than a whole-frame template, so it holds at any resolution.
+    # Read from the slots, not a whole-frame template, so it holds at any size.
     if offer_count(frame, "bot") == 0 and offer_count(frame, "partner") == 0:
         return "empty"
-    # Window is up, items are in it, but the button is neither green nor
-    # counting down — a state with no native capture yet (CANCEL after this bot
-    # accepted). Naming it would be a guess.
+    # Window is up with items in it, but the button is neither green nor
+    # counting down. Naming that state would be a guess.
     return "open"
 
 
@@ -178,16 +164,9 @@ def detect_disconnect(
     live disconnect on another map. The button crop is the invariant part.
     """
     specs = _specs(root)
-    # The modal is only MOSTLY opaque - the map shows through it faintly - so
-    # the crop scores by how similar the map behind it is, not just by the
-    # button. Measured across 21 frames, matching at its own scale and origin:
-    #
-    #   with the modal      0.810  0.810  0.837  1.000  1.000
-    #   without it (16)     0.525 and below
-    #
-    # 0.85 sat inside the positive range and rejected three real disconnects,
-    # which left the bot sitting on a modal it could not see. The gap between
-    # the two populations is 0.525 to 0.810, so the bar goes in the middle.
+    # 0.75, not 0.85: the modal is only mostly opaque, so the map behind it
+    # drags the score down. Measured over 21 frames — 0.525 and below (absent)
+    # against 0.810-1.000 (present); 0.85 rejected three real disconnects.
     return _hit(frame, specs, "dc_reconnect", threshold=0.75) or _hit(
         frame, specs, "reconnect_button", threshold=0.75
     )
@@ -227,11 +206,9 @@ def request_sender_box(header: TemplateMatch) -> Box:
 def incoming_request_sender(frame: np.ndarray, reader) -> str:
     """Who sent the incoming trade request, or "" if unreadable.
 
-    Placed from the heading rather than from a stored box. MM2 moved the name
-    onto its own line, so the stored box now covers the HEADING - it read back
-    "NEW TRADE REQUEST FRC", which matches no username, and every request was
-    declined as an impersonator. The heading is the one part that matches
-    reliably, and everything in the panel is positioned from it.
+    Placed from the heading rather than a stored box: MM2 moved the name onto
+    its own line, so the stored box covered the HEADING, read back "NEW TRADE
+    REQUEST FRC", and every request was declined as an impersonator.
     """
     header = _hit(frame, _specs(None), "tr_incoming_header", threshold=0.70)
     if header is None:
@@ -240,14 +217,10 @@ def incoming_request_sender(frame: np.ndarray, reader) -> str:
 
 
 # Where Accept and Decline sit relative to the request heading, in units of the
-# heading itself. Measured on a live 800x450 request: two heading-heights below
-# its top, and 0.32 / 0.81 of its width across.
-#
-# Anchored on the heading because the buttons cannot be matched directly —
-# Roblox sizes a button's box with the layout and the glyphs inside it with the
-# device density, so a corpus crop of one is the wrong shape on any device with
-# a different density and peaks at 0.50. The heading is all text and scales as
-# one, so it still matches, and it carries the scale the offsets need.
+# heading itself: two heading-heights below its top, 0.32 / 0.81 of its width
+# across. Anchored on the heading because the buttons cannot be matched directly
+# — Roblox sizes a button's box with the layout and its glyphs with the device
+# density, so a corpus crop of one peaks at 0.50 on any other density.
 REQUEST_BUTTON_DY = 2.0
 REQUEST_BUTTON_DX = {"accept": 0.318, "decline": 0.806}
 
@@ -271,18 +244,17 @@ def handle_trade_request(
     clock: Clock | None = None,
     root: Path | None = None,
     timeout_s: float = 15.0,
-    settle_s: float = 0.5,
     frame: np.ndarray | None = None,
     reader=None,
     expected_sender: str | None = None,
 ) -> FlowStepResult:
     """Accept or decline a visible trade request.
 
-    ``expected_sender`` is who the bot is waiting on. Anyone else's request is
-    declined rather than accepted: opening a window with the wrong player takes
-    the bot out of the lobby and puts it in a trade the backend knows nothing
-    about. An unreadable name is not treated as a mismatch — it is left alone
-    for a later frame, because OCR failing is not evidence of an impostor.
+    ``expected_sender`` is who the bot is waiting on; anyone else is declined,
+    because opening a window with the wrong player takes the bot out of the
+    lobby and into a trade the backend knows nothing about. An unreadable name
+    is NOT a mismatch — OCR failing is not evidence of an impostor, so it is
+    left for a later frame.
     """
     clock = clock or SystemClock()
     if policy not in ("accept", "decline"):
@@ -295,10 +267,6 @@ def handle_trade_request(
     if hit is None:
         return FlowStepResult(ok=True, action="trade_request", detail="not_shown")
 
-    # Tap the button where it was found. A static coordinate is scaled by the
-    # frame's resolution ratio, and Roblox does not scale its UI that way: the
-    # same construction put the Reconnect tap 20px past its button. Refuse
-    # rather than tap a guessed point — a stray tap in the trade UI is not free.
     if policy == "accept" and expected_sender is not None and reader is not None:
         sender = incoming_request_sender(frame, reader)
         if sender:
@@ -310,6 +278,10 @@ def handle_trade_request(
                     "declining request from %r, waiting on %r", sender, expected_sender
                 )
 
+    # Tap the button where it was FOUND, or place it from the heading: a static
+    # coordinate is scaled by the frame's resolution ratio and Roblox does not
+    # scale its UI that way. If neither is located, refuse rather than guess -
+    # a stray tap in the trade UI is not free.
     native = "tr_incoming_accept" if policy == "accept" else "tr_incoming_decline"
     legacy = "trade_request_accept" if policy == "accept" else "trade_request_decline"
     button = _hit(frame, specs, native, threshold=0.80, color=True) or _hit(
@@ -326,9 +298,8 @@ def handle_trade_request(
         x, y = request_button(header, policy)
     driver.tap(x, y)
     taps = [(x, y)]
-    # No settle here. The loop below already polls at POLL_S for exactly the
-    # condition this slept for, so the sleep only guaranteed the fast case was
-    # never taken - on the critical path of every user-initiated trade.
+    # No settle here: the loop below already polls at POLL_S for exactly the
+    # condition a sleep would have waited out.
     deadline = clock.now() + timeout_s
     while clock.now() < deadline:
         frame = driver.screenshot()
@@ -415,10 +386,9 @@ def ensure_reconnect(
     if hit is None:
         return FlowStepResult(ok=True, action="reconnect", detail="not_shown")
 
-    # Tap where the button was actually found, not where a static target says it
-    # should be. The static coordinate is scaled by the frame's resolution ratio,
-    # but Roblox scales its UI on its own steps: at 800x450 that put the tap 20px
-    # low, just past the button's bottom edge, and the modal never cleared.
+    # Tap where the button was found, not at a static target: the static
+    # coordinate is scaled by the frame ratio while Roblox scales its UI on its
+    # own steps, which put the tap 20px past the button's bottom at 800x450.
     x, y = hit.center
     driver.tap(x, y)
     clock.sleep(settle_s)

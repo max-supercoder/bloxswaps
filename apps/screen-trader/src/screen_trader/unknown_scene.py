@@ -13,7 +13,7 @@ import numpy as np
 logger = logging.getLogger(__name__)
 
 # Stable repo-relative default; live scripts may override.
-_PROJECT_ROOT = Path(__file__).resolve().parents[1]
+_PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_UNKNOWN_DIR = _PROJECT_ROOT / "tests" / "fixtures" / "phase0" / "unknown-scenes"
 
 
