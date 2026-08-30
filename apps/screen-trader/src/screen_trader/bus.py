@@ -1,17 +1,13 @@
 """The agent's channel to the bot API, speaking the executor's own protocol.
 
-The backend has one way to know a bot exists: an ``on_connect`` frame on the
-/bot WebSocket. Sending it is not merely how the agent receives commands — it is
-what creates the bot's in-memory session, admits it to ``bots:live`` so trade
-legs can be allocated to it, and stops the reconnect loop treating a bot with no
-executor as a failing bot to power-cycle and eventually disable.
+The ``on_connect`` frame on the /bot WebSocket is the only way the backend
+learns a bot exists: it creates the in-memory session, admits the bot to
+``bots:live`` so trade legs can be allocated to it, and stops the reconnect loop
+power-cycling a bot it thinks has no executor.
 
-So this speaks exactly what the Lua speaks (websocket.luau): newline-free JSON
-frames, every one carrying ``type`` and ``botId``, requests answered with
-``bot_action_response`` echoing the request's ``messageId``.
-
-Receiving is non-blocking by design. A tick that blocks on the socket is a tick
-that cannot observe the screen, and the screen is the source of truth.
+Frames mirror websocket.luau: newline-free JSON, every one carrying ``type`` and
+``botId``, requests answered with ``bot_action_response`` echoing ``messageId``.
+Receiving never blocks — a tick stuck on the socket cannot watch the screen.
 """
 
 from __future__ import annotations
@@ -22,11 +18,12 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from screen_trader.clock import Clock, SystemClock
+from screen_trader.version import agent_version
 
 logger = logging.getLogger(__name__)
 
 # Frames are polled, never waited on. Zero would busy-spin the socket; this is
-# short enough to be invisible next to a 15-20 ms capture.
+# invisible next to a 15-20 ms capture.
 RECEIVE_TIMEOUT_S = 0.01
 
 # Reconnect backoff, mirroring websocket.luau's ladder.
@@ -52,9 +49,8 @@ class WebSocketClient(Protocol):
 class BotBus:
     """A connection to the bot API on behalf of one bot.
 
-    ``connect_fn`` builds the underlying socket; injecting it keeps this class
-    testable without a server and without importing the transport at module
-    import time.
+    ``connect_fn`` builds the underlying socket, so no transport is imported at
+    module import time and tests need no server.
     """
 
     url: str
@@ -84,11 +80,21 @@ class BotBus:
             self._note_failure()
             raise BusError(f"connect to {self.url} failed: {exc}") from exc
 
-        # jobId identifies the exact server instance. The Lua reads it from
-        # game.JobId; the agent cannot see it, so it sends empty rather than a
-        # stale value — the backend treats absent as "unknown", not "unchanged".
+        # jobId identifies the server instance; the agent cannot see it, so it
+        # sends empty. The backend treats absent as "unknown", not "unchanged".
+        #
+        # agentVersion is read HERE rather than passed in: reconnects call
+        # connect() with no arguments, and they are the common path, so a value
+        # captured at construction would be missing from every frame but the
+        # first.
         self.send(
-            "on_connect", {"id": self.bot_id, "authToken": self.auth_token, "jobId": job_id}
+            "on_connect",
+            {
+                "id": self.bot_id,
+                "authToken": self.auth_token,
+                "jobId": job_id,
+                "agentVersion": agent_version(),
+            },
         )
         self._failures = 0
 
@@ -140,8 +146,7 @@ class BotBus:
             try:
                 received.append(json.loads(raw))
             except (TypeError, ValueError):
-                # A frame we cannot parse is the API's problem, not a reason to
-                # drop a working socket.
+                # An unparseable frame is no reason to drop a working socket.
                 logger.warning("bus_frame_unparseable len=%s", len(raw or ""))
         return received
 
