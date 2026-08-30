@@ -17,6 +17,11 @@ export const blogPath = (locale: string, slug: string) =>
 
 export const blogIndexPath = (locale: string) => localePath(locale, "/blog");
 
+/// A tag has one slug across every language, so renaming it moves 21 URLs at once — which is why
+/// the CMS writes a redirect per locale rather than one.
+export const blogTagPath = (locale: string, slug: string) =>
+  localePath(locale, `/blog/tag/${slug}`);
+
 /// Picks a row for the requested locale, falling back to the English source rather than nothing.
 /// Shared so the CMS and the web app agree on what a missing translation falls back to.
 export const pickByLocale = <T extends { locale: string }>(
