@@ -373,4 +373,5 @@ enum ActivitySubject {
   CATEGORY
   AUTHOR
   TAG
+  BANNER
 }

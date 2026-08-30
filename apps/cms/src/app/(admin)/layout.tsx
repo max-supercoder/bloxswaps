@@ -9,6 +9,7 @@ const SECTIONS: Section[] = [
   { group: "Content", label: "Blog", href: "/posts", icon: "blog" },
   { group: "Content", label: "Page Content", href: null, icon: "pages" },
   { group: "Content", label: "Categories", href: null, icon: "categories" },
+  { group: "Content", label: "Banners", href: "/banners", icon: "banners" },
   { group: "Content", label: "Authors", href: null, icon: "authors" },
   { group: "System", label: "Settings", href: null, icon: "settings" },
 ];

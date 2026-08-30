@@ -3,6 +3,7 @@
 import { cn } from "@heroui/react";
 import {
   ArticleIcon,
+  FlagBannerIcon,
   GearIcon,
   GlobeIcon,
   SquaresFourIcon,
@@ -20,6 +21,7 @@ import { usePathname } from "next/navigation";
  */
 const ICONS = {
   authors: UsersIcon,
+  banners: FlagBannerIcon,
   blog: ArticleIcon,
   categories: TagIcon,
   dashboard: SquaresFourIcon,
