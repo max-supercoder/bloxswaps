@@ -66,9 +66,9 @@ def _stub(monkeypatch, *, runner=_FakeRunner, driver=_FakeDriver, booted=True):
 
     built: list = []
 
-    def _driver(config):
-        built.append(config)
-        return driver(config)
+    def _build(serial):
+        built.append(serial)
+        return driver(serial)
 
     made: list = []
 
@@ -78,7 +78,7 @@ def _stub(monkeypatch, *, runner=_FakeRunner, driver=_FakeDriver, booted=True):
         return instance
 
     monkeypatch.setattr(agent, "adb_sys_boot_completed", _boot)
-    monkeypatch.setattr(agent, "KotoneDriver", _driver)
+    monkeypatch.setattr(agent, "build_driver", _build)
     monkeypatch.setattr(agent, "RapidOcrReader", lambda: object())
     monkeypatch.setattr(agent, "build_reader", lambda root, fallback: fallback)
     monkeypatch.setattr(agent, "AgentRunner", _runner)
@@ -109,8 +109,8 @@ def test_serial_is_loopback_not_the_bots_ip(monkeypatch):
 
     assert agent.main() == 0
     assert probed == ["127.0.0.1:16416"]
-    assert built[0].serial == "127.0.0.1:16416"
-    assert BOT_IP not in built[0].serial
+    assert built[0] == "127.0.0.1:16416"
+    assert BOT_IP not in built[0]
     assert made[0].ran
 
 
@@ -120,35 +120,16 @@ def test_unreachable_emulator_exits_30(monkeypatch):
 
     assert agent.main() == 30
 
-
-def test_nemu_ipc_failure_falls_back_to_adb(monkeypatch, caplog):
-    _set_env(monkeypatch)
-
-    class _RefusesNemu(_FakeDriver):
-        def __init__(self, config) -> None:
-            if config.backend == "nemu_ipc":
-                raise DriverConnectionError("nemu handle not exported")
-            super().__init__(config)
-
-    _, built, _ = _stub(monkeypatch, driver=_RefusesNemu)
-
-    with caplog.at_level("WARNING"):
-        assert agent.main() == 0
-    assert [c.backend for c in built] == ["nemu_ipc", "adb"]
-    assert "falling back to adb" in caplog.text
-
-
 def test_adb_fallback_failure_is_not_swallowed(monkeypatch):
     _set_env(monkeypatch)
 
-    class _RefusesBoth(_FakeDriver):
-        def __init__(self, config) -> None:
-            raise DriverConnectionError(f"{config.backend} refused")
+    def _refuses(_serial):
+        raise DriverConnectionError("no emulator")
 
-    _, built, _ = _stub(monkeypatch, driver=_RefusesBoth)
+    _stub(monkeypatch, driver=_refuses)
 
+    # Exit 1, not 30: 30 means adb never answered, and the boot probe already said it did.
     assert agent.main() == 1
-    assert [c.backend for c in built] == ["nemu_ipc", "adb"]
 
 
 def test_never_reaching_the_lobby_exits_40(monkeypatch):

@@ -151,7 +151,6 @@ def test_a_shared_name_with_no_render_refuses_rather_than_passing_them_all(
     Returning the hits unfiltered said "any of these will do", which is the
     opposite of what is known.
     """
-    frame = np.zeros((450, 800, 3), dtype=np.uint8)
     monkeypatch.setattr("screen_trader.inventory_grid.detect_row_ys", lambda _f: [240])
     monkeypatch.setattr(
         "screen_trader.inventory_grid.read_row_label",

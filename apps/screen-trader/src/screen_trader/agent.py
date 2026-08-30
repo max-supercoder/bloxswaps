@@ -13,13 +13,11 @@ import os
 from pathlib import Path
 
 from screen_trader.clock import Clock, SystemClock
-from screen_trader.driver import DriverConnectionError
 from screen_trader.driver_kotone import (
-    KotoneDriver,
-    KotoneDriverConfig,
     adb_sys_boot_completed,
 )
 from screen_trader.ocr import RapidOcrReader
+from screen_trader.drivers import build_driver
 from screen_trader.resolver.bootstrap import build_reader
 from screen_trader.runner import AgentRunner, BotIdentity
 from screen_trader.settlement import SettlementJournal
@@ -79,15 +77,6 @@ def await_boot(serial: str, *, clock: Clock) -> None:
                 f"{serial} never reported sys.boot_completed=1 in {BOOT_WAIT_S:.0f}s"
             )
         clock.sleep(BOOT_POLL_S)
-
-
-def build_driver(serial: str) -> KotoneDriver:
-    """nemu_ipc, or plain adb once when the shared-memory handle is not there."""
-    try:
-        return KotoneDriver(KotoneDriverConfig(backend="nemu_ipc", serial=serial))
-    except DriverConnectionError as exc:
-        logger.warning("nemu_ipc_unavailable reason=%s; falling back to adb", exc)
-    return KotoneDriver(KotoneDriverConfig(backend="adb", serial=serial))
 
 
 def main() -> int:

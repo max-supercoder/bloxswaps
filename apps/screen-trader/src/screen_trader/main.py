@@ -10,7 +10,6 @@ Usage:
 
 from __future__ import annotations
 
-import tempfile
 
 import argparse
 import logging
@@ -41,52 +40,15 @@ def _import_bot_identity():
 
 
 def _build_driver(serial: str):
-    """Prefer KotoneDriver when android extras are installed; else plain ADB."""
+    """The shared ladder, then a shell stub for a machine without the extras."""
+    from screen_trader.drivers import AdbShellDriver, build_driver
+
     try:
-        from screen_trader.driver_kotone import KotoneDriver, KotoneDriverConfig
-
-        return KotoneDriver(KotoneDriverConfig(backend="nemu_ipc", serial=serial))
+        return build_driver(serial)
     except Exception as exc:
+        # Only this entry point accepts the stub: it drives scenes by hand and never trades.
         logger.warning("kotone_driver_unavailable reason=%s; using AdbShellDriver", exc)
-
-    import subprocess
-
-    import cv2
-    import numpy as np
-
-    adb = (
-        Path(r"C:\Program Files\Netease\MuMuPlayer\nx_main\adb.exe")
-        if Path(r"C:\Program Files\Netease\MuMuPlayer\nx_main\adb.exe").is_file()
-        else Path("adb")
-    )
-
-    class AdbShellDriver:
-        def screenshot(self) -> np.ndarray:
-            remote = "/sdcard/bloxswaps_agent.png"
-            subprocess.run(
-                [str(adb), "-s", serial, "shell", "screencap", "-p", remote],
-                check=False,
-                capture_output=True,
-            )
-            local = Path(tempfile.gettempdir()) / "bloxswaps_agent.png"
-            subprocess.run(
-                [str(adb), "-s", serial, "pull", remote, str(local)],
-                check=False,
-                capture_output=True,
-            )
-            img = cv2.imread(str(local))
-            if img is None:
-                raise RuntimeError(f"adb screencap failed for {serial}")
-            return img
-
-        def tap(self, x: int, y: int) -> None:
-            subprocess.run(
-                [str(adb), "-s", serial, "shell", "input", "tap", str(x), str(y)],
-                check=False,
-                capture_output=True,
-            )
-
-    return AdbShellDriver()
+        return AdbShellDriver(serial)
 
 
 def run_loop(
