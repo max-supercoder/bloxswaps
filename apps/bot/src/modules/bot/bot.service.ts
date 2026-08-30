@@ -28,6 +28,7 @@ import {
 import { WebSocket } from "ws";
 import type { BotWebSocket } from "../../common/types/connection.types";
 import {
+  AGENT_RESTART_ON_ATTEMPT,
   AGENT_TARGET_VERSION_ENV,
   BOT_CONNECTION_TIMEOUT_DURATION,
   RECONNECT_STABLE_WINDOW_MS,
@@ -913,7 +914,20 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     if (bot.driver === BotDriver.AGENT) {
       const target = process.env[AGENT_TARGET_VERSION_ENV]?.trim();
       const reported = this.reportedAgentVersion(bot.id);
-      if (!target || !reported || reported === target) return;
+
+      // No reported version means this process has never seen the agent connect, so there is no
+      // evidence it is down rather than simply not started yet. That is what keeps a bot-API boot
+      // safe: startAllBots reconnects every enabled bot with the map empty, and restarting on that
+      // would force-kill a fleet of healthy agents. The map is filled on connect and never cleared,
+      // so it is exactly "we have seen this agent alive".
+      if (!reported) return;
+
+      // Two reasons to reach in, and they earn different urgency. A stale build is a deployment and
+      // goes at once. A crash is recovered only after a cycle: the host's own task retries it
+      // (RestartCount), and the agent needs up to LOBBY_WAIT_S before it even opens its socket, so
+      // restarting on the first missed beat kills one that was about to come back.
+      const stale = Boolean(target) && reported !== target;
+      if (!stale && attempts + 1 < AGENT_RESTART_ON_ATTEMPT) return;
 
       // A dropped socket does not mean a dead agent: the trade FSM keeps driving the screen with the
       // bus down. Between the commit tap and the claim the journal entry is still `pending`, and a
@@ -930,7 +944,9 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
       }
 
       this.logger.warn(
-        `[RECONNECT] Bot ${bot.name} runs ${reported}, target ${target} - restarting its agent`,
+        stale
+          ? `[RECONNECT] Bot ${bot.name} runs ${reported}, target ${target} - restarting its agent`
+          : `[RECONNECT] Bot ${bot.name} has not come back on attempt ${attempts + 1} - restarting its agent`,
       );
       await this.adbService.restartAgent(bot.ip, bot.name);
       return;

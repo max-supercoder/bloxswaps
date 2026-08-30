@@ -86,6 +86,12 @@ export const EMULATOR_RESTART_WRAPPER_PATH =
 // Same fixed-path reasoning as the emulator wrapper above.
 export const AGENT_RESTART_WRAPPER_PATH = "C:\\bloxswaps\\restart-agent.ps1";
 
+// Which reconnect attempt starts restarting a CRASHED agent (one on the right build that simply
+// went away). Not the first: the host task retries on its own, and the agent needs up to three
+// minutes to reach the lobby before it opens a socket, so an immediate restart kills a bot that
+// was already coming back. A version-stale agent does not wait - that is a deploy, not a crash.
+export const AGENT_RESTART_ON_ATTEMPT = 2;
+
 // The build every agent bot should be running. Unset means the whole agent-restart path is off: a
 // bot is only ever restarted for being on a DIFFERENT version, never for an unknown one.
 export const AGENT_TARGET_VERSION_ENV = "AGENT_TARGET_VERSION";
