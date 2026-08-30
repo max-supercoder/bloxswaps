@@ -5,7 +5,7 @@
 # process nothing owns has to be tracked by a pid file, which goes stale and orphans agents.
 #
 #   powershell -ExecutionPolicy Bypass -File .\register-agents.ps1
-# Run after every roster push. Safe to re-run: -Force replaces a task in place, and a task whose bot
+# Run after every roster push. Safe to re-run: an existing task is left alone and a task whose bot
 # has left the roster is removed.
 $ErrorActionPreference = 'Stop'
 
@@ -24,6 +24,11 @@ foreach ($bot in $bots) {
   $task = "BloxswapsAgent_$($bot.name)"
   $wanted[$task] = $true
 
+  # Create only. The action is a fixed path and only the bot LIST ever changes, so re-registering an
+  # existing task buys nothing - and -Force on a running task would risk killing the agent it is
+  # supposed to be managing, on every roster push.
+  if (Get-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue) { continue }
+
   $action = New-ScheduledTaskAction -Execute 'powershell.exe' `
     -Argument ('-NoProfile -ExecutionPolicy Bypass -File "{0}" -BotName {1}' -f (Join-Path $PSScriptRoot 'agent-run.ps1'), $bot.name)
 
@@ -31,7 +36,7 @@ foreach ($bot in $bots) {
   # ExecutionTimeLimit ZERO because this task IS the agent - any limit is a kill timer on a healthy
   # bot. IgnoreNew so a restart cannot leave two agents driving one emulator.
   # RestartCount covers the agent dying on its own without waiting for the backend to notice.
-  Register-ScheduledTask -TaskName $task -Force `
+  Register-ScheduledTask -TaskName $task `
     -Action $action `
     -Principal (New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Highest) `
     -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
@@ -47,4 +52,4 @@ foreach ($task in Get-ScheduledTask -TaskName 'BloxswapsAgent_*' -ErrorAction Si
   Write-Output ("removed {0}" -f $task.TaskName)
 }
 
-Write-Output ("registered {0} agent task(s)" -f $wanted.Count)
+Write-Output ("roster has {0} agent task(s)" -f $wanted.Count)

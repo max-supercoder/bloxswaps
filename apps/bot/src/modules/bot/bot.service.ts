@@ -46,6 +46,7 @@ import {
   AgentRestartUnavailableError,
   EmulatorRestartBusyError,
 } from "./adb.service";
+import { AgentRosterService } from "./agent-roster.service";
 import { VipServerService } from "./vip-server.service";
 
 // A power-cycle can't be attempted right now (another restart holds the per-device or per-host slot).
@@ -159,6 +160,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly prisma: PrismaService,
     private readonly adbService: AdbService,
+    private readonly agentRoster: AgentRosterService,
     private readonly notificationService: NotificationService,
     private readonly vipServerService: VipServerService,
     private readonly redis: RedisService,
@@ -167,6 +169,11 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
   async onModuleInit(): Promise<void> {
     this.startPeriodicCheck();
+    // Before the bots start: a host with no roster has no agent task, so a restart for one of
+    // its bots can only answer AGENT_NOT_CONFIGURED. Idempotent - an existing task is left alone.
+    this.agentRoster
+      .pushAll()
+      .catch((err) => this.logger.error("Failed to push agent rosters:", err));
     this.startAllBots().catch((err) =>
       this.logger.error("Failed to start all bots during init:", err),
     );

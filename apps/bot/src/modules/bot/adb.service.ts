@@ -40,6 +40,7 @@ export class AdbService {
   private readonly adbPath: string;
   private readonly luaBasePath: string;
   private readonly sshPath: string;
+  private readonly scpPath: string;
   private readonly sshUser: string;
   private readonly sshKeyPath: string;
   // Serialize all ADB ops per device so a manual restart and an auto-reconnect
@@ -68,6 +69,7 @@ export class AdbService {
     this.adbPath = this.configService.get<string>("ADB_PATH", "adb");
     this.luaBasePath = join(process.cwd(), "lua");
     this.sshPath = this.configService.get<string>("SSH_PATH", "ssh");
+    this.scpPath = this.configService.get<string>("SCP_PATH", "scp");
     this.sshUser = this.configService.get<string>(
       "EMULATOR_SSH_USER",
       "Administrator",
@@ -238,6 +240,40 @@ export class AdbService {
         `${ip} is already power-cycling another emulator, so ${adbPort} was not restarted`,
       );
     this.logger.warn(`Emulator power-cycle triggered for ${ip}:${adbPort}`);
+  }
+
+  /**
+   * Copy a local file onto an emulator host, over the same key as executeSshCommand.
+   *
+   * scp rather than echoing the contents through a remote command: the roster carries an auth
+   * token, and a command line is world-readable through WMI on the far side.
+   */
+  async uploadToHost(
+    ip: Bot["ip"],
+    localPath: string,
+    remotePath: string,
+  ): Promise<void> {
+    if (!this.sshKeyPath)
+      throw new Error(
+        "EMULATOR_SSH_KEY_PATH not configured; cannot reach emulator host",
+      );
+
+    await promisify(execFile)(
+      this.scpPath,
+      [
+        "-i",
+        this.sshKeyPath,
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "StrictHostKeyChecking=yes",
+        "-o",
+        "ConnectTimeout=15",
+        localPath,
+        `${this.sshUser}@${ip}:${remotePath}`,
+      ],
+      { windowsHide: true, timeout: EMULATOR_SSH_TIMEOUT_MS },
+    );
   }
 
   /**

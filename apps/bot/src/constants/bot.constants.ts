@@ -86,6 +86,11 @@ export const EMULATOR_RESTART_WRAPPER_PATH =
 // Same fixed-path reasoning as the emulator wrapper above.
 export const AGENT_RESTART_WRAPPER_PATH = "C:\\bloxswaps\\restart-agent.ps1";
 
+// Where a host keeps the list of agent bots it runs, and the script that turns it into one
+// scheduled task per bot. Fixed paths for the same reason as the wrappers above.
+export const AGENT_ROSTER_REMOTE_PATH = "C:\bloxswapsagent\roster.json";
+export const AGENT_REGISTER_SCRIPT_PATH = "C:\bloxswaps\register-agents.ps1";
+
 // Which reconnect attempt starts restarting a CRASHED agent (one on the right build that simply
 // went away). Not the first: the host task retries on its own, and the agent needs up to three
 // minutes to reach the lobby before it opens a socket, so an immediate restart kills a bot that
