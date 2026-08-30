@@ -115,6 +115,11 @@ class KotoneDriver:
         self.config.instance_id = resolve_kotone_instance_id(self.config)
         self._device = self._connect()
 
+    @property
+    def serial(self) -> str:
+        """The adb serial this driver drives. Needed to relaunch the game on it."""
+        return self.config.serial or ""
+
     def _connect(self) -> Any:
         try:
             from kotonebot.client.host.mumu12_host import (
@@ -175,12 +180,9 @@ class KotoneDriver:
         except Exception as exc:
             raise self._translate(exc) from exc
         arr = np.asarray(frame)
-        # Left in BGR on purpose. The templates, the fixtures and every
-        # cv2.cvtColor(..., BGR2HSV) in the agent are BGR, and nemu_ipc already
-        # hands back BGR: the decline button crop reads [26, 24, 207] here and
-        # in tests/fixtures/live800/live1.png, matching its template at 1.000.
-        # The adb helper is the one that returns RGB, which is why a colour
-        # template can pass in tests and miss the same button live.
+        # Left in BGR on purpose: nemu_ipc hands back BGR and every template and
+        # fixture is BGR. The adb helper is the one that returns RGB, which is why
+        # a colour template can pass in tests and miss the same button live.
         if self.config.enforce_d1_shape:
             return assert_screenshot_contract(arr)
         if arr.dtype != np.uint8 or arr.ndim != 3 or arr.shape[2] != 3:
@@ -208,7 +210,6 @@ class KotoneDriver:
 
     def key_back(self) -> None:
         try:
-            # AndroidDevice command path
             if hasattr(self._device, "shell"):
                 self._device.shell("input keyevent 4")
             else:
@@ -219,7 +220,7 @@ class KotoneDriver:
             raise self._translate(exc) from exc
 
     def ocr(self, frame: np.ndarray, region: Any) -> list[Any]:
-        # Phase 0: optional; RapidOCR available via kotonebot stack in spikes
+        # Not wired — RapidOCR is available via the kotonebot stack.
         return []
 
     def dump_hierarchy(self) -> str | None:
@@ -247,7 +248,6 @@ class KotoneDriver:
 
     def app_info(self, package: str) -> dict | None:
         try:
-            # best-effort via adb shell dumpsys
             if hasattr(self._device, "shell"):
                 out = str(self._device.shell(f"dumpsys package {package} | head -n 40"))
                 return {"package": package, "raw_head": out[:500], "version": None}

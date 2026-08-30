@@ -6,8 +6,7 @@ from typing import Any, Protocol, runtime_checkable
 
 import numpy as np
 
-# MuMu tablet.1 landscape freeze (Phase 0 findings). Spec §23 1920×1080 is NO-GO
-# on this host — custom res landed portrait and crushed the player window.
+# tablet.1 landscape freeze: spec §23's 1920×1080 landed portrait on this host.
 SCREEN_HEIGHT = 900
 SCREEN_WIDTH = 1600
 SCREEN_CHANNELS = 3
@@ -53,6 +52,10 @@ def assert_screenshot_contract(frame: np.ndarray) -> np.ndarray:
 
 @runtime_checkable
 class Driver(Protocol):
+    # The adb serial being driven. Declared because the runner relaunches the game on it
+    # when a join is lost, which is a driver fact rather than a caller's bookkeeping.
+    serial: str
+
     def screenshot(self) -> np.ndarray: ...
 
     def tap(self, x: int, y: int) -> None: ...
