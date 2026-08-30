@@ -14,6 +14,7 @@ const SECTIONS: Section[] = [
     href: "/categories",
     icon: "categories",
   },
+  { group: "Content", label: "Tags", href: "/tags", icon: "tags" },
   { group: "Content", label: "Authors", href: "/authors", icon: "authors" },
   { group: "System", label: "Settings", href: "/settings", icon: "settings" },
 ];

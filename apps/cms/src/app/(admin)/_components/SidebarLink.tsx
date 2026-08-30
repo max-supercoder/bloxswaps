@@ -5,6 +5,7 @@ import {
   ArticleIcon,
   GearIcon,
   GlobeIcon,
+  HashIcon,
   SquaresFourIcon,
   TagIcon,
   UsersIcon,
@@ -20,6 +21,8 @@ import { usePathname } from "next/navigation";
  */
 const ICONS = {
   authors: UsersIcon,
+  // Categories already took the tag glyph, and a hash is what a tag reads as anyway.
+  tags: HashIcon,
   blog: ArticleIcon,
   categories: TagIcon,
   dashboard: SquaresFourIcon,
