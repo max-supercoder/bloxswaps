@@ -50,7 +50,7 @@ next-env.d.ts
 # impeccable skill local working state (design cache + session logs)
 .impeccable/
 
-# Python agent local envs
+# Python screen-trader local envs
 .venv/
 .venv312/
 __pycache__/
@@ -58,8 +58,8 @@ __pycache__/
 *.pyc
 *.egg-info/
 
-# Fetched MM2 item icon library (rebuild with scripts/phase0/build_icon_library.py)
-agent/templates/icons/
+# Fetched MM2 item icon library (rebuild with apps/screen-trader/scripts/phase0/build_icon_library.py)
+apps/screen-trader/src/screen_trader/templates/icons/
 
 # Generated per-device Lua staging config (carries the bot auth token)
 apps/bot/lua/config.lua

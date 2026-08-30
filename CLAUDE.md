@@ -10,6 +10,7 @@ apps/
   bot/          → NestJS bot service (@bloxswaps/roblox, WebSocket, ADB)
   proxy/        → Express reverse proxy (plain TS, no framework)
   web/          → Next.js 16 frontend (App Router, Turbopack)
+  screen-trader/→ Python trade executor that reads the emulator screen (not a pnpm workspace member)
 packages/
   database/     → Prisma schema + client (@bloxswaps/database)
   dto/          → Shared DTOs with class-validator (@bloxswaps/dto)
@@ -21,7 +22,7 @@ grafana/        → Monitoring dashboards
 
 ## Stack
 
-- **Runtime:** Node ≥22.18, pnpm 10.32
+- **Runtime:** Node ≥22.18, pnpm 10.32; Python ≥3.10 for `apps/screen-trader`
 - **API + Bot:** NestJS 11, Prisma 6.5, PostgreSQL 17, Redis 8
 - **Web:** Next.js 16 (App Router), React 19, HeroUI v3, Tailwind 4.2, Zustand, TanStack Query, next-intl 4.8, Contentful CMS (GraphQL)
 - **Proxy:** Express 4, plain TypeScript
@@ -65,6 +66,12 @@ pnpm sync:messages            # Merge i18n message files
 cd apps/bot
 pnpm test                     # vitest run
 pnpm test:watch               # vitest
+
+# Screen-trader (Python) — run from its own directory, it has no pnpm scripts
+cd apps/screen-trader
+pip install -e .              # editable install; package is `screen_trader`
+pytest tests/unit -q          # unit suite
+pytest -m live                # needs a real MuMu + Roblox
 ```
 
 ## Cross-Package Imports

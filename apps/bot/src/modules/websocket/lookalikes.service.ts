@@ -39,7 +39,7 @@ const keyOf = (item: Pick<ItemDetails, "inGameName" | "type">) =>
  *   proof and the picture never consulted.
  *
  * Which pairs those are is a property of the AGENT'S matcher, not of this
- * service, so it is not restated here: `scripts/build_lookalikes.py` runs the
+ * service, so it is not restated here: `apps/screen-trader/scripts/build_lookalikes.py` runs the
  * real gate chain over the real catalogue and writes `lookalikes.generated.ts`.
  * Only this side can know any of it - the bot sees a card, not a catalogue.
  */
@@ -83,7 +83,7 @@ export class LookalikesService {
   /**
    * Of ``items``, the ones a screen-reading bot can never identify.
    *
-   * Measured offline by scripts/measure_servable.py: their own card cannot beat
+   * Measured offline by apps/screen-trader/scripts/measure_servable.py: their own card cannot beat
    * their own lookalike field by the artwork's margin at either geometry.
    * `Sandy_G_2024` fits its own render at 0.978 with a `CandyCorn_G_2022` at
    * 0.860 and lands three thousandths under the floor - every frame, forever.
@@ -173,7 +173,7 @@ export class LookalikesService {
       this.logger.error(
         `Lookalike table is stale: ${unseen.length} catalogue item(s) it has never seen, ` +
           `starting with ${unseen[0].displayName}. They will be refused. ` +
-          "Run scripts/export-catalogue.mjs then scripts/build_lookalikes.py.",
+          "Run scripts/export-catalogue.mjs then apps/screen-trader/scripts/build_lookalikes.py.",
       );
     }
 

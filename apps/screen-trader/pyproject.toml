@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bloxswaps-screen-trader"
+version = "0.1.0"
+description = "MM2 screen-reading trade executor: reads the emulator screen, acts, and reports to the API"
+readme = "src/screen_trader/README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "simple-websocket==1.1.0",
+  "pydantic==2.11.7",
+  "requests==2.32.4",
+  "opencv-python==4.11.0.86",
+  "imagehash==4.3.2",  # screen_trader/verify.py, template threshold calibration
+  "numpy==2.3.2",
+]
+
+[project.scripts]
+screen-trader = "screen_trader.agent:main"
+
+[project.optional-dependencies]
+dev = [
+  "pytest==8.4.1",
+]
+# kotonebot[android]==0.19.1 needs rapidocr_onnxruntime>=1.4; PyPI max for cp313 is 1.2.3.
+# Install on Python 3.10–3.12: pip install "kotonebot[android]==0.19.1"
+android = [
+  "kotonebot[android]==0.19.1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["screen_trader*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+  "live: requires real MuMu + Roblox (excluded from default CI)",
+]
+addopts = "-q"
