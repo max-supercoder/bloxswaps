@@ -24,6 +24,7 @@ const ACTIVITY_KINDS = [
   "page",
   "category",
   "author",
+  "banner",
   "setting",
 ] as const;
 
@@ -62,6 +63,7 @@ const ACTION_VERBS: Record<ActivityAction, string> = {
 
 const SUBJECT_KINDS: Record<ActivitySubject, ActivityKind> = {
   [ActivitySubject.AUTHOR]: "author",
+  [ActivitySubject.BANNER]: "banner",
   [ActivitySubject.CATEGORY]: "category",
   // A FAQ belongs to a page, and an editor reaches it through Page Content.
   [ActivitySubject.FAQ]: "page",
@@ -75,6 +77,7 @@ const SUBJECT_KINDS: Record<ActivitySubject, ActivityKind> = {
 /// Named in the sentence so a row says what kind of thing was acted on, not only its name.
 const SUBJECT_NOUNS: Record<ActivitySubject, string> = {
   [ActivitySubject.AUTHOR]: "the author",
+  [ActivitySubject.BANNER]: "the banner",
   [ActivitySubject.CATEGORY]: "the category",
   [ActivitySubject.FAQ]: "the FAQ on",
   [ActivitySubject.PAGE]: "the page",
@@ -89,18 +92,19 @@ const SUBJECT_NOUNS: Record<ActivitySubject, string> = {
  */
 const SUBJECT_SCREENS: Record<ActivitySubject, string> = {
   [ActivitySubject.AUTHOR]: "/authors",
+  [ActivitySubject.BANNER]: "/banners",
   [ActivitySubject.CATEGORY]: "/categories",
   [ActivitySubject.FAQ]: "/pages",
   [ActivitySubject.PAGE]: "/pages",
   [ActivitySubject.POST]: "/posts",
   [ActivitySubject.SETTING]: "/settings",
-  // Tags are assigned from the post editor, so the blog list is where a tag row leads.
-  [ActivitySubject.TAG]: "/posts",
+  [ActivitySubject.TAG]: "/tags",
 };
 
 /// Matches the sidebar's vocabulary, so an entry and the section it belongs to are named the same.
 export const ACTIVITY_KIND_LABELS: Record<ActivityKind, string> = {
   author: "Author",
+  banner: "Banner",
   category: "Category",
   page: "Page",
   post: "Blog",

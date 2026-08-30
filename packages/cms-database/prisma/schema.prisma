@@ -376,4 +376,5 @@ enum ActivitySubject {
   AUTHOR
   TAG
   SETTING
+  BANNER
 }
