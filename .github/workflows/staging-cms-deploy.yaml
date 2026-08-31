@@ -31,6 +31,10 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+        with:
+          # Nothing here pushes, and the job assumes an AWS role with real credentials — leaving the
+          # token in .git/config only widens what a compromised step could reach.
+          persist-credentials: false
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
