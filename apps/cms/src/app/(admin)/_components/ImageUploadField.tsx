@@ -14,14 +14,24 @@ import { useRef, useState } from "react";
 /**
  * Uploads a file and writes the resulting URL back, with the URL itself left editable so an image
  * already hosted elsewhere can still be pasted in — which is how every migrated cover got here.
+ *
+ * `shape` exists because the callers want genuinely different pictures: a post cover is a 16:9
+ * hero, a category icon is a small game logo. Previewing a logo in a letterbox crops it and tells
+ * the editor to upload 1920x1080, which is the wrong advice for an icon.
  */
 export function ImageUploadField({
   onChange,
+  shape = "wide",
   value,
 }: {
   onChange: (url: string) => void;
+  shape?: "wide" | "square";
   value: string;
 }) {
+  const isSquare = shape === "square";
+  const frame = isSquare
+    ? "size-28 rounded-md"
+    : "aspect-video w-full rounded-md";
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,11 +53,11 @@ export function ImageUploadField({
   return (
     <div>
       {value ? (
-        <div className="relative mb-2">
+        <div className={cn("relative mb-2", isSquare && "w-fit")}>
           {/* biome-ignore lint/performance/noImgElement: an arbitrary editor-supplied URL */}
           <img
             alt=""
-            className="aspect-video w-full rounded-md border border-border/40 object-cover"
+            className={cn(frame, "border border-border/40 object-cover")}
             src={value}
           />
           <button
@@ -62,7 +72,8 @@ export function ImageUploadField({
       ) : (
         <button
           className={cn(
-            "mb-2 flex aspect-video w-full flex-col items-center justify-center gap-1.5 rounded-md border border-border/50 border-dashed transition-colors",
+            "mb-2 flex flex-col items-center justify-center gap-1.5 border border-border/50 border-dashed transition-colors",
+            frame,
             isUploading ? "opacity-60" : "hover:border-accent/50",
           )}
           onClick={() => inputRef.current?.click()}
@@ -74,11 +85,17 @@ export function ImageUploadField({
             <UploadSimpleIcon size={20} />
           )}
           <span className="text-foreground/50 text-xs">
-            {isUploading ? "Uploading…" : "Drop image or browse"}
+            {isUploading
+              ? "Uploading…"
+              : isSquare
+                ? "Upload"
+                : "Drop image or browse"}
           </span>
-          <span className="text-[10px] text-foreground/25">
-            1920×1080 recommended
-          </span>
+          {!isSquare && (
+            <span className="text-[10px] text-foreground/25">
+              1920×1080 recommended
+            </span>
+          )}
         </button>
       )}
 
