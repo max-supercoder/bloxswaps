@@ -57,10 +57,15 @@ variable "botops_saml_metadata_url" {
 variable "cms_container_image" {
   description = "ECR image the CMS service runs. The deploy workflow replaces this per release; terraform only seeds the first task definition"
   type        = string
+  # Seeded rather than prompted: `terraform plan -input=false` in CI fails outright on a variable
+  # with no value, and the first real deploy replaces this anyway.
+  default = "225135750159.dkr.ecr.us-east-2.amazonaws.com/bloxswaps-cms:production"
 }
 
-# Empty on the first apply: the Identity Center application needs the Cognito ACS URL, which does
-# not exist until that apply has run. Set it and apply again to switch federation on.
+# Still empty because production has no Identity Center application yet: it needs the Cognito ACS
+# URL, which does not exist until the first apply has run. Set the real value HERE once it does,
+# not on the command line — an empty string means count = 0, which deletes the federation and locks
+# every editor out. Staging learned that the hard way on 2026-08-31.
 variable "cms_saml_metadata_url" {
   description = "SAML metadata URL of the IAM Identity Center application that federates editors into the CMS"
   type        = string

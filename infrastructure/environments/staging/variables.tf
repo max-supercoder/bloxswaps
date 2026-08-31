@@ -43,14 +43,19 @@ variable "ssh_key_name" {
 variable "cms_container_image" {
   description = "ECR image the CMS service runs. The deploy workflow replaces this per release; terraform only seeds the first task definition"
   type        = string
+  # Defaulted so an apply is never interactive. The tag is stable and only the digest moves per
+  # release, and `terraform plan -input=false` in CI fails outright on a variable with no value.
+  default = "225135750159.dkr.ecr.us-east-2.amazonaws.com/bloxswaps-cms:integration"
 }
 
-# Empty on the first apply: the Identity Center application needs the Cognito ACS URL, which does
-# not exist until that apply has run. Set it and apply again to switch federation on.
+# Empty only on the very first apply: the Identity Center application needs the Cognito ACS URL,
+# which does not exist until that apply has run. Now that it does, the real value lives here rather
+# than on somebody’s command line — empty means count = 0, which silently deletes the federation and
+# locks every editor out. Not a hypothetical: a plan proposed exactly that on 2026-08-31.
 variable "cms_saml_metadata_url" {
   description = "SAML metadata URL of the IAM Identity Center application that federates editors into the CMS"
   type        = string
-  default     = ""
+  default     = "https://portal.sso.eu-west-2.amazonaws.com/saml/metadata/MjI1MTM1NzUwMTU5X2lucy03NTM1MzRkMTUwN2M3ZTVm"
 }
 
 variable "cms_domain_name" {

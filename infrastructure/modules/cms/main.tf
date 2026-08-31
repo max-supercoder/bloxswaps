@@ -43,6 +43,13 @@ resource "aws_cognito_identity_provider" "identity_center" {
   attribute_mapping = {
     email = "email"
   }
+
+  # Deleting this locks every editor out, and the count above makes that one forgotten -var away:
+  # an empty saml_metadata_url reads as "this should not exist". A plan proposed exactly that on
+  # 2026-08-31. Removing the CMS on purpose now means editing this block first, which is the point.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "aws_cognito_user_pool_client" "cms" {
