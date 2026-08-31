@@ -1,5 +1,6 @@
-# The RDS managed secret only carries username/password and this image has no entrypoint to assemble
-# a URL from those parts, so the whole connection string lives in the databaseUrl key, pasted by hand
+# Only the revalidate secret lives here now. The database credentials come straight from the RDS
+# managed secret, which rotates — a copied connection string in this bucket went stale every seven
+# days and took every query down with it.
 resource "aws_secretsmanager_secret" "cms_secret" {
   name        = "bloxswaps/${var.environment}/cms-secret"
   description = "Bloxswaps ${var.environment} CMS secret"
@@ -41,6 +42,13 @@ resource "aws_cognito_identity_provider" "identity_center" {
   # promotion is a separate deliberate act, so there is nothing else to map.
   attribute_mapping = {
     email = "email"
+  }
+
+  # Deleting this locks every editor out, and the count above makes that one forgotten -var away:
+  # an empty saml_metadata_url reads as "this should not exist". A plan proposed exactly that on
+  # 2026-08-31. Removing the CMS on purpose now means editing this block first, which is the point.
+  lifecycle {
+    prevent_destroy = true
   }
 }
 
@@ -144,7 +152,7 @@ resource "aws_vpc_security_group_egress_rule" "cms_outbound" {
   cidr_ipv4         = "0.0.0.0/0"
   ip_protocol       = "-1"
   # No apostrophes: AWS rejects them in security group rule descriptions
-  description       = "RDS, S3, the public site, and the load balancer signing keys"
+  description = "RDS, S3, the public site, and the load balancer signing keys"
 }
 
 # =========================================
@@ -338,15 +346,23 @@ module "ecs" {
           # endpoint, so without this any of them could mint an assertion the app would accept.
           { name = "AUTH_ALB_ARN", value = module.alb.arn },
           { name = "S3_BUCKET", value = var.s3_bucket },
-          { name = "S3_PUBLIC_URL", value = var.s3_public_url }
+          { name = "S3_PUBLIC_URL", value = var.s3_public_url },
+          # The entrypoint builds CMS_DATABASE_URL from these and the rotating credentials above.
+          { name = "DB_HOST", value = var.db_address },
+          { name = "DB_PORT", value = tostring(var.db_port) },
+          { name = "DB_NAME", value = var.db_name }
         ],
         var.web_app_url == "" ? [] : [{ name = "WEB_APP_URL", value = var.web_app_url }]
       )
 
       secrets = [
         {
-          name      = "CMS_DATABASE_URL"
-          valueFrom = "${aws_secretsmanager_secret.cms_secret.arn}:databaseUrl::"
+          name      = "DB_USERNAME"
+          valueFrom = "${var.db_secret_arn}:username::"
+        },
+        {
+          name      = "DB_PASSWORD"
+          valueFrom = "${var.db_secret_arn}:password::"
         },
         # ECS resolves every key listed here at task start, so revalidateSecret must EXIST in the
         # secret even when unset — a missing key stops the task booting rather than degrading. Seed

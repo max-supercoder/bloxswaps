@@ -132,4 +132,7 @@ module "cms" {
   web_app_url   = var.cms_web_app_url
   s3_bucket     = var.cms_s3_bucket
   s3_public_url = var.cms_s3_public_url
+  db_address    = module.database.db_address
+  db_port       = module.database.db_port
+  db_secret_arn = module.database.db_secret_arn
 }
