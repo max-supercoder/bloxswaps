@@ -83,3 +83,27 @@ variable "s3_public_url" {
   description = "Public base URL the uploaded images are served from"
   type        = string
 }
+
+# The CMS reads its credentials from the RDS managed secret at every task start rather than from a
+# copied connection string. That secret rotates on a schedule, and a copy goes stale the moment it
+# does — see apps/cms/entrypoint.sh.
+variable "db_secret_arn" {
+  description = "ARN of the RDS managed master secret"
+  type        = string
+}
+
+variable "db_address" {
+  description = "Database endpoint"
+  type        = string
+}
+
+variable "db_port" {
+  description = "Database port"
+  type        = number
+}
+
+variable "db_name" {
+  description = "The CMS logical database, which is not the one the API uses"
+  type        = string
+  default     = "bloxswaps_cms"
+}

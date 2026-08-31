@@ -37,9 +37,15 @@ ENV PORT=3002
 COPY --from=build /usr/src/app/apps/cms/.next/standalone/ ./
 COPY --from=build /usr/src/app/apps/cms/.next/static/ ./apps/cms/.next/static/
 
+# Assembles CMS_DATABASE_URL from the DB_* parts ECS injects, so a rotated password is picked up at
+# every task start rather than read from a copy that goes stale the moment RDS rotates it.
+COPY --chmod=755 apps/cms/entrypoint.sh /usr/local/bin/entrypoint.sh
+
 USER node
 
 EXPOSE 3002
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
 # ECS injects its own HOSTNAME, and next binds whatever it finds there — which is the task's own
 # name, not loopback. Setting it here wins over the injected value, so localhost always answers.
