@@ -15,9 +15,10 @@ import { useRef, useState } from "react";
  * Uploads a file and writes the resulting URL back, with the URL itself left editable so an image
  * already hosted elsewhere can still be pasted in — which is how every migrated cover got here.
  *
- * `shape` exists because the two callers want genuinely different pictures: a post cover is a 16:9
- * hero, an author avatar is a small circle. Previewing a face in a letterbox crops it badly and
- * tells the editor to upload 1920x1080, which is the wrong advice for a headshot.
+ * `shape` exists because the callers want genuinely different pictures: a post cover is a 16:9
+ * hero, an author avatar is a face, a category icon is a small game logo. Previewing either of the
+ * last two in a letterbox crops them and tells the editor to upload 1920x1080, which is the wrong
+ * advice for both.
  */
 export function ImageUploadField({
   onChange,
@@ -25,13 +26,17 @@ export function ImageUploadField({
   value,
 }: {
   onChange: (url: string) => void;
-  shape?: "wide" | "avatar";
+  shape?: "wide" | "avatar" | "square";
   value: string;
 }) {
-  const isAvatar = shape === "avatar";
-  const frame = isAvatar
-    ? "size-28 rounded-full"
-    : "aspect-video w-full rounded-md";
+  /// Everything that is not a hero behaves alike — a small fixed box, sized to its content, with
+  /// no aspect ratio to fill and no hero dimensions to recommend. Only the corners differ.
+  const isCompact = shape !== "wide";
+  const frame = {
+    wide: "aspect-video w-full rounded-md",
+    avatar: "size-28 rounded-full",
+    square: "size-28 rounded-md",
+  }[shape];
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,7 +58,7 @@ export function ImageUploadField({
   return (
     <div>
       {value ? (
-        <div className={cn("relative mb-2", isAvatar && "w-fit")}>
+        <div className={cn("relative mb-2", isCompact && "w-fit")}>
           {/* biome-ignore lint/performance/noImgElement: an arbitrary editor-supplied URL */}
           <img
             alt=""
@@ -87,11 +92,11 @@ export function ImageUploadField({
           <span className="text-foreground/50 text-xs">
             {isUploading
               ? "Uploading…"
-              : isAvatar
+              : isCompact
                 ? "Upload"
                 : "Drop image or browse"}
           </span>
-          {!isAvatar && (
+          {!isCompact && (
             <span className="text-[10px] text-foreground/25">
               1920×1080 recommended
             </span>

@@ -6,6 +6,7 @@ import {
   TextArea,
   TextInput,
 } from "@cms/app/(admin)/_components/fields";
+import { ImageUploadField } from "@cms/app/(admin)/_components/ImageUploadField";
 import {
   META_DESCRIPTION_MAX_LENGTH,
   META_TITLE_MAX_LENGTH,
@@ -223,18 +224,20 @@ export function CategoryCard({
           <TextInput onChange={setSlug} placeholder="mm2" value={slug} />
         </Field>
 
-        <Field label="Icon URL">
-          <TextInput
+        {/* Upload or paste, like every other image in the CMS. These took a URL only, so an icon
+            had to be hosted somewhere else first — the one place an editor had to leave the tool
+            to finish a job it was meant to do. */}
+        <Field label="Icon">
+          <ImageUploadField
             onChange={setIconUrl}
-            placeholder="https://…"
+            shape="square"
             value={iconUrl}
           />
         </Field>
 
-        <Field label="Featured image URL">
-          <TextInput
+        <Field label="Featured image">
+          <ImageUploadField
             onChange={setFeaturedImageUrl}
-            placeholder="https://…"
             value={featuredImageUrl}
           />
         </Field>
