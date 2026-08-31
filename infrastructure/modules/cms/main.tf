@@ -294,9 +294,15 @@ module "ecs" {
 
   task_exec_iam_statements = [
     {
-      effect    = "Allow"
-      actions   = ["secretsmanager:GetSecretValue"]
-      resources = [aws_secretsmanager_secret.cms_secret.arn]
+      effect  = "Allow"
+      actions = ["secretsmanager:GetSecretValue"]
+      # Both: the revalidate secret is ours, and the database credentials come straight from the RDS
+      # managed secret so a rotation never leaves a stale copy behind. ECS reads both at task start,
+      # so a missing grant here stops the task placing at all rather than failing at runtime.
+      resources = [
+        aws_secretsmanager_secret.cms_secret.arn,
+        var.db_secret_arn
+      ]
     },
     {
       effect    = "Allow"
