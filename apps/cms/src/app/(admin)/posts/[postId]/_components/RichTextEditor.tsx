@@ -13,7 +13,11 @@ import {
   LINK_REL_OPTIONS,
   type LinkRel,
 } from "@cms/constants/admin";
-import { EDITOR_STICKY_TOP } from "@cms/constants/editor";
+import {
+  EDITOR_STICKY_TOP,
+  IMAGE_PANEL_MARGIN,
+  IMAGE_PANEL_WIDTH,
+} from "@cms/constants/editor";
 import { MEDIA_ACCEPT_ATTRIBUTE } from "@cms/constants/media";
 import type { Prisma } from "@cms/generated/client";
 import { cn } from "@heroui/react";
@@ -88,6 +92,8 @@ export function RichTextEditor({
   const [isImagePanelOpen, setIsImagePanelOpen] = useState(false);
   const imagePanelRef = useRef<HTMLDivElement>(null);
   const imageTriggerRef = useRef<HTMLDivElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const [imagePanelLeft, setImagePanelLeft] = useState(IMAGE_PANEL_MARGIN);
   const [linkUrl, setLinkUrl] = useState("");
   const [linkRel, setLinkRel] = useState<LinkRel>("dofollow");
   const [isNewTab, setIsNewTab] = useState(false);
@@ -198,6 +204,28 @@ export function RichTextEditor({
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [isImagePanelOpen]);
+
+  /**
+   * Puts the image popover under the button that opens it, without letting it leave the toolbar.
+   *
+   * Its right edge lines up with the button's, which is what makes it read as belonging to that
+   * button. On a narrow toolbar that would push its left edge off the side, so the result is
+   * clamped — it slides inwards exactly as far as it must and no further.
+   */
+  const placeImagePanel = () => {
+    const trigger = imageTriggerRef.current;
+    const toolbar = toolbarRef.current;
+    if (!trigger || !toolbar) return;
+
+    const room = toolbar.clientWidth - IMAGE_PANEL_MARGIN * 2;
+    const width = Math.min(IMAGE_PANEL_WIDTH, room);
+    const alignedToButton = trigger.offsetLeft + trigger.offsetWidth - width;
+    const furthestRight = toolbar.clientWidth - width - IMAGE_PANEL_MARGIN;
+
+    setImagePanelLeft(
+      Math.max(IMAGE_PANEL_MARGIN, Math.min(alignedToButton, furthestRight)),
+    );
+  };
 
   const active = useEditorState({
     editor,
@@ -400,6 +428,7 @@ export function RichTextEditor({
     <div className="rounded-md border border-border/30 bg-overlay">
       <div
         className="sticky z-10 rounded-t-md border-border/30 border-b bg-background/80 backdrop-blur"
+        ref={toolbarRef}
         style={{ top: EDITOR_STICKY_TOP }}
       >
         <div className="flex flex-wrap items-center gap-1 px-3 py-2">
@@ -425,7 +454,11 @@ export function RichTextEditor({
             <ToolbarButton
               isActive={isImagePanelOpen}
               label="Insert image"
-              onPress={() => setIsImagePanelOpen((open) => !open)}
+              onPress={() => {
+                // Placed before it opens, so it never renders in the wrong spot first.
+                if (!isImagePanelOpen) placeImagePanel();
+                setIsImagePanelOpen((open) => !open);
+              }}
             >
               {isUploading ? (
                 <SpinnerIcon className="animate-spin" size={15} />
@@ -439,13 +472,15 @@ export function RichTextEditor({
 
         {linkPanel("toolbar")}
 
-        {/* Positioned against the toolbar, not the button. Hung off the button it kept its own
-            width regardless of the room available, so on a narrow window it ran left out of the
-            editor and over the sidebar. Anchored here, `max-w-full` is the toolbar's width, which
-            is the space it actually has. */}
+        {/* A child of the toolbar so its offset can be clamped to the toolbar's width, but placed
+            under the button it belongs to. Anchored to the button alone it ran off the left on a
+            narrow window; anchored to the toolbar's edge it sat far from the button on a wide one.
+            `placeImagePanel` is the compromise: under the button, moved inwards only as far as
+            staying inside the toolbar requires. */}
         {isImagePanelOpen && (
           <div ref={imagePanelRef}>
             <ImagePanel
+              left={imagePanelLeft}
               onPickFile={() => imageInputRef.current?.click()}
               onUrl={(url) => {
                 editor.chain().focus().setImage({ src: url }).run();
@@ -592,9 +627,12 @@ function ColorPicker({
  * both; the body was the one place that insisted on a file.
  */
 function ImagePanel({
+  left,
   onPickFile,
   onUrl,
 }: {
+  /// Worked out by `placeImagePanel` from the button this belongs to.
+  left: number;
   onPickFile: () => void;
   onUrl: (url: string) => void;
 }) {
@@ -652,9 +690,13 @@ function ImagePanel({
   };
 
   return (
-    // `end-2` opens it inwards from the toolbar's right edge; `max-w-full` is what keeps it inside
-    // the toolbar on a narrow window rather than running off to the left.
-    <div className="absolute end-2 top-full z-30 mt-1.5 flex w-72 max-w-[calc(100%-1rem)] flex-col gap-2 rounded-lg border border-border/60 bg-overlay p-2.5 shadow-black/50 shadow-xl">
+    // `left` is measured rather than a class, because it depends on where the button sits in a
+    // toolbar that wraps. `max-w` still guards the case where the toolbar is narrower than the
+    // panel's natural width.
+    <div
+      className="absolute top-full z-30 mt-1.5 flex w-72 max-w-[calc(100%-1rem)] flex-col gap-2 rounded-lg border border-border/60 bg-overlay p-2.5 shadow-black/50 shadow-xl"
+      style={{ left }}
+    >
       <input
         aria-label="Image URL"
         className={cn(

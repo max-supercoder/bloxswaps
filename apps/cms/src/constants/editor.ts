@@ -49,6 +49,15 @@ export const EDITOR_TOOLBAR_TOP = 78;
 export const EDITOR_STICKY_TOP = `var(${EDITOR_HEADER_HEIGHT_VAR}, ${EDITOR_TOOLBAR_TOP}px)`;
 
 /**
+ * The image popover's width in pixels, and the margin it keeps from the toolbar's edges.
+ *
+ * Its left offset is worked out from the button it belongs to, so the width has to be known before
+ * the panel renders — hence a number here as well as the `w-72` class it must agree with.
+ */
+export const IMAGE_PANEL_WIDTH = 288;
+export const IMAGE_PANEL_MARGIN = 8;
+
+/**
  * The admin shell's `main` bottom padding, in pixels (`py-7`).
  *
  * The editor's sticky rail cannot extend past its parent, and its parent stops short of the page
