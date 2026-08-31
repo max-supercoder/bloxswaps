@@ -7,6 +7,13 @@ permissions:
   id-token: write
   contents: read
 
+# Two dispatches would otherwise both find bloxswaps_cms absent and both try to create it, and the
+# loser fails on a duplicate database. Queued rather than cancelled: a half-applied migration run is
+# worse than a slow one.
+concurrency:
+  group: migrate-staging-cms
+  cancel-in-progress: false
+
 jobs:
   migrate-staging-cms:
     name: 'Deploy Staging CMS DB Migrations'
@@ -16,6 +23,10 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+        with:
+          # Nothing here pushes, and the job assumes an AWS role with real credentials — leaving the
+          # token in .git/config only widens what a compromised step could reach.
+          persist-credentials: false
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
@@ -48,7 +59,10 @@ jobs:
           DB_USER=$(echo "$SECRET_JSON" | jq -r '.username')
           DB_PASS=$(echo "$SECRET_JSON" | jq -r '.password')
 
-          ENCODED_PASS=$(node -p "encodeURIComponent('$DB_PASS')")
+          # Through the environment rather than interpolated: RDS rotates this weekly and a password
+          # containing an apostrophe would close the JavaScript string literal and node would exit
+          # on a SyntaxError.
+          ENCODED_PASS=$(DB_PASS="$DB_PASS" node -p 'encodeURIComponent(process.env.DB_PASS)')
           # Same instance as the API, its own logical database — decision #2 in docs/cms-port-decisions.md
           FULL_DB_URL="postgresql://${DB_USER}:${ENCODED_PASS}@${DB_HOST}:5432/bloxswaps_cms"
 
