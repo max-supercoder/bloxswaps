@@ -7,6 +7,7 @@ import {
   ContentStatus,
 } from "@cms/generated/client";
 import { recordActivity } from "@cms/lib/admin/activity";
+import { type ActionResult, actionFailure } from "@cms/lib/admin/errors";
 import {
   deletePost,
   deleteTranslation,
@@ -48,9 +49,14 @@ export async function saveTranslationAction(
   postId: Post["id"],
   locale: PostTranslation["locale"],
   input: TranslationInput,
-) {
+): Promise<ActionResult> {
   const session = await requireSession();
-  await saveTranslation(postId, locale, input, session);
+  try {
+    await saveTranslation(postId, locale, input, session);
+  } catch (caught) {
+    return actionFailure(caught);
+  }
+
   await recordActivity(session, {
     action: ActivityAction.EDITED,
     subject: ActivitySubject.POST,
@@ -66,14 +72,22 @@ export async function updateStatusAction(
   postId: Post["id"],
   status: Post["status"],
   scheduledFor?: string,
-) {
+): Promise<ActionResult> {
   const session = await requireSession();
-  // The picker hands back a local datetime string; the guard wants a Date.
-  const post = await updateStatus(
-    postId,
-    status,
-    scheduledFor ? new Date(scheduledFor) : null,
-  );
+  // Every guard in `updateStatus` writes a sentence for the editor — a missing meta description,
+  // a placeholder URL, a schedule in the past — so all of them come back rather than throw.
+  let post: Awaited<ReturnType<typeof updateStatus>>;
+  try {
+    // The picker hands back a local datetime string; the guard wants a Date.
+    post = await updateStatus(
+      postId,
+      status,
+      scheduledFor ? new Date(scheduledFor) : null,
+    );
+  } catch (caught) {
+    return actionFailure(caught);
+  }
+
   await recordActivity(session, {
     action: STATUS_ACTIONS[status],
     subject: ActivitySubject.POST,
@@ -88,9 +102,15 @@ export async function updateStatusAction(
 export async function updatePostAction(
   postId: Post["id"],
   input: UpdatePostInput,
-) {
+): Promise<ActionResult> {
   const session = await requireSession();
-  const post = await updatePost(postId, input);
+  let post: Awaited<ReturnType<typeof updatePost>>;
+  try {
+    post = await updatePost(postId, input);
+  } catch (caught) {
+    return actionFailure(caught);
+  }
+
   await recordActivity(session, {
     action: ActivityAction.EDITED,
     subject: ActivitySubject.POST,
@@ -102,7 +122,10 @@ export async function updatePostAction(
   revalidatePath("/posts");
 }
 
-export async function deletePostAction(postId: Post["id"]) {
+/// Redirects on success, so it only ever returns to say why it could not.
+export async function deletePostAction(
+  postId: Post["id"],
+): Promise<ActionResult> {
   const session = await requireSession();
   const deleted = await deletePost(postId);
   await recordActivity(session, {

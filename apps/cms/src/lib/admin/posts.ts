@@ -1,4 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { defaultLocale } from "@bloxswaps/common";
+import { DRAFT_SLUG_PREFIX, DRAFT_TITLE } from "@cms/constants/content";
+import { EMPTY_DOC } from "@cms/constants/editor";
 import type {
   Author,
   Category,
@@ -157,46 +160,36 @@ export type AdminPostStatus = ContentStatus;
 export type AdminCategoryOption = Pick<Category, "id" | "name">;
 export type AdminAuthorOption = Pick<Author, "id" | "name">;
 
-export interface CreatePostInput {
-  categoryId: Post["categoryId"];
-  authorIds: Author["id"][];
-  isFeatured?: Post["isFeatured"];
-  featuredImageUrl?: Post["featuredImageUrl"];
-  featuredImageAlt?: Post["featuredImageAlt"];
-  /// The English source. A post starts life in one locale and is translated from it.
-  translation: {
-    slug: PostTranslation["slug"];
-    title: PostTranslation["title"];
-    body: Prisma.InputJsonValue;
-  };
-}
+/**
+ * An empty draft, created without asking for anything. Every field a post needs is editable in
+ * the editor, so a form in front of it only delays the writing — the guards that matter run at
+ * publish, where they can still be enforced.
+ *
+ * The category is the one field the schema requires, so the draft borrows the first one and the
+ * editor changes it. The slug carries a random suffix because two untitled drafts must be able to
+ * exist at once, and `[locale, slug]` is unique.
+ */
+export async function createDraft() {
+  const category = await prisma.category.findFirst({
+    orderBy: { name: "asc" },
+  });
+  if (!category)
+    throw new Error("Create a category before writing the first post");
 
-export async function createPost({
-  authorIds,
-  translation,
-  ...data
-}: CreatePostInput) {
-  const post = await prisma.post.create({
+  return prisma.post.create({
     data: {
-      ...data,
-      // The order sent is the byline order — the first id is the lead author.
-      authors: {
-        create: authorIds.map((authorId, position) => ({
-          authorId,
-          position,
-        })),
-      },
+      categoryId: category.id,
       translations: {
         create: {
-          ...translation,
           locale: defaultLocale,
+          slug: `${DRAFT_SLUG_PREFIX}${randomUUID().slice(0, 8)}`,
+          title: DRAFT_TITLE,
+          body: EMPTY_DOC,
           status: TranslationStatus.APPROVED,
         },
       },
     },
   });
-
-  return post;
 }
 
 export interface UpdatePostInput {

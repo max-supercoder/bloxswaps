@@ -18,6 +18,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { PostFilters } from "./_components/PostFilters";
 import { type PostRow, PostTable } from "./_components/PostTable";
+import { createDraftAction } from "./actions";
 
 /**
  * The list shows the source title; a locale filter narrows which posts appear, not which title is
@@ -114,10 +115,14 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
           </p>
         </div>
 
-        <Link className={PRIMARY_ACTION_CLASS} href={"/posts/new" as Route}>
-          <PlusIcon size={13} weight="bold" />
-          New post
-        </Link>
+        {/* A form, not a link: creating the draft *is* the action, and the editor is where a post
+            is written. Asking for a headline first only delayed getting there. */}
+        <form action={createDraftAction}>
+          <button className={PRIMARY_ACTION_CLASS} type="submit">
+            <PlusIcon size={13} weight="bold" />
+            New post
+          </button>
+        </form>
       </div>
 
       {/* Counts describe the whole library, not the filtered view, and each one is the filter that

@@ -1,5 +1,6 @@
 "use client";
 
+import { createDraftAction } from "@cms/app/(admin)/posts/actions";
 import {
   CONTENT_STATUS_LABELS,
   CONTENT_STATUS_STYLES,
@@ -155,9 +156,11 @@ function EmptyList({ isFiltered }: { isFiltered: boolean }) {
           other locales for an editor to approve.
         </p>
       </div>
-      <Link className={PRIMARY_ACTION_CLASS} href={"/posts/new" as Route}>
-        Write the first post
-      </Link>
+      <form action={createDraftAction}>
+        <button className={PRIMARY_ACTION_CLASS} type="submit">
+          Write the first post
+        </button>
+      </form>
     </div>
   );
 }

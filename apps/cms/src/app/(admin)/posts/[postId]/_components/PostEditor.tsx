@@ -24,7 +24,12 @@ import {
   META_DESCRIPTION_MAX_LENGTH,
   META_TITLE_MAX_LENGTH,
 } from "@cms/constants/content";
-import { EDITOR_TOOLBAR_TOP } from "@cms/constants/editor";
+import {
+  ADMIN_MAIN_PADDING_BOTTOM,
+  EDITOR_HEADER_HEIGHT_VAR,
+  EDITOR_STICKY_TOP,
+  EDITOR_TOOLBAR_TOP,
+} from "@cms/constants/editor";
 import type {
   Author,
   Post,
@@ -32,6 +37,7 @@ import type {
   Prisma,
   Tag,
 } from "@cms/generated/client";
+import type { ActionResult } from "@cms/lib/admin/errors";
 import type {
   AdminAuthorOption,
   AdminCategoryOption,
@@ -47,7 +53,14 @@ import {
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type ReactNode, useState, useTransition } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { RichTextEditor } from "./RichTextEditor";
 
 type TranslationStatus = keyof typeof TRANSLATION_STATUS_LABELS;
@@ -123,6 +136,26 @@ export function PostEditor({
 
   const isLive = post.status === "PUBLISHED";
 
+  /**
+   * Everything pinned under the header needs to know how tall it is, and it wraps: one row on a
+   * wide window, two or three as the window narrows and the buttons stop fitting. A fixed offset
+   * put the body toolbar underneath it — invisible at 760px — so it is measured instead.
+   */
+  const headerRef = useRef<HTMLDivElement>(null);
+  const [headerHeight, setHeaderHeight] = useState(EDITOR_TOOLBAR_TOP);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+
+    const observer = new ResizeObserver(() =>
+      setHeaderHeight(header.getBoundingClientRect().height),
+    );
+    observer.observe(header);
+
+    return () => observer.disconnect();
+  }, []);
+
   const set = (key: keyof EditorTranslation, value: string) => {
     setIsDirty(true);
     setForm((current) => ({ ...current, [key]: value }));
@@ -136,11 +169,14 @@ export function PostEditor({
     setSettings((current) => ({ ...current, [key]: value }));
   };
 
-  const run = (action: () => Promise<void>) =>
+  // Actions return the reason rather than throw it, because a thrown message is redacted in a
+  // production build. A throw that still arrives here is a bug, not a guard, so it is caught too.
+  const run = (action: () => Promise<ActionResult>) =>
     startTransition(async () => {
       setError(null);
       try {
-        await action();
+        const result = await action();
+        if (result?.error) setError(result.error);
       } catch (caught) {
         setError((caught as Error).message);
       }
@@ -149,7 +185,9 @@ export function PostEditor({
   // Both halves of a save: the translation carries the words, the post carries what is the same
   // in every language. The editor presents them as one action.
   const saveEverything = async () => {
-    await saveTranslationAction(post.id, form.locale, {
+    // The words first, and only if they landed: a rejected slug must not leave the sidebar's
+    // settings saved against a translation that was never written.
+    const saved = await saveTranslationAction(post.id, form.locale, {
       slug: form.slug,
       title: form.title,
       excerpt: form.excerpt || null,
@@ -157,21 +195,33 @@ export function PostEditor({
       metaDescription: form.metaDescription || null,
       body,
     });
-    await updatePostAction(post.id, {
+    if (saved?.error) return saved;
+
+    const updated = await updatePostAction(post.id, {
       ...settings,
       // Cleared fields go as null so a cover can actually be removed.
       featuredImageUrl: settings.featuredImageUrl.trim() || null,
       featuredImageAlt: settings.featuredImageAlt.trim() || null,
     });
+    if (updated?.error) return updated;
+
     setIsDirty(false);
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div
+      className="flex flex-col gap-4"
+      style={
+        { [EDITOR_HEADER_HEIGHT_VAR]: `${headerHeight}px` } as CSSProperties
+      }
+    >
       {/* Sticky, because a 2,000-word article scrolls the only Publish button off the screen and
           an editor should never have to travel to save. The negative margin lets it cover the
           page padding it would otherwise leave content showing through. */}
-      <div className="-mt-7 sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-border/40 border-b bg-background/95 pt-7 pb-3 backdrop-blur">
+      <div
+        className="-mt-7 sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-border/40 border-b bg-background/95 pt-7 pb-3 backdrop-blur"
+        ref={headerRef}
+      >
         <div className="flex min-w-0 items-center gap-3">
           <Link
             aria-label="Back to Blog"
@@ -194,76 +244,95 @@ export function PostEditor({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge isOverdue={post.isOverdue} status={post.status} />
+        {/* Three groups, not one row of six: what the post *is* (status, locale), what you can do
+            to it, and the one action that cannot be undone. Evenly spaced they read as a row of
+            interchangeable chips, and delete sat close enough to Publish to be hit by accident. */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge isOverdue={post.isOverdue} status={post.status} />
 
-          {/* Moved out of the sidebar's last card: with 21 locales this is the control an editor
-              reaches for most, and it was the one furthest from their hand. */}
-          <SelectField
-            className="w-auto min-w-40 py-1.5"
-            label="Locale"
-            onChange={(locale) =>
-              router.push(`/posts/${post.id}?locale=${locale}` as Route)
-            }
-            options={post.locales.map((status) => ({
-              id: status.locale,
-              label: `${status.locale.toUpperCase()} · ${localeStatusLabel(status)}`,
-            }))}
-            value={form.locale}
-          />
+            {/* Moved out of the sidebar's last card: with 21 locales this is the control an editor
+                reaches for most, and it was the one furthest from their hand. */}
+            <SelectField
+              className="w-auto min-w-40 py-1.5"
+              label="Locale"
+              onChange={(locale) =>
+                router.push(`/posts/${post.id}?locale=${locale}` as Route)
+              }
+              options={post.locales.map((status) => ({
+                id: status.locale,
+                label: `${status.locale.toUpperCase()} · ${localeStatusLabel(status)}`,
+              }))}
+              value={form.locale}
+            />
+          </div>
 
-          {post.status === "DRAFT" && (
+          <div className="flex flex-wrap items-center gap-2">
+            {post.status === "DRAFT" && (
+              <Button
+                isDisabled={isPending}
+                onPress={() =>
+                  run(() => updateStatusAction(post.id, "IN_REVIEW"))
+                }
+                size="sm"
+                variant="ghost"
+              >
+                Submit for review
+              </Button>
+            )}
+            {isLive && (
+              <Button
+                isDisabled={isPending}
+                onPress={() => run(() => updateStatusAction(post.id, "DRAFT"))}
+                size="sm"
+                variant="ghost"
+              >
+                Unpublish
+              </Button>
+            )}
+            <Button
+              isDisabled={isPending}
+              onPress={() => run(saveEverything)}
+              size="sm"
+              variant="outline"
+            >
+              Save draft
+            </Button>
+            {/* One button, two labels: on a live post there is no status left to change, so it
+                simply saves the edit. */}
             <Button
               isDisabled={isPending}
               onPress={() =>
-                run(() => updateStatusAction(post.id, "IN_REVIEW"))
+                run(async () => {
+                  // A publish that saves nothing first would put the previous draft live, so a
+                  // failed save stops here and says why.
+                  const saved = await saveEverything();
+                  if (saved?.error) return saved;
+
+                  return isLive
+                    ? undefined
+                    : updateStatusAction(post.id, "PUBLISHED");
+                })
               }
               size="sm"
-              variant="ghost"
+              variant="primary"
             >
-              Submit for review
+              {isLive ? "Update" : "Publish"}
             </Button>
-          )}
-          {isLive && (
-            <Button
-              isDisabled={isPending}
-              onPress={() => run(() => updateStatusAction(post.id, "DRAFT"))}
-              size="sm"
-              variant="ghost"
-            >
-              Unpublish
-            </Button>
-          )}
-          <Button
-            isDisabled={isPending}
-            onPress={() => run(saveEverything)}
-            size="sm"
-            variant="outline"
-          >
-            Save draft
-          </Button>
-          {/* One button, two labels: on a live post there is no status left to change, so it
-              simply saves the edit. */}
-          <Button
-            isDisabled={isPending}
-            onPress={() =>
-              run(async () => {
-                await saveEverything();
-                if (!isLive) await updateStatusAction(post.id, "PUBLISHED");
-              })
-            }
-            size="sm"
-            variant="primary"
-          >
-            {isLive ? "Update" : "Publish"}
-          </Button>
+          </div>
 
-          <DeleteButton
-            isPending={isPending}
-            localeCount={post.locales.filter((locale) => locale.status).length}
-            onConfirm={() => run(() => deletePostAction(post.id))}
-            title={form.title}
-          />
+          {/* Behind a rule and set apart: deleting takes every locale and the revision history
+              with it, and it used to sit a few pixels from Publish. */}
+          <div className="flex items-center gap-2 border-border/40 border-s ps-4">
+            <DeleteButton
+              isPending={isPending}
+              localeCount={
+                post.locales.filter((locale) => locale.status).length
+              }
+              onConfirm={() => run(() => deletePostAction(post.id))}
+              title={form.title}
+            />
+          </div>
         </div>
       </div>
 
@@ -313,200 +382,245 @@ export function PostEditor({
               setIsDirty(true);
               setBody(document);
             }}
-            stickyTop={EDITOR_TOOLBAR_TOP}
+            stickyTop={EDITOR_STICKY_TOP}
           />
         </div>
 
-        {/* Five stacked cards made the rail a 1,400px scroll where the locale list — the thing an
-            editor checks most — sat at the very bottom. Three panels fit on one screen. */}
-        <Tabs
-          className={cn(PANEL_CLASS, "overflow-hidden")}
-          defaultSelectedKey="post"
+        {/* Pinned under the page header, because these are the fields an editor reaches for while
+            reading the body — scrolling down to the tags used to mean losing the paragraph that
+            prompted them. Sticky only from `xl`, where the rail is a column beside the article;
+            stacked below that it would cover the body it belongs to.
+
+            The height clamp is what makes it usable on a short viewport: a sticky panel taller
+            than the space left under the header pins its top and puts its own bottom out of
+            reach, so it scrolls internally instead. */}
+        <div
+          className="xl:sticky xl:flex xl:max-h-[var(--rail-max-height)] xl:flex-col"
+          style={
+            {
+              // The shell's bottom padding is subtracted as well as the header: the rail's travel
+              // ends at its parent's edge, and a rail taller than that gets pushed up under the
+              // header for the last stretch of the scroll, hiding the tabs.
+              "--rail-max-height": `calc(100dvh - ${EDITOR_STICKY_TOP} - ${ADMIN_MAIN_PADDING_BOTTOM}px)`,
+              top: EDITOR_STICKY_TOP,
+            } as CSSProperties
+          }
         >
-          {/* The indicator is a per-item selection marker, so it lives inside each tab — rendered
-              beside them it has no item context and throws. */}
-          <Tabs.List className="border-border/40 border-b px-2">
-            <Tabs.Tab id="post">
-              Post
-              <Tabs.Indicator />
-            </Tabs.Tab>
-            <Tabs.Tab id="seo">
-              SEO
-              <Tabs.Indicator />
-            </Tabs.Tab>
-            <Tabs.Tab id="locales">
-              Locales
-              <Tabs.Indicator />
-            </Tabs.Tab>
-          </Tabs.List>
-
-          <Tabs.Panel className="flex flex-col gap-5 p-5" id="post">
-            <Group label="Featured image">
-              <ImageUploadField
-                onChange={(url) => setSetting("featuredImageUrl", url)}
-                value={settings.featuredImageUrl}
-              />
-              <input
-                aria-label="Alt text"
-                className={FIELD_INPUT_CLASS}
-                onChange={(event) =>
-                  setSetting("featuredImageAlt", event.target.value)
-                }
-                placeholder="Alt text"
-                value={settings.featuredImageAlt}
-              />
-            </Group>
-
-            <Group label="Category">
-              <SelectField
-                label="Category"
-                onChange={(categoryId) => setSetting("categoryId", categoryId)}
-                options={categories.map((category) => ({
-                  id: category.id,
-                  label: category.name,
-                }))}
-                value={settings.categoryId}
-              />
-            </Group>
-
-            <Group label="Byline">
-              <BylinePicker
-                authors={authors}
-                onChange={(authorIds) => setSetting("authorIds", authorIds)}
-                selected={settings.authorIds}
-              />
-            </Group>
-
-            <Group label="Tags">
-              <TagPicker
-                onChange={(tagIds) => setSetting("tagIds", tagIds)}
-                selected={settings.tagIds}
-                tags={tags}
-              />
-            </Group>
-
-            <Switch
-              isSelected={settings.isFeatured}
-              onChange={(isFeatured) => setSetting("isFeatured", isFeatured)}
-              size="sm"
-            >
-              <Switch.Control>
-                <Switch.Thumb />
-              </Switch.Control>
-              <Switch.Content className="text-foreground/80 text-xs">
-                Feature in the blog carousel
-              </Switch.Content>
-            </Switch>
-
-            {/* Scheduling is the only way to reach SCHEDULED, and it makes no sense once a post
-                is already live. */}
-            {!isLive && (
-              <Group label="Publish at">
-                <input
-                  aria-label="Publish at"
-                  className={FIELD_INPUT_CLASS}
-                  onChange={(event) => {
-                    setIsDirty(true);
-                    setScheduledFor(event.target.value);
-                  }}
-                  type="datetime-local"
-                  value={scheduledFor}
-                />
-                <Button
-                  className="w-full"
-                  isDisabled={isPending || !scheduledFor}
-                  onPress={() =>
-                    run(async () => {
-                      await saveEverything();
-                      await updateStatusAction(
-                        post.id,
-                        "SCHEDULED",
-                        scheduledFor,
-                      );
-                    })
-                  }
-                  size="sm"
-                  variant="outline"
-                >
-                  Schedule
-                </Button>
-              </Group>
+          {/* Five stacked cards made the rail a 1,400px scroll where the locale list — the thing
+              an editor checks most — sat at the very bottom. Three panels fit on one screen. */}
+          <Tabs
+            className={cn(
+              PANEL_CLASS,
+              "overflow-hidden",
+              // `min-h-0` is what lets the panel shrink instead of pushing the rail past its
+              // clamp — a flex child refuses to go below its content height without it.
+              "xl:flex xl:min-h-0 xl:flex-1 xl:flex-col",
             )}
-          </Tabs.Panel>
+            defaultSelectedKey="post"
+          >
+            {/* The indicator is a per-item selection marker, so it lives inside each tab — rendered
+              beside them it has no item context and throws. */}
+            {/* Transparent: HeroUI fills the list with a raised panel colour by default, which put
+                a second slab on top of the card the rail already is. The bottom border is the only
+                separation the header needs. */}
+            <Tabs.List className="shrink-0 border-border/40 border-b bg-transparent px-2">
+              <Tabs.Tab id="post">
+                Post
+                <Tabs.Indicator />
+              </Tabs.Tab>
+              <Tabs.Tab id="seo">
+                SEO
+                <Tabs.Indicator />
+              </Tabs.Tab>
+              <Tabs.Tab id="locales">
+                Locales
+                <Tabs.Indicator />
+              </Tabs.Tab>
+            </Tabs.List>
 
-          <Tabs.Panel className="flex flex-col gap-4 p-5" id="seo">
-            <div>
-              <div className="mb-1.5 flex items-baseline justify-between">
-                <span className={cn(FIELD_LABEL_CLASS, "mb-0")}>
-                  Meta title
-                </span>
-                <CharacterCount
-                  length={form.metaTitle.length}
-                  max={META_TITLE_MAX_LENGTH}
+            <Tabs.Panel
+              className="flex flex-col gap-5 p-5 xl:min-h-0 xl:flex-1 xl:overflow-y-auto"
+              id="post"
+            >
+              <Group label="Featured image">
+                <ImageUploadField
+                  onChange={(url) => setSetting("featuredImageUrl", url)}
+                  value={settings.featuredImageUrl}
+                />
+                <input
+                  aria-label="Alt text"
+                  className={FIELD_INPUT_CLASS}
+                  onChange={(event) =>
+                    setSetting("featuredImageAlt", event.target.value)
+                  }
+                  placeholder="Alt text"
+                  value={settings.featuredImageAlt}
+                />
+              </Group>
+
+              <Group label="Category">
+                <SelectField
+                  label="Category"
+                  onChange={(categoryId) =>
+                    setSetting("categoryId", categoryId)
+                  }
+                  options={categories.map((category) => ({
+                    id: category.id,
+                    label: category.name,
+                  }))}
+                  value={settings.categoryId}
+                />
+              </Group>
+
+              <Group label="Byline">
+                <BylinePicker
+                  authors={authors}
+                  onChange={(authorIds) => setSetting("authorIds", authorIds)}
+                  selected={settings.authorIds}
+                />
+              </Group>
+
+              <Group label="Tags">
+                <TagPicker
+                  onChange={(tagIds) => setSetting("tagIds", tagIds)}
+                  selected={settings.tagIds}
+                  tags={tags}
+                />
+              </Group>
+
+              <Switch
+                isSelected={settings.isFeatured}
+                onChange={(isFeatured) => setSetting("isFeatured", isFeatured)}
+                size="sm"
+              >
+                <Switch.Control>
+                  <Switch.Thumb />
+                </Switch.Control>
+                <Switch.Content className="text-foreground/80 text-xs">
+                  Feature in the blog carousel
+                </Switch.Content>
+              </Switch>
+
+              {/* Scheduling is the only way to reach SCHEDULED, and it makes no sense once a post
+                is already live. */}
+              {!isLive && (
+                <Group label="Publish at">
+                  <input
+                    aria-label="Publish at"
+                    className={FIELD_INPUT_CLASS}
+                    onChange={(event) => {
+                      setIsDirty(true);
+                      setScheduledFor(event.target.value);
+                    }}
+                    type="datetime-local"
+                    value={scheduledFor}
+                  />
+                  <Button
+                    className="w-full"
+                    isDisabled={isPending || !scheduledFor}
+                    onPress={() =>
+                      run(async () => {
+                        const saved = await saveEverything();
+                        if (saved?.error) return saved;
+
+                        return updateStatusAction(
+                          post.id,
+                          "SCHEDULED",
+                          scheduledFor,
+                        );
+                      })
+                    }
+                    size="sm"
+                    variant="outline"
+                  >
+                    Schedule
+                  </Button>
+                </Group>
+              )}
+            </Tabs.Panel>
+
+            <Tabs.Panel
+              className="flex flex-col gap-4 p-5 xl:min-h-0 xl:flex-1 xl:overflow-y-auto"
+              id="seo"
+            >
+              <div>
+                <div className="mb-1.5 flex items-baseline justify-between">
+                  <span className={cn(FIELD_LABEL_CLASS, "mb-0")}>
+                    Meta title
+                  </span>
+                  <CharacterCount
+                    length={form.metaTitle.length}
+                    max={META_TITLE_MAX_LENGTH}
+                  />
+                </div>
+                <input
+                  aria-label="Meta title"
+                  className={FIELD_INPUT_CLASS}
+                  onChange={(event) => set("metaTitle", event.target.value)}
+                  placeholder={form.title || "Falls back to the post title"}
+                  value={form.metaTitle}
                 />
               </div>
-              <input
-                aria-label="Meta title"
-                className={FIELD_INPUT_CLASS}
-                onChange={(event) => set("metaTitle", event.target.value)}
-                placeholder={form.title || "Falls back to the post title"}
-                value={form.metaTitle}
-              />
-            </div>
 
-            <div>
-              <div className="mb-1.5 flex items-baseline justify-between">
-                <span className={cn(FIELD_LABEL_CLASS, "mb-0")}>
-                  Meta description
-                </span>
-                <CharacterCount
-                  length={form.metaDescription.length}
-                  max={META_DESCRIPTION_MAX_LENGTH}
+              <div>
+                <div className="mb-1.5 flex items-baseline justify-between">
+                  <span className={cn(FIELD_LABEL_CLASS, "mb-0")}>
+                    Meta description
+                  </span>
+                  <CharacterCount
+                    length={form.metaDescription.length}
+                    max={META_DESCRIPTION_MAX_LENGTH}
+                  />
+                </div>
+                <textarea
+                  aria-label="Meta description"
+                  className={cn(FIELD_INPUT_CLASS, "resize-y")}
+                  onChange={(event) =>
+                    set("metaDescription", event.target.value)
+                  }
+                  rows={4}
+                  value={form.metaDescription}
                 />
               </div>
-              <textarea
-                aria-label="Meta description"
-                className={cn(FIELD_INPUT_CLASS, "resize-y")}
-                onChange={(event) => set("metaDescription", event.target.value)}
-                rows={4}
-                value={form.metaDescription}
-              />
-            </div>
 
-            <Group label="Excerpt">
-              <textarea
-                aria-label="Excerpt"
-                className={cn(FIELD_INPUT_CLASS, "resize-y")}
-                onChange={(event) => set("excerpt", event.target.value)}
-                rows={3}
-                value={form.excerpt}
-              />
-            </Group>
-          </Tabs.Panel>
+              <Group label="Excerpt">
+                <textarea
+                  aria-label="Excerpt"
+                  className={cn(FIELD_INPUT_CLASS, "resize-y")}
+                  onChange={(event) => set("excerpt", event.target.value)}
+                  rows={3}
+                  value={form.excerpt}
+                />
+              </Group>
+            </Tabs.Panel>
 
-          {/* Not in the mockup, kept from the panel this replaces: it is the only place an editor
+            {/* Not in the mockup, kept from the panel this replaces: it is the only place an editor
               can see which locales are missing or awaiting review, all at once. The header's
               switcher answers "take me to one"; this answers "which ones need me". */}
-          <Tabs.Panel className="flex flex-col gap-2 p-4" id="locales">
-            <p className="px-1 pb-1 text-[11px] text-foreground/40">
-              {
-                post.locales.filter((locale) => locale.status === "APPROVED")
-                  .length
-              }{" "}
-              of {post.locales.length} approved.
-            </p>
-            <div className="max-h-112 overflow-y-auto pr-1">
-              {post.locales.map((status) => (
-                <LocaleRow
-                  isSelected={status.locale === form.locale}
-                  key={status.locale}
-                  postId={post.id}
-                  status={status}
-                />
-              ))}
-            </div>
-          </Tabs.Panel>
-        </Tabs>
+            <Tabs.Panel
+              className="flex flex-col gap-2 p-4 xl:min-h-0 xl:flex-1 xl:overflow-y-auto"
+              id="locales"
+            >
+              <p className="px-1 pb-1 text-[11px] text-foreground/40">
+                {
+                  post.locales.filter((locale) => locale.status === "APPROVED")
+                    .length
+                }{" "}
+                of {post.locales.length} approved.
+              </p>
+              <div className="max-h-112 overflow-y-auto pr-1">
+                {post.locales.map((status) => (
+                  <LocaleRow
+                    isSelected={status.locale === form.locale}
+                    key={status.locale}
+                    postId={post.id}
+                    status={status}
+                  />
+                ))}
+              </div>
+            </Tabs.Panel>
+          </Tabs>
+        </div>
       </div>
     </div>
   );
