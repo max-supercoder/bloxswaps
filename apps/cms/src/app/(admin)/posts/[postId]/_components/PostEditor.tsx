@@ -26,6 +26,7 @@ import {
 } from "@cms/constants/content";
 import {
   ADMIN_MAIN_PADDING_BOTTOM,
+  EDITOR_CONTENT_GAP,
   EDITOR_HEADER_HEIGHT_VAR,
   EDITOR_STICKY_TOP,
   EDITOR_TOOLBAR_TOP,
@@ -394,13 +395,13 @@ export function PostEditor({
             than the space left under the header pins its top and puts its own bottom out of
             reach, so it scrolls internally instead. */}
         <div
-          className="xl:sticky xl:flex xl:max-h-[var(--rail-max-height)] xl:flex-col"
+          className="xl:sticky xl:flex xl:max-h-[var(--rail-max-height)] xl:flex-col xl:overflow-hidden"
           style={
             {
               // The shell's bottom padding is subtracted as well as the header: the rail's travel
               // ends at its parent's edge, and a rail taller than that gets pushed up under the
               // header for the last stretch of the scroll, hiding the tabs.
-              "--rail-max-height": `calc(100dvh - ${EDITOR_STICKY_TOP} - ${ADMIN_MAIN_PADDING_BOTTOM}px)`,
+              "--rail-max-height": `calc(100dvh - ${EDITOR_STICKY_TOP} - ${ADMIN_MAIN_PADDING_BOTTOM}px - ${EDITOR_CONTENT_GAP}px)`,
               top: EDITOR_STICKY_TOP,
             } as CSSProperties
           }
@@ -410,6 +411,10 @@ export function PostEditor({
           <Tabs
             className={cn(
               PANEL_CLASS,
+              // Load-bearing, not decoration. The tabs that are not selected are still laid out,
+              // and unclipped they spilled 131px past the rail — which grew the document, which
+              // made the page scroll, which dragged the rail and its tabs out of view. The
+              // rounded corners are the visible half of what this does.
               "overflow-hidden",
               // `min-h-0` is what lets the panel shrink instead of pushing the rail past its
               // clamp — a flex child refuses to go below its content height without it.

@@ -7,6 +7,7 @@ import {
   fillCaptionsFromAlt,
 } from "@cms/app/(admin)/posts/[postId]/_components/editor/cms-image";
 import { ImageControls } from "@cms/app/(admin)/posts/[postId]/_components/editor/ImageControls";
+import { TableControls } from "@cms/app/(admin)/posts/[postId]/_components/editor/TableControls";
 import { uploadImageAction } from "@cms/app/(admin)/posts/[postId]/media-actions";
 import {
   EDITOR_TEXT_COLORS,
@@ -238,6 +239,8 @@ export function RichTextEditor({
             bulletList: instance.isActive("bulletList"),
             orderedList: instance.isActive("orderedList"),
             link: instance.isActive("link"),
+            table: instance.isActive("table"),
+            tableHeader: instance.isActive("tableHeader"),
             // Identifies the selection, so the link panel can close when the caret moves off the
             // text it was opened for.
             range: `${instance.state.selection.from}:${instance.state.selection.to}`,
@@ -472,6 +475,20 @@ export function RichTextEditor({
 
         {linkPanel("toolbar")}
 
+        {/* A row of the toolbar rather than a floating menu. A floating menu is positioned against
+            the caret and clamped to the viewport, not to the editor, so it hung out over the
+            sidebar; here it simply cannot leave, and wraps to a second row when the editor is too
+            narrow for one. It also has nothing to follow — these act on the whole table, not on
+            the cell the caret happens to be in. */}
+        {active?.table && (
+          <div className="border-border/30 border-t px-3 py-2">
+            <TableControls
+              editor={editor}
+              isInHeaderRow={!!active?.tableHeader}
+            />
+          </div>
+        )}
+
         {/* A child of the toolbar so its offset can be clamped to the toolbar's width, but placed
             under the button it belongs to. Anchored to the button alone it ran off the left on a
             narrow window; anchored to the toolbar's edge it sat far from the button on a wide one.
@@ -532,7 +549,9 @@ export function RichTextEditor({
         editor={editor}
         pluginKey="textBubbleMenu"
         shouldShow={({ editor: instance, from, to }) =>
-          from !== to && !instance.isActive("image")
+          from !== to &&
+          !instance.isActive("image") &&
+          !instance.isActive("table")
         }
       >
         {/* Above the sticky toolbar's z-10, or a selection near the top of the document opens the

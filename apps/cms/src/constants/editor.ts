@@ -65,3 +65,13 @@ export const IMAGE_PANEL_MARGIN = 8;
  * by 28px and slides its tabs under the header. Keep in step with `AdminShell`.
  */
 export const ADMIN_MAIN_PADDING_BOTTOM = 28;
+
+/**
+ * The gap between the editor's header and the grid below it (`gap-4`).
+ *
+ * Counted against the rail's height for the same reason as the padding: the rail is the tallest
+ * thing on a page whose article is short, so any pixel it has beyond the space available becomes
+ * a pixel of page scroll — and a sticky element cannot hold still against scrolling its own
+ * container causes. Sized to fit, the page does not scroll and the rail simply stays.
+ */
+export const EDITOR_CONTENT_GAP = 16;
