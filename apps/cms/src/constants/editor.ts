@@ -1,3 +1,10 @@
+/// Tiptap needs a node to put the caret in, so an empty document is one empty paragraph rather
+/// than an empty `content` array — which would give it nowhere to start typing.
+export const EMPTY_DOC = {
+  type: "doc",
+  content: [{ type: "paragraph" }],
+} as const;
+
 /**
  * How an image sits in an article. The values land in the document JSON as `attrs.size` and
  * `attrs.align`, which is what the public renderer reads — nothing here is written into HTML,
@@ -27,10 +34,25 @@ export const DEFAULT_IMAGE_SIZE: ImageSize = "full";
 export const DEFAULT_IMAGE_ALIGNMENT: ImageAlignment = "center";
 
 /**
- * Where the body toolbar pins itself: directly under the editor page's own sticky header, which
- * measures 78px. Both stuck to `top: 0` before, so the toolbar spent every scroll hidden behind
- * the header. A narrow viewport wraps the header taller than this and they overlap again — the
- * admin is a desktop tool, and the alternative is a fixed-height header that clips its own
- * buttons.
+ * Where the body toolbar and the settings rail pin themselves: directly under the editor's own
+ * sticky header. Both stuck to `top: 0` before, so the toolbar spent every scroll behind it.
+ *
+ * The real offset is measured from the header and published as `--editor-header-height`, because
+ * the header wraps: one row at 78px on a wide window, 126px at 1024 and 170px at 760, at which
+ * point a fixed 78 left the toolbar entirely underneath it. This is only the value used until the
+ * first measurement lands, and the SSR fallback.
  */
+export const EDITOR_HEADER_HEIGHT_VAR = "--editor-header-height";
 export const EDITOR_TOOLBAR_TOP = 78;
+
+/// `top` for anything pinned under the editor header, measured where possible.
+export const EDITOR_STICKY_TOP = `var(${EDITOR_HEADER_HEIGHT_VAR}, ${EDITOR_TOOLBAR_TOP}px)`;
+
+/**
+ * The admin shell's `main` bottom padding, in pixels (`py-7`).
+ *
+ * The editor's sticky rail cannot extend past its parent, and its parent stops short of the page
+ * by exactly this much — so without subtracting it the final stretch of scroll pushes the rail up
+ * by 28px and slides its tabs under the header. Keep in step with `AdminShell`.
+ */
+export const ADMIN_MAIN_PADDING_BOTTOM = 28;

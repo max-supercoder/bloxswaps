@@ -17,6 +17,15 @@ export const ADMIN_PAGE_SIZE = 25;
 export const REVALIDATE_TIMEOUT_MS = 10_000;
 
 /**
+ * What a post is called before anyone has written it. Creating a draft asks for nothing, so these
+ * stand in until the editor types over them — and `updateStatus` refuses to publish a post still
+ * carrying the placeholder slug, because a slug is the one field a published post cannot change
+ * for free.
+ */
+export const DRAFT_TITLE = "Untitled";
+export const DRAFT_SLUG_PREFIX = "untitled-";
+
+/**
  * Which status a post may move to from its current one. PUBLISHED only goes back to DRAFT —
  * unpublishing is deliberate, and re-review isn't a thing once something has been live.
  */

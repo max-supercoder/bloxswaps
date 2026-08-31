@@ -13,7 +13,7 @@ import {
   LINK_REL_OPTIONS,
   type LinkRel,
 } from "@cms/constants/admin";
-import { EDITOR_TOOLBAR_TOP } from "@cms/constants/editor";
+import { EDITOR_STICKY_TOP } from "@cms/constants/editor";
 import { MEDIA_ACCEPT_ATTRIBUTE } from "@cms/constants/media";
 import type { Prisma } from "@cms/generated/client";
 import { cn } from "@heroui/react";
@@ -31,10 +31,11 @@ import {
   TextItalicIcon,
   TextUnderlineIcon,
 } from "@phosphor-icons/react";
-import Link from "@tiptap/extension-link";
+import { getMarkRange } from "@tiptap/core";
 import { TableKit } from "@tiptap/extension-table";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { TextStyleKit } from "@tiptap/extension-text-style";
+import { TextSelection } from "@tiptap/pm/state";
 import {
   type Editor,
   EditorContent,
@@ -84,19 +85,30 @@ export function RichTextEditor({
   // Which toolbar owns the open link panel. A single boolean would open the panel under both.
   const [linkOpenIn, setLinkOpenIn] = useState<LinkOwner | null>(null);
   const openedForRange = useRef<string | undefined>(undefined);
+  const [isImagePanelOpen, setIsImagePanelOpen] = useState(false);
+  const imagePanelRef = useRef<HTMLDivElement>(null);
+  const imageTriggerRef = useRef<HTMLDivElement>(null);
   const [linkUrl, setLinkUrl] = useState("");
   const [linkRel, setLinkRel] = useState<LinkRel>("dofollow");
   const [isNewTab, setIsNewTab] = useState(false);
 
   const editor = useEditor({
     extensions: [
-      StarterKit,
-      TableKit,
+      // Link is configured here rather than added alongside: StarterKit already ships it, and a
+      // second registration logs "Duplicate extension names found: ['link']" while leaving the
+      // kit's defaults in charge — so options passed to a separate instance did nothing.
+      //
+      // The editor never navigates on click; an editor clicking a link means to edit it. Selecting
+      // the link text is done by `handleClick` below rather than by the extension's own
+      // `enableClickSelection`, which extends whatever the selection already is and so loses to
+      // the caret ProseMirror places from the same click.
+      StarterKit.configure({ link: { openOnClick: false } }),
+      // Resizable because `table-layout: fixed` — which is what stops the table reflowing on
+      // every keystroke — otherwise divides the width equally and leaves no way to change it.
+      TableKit.configure({ table: { resizable: true } }),
       TextStyleKit,
       CmsImage,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
-      // The editor never navigates on click — an editor clicking a link means to edit it.
-      Link.configure({ openOnClick: false }),
     ],
     // Cloned first: the fill mutates, and `body` is a prop.
     content: body
@@ -105,9 +117,42 @@ export function RichTextEditor({
     // Rendering the editor on the server produces markup React then rejects on hydration.
     immediatelyRender: false,
     editorProps: {
+      /**
+       * Clicking a link selects the whole link. The range comes from the clicked position rather
+       * than from the current selection, so it does not depend on whether ProseMirror has moved
+       * the caret yet, and returning `true` claims the click so it is not collapsed straight back
+       * to a caret.
+       */
+      handleClick: (view, pos) => {
+        const linkMark = view.state.schema.marks.link;
+        if (!linkMark) return false;
+
+        const range = getMarkRange(view.state.doc.resolve(pos), linkMark);
+        if (!range) return false;
+
+        view.dispatch(
+          view.state.tr.setSelection(
+            TextSelection.create(view.state.doc, range.from, range.to),
+          ),
+        );
+
+        return true;
+      },
       attributes: {
+        /**
+         * The text column is held to the width of the article column on the public post page —
+         * 912px, which is `xl:max-w-352` (1408) less the page padding (48), the aside (23rem) and
+         * the grid gap (5rem). The cover image's own `sizes` on that page states the same number.
+         * 992 is that plus the 40px gutters, because `box-sizing` is border-box here: capping at
+         * 912 would have left the content 832 and made every image narrower than the reader sees.
+         *
+         * Without the cap the body ran the full width of its panel, drawing images far larger
+         * than they render for a reader — and with no gutter they met the panel edge, which is
+         * what made them look oversized. A literal rather than a constant: Tailwind only emits an
+         * arbitrary value it can read verbatim in a source file.
+         */
         class:
-          "prose prose-invert prose-sm max-w-none min-h-[520px] px-5 py-4 focus:outline-none",
+          "prose prose-invert prose-sm mx-auto min-h-[520px] max-w-[992px] px-10 py-6 focus:outline-none",
       },
     },
     // ProseMirror builds node attrs with `Object.create(null)`, and React will not serialise a
@@ -121,6 +166,39 @@ export function RichTextEditor({
 
   // Moving the caret is a selection change and nothing else would re-render the toolbar, so the
   // active state has to come from the editor rather than from React state.
+  /**
+   * A popover has to close by going away, not only by pressing the button that opened it — left
+   * open it covered the first lines of the article. The listener is bound to the whole document
+   * because the click that dismisses it is, by definition, somewhere else; the wrapper holds the
+   * trigger as well as the panel, so pressing the button again toggles rather than closing and
+   * reopening in the same gesture.
+   */
+  useEffect(() => {
+    if (!isImagePanelOpen) return;
+
+    // The trigger is checked separately from the panel now that they are no longer nested, or
+    // pressing the button would close and immediately reopen in the same gesture.
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (
+        !imagePanelRef.current?.contains(target) &&
+        !imageTriggerRef.current?.contains(target)
+      )
+        setIsImagePanelOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsImagePanelOpen(false);
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isImagePanelOpen]);
+
   const active = useEditorState({
     editor,
     selector: ({ editor: instance }) =>
@@ -322,7 +400,7 @@ export function RichTextEditor({
     <div className="rounded-md border border-border/30 bg-overlay">
       <div
         className="sticky z-10 rounded-t-md border-border/30 border-b bg-background/80 backdrop-blur"
-        style={{ top: EDITOR_TOOLBAR_TOP }}
+        style={{ top: EDITOR_STICKY_TOP }}
       >
         <div className="flex flex-wrap items-center gap-1 px-3 py-2">
           {controls("toolbar")}
@@ -343,20 +421,39 @@ export function RichTextEditor({
             <span className="font-semibold text-xs">Table</span>
           </ToolbarButton>
 
-          <ToolbarButton
-            label="Insert image"
-            onPress={() => imageInputRef.current?.click()}
-          >
-            {isUploading ? (
-              <SpinnerIcon className="animate-spin" size={15} />
-            ) : (
-              <ImageIcon size={15} />
-            )}
-            <span className="font-semibold text-xs">Image</span>
-          </ToolbarButton>
+          <div ref={imageTriggerRef}>
+            <ToolbarButton
+              isActive={isImagePanelOpen}
+              label="Insert image"
+              onPress={() => setIsImagePanelOpen((open) => !open)}
+            >
+              {isUploading ? (
+                <SpinnerIcon className="animate-spin" size={15} />
+              ) : (
+                <ImageIcon size={15} />
+              )}
+              <span className="font-semibold text-xs">Image</span>
+            </ToolbarButton>
+          </div>
         </div>
 
         {linkPanel("toolbar")}
+
+        {/* Positioned against the toolbar, not the button. Hung off the button it kept its own
+            width regardless of the room available, so on a narrow window it ran left out of the
+            editor and over the sidebar. Anchored here, `max-w-full` is the toolbar's width, which
+            is the space it actually has. */}
+        {isImagePanelOpen && (
+          <div ref={imagePanelRef}>
+            <ImagePanel
+              onPickFile={() => imageInputRef.current?.click()}
+              onUrl={(url) => {
+                editor.chain().focus().setImage({ src: url }).run();
+                setIsImagePanelOpen(false);
+              }}
+            />
+          </div>
+        )}
       </div>
 
       <input
@@ -374,6 +471,7 @@ export function RichTextEditor({
             formData.set("file", file);
             const url = await uploadImageAction(formData);
             editor.chain().focus().setImage({ src: url }).run();
+            setIsImagePanelOpen(false);
           } finally {
             setIsUploading(false);
           }
@@ -487,6 +585,125 @@ function ColorPicker({
 /// The href plus the three things that decide what the link means to a crawler. Rendered under
 /// whichever toolbar opened it, so both offer the same panel rather than one deferring to the
 /// other's.
+/**
+ * Two ways in, because an image is as often already hosted as it is on disk: the migrated articles
+ * point at the blog bucket, and re-uploading one of those to place it again would store a second
+ * copy of a file the bucket already has. The featured-image and avatar fields have always taken
+ * both; the body was the one place that insisted on a file.
+ */
+function ImagePanel({
+  onPickFile,
+  onUrl,
+}: {
+  onPickFile: () => void;
+  onUrl: (url: string) => void;
+}) {
+  const [url, setUrl] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [isChecking, setIsChecking] = useState(false);
+  const urlRef = useRef<HTMLInputElement>(null);
+  // Focused on mount: the panel opens on a deliberate click and exists to take an address, so
+  // landing anywhere but the field wastes a keystroke. Mirrors LinkPanel.
+  useEffect(() => urlRef.current?.focus(), []);
+
+  /**
+   * Checked before it goes in, because a bad address does not fail loudly — it inserts an image
+   * node with nothing to draw, which reads as an empty frame asking for a caption rather than as
+   * an error, and publishes exactly like that.
+   *
+   * Two gates. The address has to be a real http(s) URL, which is what rejects a sentence typed
+   * into the box. Then it has to actually load: a plausible URL with a typo in it passes every
+   * pattern test ever written and still leaves a broken picture in the article.
+   */
+  const insert = async () => {
+    const value = url.trim();
+    if (!value) return;
+
+    let parsed: URL;
+    try {
+      parsed = new URL(value);
+    } catch {
+      setError("That is not a URL. Paste a full address, or upload the file.");
+      return;
+    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      setError("Only http and https addresses can be used.");
+      return;
+    }
+
+    setError(null);
+    setIsChecking(true);
+    const loads = await new Promise<boolean>((resolve) => {
+      const probe = new Image();
+      probe.onload = () => resolve(true);
+      probe.onerror = () => resolve(false);
+      probe.src = value;
+    });
+    setIsChecking(false);
+
+    if (!loads) {
+      setError(
+        "Nothing loaded from that address — check it, or upload the file.",
+      );
+      return;
+    }
+
+    onUrl(value);
+  };
+
+  return (
+    // `end-2` opens it inwards from the toolbar's right edge; `max-w-full` is what keeps it inside
+    // the toolbar on a narrow window rather than running off to the left.
+    <div className="absolute end-2 top-full z-30 mt-1.5 flex w-72 max-w-[calc(100%-1rem)] flex-col gap-2 rounded-lg border border-border/60 bg-overlay p-2.5 shadow-black/50 shadow-xl">
+      <input
+        aria-label="Image URL"
+        className={cn(
+          "rounded-md border bg-background px-2.5 py-1.5 text-foreground text-xs outline-none",
+          error
+            ? "border-danger/70"
+            : "border-border/50 focus:border-accent/70",
+        )}
+        onChange={(event) => {
+          setUrl(event.target.value);
+          // Cleared as soon as the address changes: an error about the previous value sitting
+          // under a field they have already corrected reads as a refusal of the new one.
+          setError(null);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            insert();
+          }
+        }}
+        placeholder="https://…"
+        ref={urlRef}
+        value={url}
+      />
+
+      {error && <p className="text-[11px] text-danger">{error}</p>}
+
+      <div className="flex items-center gap-1.5">
+        <button
+          className="rounded-md border border-accent bg-accent px-2.5 py-1.5 font-bold text-accent-foreground text-[11px] transition-colors hover:bg-accent-hover disabled:opacity-40"
+          disabled={!url.trim() || isChecking}
+          onClick={insert}
+          type="button"
+        >
+          {isChecking ? "Checking…" : "Insert"}
+        </button>
+        <span className="text-[11px] text-foreground/30">or</span>
+        <button
+          className="rounded-md border border-border/50 px-2.5 py-1.5 font-bold text-[11px] text-foreground/70 transition-colors hover:border-accent/40 hover:text-foreground"
+          onClick={onPickFile}
+          type="button"
+        >
+          Upload a file
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function LinkPanel({
   canRemove,
   isNewTab,
