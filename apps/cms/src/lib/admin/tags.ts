@@ -13,16 +13,22 @@ export const listTags = () =>
 
 export type AdminTag = Awaited<ReturnType<typeof listTags>>[number];
 
+/// Every field a tag has beyond its identity. An object rather than four positional arguments,
+/// which is where this was heading — `name` and `slug` are both strings and adjacent.
+export interface TagInput {
+  name: Tag["name"];
+  slug: Tag["slug"];
+  description: Tag["description"];
+  backgroundImageUrl: Tag["backgroundImageUrl"];
+}
+
 /**
  * A tag rename can move its page. The slug is one value shared by every language, so a change moves
  * `/blog/tag/<slug>` in all of them at once and each old URL needs its own redirect — the same debt
  * a post slug incurs, just multiplied by the locale list.
  */
-export async function updateTag(
-  tagId: Tag["id"],
-  name: Tag["name"],
-  slug: Tag["slug"],
-) {
+export async function updateTag(tagId: Tag["id"], input: TagInput) {
+  const { slug } = input;
   const existing = await prisma.tag.findUnique({ where: { id: tagId } });
   if (!existing) throw new Error(`Tag ${tagId} not found`);
 
@@ -39,7 +45,7 @@ export async function updateTag(
           update: { toPath: blogTagPath(locale, slug) },
         });
 
-    return tx.tag.update({ where: { id: tagId }, data: { name, slug } });
+    return tx.tag.update({ where: { id: tagId }, data: input });
   });
 
   // Every post carrying the tag prints its name, so the blame for a rename is not confined to the
@@ -60,8 +66,8 @@ export async function deleteTag(tagId: Tag["id"]) {
   return tag;
 }
 
-export async function createTag(name: Tag["name"], slug: Tag["slug"]) {
-  const tag = await prisma.tag.create({ data: { name, slug } });
+export async function createTag(input: TagInput) {
+  const tag = await prisma.tag.create({ data: input });
   // A tag with no posts changes no page yet, but the tag index lists it.
   await revalidateAll();
 

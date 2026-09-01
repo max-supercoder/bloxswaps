@@ -1,6 +1,12 @@
 "use client";
 
 import {
+  Field,
+  TextArea,
+  TextInput,
+} from "@cms/app/(admin)/_components/fields";
+import { ImageUploadField } from "@cms/app/(admin)/_components/ImageUploadField";
+import {
   createTagAction,
   deleteTagAction,
   updateTagAction,
@@ -11,10 +17,93 @@ import { Card, cn } from "@heroui/react";
 import { CheckIcon, PlusIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
 import { useState, useTransition } from "react";
 
+/// Blank rather than undefined: a field cleared back to empty is sent as null to unset it.
+const orNull = (value: string) => value.trim() || null;
+
 // Same shape as the post list: every column minmax(0,…) so it truncates instead of overlapping, a
 // floor so the columns stay readable, and the Card scrolls to reach them.
 const GRID =
   "grid min-w-[34rem] grid-cols-[minmax(0,1.6fr)_minmax(0,1.6fr)_minmax(0,0.5fr)_auto] items-center gap-3";
+
+/**
+ * The four fields a tag has, shared by the create card and the edit card because they are the same
+ * form — one starts blank and the other starts filled.
+ *
+ * The description and the background are what a tag page renders above its list of posts. Both
+ * existed in Contentful and neither survived the port, so every tag page has been publishing as a
+ * bare heading over a list.
+ */
+function TagFields({
+  backgroundImageUrl,
+  description,
+  name,
+  onBackgroundImageUrl,
+  onDescription,
+  onName,
+  onSlug,
+  slug,
+}: {
+  backgroundImageUrl: string;
+  description: string;
+  name: string;
+  onBackgroundImageUrl: (value: string) => void;
+  onDescription: (value: string) => void;
+  onName: (value: string) => void;
+  onSlug: (value: string) => void;
+  slug: string;
+}) {
+  // Two columns, matching the category card. Stacked full width, the background image's 16:9 frame
+  // grew with the window until it was most of the screen — the picture is a hero on the tag page,
+  // not in the form that sets it.
+  return (
+    <div className="grid gap-x-4 gap-y-3.5 sm:grid-cols-2">
+      <Field label="Name">
+        <TextInput
+          onChange={onName}
+          placeholder="Murder Mystery 2"
+          value={name}
+        />
+      </Field>
+
+      <Field label="Slug">
+        <div className="flex items-center gap-2">
+          <span className="shrink-0 font-mono text-[11px] text-foreground/30">
+            /blog/tag/
+          </span>
+          <input
+            aria-label="Tag slug"
+            className={cn(FIELD_INPUT_CLASS, "font-mono")}
+            onChange={(event) => onSlug(event.target.value)}
+            placeholder="murder-mystery-2"
+            value={slug}
+          />
+        </div>
+      </Field>
+
+      <div className="sm:col-span-2">
+        <Field label="Description">
+          <TextArea
+            onChange={onDescription}
+            placeholder="Intro copy above the posts on this tag's page"
+            rows={2}
+            value={description}
+          />
+        </Field>
+      </div>
+
+      {/* Capped rather than left to fill its column: a 16:9 preview is tall in proportion to its
+          width, and half a wide window is still far more than a thumbnail needs. */}
+      <div className="max-w-md">
+        <Field label="Background image">
+          <ImageUploadField
+            onChange={onBackgroundImageUrl}
+            value={backgroundImageUrl}
+          />
+        </Field>
+      </div>
+    </div>
+  );
+}
 
 /// A tag's slug is its URL, so it follows the name only until someone types their own.
 const slugify = (name: string) =>
@@ -95,6 +184,8 @@ function NewTagForm({
 }) {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
+  const [description, setDescription] = useState("");
+  const [backgroundImageUrl, setBackgroundImageUrl] = useState("");
   const [isSlugEdited, setIsSlugEdited] = useState(false);
   const [isSaving, startSaving] = useTransition();
 
@@ -104,7 +195,12 @@ function NewTagForm({
     startSaving(async () => {
       onError(null);
       try {
-        await createTagAction(name.trim(), slug);
+        await createTagAction({
+          name: name.trim(),
+          slug,
+          description: orNull(description),
+          backgroundImageUrl: orNull(backgroundImageUrl),
+        });
         onDone();
       } catch (caught) {
         onError((caught as Error).message);
@@ -117,35 +213,22 @@ function NewTagForm({
         New tag
       </div>
 
-      <input
-        aria-label="Tag name"
-        className={FIELD_INPUT_CLASS}
-        onChange={(event) => {
-          setName(event.target.value);
-          if (!isSlugEdited) setSlug(slugify(event.target.value));
+      <TagFields
+        backgroundImageUrl={backgroundImageUrl}
+        description={description}
+        name={name}
+        onBackgroundImageUrl={setBackgroundImageUrl}
+        onDescription={setDescription}
+        onName={(value) => {
+          setName(value);
+          if (!isSlugEdited) setSlug(slugify(value));
         }}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && canCreate) create();
+        onSlug={(value) => {
+          setIsSlugEdited(true);
+          setSlug(value);
         }}
-        placeholder="Murder Mystery 2"
-        value={name}
+        slug={slug}
       />
-
-      <div className="flex items-center gap-2">
-        <span className="shrink-0 font-mono text-[11px] text-foreground/30">
-          /blog/tag/
-        </span>
-        <input
-          aria-label="Tag slug"
-          className={cn(FIELD_INPUT_CLASS, "font-mono")}
-          onChange={(event) => {
-            setIsSlugEdited(true);
-            setSlug(event.target.value);
-          }}
-          placeholder="murder-mystery-2"
-          value={slug}
-        />
-      </div>
 
       <div className="flex justify-end gap-2">
         <button
@@ -178,12 +261,18 @@ function TagRow({
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(tag.name);
   const [slug, setSlug] = useState(tag.slug);
+  const [description, setDescription] = useState(tag.description ?? "");
+  const [backgroundImageUrl, setBackgroundImageUrl] = useState(
+    tag.backgroundImageUrl ?? "",
+  );
   const [isPending, startTransition] = useTransition();
 
   // Cancel throws the edits away rather than leaving them in the row for a later click to save.
   const cancel = () => {
     setName(tag.name);
     setSlug(tag.slug);
+    setDescription(tag.description ?? "");
+    setBackgroundImageUrl(tag.backgroundImageUrl ?? "");
     setIsEditing(false);
   };
 
@@ -208,28 +297,33 @@ function TagRow({
       )}
     >
       {isEditing ? (
-        <>
-          <input
-            aria-label="Tag name"
-            className={FIELD_INPUT_CLASS}
-            onChange={(event) => setName(event.target.value)}
-            value={name}
+        // A card rather than the row it replaces: a description and a background image do not fit
+        // in a table cell, and the same four fields the create form shows belong here too.
+        <div className="col-span-full flex flex-col gap-3">
+          <TagFields
+            backgroundImageUrl={backgroundImageUrl}
+            description={description}
+            name={name}
+            onBackgroundImageUrl={setBackgroundImageUrl}
+            onDescription={setDescription}
+            onName={setName}
+            onSlug={setSlug}
+            slug={slug}
           />
-          <input
-            aria-label="Tag slug"
-            className={cn(FIELD_INPUT_CLASS, "font-mono")}
-            onChange={(event) => setSlug(event.target.value)}
-            value={slug}
-          />
-          <div className="text-right text-foreground/40 text-sm tabular-nums">
-            {tag._count.posts}
-          </div>
-          <div className="flex w-16 items-center justify-end gap-1">
+
+          <div className="flex items-center justify-end gap-1">
             <IconButton
               isDisabled={!canSave || isPending}
               label="Save tag"
               onPress={() =>
-                run(() => updateTagAction(tag.id, name.trim(), slug))
+                run(() =>
+                  updateTagAction(tag.id, {
+                    name: name.trim(),
+                    slug,
+                    description: orNull(description),
+                    backgroundImageUrl: orNull(backgroundImageUrl),
+                  }),
+                )
               }
             >
               <CheckIcon size={15} weight="bold" />
@@ -238,7 +332,7 @@ function TagRow({
               <XIcon size={15} weight="bold" />
             </IconButton>
           </div>
-        </>
+        </div>
       ) : (
         <>
           <button
