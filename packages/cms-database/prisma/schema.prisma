@@ -113,6 +113,12 @@ model Tag {
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
   slug      String   @unique @db.Citext // Path segment, e.g. "murder-mystery-2" in /blog/tag/murder-mystery-2
   name      String
+  /// Intro copy at the top of the tag page. Contentful carried one and the port dropped it, so
+  /// every tag page has been publishing with nothing above its list of posts.
+  description        String?
+  /// Hero art behind the tag page's heading. Untranslated like the rest of the tag: one image
+  /// serves every locale, the same way one slug does.
+  backgroundImageUrl String? @map("background_image_url")
   // Implicit m2m: assigning a post's tags is a single `set`, where an explicit join model would
   // need a delete-then-create pair. The relation name fixes the join table as `_PostTags`.
   posts     Post[]   @relation("PostTags")

@@ -3,7 +3,12 @@
 import type { Tag } from "@cms/generated/client";
 import { ActivityAction, ActivitySubject } from "@cms/generated/client";
 import { recordActivity } from "@cms/lib/admin/activity";
-import { createTag, deleteTag, updateTag } from "@cms/lib/admin/tags";
+import {
+  createTag,
+  deleteTag,
+  type TagInput,
+  updateTag,
+} from "@cms/lib/admin/tags";
 import { getSession } from "@cms/lib/auth/session";
 import { revalidatePath } from "next/cache";
 
@@ -15,9 +20,9 @@ async function requireSession() {
   return session;
 }
 
-export async function createTagAction(name: Tag["name"], slug: Tag["slug"]) {
+export async function createTagAction(input: TagInput) {
   const session = await requireSession();
-  const tag = await createTag(name, slug);
+  const tag = await createTag(input);
   await recordActivity(session, {
     action: ActivityAction.CREATED,
     subject: ActivitySubject.TAG,
@@ -28,13 +33,9 @@ export async function createTagAction(name: Tag["name"], slug: Tag["slug"]) {
   revalidatePath("/tags");
 }
 
-export async function updateTagAction(
-  tagId: Tag["id"],
-  name: Tag["name"],
-  slug: Tag["slug"],
-) {
+export async function updateTagAction(tagId: Tag["id"], input: TagInput) {
   const session = await requireSession();
-  const tag = await updateTag(tagId, name, slug);
+  const tag = await updateTag(tagId, input);
   await recordActivity(session, {
     action: ActivityAction.EDITED,
     subject: ActivitySubject.TAG,

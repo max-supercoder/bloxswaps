@@ -6,6 +6,21 @@
 @custom-variant dark (&:is(.dark &));
 
 /**
+ * Tailwind v4 dropped the v3 preflight rule that gave buttons a pointer, so a button falls back to
+ * the browser default arrow and reads as text rather than something to click. Restored once here
+ * instead of on each of the admin's buttons, which is where it would rot.
+ *
+ * Disabled buttons keep the arrow: a pointer on a control that does nothing is a worse lie than
+ * no pointer at all.
+ */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/**
  * The same token values `apps/web` uses, so the admin components ported out of that app render
  * exactly as they did there. Defined here rather than imported because the split is the point —
  * the CMS carries its own theme.
