@@ -67,6 +67,16 @@ export function ImageNodeView({
           <input
             aria-label="Image caption"
             className="w-full bg-transparent text-center text-foreground/55 text-xs leading-relaxed outline-none transition-colors placeholder:text-foreground/20 hover:text-foreground/75 focus:text-foreground"
+            // Backfilled on blur, not per keystroke. An image with no alt is invisible to a
+            // screen reader and to a crawler, and the caption is usually a fair description — but
+            // deciding this on every character would copy only the first one, since alt stops
+            // being empty as soon as it lands. Judging it once, when the field is done, also
+            // keeps the two free to differ: this is deliberately not the mirror of alt driving
+            // the caption, because syncing both ways would weld them together permanently.
+            onBlur={(event) => {
+              if (!alt.trim() && event.target.value.trim())
+                updateAttributes({ alt: event.target.value });
+            }}
             // The raw value, empty string included — see `storedCaption` above.
             onChange={(event) =>
               updateAttributes({ caption: event.target.value })

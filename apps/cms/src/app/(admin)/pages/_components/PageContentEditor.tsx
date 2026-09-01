@@ -15,6 +15,7 @@ import {
   META_TITLE_MAX_LENGTH,
 } from "@cms/constants/content";
 import type { ContentStatus, Page, Prisma } from "@cms/generated/client";
+import type { ActionResult } from "@cms/lib/admin/errors";
 import type { EditorFaq, FaqOwner } from "@cms/lib/admin/faqs";
 import { cn } from "@heroui/react";
 import type { Route } from "next";
@@ -81,11 +82,14 @@ export function PageContentEditor({
 
   const isPublished = page.status === "PUBLISHED";
 
-  const run = (work: () => Promise<unknown>) =>
+  // Actions return the reason rather than throw it, because a thrown message is redacted in a
+  // production build. A throw that still arrives here is a bug, not a guard, so it is caught too.
+  const run = (work: () => Promise<ActionResult>) =>
     startTransition(async () => {
       setError(null);
       try {
-        await work();
+        const result = await work();
+        if (result?.error) return setError(result.error);
         router.refresh();
       } catch (cause) {
         setError((cause as Error).message);
@@ -167,7 +171,9 @@ export function PageContentEditor({
       )}
 
       <Section title="Page content">
-        <RichTextEditor body={page.body} onChange={setBody} />
+        {/* Pinned to the top of the viewport: this screen has no sticky editor header to clear,
+            and the post editor's offset would leave the body scrolling through the gap above. */}
+        <RichTextEditor body={page.body} onChange={setBody} stickyTop={0} />
       </Section>
 
       <Section title="Meta">

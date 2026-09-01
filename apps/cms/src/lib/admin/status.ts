@@ -1,5 +1,8 @@
 import { defaultLocale } from "@bloxswaps/common";
-import { ALLOWED_STATUS_TRANSITIONS } from "@cms/constants/content";
+import {
+  ALLOWED_STATUS_TRANSITIONS,
+  DRAFT_SLUG_PREFIX,
+} from "@cms/constants/content";
 import type { Post } from "@cms/generated/client";
 import { ContentStatus, TranslationStatus } from "@cms/generated/client";
 import { revalidatePosts } from "@cms/lib/content/revalidate";
@@ -17,7 +20,7 @@ export async function updateStatus(
 ) {
   const post = await prisma.post.findUnique({
     where: { id: postId },
-    include: { translations: true },
+    include: { translations: true, authors: { select: { authorId: true } } },
   });
   if (!post) throw new Error(`Post ${postId} not found`);
   if (post.status === status) return post;
@@ -36,6 +39,19 @@ export async function updateStatus(
   );
   if (!hasSource && status !== ContentStatus.DRAFT)
     throw new Error(`This post has no ${defaultLocale} translation to publish`);
+
+  // A draft is created with nothing filled in, so what the old create form demanded upfront is
+  // checked here instead — at the only point where it actually matters. The slug is the strict
+  // one: a published URL is indexed, and changing it later costs a redirect and its ranking.
+  if (status !== ContentStatus.DRAFT) {
+    const source = post.translations.find(
+      (translation) => translation.locale === defaultLocale,
+    );
+    if (source?.slug.startsWith(DRAFT_SLUG_PREFIX))
+      throw new Error("Give this post a URL before publishing it");
+    if (!post.authors.length)
+      throw new Error("Add at least one author before publishing");
+  }
 
   if (status === ContentStatus.PUBLISHED) {
     // Gated by a setting, so a team that does not want the check can turn it off rather than

@@ -1,5 +1,5 @@
 import { defaultLocale } from "@bloxswaps/common";
-import { EMPTY_DOC } from "@cms/constants/pages";
+import { EMPTY_DOC } from "@cms/constants/editor";
 import type {
   Faq,
   FaqTranslation,

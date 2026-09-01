@@ -4,6 +4,7 @@ import { defaultLocale } from "@bloxswaps/common";
 import type { Faq, FaqTranslation } from "@cms/generated/client";
 import { ActivityAction, ActivitySubject } from "@cms/generated/client";
 import { recordActivity } from "@cms/lib/admin/activity";
+import { type ActionResult, actionFailure } from "@cms/lib/admin/errors";
 import {
   createFaq,
   deleteFaq,
@@ -39,9 +40,15 @@ const ownerLabel = ({ page, post }: FaqWithOwner) =>
     ?.title ??
   "Untitled post";
 
-export async function createFaqAction(owner: FaqOwner) {
+export async function createFaqAction(owner: FaqOwner): Promise<ActionResult> {
   const session = await requireSession();
-  const faq = await createFaq(owner);
+  let faq: FaqWithOwner;
+  try {
+    faq = await createFaq(owner);
+  } catch (caught) {
+    return actionFailure(caught);
+  }
+
   await recordActivity(session, {
     action: ActivityAction.CREATED,
     subject: ActivitySubject.FAQ,
@@ -58,9 +65,16 @@ export async function saveFaqAction(
   faqId: Faq["id"],
   locale: FaqTranslation["locale"],
   input: FaqTranslationInput,
-) {
+): Promise<ActionResult> {
   const session = await requireSession();
-  await saveFaq(faqId, locale, input);
+  // "A FAQ needs a question" is a sentence written for the editor, and a thrown message is
+  // redacted in a production build — so it comes back as a value.
+  try {
+    await saveFaq(faqId, locale, input);
+  } catch (caught) {
+    return actionFailure(caught);
+  }
+
   await recordActivity(session, {
     action: ActivityAction.EDITED,
     subject: ActivitySubject.FAQ,
@@ -72,9 +86,18 @@ export async function saveFaqAction(
   revalidatePath(ownerPath(owner));
 }
 
-export async function deleteFaqAction(owner: FaqOwner, faqId: Faq["id"]) {
+export async function deleteFaqAction(
+  owner: FaqOwner,
+  faqId: Faq["id"],
+): Promise<ActionResult> {
   const session = await requireSession();
-  const deleted = await deleteFaq(faqId);
+  let deleted: Awaited<ReturnType<typeof deleteFaq>>;
+  try {
+    deleted = await deleteFaq(faqId);
+  } catch (caught) {
+    return actionFailure(caught);
+  }
+
   await recordActivity(session, {
     action: ActivityAction.DELETED,
     subject: ActivitySubject.FAQ,
@@ -86,9 +109,16 @@ export async function deleteFaqAction(owner: FaqOwner, faqId: Faq["id"]) {
 }
 
 /// Ordering is arrangement, not content. Recording it would push real edits out of the feed.
-export async function reorderFaqsAction(owner: FaqOwner, faqIds: Faq["id"][]) {
+export async function reorderFaqsAction(
+  owner: FaqOwner,
+  faqIds: Faq["id"][],
+): Promise<ActionResult> {
   await requireSession();
-  await reorderFaqs(owner, faqIds);
+  try {
+    await reorderFaqs(owner, faqIds);
+  } catch (caught) {
+    return actionFailure(caught);
+  }
 
   revalidatePath(ownerPath(owner));
 }

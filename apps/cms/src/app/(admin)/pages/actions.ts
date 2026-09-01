@@ -7,6 +7,7 @@ import {
   ContentStatus,
 } from "@cms/generated/client";
 import { recordActivity } from "@cms/lib/admin/activity";
+import { type ActionResult, actionFailure } from "@cms/lib/admin/errors";
 import {
   type PageTranslationInput,
   savePageTranslation,
@@ -30,9 +31,15 @@ export async function savePageTranslationAction(
   path: Page["path"],
   locale: PageTranslation["locale"],
   input: PageTranslationInput,
-) {
+): Promise<ActionResult> {
   const session = await requireSession();
-  const page = await savePageTranslation(path, locale, input);
+  let page: Awaited<ReturnType<typeof savePageTranslation>>;
+  try {
+    page = await savePageTranslation(path, locale, input);
+  } catch (caught) {
+    return actionFailure(caught);
+  }
+
   await recordActivity(session, {
     action: ActivityAction.EDITED,
     subject: ActivitySubject.PAGE,
@@ -47,9 +54,15 @@ export async function savePageTranslationAction(
 export async function setPageStatusAction(
   pageId: Page["id"],
   status: Page["status"],
-) {
+): Promise<ActionResult> {
   const session = await requireSession();
-  const page = await setPageStatus(pageId, status);
+  let page: Awaited<ReturnType<typeof setPageStatus>>;
+  try {
+    page = await setPageStatus(pageId, status);
+  } catch (caught) {
+    return actionFailure(caught);
+  }
+
   await recordActivity(session, {
     // A page has no review or schedule flow, unlike a post: it is either live or it is not.
     action:

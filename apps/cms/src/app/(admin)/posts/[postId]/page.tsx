@@ -2,6 +2,7 @@ import { defaultLocale } from "@bloxswaps/common";
 import { toEditorFaqs } from "@cms/lib/admin/faqs";
 import { formatDate } from "@cms/lib/admin/format";
 import {
+  isOverdue,
   listAuthorOptions,
   listCategoryOptions,
   listLocaleOptions,
@@ -48,6 +49,7 @@ export default async function EditorPage({
     isFeatured: post.isFeatured,
     tagIds: post.tags.map((tag) => tag.id),
     // `datetime-local` wants `YYYY-MM-DDTHH:mm`, which is what an ISO string is minus the zone.
+    isOverdue: isOverdue(post),
     scheduledFor: post.scheduledFor
       ? post.scheduledFor.toISOString().slice(0, 16)
       : null,

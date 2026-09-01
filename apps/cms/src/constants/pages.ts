@@ -1,5 +1,3 @@
-import type { Prisma } from "@cms/generated/client";
-
 /**
  * Public routes whose copy, metadata and FAQs are editable here. `:param` matches one segment, so
  * every individual value page is covered by a single entry.
@@ -34,10 +32,3 @@ export type CmsPagePattern = (typeof CMS_PAGE_PATTERNS)[number];
 export const CMS_PAGE_SHORTCUTS = CMS_PAGE_PATTERNS.filter(
   (page) => !page.pattern.includes(":"),
 );
-
-/// A page body starts as one empty paragraph rather than an empty document — Tiptap needs a node
-/// to put the caret in, and an empty `content` array gives it nowhere to start typing.
-export const EMPTY_DOC: Prisma.JsonValue = {
-  type: "doc",
-  content: [{ type: "paragraph" }],
-};

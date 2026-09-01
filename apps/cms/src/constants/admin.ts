@@ -27,6 +27,12 @@ export const CONTENT_STATUS_LABELS = {
   PUBLISHED: "Published",
 } as const;
 
+/// A scheduled post whose time has passed and which is still scheduled — something is refusing to
+/// publish it. Deliberately not a status of its own: the post really is still SCHEDULED, and the
+/// reason lives in the publish guards rather than in a column.
+export const OVERDUE_LABEL = "Overdue";
+export const OVERDUE_STYLE = "bg-warning/10 text-warning border-warning/30";
+
 export const CONTENT_STATUS_STYLES = {
   DRAFT: "bg-default/40 text-foreground/70 border-border/50",
   IN_REVIEW: "bg-warning/10 text-warning border-warning/30",

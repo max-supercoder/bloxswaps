@@ -9,6 +9,7 @@ import {
 import { RichTextEditor } from "@cms/app/(admin)/posts/[postId]/_components/RichTextEditor";
 import { DEFAULT_FAQ_HEADING } from "@cms/constants/content";
 import type { Faq, FaqTranslation, Prisma } from "@cms/generated/client";
+import type { ActionResult } from "@cms/lib/admin/errors";
 import type { EditorFaq, FaqOwner } from "@cms/lib/admin/faqs";
 import { cn } from "@heroui/react";
 import { TrashIcon } from "@phosphor-icons/react/dist/ssr";
@@ -157,13 +158,15 @@ function FaqRow({
   const [error, setError] = useState<string | null>(null);
 
   // The server rejects a blank FAQ even though the button above is disabled, because an action is
-  // a public endpoint. Without this the rejection surfaces as an unhandled error instead of a line
-  // the editor can read.
-  const run = (work: () => Promise<unknown>) =>
+  // a public endpoint. It returns the reason rather than throwing it — a thrown message is redacted
+  // in a production build. A throw that still arrives here is a bug, not a guard, so it is caught
+  // too.
+  const run = (work: () => Promise<ActionResult>) =>
     startTransition(async () => {
       setError(null);
       try {
-        await work();
+        const result = await work();
+        if (result?.error) return setError(result.error);
         router.refresh();
       } catch (cause) {
         setError((cause as Error).message);

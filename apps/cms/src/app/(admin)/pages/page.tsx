@@ -1,5 +1,5 @@
 import { defaultLocale, locales } from "@bloxswaps/common";
-import { EMPTY_DOC } from "@cms/constants/pages";
+import { EMPTY_DOC } from "@cms/constants/editor";
 import { toEditorFaqs } from "@cms/lib/admin/faqs";
 import { getPageForEditor, resolveCmsPage } from "@cms/lib/admin/pages";
 import {
