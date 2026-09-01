@@ -59,10 +59,22 @@ export function ImageUploadField({
     <div>
       {value ? (
         <div className={cn("relative mb-2", isCompact && "w-fit")}>
+          {/* `contain` everywhere but the avatar: this preview exists to confirm the file that was
+              picked, and cropping hides part of it. A square logo dropped into a 16:9 slot was
+              being blown up and centre-cropped, which looked like the upload had gone wrong rather
+              than like the image being the wrong shape for the slot; the backdrop makes the
+              letterboxing read as deliberate. An avatar is the exception — a face in a circle with
+              bars either side looks broken, and a headshot is meant to fill its frame. */}
           {/* biome-ignore lint/performance/noImgElement: an arbitrary editor-supplied URL */}
           <img
             alt=""
-            className={cn(frame, "border border-border/40 object-cover")}
+            className={cn(
+              frame,
+              "border border-border/40",
+              shape === "avatar"
+                ? "object-cover"
+                : "bg-background object-contain",
+            )}
             src={value}
           />
           <button
