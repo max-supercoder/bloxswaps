@@ -44,10 +44,16 @@ export function ImageUploadField({
     <div>
       {value ? (
         <div className="relative mb-2">
+          {/* `contain`, not `cover`: this preview exists to confirm the file that was picked, and
+              cropping hides part of it. A square logo dropped into a 16:9 slot was being blown up
+              and centre-cropped, which looked like the upload had gone wrong rather than like the
+              image being the wrong shape for the slot. The backdrop makes the letterboxing read as
+              deliberate. An avatar is the exception and should stay `cover` — a face in a circle
+              with bars either side looks broken. */}
           {/* biome-ignore lint/performance/noImgElement: an arbitrary editor-supplied URL */}
           <img
             alt=""
-            className="aspect-video w-full rounded-md border border-border/40 object-cover"
+            className="aspect-video w-full rounded-md border border-border/40 bg-background object-contain"
             src={value}
           />
           <button

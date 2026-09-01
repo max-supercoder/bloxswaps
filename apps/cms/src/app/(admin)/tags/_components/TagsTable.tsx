@@ -52,11 +52,11 @@ function TagFields({
   onSlug: (value: string) => void;
   slug: string;
 }) {
-  // Two columns, matching the category card. Stacked full width, the background image's 16:9 frame
-  // grew with the window until it was most of the screen — the picture is a hero on the tag page,
-  // not in the form that sets it.
+  // Two equal columns filling the row: name beside slug, description beside the image it sits
+  // above on the page. `minmax(0,…)` rather than a bare `1fr` so a long URL truncates instead of
+  // pushing its column wider than half.
   return (
-    <div className="grid gap-x-4 gap-y-3.5 sm:grid-cols-2">
+    <div className="grid gap-x-4 gap-y-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <Field label="Name">
         <TextInput
           onChange={onName}
@@ -80,27 +80,24 @@ function TagFields({
         </div>
       </Field>
 
-      <div className="sm:col-span-2">
-        <Field label="Description">
-          <TextArea
-            onChange={onDescription}
-            placeholder="Intro copy above the posts on this tag's page"
-            rows={2}
-            value={description}
-          />
-        </Field>
-      </div>
+      {/* Beside the image rather than above it: they are the two halves of what the tag page shows
+          over its posts, and stacked they left half of each row empty. Taller than the two rows
+          above so the copy has room without the textarea being dragged open. */}
+      <Field label="Description">
+        <TextArea
+          onChange={onDescription}
+          placeholder="Intro copy above the posts on this tag's page"
+          rows={9}
+          value={description}
+        />
+      </Field>
 
-      {/* Capped rather than left to fill its column: a 16:9 preview is tall in proportion to its
-          width, and half a wide window is still far more than a thumbnail needs. */}
-      <div className="max-w-md">
-        <Field label="Background image">
-          <ImageUploadField
-            onChange={onBackgroundImageUrl}
-            value={backgroundImageUrl}
-          />
-        </Field>
-      </div>
+      <Field label="Background image">
+        <ImageUploadField
+          onChange={onBackgroundImageUrl}
+          value={backgroundImageUrl}
+        />
+      </Field>
     </div>
   );
 }
