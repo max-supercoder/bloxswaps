@@ -7,7 +7,6 @@ import {
   saveFaqAction,
 } from "@cms/app/(admin)/faq-actions";
 import { RichTextEditor } from "@cms/app/(admin)/posts/[postId]/_components/RichTextEditor";
-import { DEFAULT_FAQ_HEADING } from "@cms/constants/content";
 import type { Faq, FaqTranslation, Prisma } from "@cms/generated/client";
 import type { ActionResult } from "@cms/lib/admin/errors";
 import type { EditorFaq, FaqOwner } from "@cms/lib/admin/faqs";
@@ -17,23 +16,22 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 /**
- * The FAQ block for a page or a post. Rows save one at a time through their own actions; the
- * heading rides along with the owner's translation, so it is a controlled field the parent saves.
+ * The FAQ block for a page or a post. Each row saves itself through its own action.
+ *
+ * The block's heading is not here: it belongs to the locale's translation, so it sits with the
+ * other translation fields and is written by the same button. Put next to the rows it would have
+ * had "Save answer" beside it saving everything except it.
  */
 export function FaqList({
   faqs,
-  heading,
   locale,
   onAdd,
-  onHeadingChange,
   owner,
 }: {
   faqs: EditorFaq[];
-  heading: string;
   locale: FaqTranslation["locale"];
   /// Null before the owner exists — there is nothing to hang a FAQ off until it has been saved.
   onAdd: (() => void) | null;
-  onHeadingChange: (heading: string) => void;
   owner: FaqOwner | null;
 }) {
   const router = useRouter();
@@ -73,21 +71,6 @@ export function FaqList({
           </span>
         )}
       </div>
-
-      <Field
-        label="Heading"
-        trailing={
-          <span className="font-normal text-[10px] text-foreground/35 normal-case">
-            Saved with the rest of this locale
-          </span>
-        }
-      >
-        <TextInput
-          onChange={onHeadingChange}
-          placeholder={DEFAULT_FAQ_HEADING}
-          value={heading}
-        />
-      </Field>
 
       {faqs.length === 0 && (
         <p className="rounded-md border border-border/40 border-dashed px-4 py-6 text-center text-[11px] text-foreground/40">

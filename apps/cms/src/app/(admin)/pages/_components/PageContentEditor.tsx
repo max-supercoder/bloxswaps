@@ -11,6 +11,7 @@ import {
 import { createFaqAction } from "@cms/app/(admin)/faq-actions";
 import { RichTextEditor } from "@cms/app/(admin)/posts/[postId]/_components/RichTextEditor";
 import {
+  DEFAULT_FAQ_HEADING,
   META_DESCRIPTION_MAX_LENGTH,
   META_TITLE_MAX_LENGTH,
 } from "@cms/constants/content";
@@ -210,8 +211,20 @@ export function PageContentEditor({
           />
         </Field>
 
-        {/* Body and meta are one write, so the button that saves them sits with them. FAQs below
-            save a row at a time and are deliberately outside this boundary. */}
+        {/* The heading above the FAQ list, which is a translation field like the two above it and
+            is written by the same button. Only where a FAQ list is actually offered. */}
+        {page.supportsFaqs && (
+          <Field label="FAQ heading">
+            <TextInput
+              onChange={setFaqHeading}
+              placeholder={DEFAULT_FAQ_HEADING}
+              value={faqHeading}
+            />
+          </Field>
+        )}
+
+        {/* Body and meta are one write, so the button that saves them sits with them. FAQ rows
+            below save a row at a time and are deliberately outside this boundary. */}
         <div className="flex justify-end border-border/40 border-t pt-3.5">
           <button
             className="rounded-md border border-accent bg-accent px-4 py-2.5 font-bold text-accent-foreground text-xs transition-colors hover:bg-accent-hover disabled:opacity-50"
@@ -227,10 +240,8 @@ export function PageContentEditor({
       {page.supportsFaqs && (
         <FaqList
           faqs={faqs}
-          heading={faqHeading}
           locale={page.locale}
           onAdd={owner ? () => run(() => createFaqAction(owner)) : null}
-          onHeadingChange={setFaqHeading}
           owner={owner}
         />
       )}

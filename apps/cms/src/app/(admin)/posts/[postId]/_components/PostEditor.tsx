@@ -23,6 +23,7 @@ import {
   TRANSLATION_STATUS_STYLES,
 } from "@cms/constants/admin";
 import {
+  DEFAULT_FAQ_HEADING,
   META_DESCRIPTION_MAX_LENGTH,
   META_TITLE_MAX_LENGTH,
 } from "@cms/constants/content";
@@ -399,10 +400,8 @@ export function PostEditor({
               post's settings and is too narrow for an answer editor. */}
           <FaqList
             faqs={faqs}
-            heading={form.faqHeading}
             locale={form.locale}
             onAdd={() => run(() => createFaqAction(owner))}
-            onHeadingChange={(heading) => set("faqHeading", heading)}
             owner={owner}
           />
         </div>
@@ -615,6 +614,19 @@ export function PostEditor({
                   onChange={(event) => set("excerpt", event.target.value)}
                   rows={3}
                   value={form.excerpt}
+                />
+              </Group>
+
+              {/* The heading above the FAQ list at the foot of the article. It is a field of this
+                  translation like the three above it, so it lives with them and saves with them —
+                  beside the list it would have sat next to a button that saves a row, not this. */}
+              <Group label="FAQ heading">
+                <input
+                  aria-label="FAQ heading"
+                  className={FIELD_INPUT_CLASS}
+                  onChange={(event) => set("faqHeading", event.target.value)}
+                  placeholder={DEFAULT_FAQ_HEADING}
+                  value={form.faqHeading}
                 />
               </Group>
             </Tabs.Panel>
