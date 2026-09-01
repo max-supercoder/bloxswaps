@@ -1,9 +1,13 @@
 /// Tiptap needs a node to put the caret in, so an empty document is one empty paragraph rather
 /// than an empty `content` array — which would give it nowhere to start typing.
+///
+/// Deliberately neither `as const` nor annotated: it seeds a new row, where Prisma wants an
+/// `InputJsonValue` that cannot be null, and it stands in for a stored body or answer, which is a
+/// `JsonValue` that can. The inferred literal type is the only one assignable to both.
 export const EMPTY_DOC = {
   type: "doc",
   content: [{ type: "paragraph" }],
-} as const;
+};
 
 /**
  * How an image sits in an article. The values land in the document JSON as `attrs.size` and

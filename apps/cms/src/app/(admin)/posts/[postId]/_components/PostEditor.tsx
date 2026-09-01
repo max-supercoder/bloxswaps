@@ -1,11 +1,13 @@
 "use client";
 
 import { BylinePicker } from "@cms/app/(admin)/_components/BylinePicker";
+import { FaqList } from "@cms/app/(admin)/_components/FaqList";
 import {
   CharacterCount,
   SelectField,
 } from "@cms/app/(admin)/_components/fields";
 import { ImageUploadField } from "@cms/app/(admin)/_components/ImageUploadField";
+import { createFaqAction } from "@cms/app/(admin)/faq-actions";
 import { StatusBadge } from "@cms/app/(admin)/posts/_components/PostTable";
 import {
   deletePostAction,
@@ -21,6 +23,7 @@ import {
   TRANSLATION_STATUS_STYLES,
 } from "@cms/constants/admin";
 import {
+  DEFAULT_FAQ_HEADING,
   META_DESCRIPTION_MAX_LENGTH,
   META_TITLE_MAX_LENGTH,
 } from "@cms/constants/content";
@@ -39,6 +42,7 @@ import type {
   Tag,
 } from "@cms/generated/client";
 import type { ActionResult } from "@cms/lib/admin/errors";
+import type { EditorFaq, FaqOwner } from "@cms/lib/admin/faqs";
 import type {
   AdminAuthorOption,
   AdminCategoryOption,
@@ -79,6 +83,7 @@ export interface EditorTranslation {
   excerpt: string;
   metaTitle: string;
   metaDescription: string;
+  faqHeading: string;
   body: Prisma.JsonValue;
   isMachineTranslated: PostTranslation["isMachineTranslated"];
   /// Already formatted — the editor renders it, it does not reason about it.
@@ -105,16 +110,19 @@ export interface EditorPost {
 export function PostEditor({
   authors,
   categories,
+  faqs,
   post,
   tags,
   translation,
 }: {
   authors: AdminAuthorOption[];
   categories: AdminCategoryOption[];
+  faqs: EditorFaq[];
   post: EditorPost;
   tags: AdminTagOption[];
   translation: EditorTranslation;
 }) {
+  const owner: FaqOwner = { kind: "post", id: post.id };
   const router = useRouter();
   const [form, setForm] = useState(translation);
   const [settings, setSettings] = useState({
@@ -194,6 +202,7 @@ export function PostEditor({
       excerpt: form.excerpt || null,
       metaTitle: form.metaTitle || null,
       metaDescription: form.metaDescription || null,
+      faqHeading: form.faqHeading || null,
       body,
     });
     if (saved?.error) return saved;
@@ -377,6 +386,8 @@ export function PostEditor({
             </div>
           </div>
 
+          {/* No `stickyTop`: the default is the header's measured height, and this is the screen
+              that has one. A fixed 78 put the toolbar underneath it once the header wrapped. */}
           <RichTextEditor
             body={translation.body}
             onChange={(document) => {
@@ -384,6 +395,15 @@ export function PostEditor({
               setBody(document);
             }}
             stickyTop={EDITOR_STICKY_TOP}
+          />
+
+          {/* Under the body, where it renders on the article — not in the rail, which is for the
+              post's settings and is too narrow for an answer editor. */}
+          <FaqList
+            faqs={faqs}
+            locale={form.locale}
+            onAdd={() => run(() => createFaqAction(owner))}
+            owner={owner}
           />
         </div>
 
@@ -595,6 +615,19 @@ export function PostEditor({
                   onChange={(event) => set("excerpt", event.target.value)}
                   rows={3}
                   value={form.excerpt}
+                />
+              </Group>
+
+              {/* The heading above the FAQ list at the foot of the article. It is a field of this
+                  translation like the three above it, so it lives with them and saves with them —
+                  beside the list it would have sat next to a button that saves a row, not this. */}
+              <Group label="FAQ heading">
+                <input
+                  aria-label="FAQ heading"
+                  className={FIELD_INPUT_CLASS}
+                  onChange={(event) => set("faqHeading", event.target.value)}
+                  placeholder={DEFAULT_FAQ_HEADING}
+                  value={form.faqHeading}
                 />
               </Group>
             </Tabs.Panel>

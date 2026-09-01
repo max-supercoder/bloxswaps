@@ -77,6 +77,7 @@ const relFromMark = (rel: string | null | undefined): LinkRel =>
 export function RichTextEditor({
   body,
   onChange,
+  showToolbar = true,
   size = "full",
   stickyTop = 0,
 }: {
@@ -91,7 +92,15 @@ export function RichTextEditor({
   /// A number for a fixed offset, or any CSS length — the post editor passes a custom property
   /// holding its measured header height, which changes as the header wraps.
   stickyTop?: number | string;
+  /// Whether the pinned strip is drawn at all. Separate from `size` because the two compact
+  /// consumers disagree: an author bio keeps a small strip, a FAQ answer is a plain box whose
+  /// controls come from the bubble menu on selection.
+  showToolbar?: boolean;
 }) {
+  // A FAQ answer is a sentence or two: across every answer in the database the only nodes are
+  // paragraphs and text, and the only mark is bold. Table, image, lists, alignment and headings
+  // offer it things it has never contained.
+  const isCompact = size === "compact";
   const imageInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   // Which toolbar owns the open link panel. A single boolean would open the panel under both.
@@ -170,7 +179,7 @@ export function RichTextEditor({
          * it is given rather than being centred inside an article's measure.
          */
         class: `prose prose-invert prose-sm focus:outline-none ${
-          size === "compact"
+          isCompact
             ? "min-h-[9rem] max-w-none px-5 py-4"
             : "mx-auto min-h-[520px] max-w-[992px] px-10 py-6"
         }`,
@@ -280,11 +289,6 @@ export function RichTextEditor({
    */
   const isLinkOpenFor = (owner: LinkOwner) =>
     linkOpenIn === owner && openedForRange.current === active?.range;
-
-  // A FAQ answer is a sentence or two: across every answer in the database the only nodes are
-  // paragraphs and text, and the only mark is bold. Table, image, lists, alignment and headings
-  // offer it things it has never contained.
-  const isCompact = size === "compact";
 
   if (!editor) return null;
 
@@ -458,7 +462,7 @@ export function RichTextEditor({
     <div className="rounded-md border border-border/30 bg-overlay">
       {/* No strip on a FAQ answer: two sentences of plain text do not need a permanent bar above
           them, and selecting a word still raises the bubble menu with the same controls. */}
-      {!isCompact && (
+      {showToolbar && (
         <div
           className="sticky z-10 rounded-t-md border-border/30 border-b bg-background/80 backdrop-blur"
           ref={toolbarRef}
@@ -467,6 +471,8 @@ export function RichTextEditor({
           <div className="flex flex-wrap items-center gap-1 px-3 py-2">
             {controls("toolbar")}
 
+            {/* A table or an image in a bio is not something the site would render, so a compact
+                strip stops at the marks and the link. */}
             {!isCompact && (
               <>
                 <Divider />

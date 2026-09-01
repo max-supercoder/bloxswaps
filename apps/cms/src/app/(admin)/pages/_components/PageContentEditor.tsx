@@ -1,28 +1,28 @@
 "use client";
 
 import { locales } from "@bloxswaps/common";
+import { FaqList } from "@cms/app/(admin)/_components/FaqList";
 import {
   CharacterCount,
   Field,
   TextArea,
   TextInput,
 } from "@cms/app/(admin)/_components/fields";
+import { createFaqAction } from "@cms/app/(admin)/faq-actions";
 import { RichTextEditor } from "@cms/app/(admin)/posts/[postId]/_components/RichTextEditor";
 import {
+  DEFAULT_FAQ_HEADING,
   META_DESCRIPTION_MAX_LENGTH,
   META_TITLE_MAX_LENGTH,
 } from "@cms/constants/content";
 import type { ContentStatus, Page, Prisma } from "@cms/generated/client";
+import type { ActionResult } from "@cms/lib/admin/errors";
+import type { EditorFaq, FaqOwner } from "@cms/lib/admin/faqs";
 import { cn } from "@heroui/react";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState, useTransition } from "react";
-import {
-  createFaqAction,
-  savePageTranslationAction,
-  setPageStatusAction,
-} from "../actions";
-import { FaqList } from "./FaqList";
+import { savePageTranslationAction, setPageStatusAction } from "../actions";
 
 export interface EditorPage {
   /// Null until the first save — a page row is created when copy is written, not when it is opened.
@@ -35,12 +35,7 @@ export interface EditorPage {
   body: Prisma.JsonValue;
   metaTitle: string;
   metaDescription: string;
-}
-
-export interface EditorFaq {
-  id: string;
-  question: string;
-  answer: Prisma.JsonValue;
+  faqHeading: string;
 }
 
 /// Each area of the page is its own titled card, so a long body does not run into the meta fields
@@ -74,6 +69,7 @@ export function PageContentEditor({
   faqs: EditorFaq[];
   page: EditorPage;
 }) {
+  const owner: FaqOwner | null = page.id ? { kind: "page", id: page.id } : null;
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -83,14 +79,18 @@ export function PageContentEditor({
   );
   const [metaTitle, setMetaTitle] = useState(page.metaTitle);
   const [metaDescription, setMetaDescription] = useState(page.metaDescription);
+  const [faqHeading, setFaqHeading] = useState(page.faqHeading);
 
   const isPublished = page.status === "PUBLISHED";
 
-  const run = (work: () => Promise<unknown>) =>
+  // Actions return the reason rather than throw it, because a thrown message is redacted in a
+  // production build. A throw that still arrives here is a bug, not a guard, so it is caught too.
+  const run = (work: () => Promise<ActionResult>) =>
     startTransition(async () => {
       setError(null);
       try {
-        await work();
+        const result = await work();
+        if (result?.error) return setError(result.error);
         router.refresh();
       } catch (cause) {
         setError((cause as Error).message);
@@ -105,6 +105,7 @@ export function PageContentEditor({
         body,
         metaTitle: metaTitle || null,
         metaDescription: metaDescription || null,
+        faqHeading: faqHeading || null,
       }),
     );
 
@@ -171,7 +172,9 @@ export function PageContentEditor({
       )}
 
       <Section title="Page content">
-        <RichTextEditor body={page.body} onChange={setBody} />
+        {/* Pinned to the top of the viewport: this screen has no sticky editor header to clear,
+            and the post editor's offset would leave the body scrolling through the gap above. */}
+        <RichTextEditor body={page.body} onChange={setBody} stickyTop={0} />
       </Section>
 
       <Section title="Meta">
@@ -208,8 +211,20 @@ export function PageContentEditor({
           />
         </Field>
 
-        {/* Body and meta are one write, so the button that saves them sits with them. FAQs below
-            save a row at a time and are deliberately outside this boundary. */}
+        {/* The heading above the FAQ list, which is a translation field like the two above it and
+            is written by the same button. Only where a FAQ list is actually offered. */}
+        {page.supportsFaqs && (
+          <Field label="FAQ heading">
+            <TextInput
+              onChange={setFaqHeading}
+              placeholder={DEFAULT_FAQ_HEADING}
+              value={faqHeading}
+            />
+          </Field>
+        )}
+
+        {/* Body and meta are one write, so the button that saves them sits with them. FAQ rows
+            below save a row at a time and are deliberately outside this boundary. */}
         <div className="flex justify-end border-border/40 border-t pt-3.5">
           <button
             className="rounded-md border border-accent bg-accent px-4 py-2.5 font-bold text-accent-foreground text-xs transition-colors hover:bg-accent-hover disabled:opacity-50"
@@ -226,12 +241,8 @@ export function PageContentEditor({
         <FaqList
           faqs={faqs}
           locale={page.locale}
-          onAdd={
-            page.id
-              ? () => run(() => createFaqAction(page.id as Page["id"]))
-              : null
-          }
-          pageId={page.id}
+          onAdd={owner ? () => run(() => createFaqAction(owner)) : null}
+          owner={owner}
         />
       )}
     </div>

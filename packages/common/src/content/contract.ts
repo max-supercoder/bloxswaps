@@ -116,6 +116,11 @@ export interface ContentPost extends ContentPostCard {
   tags: ContentTagSummary[];
   banners: ContentBanner[];
   alternates: ContentPostAlternate[];
+  /// Same block and same toggle as a page's, so an article and a value page cannot disagree about
+  /// what a FAQ section is or whether it emits schema.
+  faqSchema: boolean;
+  faqHeading: PostTranslation["faqHeading"];
+  faqs: ContentFaq[];
 }
 
 export interface ContentListMeta {
@@ -145,5 +150,7 @@ export interface ContentPage {
   body: PageTranslation["body"] | null;
   metaTitle: PageTranslation["metaTitle"];
   metaDescription: PageTranslation["metaDescription"];
+  /// Null means the route prints its own wording — the field is an override, not a requirement.
+  faqHeading: PageTranslation["faqHeading"];
   faqs: ContentFaq[];
 }

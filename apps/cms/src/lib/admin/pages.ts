@@ -1,12 +1,6 @@
-import { defaultLocale, locales } from "@bloxswaps/common";
+import { locales } from "@bloxswaps/common";
 import { CMS_PAGE_PATTERNS, type CmsPagePattern } from "@cms/constants/pages";
-import type {
-  Faq,
-  FaqTranslation,
-  Page,
-  PageTranslation,
-  Prisma,
-} from "@cms/generated/client";
+import type { Page, PageTranslation, Prisma } from "@cms/generated/client";
 import { ContentStatus, TranslationStatus } from "@cms/generated/client";
 import { revalidatePages } from "@cms/lib/content/revalidate";
 import { prisma } from "@cms/lib/db";
@@ -97,6 +91,7 @@ export interface PageTranslationInput {
   body: Prisma.InputJsonValue | null;
   metaTitle: PageTranslation["metaTitle"];
   metaDescription: PageTranslation["metaDescription"];
+  faqHeading: PageTranslation["faqHeading"];
 }
 
 /**
@@ -120,6 +115,7 @@ export async function savePageTranslation(
     body: input.body ?? undefined,
     metaTitle: input.metaTitle,
     metaDescription: input.metaDescription,
+    faqHeading: input.faqHeading,
     // The editor is the human in "human-approved", so a save lands as APPROVED and clears the
     // machine-translated flag.
     status: TranslationStatus.APPROVED,
@@ -155,99 +151,4 @@ export async function setPageStatus(
   await revalidatePages([page.path]);
 
   return page;
-}
-
-/// Appended to the end of the list. Order is 0-based and dense, which `reorderFaqs` maintains.
-export async function createFaq(pageId: Page["id"]) {
-  const last = await prisma.faq.findFirst({
-    where: { pageId },
-    orderBy: { order: "desc" },
-    select: { order: true },
-  });
-
-  return prisma.faq.create({
-    data: { pageId, order: (last?.order ?? -1) + 1 },
-    include: { page: true },
-  });
-}
-
-/**
- * Tiptap represents an empty document as a doc holding one empty paragraph, not as null, so a
- * blank answer cannot be detected by a falsy check — the tree has to be walked for actual text.
- */
-const hasText = (node: unknown): boolean => {
-  if (!node || typeof node !== "object") return false;
-
-  const candidate = node as { text?: unknown; content?: unknown };
-  if (typeof candidate.text === "string" && candidate.text.trim()) return true;
-
-  return Array.isArray(candidate.content) && candidate.content.some(hasText);
-};
-
-export interface FaqTranslationInput {
-  question: FaqTranslation["question"];
-  answer: Prisma.InputJsonValue;
-}
-
-export async function saveFaq(
-  faqId: Faq["id"],
-  locale: FaqTranslation["locale"],
-  input: FaqTranslationInput,
-) {
-  // Both halves are required: an entry with either side missing renders an empty row on the page
-  // and emits a FAQPage item with no question or no acceptedAnswer, which is invalid structured
-  // data rather than merely untidy. The screen disables the button too; this is the real guard,
-  // because a server action is a public endpoint.
-  if (!input.question.trim())
-    throw new Error("A FAQ needs a question before it can be saved");
-  if (!hasText(input.answer))
-    throw new Error("A FAQ needs an answer before it can be saved");
-
-  const data = {
-    ...input,
-    status: TranslationStatus.APPROVED,
-    isMachineTranslated: false,
-  };
-
-  const translation = await prisma.faqTranslation.upsert({
-    where: { faqId_locale: { faqId, locale } },
-    create: { faqId, locale, ...data },
-    update: data,
-    include: { faq: { include: { page: true } } },
-  });
-
-  await revalidatePages([translation.faq.page.path]);
-}
-
-export async function deleteFaq(faqId: Faq["id"]) {
-  // Read before delete: the path is needed to purge, the source question to say what went, and
-  // the row is gone afterwards.
-  const faq = await prisma.faq.findUnique({
-    where: { id: faqId },
-    include: { page: true, translations: { where: { locale: defaultLocale } } },
-  });
-  if (!faq) throw new Error(`FAQ ${faqId} not found`);
-
-  await prisma.faq.delete({ where: { id: faqId } });
-  await revalidatePages([faq.page.path]);
-
-  return faq;
-}
-
-/**
- * Rewrites the whole ordering from the list the screen hands back, rather than swapping a pair.
- * One statement per row, in a transaction, so a half-applied reorder cannot leave two rows
- * claiming the same position.
- */
-export async function reorderFaqs(pageId: Page["id"], faqIds: Faq["id"][]) {
-  const page = await prisma.page.findUnique({ where: { id: pageId } });
-  if (!page) throw new Error(`Page ${pageId} not found`);
-
-  await prisma.$transaction(
-    faqIds.map((faqId, order) =>
-      prisma.faq.update({ where: { id: faqId }, data: { order } }),
-    ),
-  );
-
-  await revalidatePages([page.path]);
 }

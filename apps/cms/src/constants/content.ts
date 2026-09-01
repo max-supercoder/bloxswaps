@@ -14,6 +14,10 @@ export const META_DESCRIPTION_MAX_LENGTH = 160;
 // Admin list page size — the editor scans this list, so it is longer than the public one.
 export const ADMIN_PAGE_SIZE = 25;
 
+// What the site prints above a FAQ block when the editor has not overridden it. Shown as the
+// placeholder so the field reads as an override rather than a required one.
+export const DEFAULT_FAQ_HEADING = "Frequently Asked Questions";
+
 // Cache purge on the web app. Short because a save must not sit waiting on it, and the ISR window
 // is the fallback if it times out.
 export const REVALIDATE_TIMEOUT_MS = 10_000;

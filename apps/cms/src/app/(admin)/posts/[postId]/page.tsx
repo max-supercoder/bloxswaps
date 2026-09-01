@@ -1,4 +1,5 @@
 import { defaultLocale } from "@bloxswaps/common";
+import { toEditorFaqs } from "@cms/lib/admin/faqs";
 import { formatDate } from "@cms/lib/admin/format";
 import {
   isOverdue,
@@ -25,9 +26,10 @@ export default async function EditorPage({
   searchParams,
 }: EditorPageProps) {
   const [{ postId }, { locale }] = await Promise.all([params, searchParams]);
+  const target = locale ?? defaultLocale;
 
   const [post, authors, categories, allLocales, tags] = await Promise.all([
-    getPostForEditor(postId),
+    getPostForEditor(postId, target),
     listAuthorOptions(),
     listCategoryOptions(),
     listLocaleOptions(),
@@ -35,7 +37,6 @@ export default async function EditorPage({
   ]);
   if (!post) notFound();
 
-  const target = locale ?? defaultLocale;
   const existing = post.translations.find(
     (translation) => translation.locale === target,
   );
@@ -76,6 +77,7 @@ export default async function EditorPage({
     excerpt: existing?.excerpt ?? "",
     metaTitle: existing?.metaTitle ?? "",
     metaDescription: existing?.metaDescription ?? "",
+    faqHeading: existing?.faqHeading ?? "",
     body: existing?.body ?? { type: "doc", content: [{ type: "paragraph" }] },
     isMachineTranslated: existing?.isMachineTranslated ?? false,
     lastSaved: existing ? formatDate(existing.updatedAt) : null,
@@ -85,6 +87,7 @@ export default async function EditorPage({
     <PostEditor
       authors={authors}
       categories={categories}
+      faqs={toEditorFaqs(post.faqs)}
       // Switching locale re-renders this page with a different translation, but the editor holds
       // its fields and its Tiptap document in state seeded once from these props. Keying on the
       // locale remounts it instead, so the initialisers run again against the new translation.

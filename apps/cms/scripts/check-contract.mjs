@@ -15,14 +15,14 @@ const CARD =
   "authors,category,excerpt,featuredImageAlt,featuredImageUrl,id,isFeatured,locale,publishedAt,slug,title";
 const SHAPES = {
   card: CARD,
-  post: `${CARD},alternates,banners,body,metaDescription,metaTitle,tags`,
+  post: `${CARD},alternates,banners,body,faqHeading,faqSchema,faqs,metaDescription,metaTitle,tags`,
   meta: "page,pageSize,total,totalPages",
   author: "avatarUrl,bio,id,name,slug,socialLinks,title",
   category: "featuredImageUrl,iconUrl,id,name,postCount,slug,translations",
   categoryTranslation: "locale,metaDescription,metaTitle,name,pageDescription",
   tag: "id,name,postCount,slug",
   tagSummary: "id,name,slug",
-  page: "body,faqSchema,faqs,locale,metaDescription,metaTitle,path",
+  page: "body,faqHeading,faqSchema,faqs,locale,metaDescription,metaTitle,path",
   faq: "answer,id,question",
   redirect: "createdAt,fromPath,id,statusCode,toPath",
 };
@@ -95,6 +95,7 @@ check("post", keysOf(post), SHAPES.post);
 check("post.alternates[]", keysOf(post.alternates[0] ?? {}), "locale,slug");
 if (post.tags.length)
   check("post.tags[]", keysOf(post.tags[0]), SHAPES.tagSummary);
+if (post.faqs.length) check("post.faqs[]", keysOf(post.faqs[0]), SHAPES.faq);
 await checkStatus(
   "missing post",
   "/content/posts/en/no-such-post-anywhere",

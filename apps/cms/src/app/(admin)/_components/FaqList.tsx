@@ -1,32 +1,44 @@
 "use client";
 
 import { Field, TextInput } from "@cms/app/(admin)/_components/fields";
+import {
+  deleteFaqAction,
+  reorderFaqsAction,
+  saveFaqAction,
+} from "@cms/app/(admin)/faq-actions";
 import { RichTextEditor } from "@cms/app/(admin)/posts/[postId]/_components/RichTextEditor";
-import type { Faq, Page, Prisma } from "@cms/generated/client";
+import type { Faq, FaqTranslation, Prisma } from "@cms/generated/client";
+import type { ActionResult } from "@cms/lib/admin/errors";
+import type { EditorFaq, FaqOwner } from "@cms/lib/admin/faqs";
 import { cn } from "@heroui/react";
 import { TrashIcon } from "@phosphor-icons/react/dist/ssr";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { deleteFaqAction, reorderFaqsAction, saveFaqAction } from "../actions";
-import type { EditorFaq } from "./PageContentEditor";
 
+/**
+ * The FAQ block for a page or a post. Each row saves itself through its own action.
+ *
+ * The block's heading is not here: it belongs to the locale's translation, so it sits with the
+ * other translation fields and is written by the same button. Put next to the rows it would have
+ * had "Save answer" beside it saving everything except it.
+ */
 export function FaqList({
   faqs,
   locale,
   onAdd,
-  pageId,
+  owner,
 }: {
   faqs: EditorFaq[];
-  locale: string;
-  /// Null before the page exists — there is nothing to hang a FAQ off until copy has been saved.
+  locale: FaqTranslation["locale"];
+  /// Null before the owner exists — there is nothing to hang a FAQ off until it has been saved.
   onAdd: (() => void) | null;
-  pageId: Page["id"] | null;
+  owner: FaqOwner | null;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const move = (from: number, to: number) => {
-    if (!pageId || to < 0 || to >= faqs.length) return;
+    if (!owner || to < 0 || to >= faqs.length) return;
 
     const ordered = faqs.map((faq) => faq.id);
     const [moved] = ordered.splice(from, 1);
@@ -34,7 +46,7 @@ export function FaqList({
     ordered.splice(to, 0, moved);
 
     startTransition(async () => {
-      await reorderFaqsAction(pageId, ordered);
+      await reorderFaqsAction(owner, ordered);
       router.refresh();
     });
   };
@@ -53,6 +65,7 @@ export function FaqList({
             + Add FAQ
           </button>
         ) : (
+          // Only a page can be open before it exists; a post always has a row behind it.
           <span className="text-[11px] text-foreground/40">
             Save the page first
           </span>
@@ -61,8 +74,8 @@ export function FaqList({
 
       {faqs.length === 0 && (
         <p className="rounded-md border border-border/40 border-dashed px-4 py-6 text-center text-[11px] text-foreground/40">
-          No questions yet. These render on the page and as FAQPage structured
-          data.
+          No questions yet. These render below the content and as FAQPage
+          structured data.
         </p>
       )}
 
@@ -77,6 +90,7 @@ export function FaqList({
           key={`${faq.id}:${locale}`}
           locale={locale}
           onMove={move}
+          owner={owner}
         />
       ))}
     </section>
@@ -84,7 +98,7 @@ export function FaqList({
 }
 
 /// Tiptap's empty document is a doc with one empty paragraph, so a blank answer has to be found by
-/// walking for text. Mirrors the check in lib/admin/pages.ts.
+/// walking for text. Mirrors the check in lib/admin/faqs.ts.
 const hasText = (node: unknown): boolean => {
   if (!node || typeof node !== "object") return false;
 
@@ -103,13 +117,15 @@ function FaqRow({
   isLast,
   locale,
   onMove,
+  owner,
 }: {
   faq: EditorFaq;
   index: number;
   isFirst: boolean;
   isLast: boolean;
-  locale: string;
+  locale: FaqTranslation["locale"];
   onMove: (from: number, to: number) => void;
+  owner: FaqOwner | null;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -125,13 +141,15 @@ function FaqRow({
   const [error, setError] = useState<string | null>(null);
 
   // The server rejects a blank FAQ even though the button above is disabled, because an action is
-  // a public endpoint. Without this the rejection surfaces as an unhandled error instead of a line
-  // the editor can read.
-  const run = (work: () => Promise<unknown>) =>
+  // a public endpoint. It returns the reason rather than throwing it — a thrown message is redacted
+  // in a production build. A throw that still arrives here is a bug, not a guard, so it is caught
+  // too.
+  const run = (work: () => Promise<ActionResult>) =>
     startTransition(async () => {
       setError(null);
       try {
-        await work();
+        const result = await work();
+        if (result?.error) return setError(result.error);
         router.refresh();
       } catch (cause) {
         setError((cause as Error).message);
@@ -175,6 +193,7 @@ function FaqRow({
           <RichTextEditor
             body={faq.answer}
             onChange={setAnswer}
+            showToolbar={false}
             size="compact"
           />
         </Field>
@@ -189,10 +208,11 @@ function FaqRow({
           )}
           <button
             className="rounded-md border border-accent bg-accent px-3.5 py-2 font-bold text-accent-foreground text-[11px] transition-colors hover:bg-accent-hover disabled:opacity-50"
-            disabled={isPending || !canSave}
+            disabled={isPending || !canSave || !owner}
             onClick={() =>
+              owner &&
               run(() =>
-                saveFaqAction(faq.id as Faq["id"], locale, {
+                saveFaqAction(owner, faq.id as Faq["id"], locale, {
                   question,
                   answer,
                 }),
@@ -208,8 +228,10 @@ function FaqRow({
       <button
         aria-label="Delete FAQ"
         className="h-fit shrink-0 rounded-md p-1.5 text-foreground/40 transition-colors hover:bg-danger/10 hover:text-danger"
-        disabled={isPending}
-        onClick={() => run(() => deleteFaqAction(faq.id as Faq["id"]))}
+        disabled={isPending || !owner}
+        onClick={() =>
+          owner && run(() => deleteFaqAction(owner, faq.id as Faq["id"]))
+        }
         type="button"
       >
         <TrashIcon size={15} />

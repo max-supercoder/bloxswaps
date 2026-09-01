@@ -11,6 +11,7 @@ import type {
 } from "@cms/generated/client";
 import { ContentStatus } from "@cms/generated/client";
 import { prisma } from "@cms/lib/db";
+import { publicFaqInclude, toPublicFaqs } from "./faqs";
 import { getContentSetting } from "./settings";
 
 type PageWithRelations = Page & {
@@ -32,18 +33,8 @@ const toPublicPage = (
     body: translation?.body ?? null,
     metaTitle: translation?.metaTitle ?? null,
     metaDescription: translation?.metaDescription ?? null,
-    faqs: page.faqs.flatMap((faq) => {
-      const faqTranslation = pickByLocale(faq.translations, locale);
-      if (!faqTranslation) return [];
-
-      return [
-        {
-          id: faq.id,
-          question: faqTranslation.question,
-          answer: faqTranslation.answer,
-        },
-      ];
-    }),
+    faqHeading: translation?.faqHeading ?? null,
+    faqs: toPublicFaqs(page.faqs, locale),
   };
 };
 
@@ -59,14 +50,7 @@ export async function getPublicPage(
       where: { path, status: ContentStatus.PUBLISHED },
       include: {
         translations: { where: { locale: { in: [locale, defaultLocale] } } },
-        faqs: {
-          orderBy: { order: "asc" },
-          include: {
-            translations: {
-              where: { locale: { in: [locale, defaultLocale] } },
-            },
-          },
-        },
+        faqs: publicFaqInclude(locale),
       },
     }),
     getContentSetting("content.faqSchema"),
