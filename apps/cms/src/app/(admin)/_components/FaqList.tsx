@@ -1,32 +1,45 @@
 "use client";
 
 import { Field, TextInput } from "@cms/app/(admin)/_components/fields";
+import {
+  deleteFaqAction,
+  reorderFaqsAction,
+  saveFaqAction,
+} from "@cms/app/(admin)/faq-actions";
 import { RichTextEditor } from "@cms/app/(admin)/posts/[postId]/_components/RichTextEditor";
-import type { Faq, Page, Prisma } from "@cms/generated/client";
+import { DEFAULT_FAQ_HEADING } from "@cms/constants/content";
+import type { Faq, FaqTranslation, Prisma } from "@cms/generated/client";
+import type { EditorFaq, FaqOwner } from "@cms/lib/admin/faqs";
 import { cn } from "@heroui/react";
 import { TrashIcon } from "@phosphor-icons/react/dist/ssr";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { deleteFaqAction, reorderFaqsAction, saveFaqAction } from "../actions";
-import type { EditorFaq } from "./PageContentEditor";
 
+/**
+ * The FAQ block for a page or a post. Rows save one at a time through their own actions; the
+ * heading rides along with the owner's translation, so it is a controlled field the parent saves.
+ */
 export function FaqList({
   faqs,
+  heading,
   locale,
   onAdd,
-  pageId,
+  onHeadingChange,
+  owner,
 }: {
   faqs: EditorFaq[];
-  locale: string;
-  /// Null before the page exists — there is nothing to hang a FAQ off until copy has been saved.
+  heading: string;
+  locale: FaqTranslation["locale"];
+  /// Null before the owner exists — there is nothing to hang a FAQ off until it has been saved.
   onAdd: (() => void) | null;
-  pageId: Page["id"] | null;
+  onHeadingChange: (heading: string) => void;
+  owner: FaqOwner | null;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const move = (from: number, to: number) => {
-    if (!pageId || to < 0 || to >= faqs.length) return;
+    if (!owner || to < 0 || to >= faqs.length) return;
 
     const ordered = faqs.map((faq) => faq.id);
     const [moved] = ordered.splice(from, 1);
@@ -34,7 +47,7 @@ export function FaqList({
     ordered.splice(to, 0, moved);
 
     startTransition(async () => {
-      await reorderFaqsAction(pageId, ordered);
+      await reorderFaqsAction(owner, ordered);
       router.refresh();
     });
   };
@@ -53,16 +66,32 @@ export function FaqList({
             + Add FAQ
           </button>
         ) : (
+          // Only a page can be open before it exists; a post always has a row behind it.
           <span className="text-[11px] text-foreground/40">
             Save the page first
           </span>
         )}
       </div>
 
+      <Field
+        label="Heading"
+        trailing={
+          <span className="font-normal text-[10px] text-foreground/35 normal-case">
+            Saved with the rest of this locale
+          </span>
+        }
+      >
+        <TextInput
+          onChange={onHeadingChange}
+          placeholder={DEFAULT_FAQ_HEADING}
+          value={heading}
+        />
+      </Field>
+
       {faqs.length === 0 && (
         <p className="rounded-md border border-border/40 border-dashed px-4 py-6 text-center text-[11px] text-foreground/40">
-          No questions yet. These render on the page and as FAQPage structured
-          data.
+          No questions yet. These render below the content and as FAQPage
+          structured data.
         </p>
       )}
 
@@ -77,6 +106,7 @@ export function FaqList({
           key={`${faq.id}:${locale}`}
           locale={locale}
           onMove={move}
+          owner={owner}
         />
       ))}
     </section>
@@ -84,7 +114,7 @@ export function FaqList({
 }
 
 /// Tiptap's empty document is a doc with one empty paragraph, so a blank answer has to be found by
-/// walking for text. Mirrors the check in lib/admin/pages.ts.
+/// walking for text. Mirrors the check in lib/admin/faqs.ts.
 const hasText = (node: unknown): boolean => {
   if (!node || typeof node !== "object") return false;
 
@@ -103,13 +133,15 @@ function FaqRow({
   isLast,
   locale,
   onMove,
+  owner,
 }: {
   faq: EditorFaq;
   index: number;
   isFirst: boolean;
   isLast: boolean;
-  locale: string;
+  locale: FaqTranslation["locale"];
   onMove: (from: number, to: number) => void;
+  owner: FaqOwner | null;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -189,10 +221,11 @@ function FaqRow({
           )}
           <button
             className="rounded-md border border-accent bg-accent px-3.5 py-2 font-bold text-accent-foreground text-[11px] transition-colors hover:bg-accent-hover disabled:opacity-50"
-            disabled={isPending || !canSave}
+            disabled={isPending || !canSave || !owner}
             onClick={() =>
+              owner &&
               run(() =>
-                saveFaqAction(faq.id as Faq["id"], locale, {
+                saveFaqAction(owner, faq.id as Faq["id"], locale, {
                   question,
                   answer,
                 }),
@@ -208,8 +241,10 @@ function FaqRow({
       <button
         aria-label="Delete FAQ"
         className="h-fit shrink-0 rounded-md p-1.5 text-foreground/40 transition-colors hover:bg-danger/10 hover:text-danger"
-        disabled={isPending}
-        onClick={() => run(() => deleteFaqAction(faq.id as Faq["id"]))}
+        disabled={isPending || !owner}
+        onClick={() =>
+          owner && run(() => deleteFaqAction(owner, faq.id as Faq["id"]))
+        }
         type="button"
       >
         <TrashIcon size={15} />

@@ -8,7 +8,11 @@ import { prisma } from "@cms/lib/db";
 
 /// Everything the editor screen needs for one post: the post itself, its byline and taxonomy, and
 /// every translation — including drafts and unreviewed machine output, which is the work.
-export async function getPostForEditor(postId: Post["id"]) {
+export async function getPostForEditor(
+  postId: Post["id"],
+  /// FAQs come back in the locale being edited only; the other translations are not on this screen.
+  locale: PostTranslation["locale"],
+) {
   const post = await prisma.post.findUnique({
     where: { id: postId },
     include: {
@@ -16,6 +20,10 @@ export async function getPostForEditor(postId: Post["id"]) {
       category: true,
       tags: true,
       translations: { orderBy: { locale: "asc" } },
+      faqs: {
+        orderBy: { order: "asc" },
+        include: { translations: { where: { locale } } },
+      },
     },
   });
   if (!post) return null;
@@ -30,6 +38,7 @@ export interface TranslationInput {
   body: Prisma.InputJsonValue;
   metaTitle?: PostTranslation["metaTitle"];
   metaDescription?: PostTranslation["metaDescription"];
+  faqHeading?: PostTranslation["faqHeading"];
 }
 
 /**

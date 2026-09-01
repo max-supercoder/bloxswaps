@@ -1,8 +1,8 @@
 import { defaultLocale, locales } from "@bloxswaps/common";
 import { EMPTY_DOC } from "@cms/constants/pages";
+import { toEditorFaqs } from "@cms/lib/admin/faqs";
 import { getPageForEditor, resolveCmsPage } from "@cms/lib/admin/pages";
 import {
-  type EditorFaq,
   type EditorPage,
   PageContentEditor,
 } from "./_components/PageContentEditor";
@@ -40,14 +40,10 @@ export default async function PagesPage({ searchParams }: PagesPageProps) {
     body: translation?.body ?? EMPTY_DOC,
     metaTitle: translation?.metaTitle ?? "",
     metaDescription: translation?.metaDescription ?? "",
+    faqHeading: translation?.faqHeading ?? "",
   };
 
-  const faqs: EditorFaq[] =
-    stored?.faqs.map((faq) => ({
-      id: faq.id,
-      question: faq.translations[0]?.question ?? "",
-      answer: faq.translations[0]?.answer ?? EMPTY_DOC,
-    })) ?? [];
+  const faqs = toEditorFaqs(stored?.faqs ?? []);
 
   return (
     <div className="flex flex-col gap-5">

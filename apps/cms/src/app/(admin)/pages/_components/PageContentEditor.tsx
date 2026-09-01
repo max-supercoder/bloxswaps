@@ -1,28 +1,26 @@
 "use client";
 
 import { locales } from "@bloxswaps/common";
+import { FaqList } from "@cms/app/(admin)/_components/FaqList";
 import {
   CharacterCount,
   Field,
   TextArea,
   TextInput,
 } from "@cms/app/(admin)/_components/fields";
+import { createFaqAction } from "@cms/app/(admin)/faq-actions";
 import { RichTextEditor } from "@cms/app/(admin)/posts/[postId]/_components/RichTextEditor";
 import {
   META_DESCRIPTION_MAX_LENGTH,
   META_TITLE_MAX_LENGTH,
 } from "@cms/constants/content";
 import type { ContentStatus, Page, Prisma } from "@cms/generated/client";
+import type { EditorFaq, FaqOwner } from "@cms/lib/admin/faqs";
 import { cn } from "@heroui/react";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState, useTransition } from "react";
-import {
-  createFaqAction,
-  savePageTranslationAction,
-  setPageStatusAction,
-} from "../actions";
-import { FaqList } from "./FaqList";
+import { savePageTranslationAction, setPageStatusAction } from "../actions";
 
 export interface EditorPage {
   /// Null until the first save — a page row is created when copy is written, not when it is opened.
@@ -35,12 +33,7 @@ export interface EditorPage {
   body: Prisma.JsonValue;
   metaTitle: string;
   metaDescription: string;
-}
-
-export interface EditorFaq {
-  id: string;
-  question: string;
-  answer: Prisma.JsonValue;
+  faqHeading: string;
 }
 
 /// Each area of the page is its own titled card, so a long body does not run into the meta fields
@@ -74,6 +67,7 @@ export function PageContentEditor({
   faqs: EditorFaq[];
   page: EditorPage;
 }) {
+  const owner: FaqOwner | null = page.id ? { kind: "page", id: page.id } : null;
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -83,6 +77,7 @@ export function PageContentEditor({
   );
   const [metaTitle, setMetaTitle] = useState(page.metaTitle);
   const [metaDescription, setMetaDescription] = useState(page.metaDescription);
+  const [faqHeading, setFaqHeading] = useState(page.faqHeading);
 
   const isPublished = page.status === "PUBLISHED";
 
@@ -105,6 +100,7 @@ export function PageContentEditor({
         body,
         metaTitle: metaTitle || null,
         metaDescription: metaDescription || null,
+        faqHeading: faqHeading || null,
       }),
     );
 
@@ -225,13 +221,11 @@ export function PageContentEditor({
       {page.supportsFaqs && (
         <FaqList
           faqs={faqs}
+          heading={faqHeading}
           locale={page.locale}
-          onAdd={
-            page.id
-              ? () => run(() => createFaqAction(page.id as Page["id"]))
-              : null
-          }
-          pageId={page.id}
+          onAdd={owner ? () => run(() => createFaqAction(owner)) : null}
+          onHeadingChange={setFaqHeading}
+          owner={owner}
         />
       )}
     </div>

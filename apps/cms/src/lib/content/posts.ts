@@ -22,6 +22,8 @@ import {
   TranslationStatus,
 } from "@cms/generated/client";
 import { prisma } from "@cms/lib/db";
+import { publicFaqInclude, toPublicFaqs } from "./faqs";
+import { getContentSetting } from "./settings";
 
 // Translations safe to serve publicly — machine output must be approved first.
 const PUBLIC_TRANSLATION_STATUS = TranslationStatus.APPROVED;
@@ -174,22 +176,26 @@ export async function getPublishedPost(
   locale: PostTranslation["locale"],
   slug: PostTranslation["slug"],
 ): Promise<ContentPost | null> {
-  const post = await prisma.post.findFirst({
-    where: {
-      status: ContentStatus.PUBLISHED,
-      translations: {
-        some: { locale, slug, status: PUBLIC_TRANSLATION_STATUS },
+  const [post, faqSchema] = await Promise.all([
+    prisma.post.findFirst({
+      where: {
+        status: ContentStatus.PUBLISHED,
+        translations: {
+          some: { locale, slug, status: PUBLIC_TRANSLATION_STATUS },
+        },
       },
-    },
-    include: {
-      authors: BYLINE_INCLUDE,
-      category: true,
-      tags: true,
-      banners: true,
-      // Only the locale being served — the others are read as slugs below.
-      translations: { where: { locale, status: PUBLIC_TRANSLATION_STATUS } },
-    },
-  });
+      include: {
+        authors: BYLINE_INCLUDE,
+        category: true,
+        tags: true,
+        banners: true,
+        faqs: publicFaqInclude(locale),
+        // Only the locale being served — the others are read as slugs below.
+        translations: { where: { locale, status: PUBLIC_TRANSLATION_STATUS } },
+      },
+    }),
+    getContentSetting("content.faqSchema"),
+  ]);
   if (!post) return null;
 
   // hreflang needs every locale's slug and none of their bodies. Including the other translations
@@ -211,5 +217,8 @@ export async function getPublishedPost(
     tags: flattened.tags.map(toTagSummary),
     banners: flattened.banners.map(toBanner),
     alternates,
+    faqSchema,
+    faqHeading: translation.faqHeading,
+    faqs: toPublicFaqs(flattened.faqs, locale),
   };
 }

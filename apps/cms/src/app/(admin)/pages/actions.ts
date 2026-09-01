@@ -1,11 +1,6 @@
 "use server";
 
-import type {
-  Faq,
-  FaqTranslation,
-  Page,
-  PageTranslation,
-} from "@cms/generated/client";
+import type { Page, PageTranslation } from "@cms/generated/client";
 import {
   ActivityAction,
   ActivitySubject,
@@ -13,12 +8,7 @@ import {
 } from "@cms/generated/client";
 import { recordActivity } from "@cms/lib/admin/activity";
 import {
-  createFaq,
-  deleteFaq,
-  type FaqTranslationInput,
   type PageTranslationInput,
-  reorderFaqs,
-  saveFaq,
   savePageTranslation,
   setPageStatus,
 } from "@cms/lib/admin/pages";
@@ -70,62 +60,6 @@ export async function setPageStatusAction(
     subjectId: page.id,
     label: page.path,
   });
-
-  revalidatePath("/pages");
-}
-
-export async function createFaqAction(pageId: Page["id"]) {
-  const session = await requireSession();
-  const faq = await createFaq(pageId);
-  await recordActivity(session, {
-    action: ActivityAction.CREATED,
-    subject: ActivitySubject.FAQ,
-    subjectId: faq.id,
-    // A new entry has no question yet, so the page it was added to is all there is to name it by.
-    label: faq.page.path,
-  });
-
-  revalidatePath("/pages");
-}
-
-export async function saveFaqAction(
-  faqId: Faq["id"],
-  locale: FaqTranslation["locale"],
-  input: FaqTranslationInput,
-) {
-  const session = await requireSession();
-  await saveFaq(faqId, locale, input);
-  await recordActivity(session, {
-    action: ActivityAction.EDITED,
-    subject: ActivitySubject.FAQ,
-    subjectId: faqId,
-    label: input.question,
-    locale,
-  });
-
-  revalidatePath("/pages");
-}
-
-export async function deleteFaqAction(faqId: Faq["id"]) {
-  const session = await requireSession();
-  const deleted = await deleteFaq(faqId);
-  await recordActivity(session, {
-    action: ActivityAction.DELETED,
-    subject: ActivitySubject.FAQ,
-    subjectId: faqId,
-    label: deleted.translations[0]?.question ?? deleted.page.path,
-  });
-
-  revalidatePath("/pages");
-}
-
-/// Ordering is arrangement, not content. Recording it would push real edits out of the feed.
-export async function reorderFaqsAction(
-  pageId: Page["id"],
-  faqIds: Faq["id"][],
-) {
-  await requireSession();
-  await reorderFaqs(pageId, faqIds);
 
   revalidatePath("/pages");
 }

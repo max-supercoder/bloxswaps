@@ -1,11 +1,13 @@
 "use client";
 
 import { BylinePicker } from "@cms/app/(admin)/_components/BylinePicker";
+import { FaqList } from "@cms/app/(admin)/_components/FaqList";
 import {
   CharacterCount,
   SelectField,
 } from "@cms/app/(admin)/_components/fields";
 import { ImageUploadField } from "@cms/app/(admin)/_components/ImageUploadField";
+import { createFaqAction } from "@cms/app/(admin)/faq-actions";
 import { StatusBadge } from "@cms/app/(admin)/posts/_components/PostTable";
 import {
   deletePostAction,
@@ -32,6 +34,7 @@ import type {
   Prisma,
   Tag,
 } from "@cms/generated/client";
+import type { EditorFaq, FaqOwner } from "@cms/lib/admin/faqs";
 import type {
   AdminAuthorOption,
   AdminCategoryOption,
@@ -65,6 +68,7 @@ export interface EditorTranslation {
   excerpt: string;
   metaTitle: string;
   metaDescription: string;
+  faqHeading: string;
   body: Prisma.JsonValue;
   isMachineTranslated: PostTranslation["isMachineTranslated"];
   /// Already formatted — the editor renders it, it does not reason about it.
@@ -88,16 +92,19 @@ export interface EditorPost {
 export function PostEditor({
   authors,
   categories,
+  faqs,
   post,
   tags,
   translation,
 }: {
   authors: AdminAuthorOption[];
   categories: AdminCategoryOption[];
+  faqs: EditorFaq[];
   post: EditorPost;
   tags: AdminTagOption[];
   translation: EditorTranslation;
 }) {
+  const owner: FaqOwner = { kind: "post", id: post.id };
   const router = useRouter();
   const [form, setForm] = useState(translation);
   const [settings, setSettings] = useState({
@@ -152,6 +159,7 @@ export function PostEditor({
       excerpt: form.excerpt || null,
       metaTitle: form.metaTitle || null,
       metaDescription: form.metaDescription || null,
+      faqHeading: form.faqHeading || null,
       body,
     });
     await updatePostAction(post.id, {
@@ -311,6 +319,17 @@ export function PostEditor({
               setBody(document);
             }}
             stickyTop={EDITOR_TOOLBAR_TOP}
+          />
+
+          {/* Under the body, where it renders on the article — not in the rail, which is for the
+              post's settings and is too narrow for an answer editor. */}
+          <FaqList
+            faqs={faqs}
+            heading={form.faqHeading}
+            locale={form.locale}
+            onAdd={() => run(() => createFaqAction(owner))}
+            onHeadingChange={(heading) => set("faqHeading", heading)}
+            owner={owner}
           />
         </div>
 

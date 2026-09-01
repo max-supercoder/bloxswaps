@@ -145,6 +145,7 @@ model Post {
   // byline is ordered — `position` 0 is the lead author — and an implicit relation has nowhere to
   // put that, leaving the order to whatever the database happened to return.
   authors           PostAuthor[]
+  faqs              Faq[]
 
   @@index([status, publishedAt(sort: Desc)])
   @@index([status, scheduledFor]) // Drives the scheduled-publish job
@@ -165,6 +166,8 @@ model PostTranslation {
   body                Json // Tiptap document
   metaTitle           String?           @map("meta_title")
   metaDescription     String?           @map("meta_description")
+  /// Heading above the post's FAQ block. Null renders the wording the blog template ships with.
+  faqHeading          String?           @map("faq_heading")
   status              TranslationStatus @default(PENDING)
   isMachineTranslated Boolean           @default(false) @map("is_machine_translated")
   // Identity lives in another system, so this is an opaque id with the name captured at write time
@@ -243,6 +246,8 @@ model PageTranslation {
   body                Json? // Tiptap document; null when the page only overrides meta
   metaTitle           String?           @map("meta_title")
   metaDescription     String?           @map("meta_description")
+  /// Heading above the page's FAQ block. Null renders the wording the route ships with.
+  faqHeading          String?           @map("faq_heading")
   status              TranslationStatus @default(PENDING)
   isMachineTranslated Boolean           @default(false) @map("is_machine_translated")
 
@@ -250,15 +255,21 @@ model PageTranslation {
   @@map("page_translation")
 }
 
+/// Hangs off exactly one owner — a page or a post, never both and never neither. Prisma has no way
+/// to express that, so the migration carries a check constraint and the app only ever builds the
+/// pair through `faqOwner`.
 model Faq {
   id           String           @id @default(cuid())
   createdAt    DateTime         @default(now()) @map("created_at")
-  pageId       String           @map("page_id")
-  page         Page             @relation(fields: [pageId], references: [id], onDelete: Cascade)
-  order        Int // Display order within the page, 0-based
+  pageId       String?          @map("page_id")
+  page         Page?            @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  postId       String?          @map("post_id")
+  post         Post?            @relation(fields: [postId], references: [id], onDelete: Cascade)
+  order        Int // Display order within the owner, 0-based
   translations FaqTranslation[]
 
   @@index([pageId, order])
+  @@index([postId, order])
   @@map("faq")
 }
 
